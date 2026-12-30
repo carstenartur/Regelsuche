@@ -1,5 +1,6 @@
 package de.regelsuche.math.algorithms.scientific;
 
+import java.time.Duration;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -39,7 +40,7 @@ public final class GraphContinuation {
 
     static GraphProposal propose(ScientificSearch search, double[][] x, double[] y,
                                  Optional<double[]> previous, EquationSearchDeadline clock, boolean compact) {
-        return propose(search, x, y, previous, clock, compact, 0);
+        return propose(search, x, y, previous, clock, compact, compact ? SIMPLE : STANDARD);
     }
 
     /**
@@ -50,20 +51,67 @@ public final class GraphContinuation {
      */
     public static GraphProposal proposeCompact(ScientificSearch search, double[][] x, double[] y,
                                                Optional<double[]> previous, int fractionalCoefficients) {
-        return propose(search, x, y, previous, search.budget().start(), true, fractionalCoefficients);
+        return propose(search, x, y, previous, search.budget().start(), true,
+                warrantsPrecisionCheck(fractionalCoefficients) ? STANDARD : SIMPLE);
+    }
+
+    /**
+     * Short-window continuation for high-precision training data. With four
+     * or more nonintegral coefficients, protect a residual norm up to 1e-10
+     * of the centered target norm. Simpler models retain the 5% threshold.
+     * In both cases the pointwise checks, including offset and scale, allow
+     * an absolute error of 1e-11 plus 1e-10 times the absolute target value.
+     * Keep the previous answer unless a proposal passes independent validation.
+     */
+    public static GraphProposal proposePrecise(ScientificSearch search, double[][] x, double[] y,
+                                               Optional<double[]> previous, int nonintegralCoefficients) {
+        return propose(search, x, y, previous, search.budget().start(), true, precise(nonintegralCoefficients));
+    }
+
+    private record Tolerance(double norm, double absolute, double relative) {}
+    private static final Tolerance STANDARD = new Tolerance(1e-4, 1e-8, 1e-6);
+    private static final Tolerance SIMPLE = new Tolerance(0.05, 1e-8, 1e-6);
+    private static final Tolerance PRECISE = new Tolerance(1e-10, 1e-11, 1e-10);
+    private static final Tolerance SIMPLE_PRECISE = new Tolerance(0.05, 1e-11, 1e-10);
+
+    /**
+     * Optional prefilter for callers with very little time left. Count the
+     * nonintegral coefficients before evaluating the previous model. Callers
+     * can skip the entire precision pass for simpler models to save that cost.
+     * A false result alone says nothing about the fit of the model.
+     */
+    public static boolean warrantsPrecisionCheck(int fractionalCoefficients) {
+        if (fractionalCoefficients < 0) throw new IllegalArgumentException("negative coefficient count");
+        return fractionalCoefficients >= 4;
+    }
+
+    /**
+     * Conservative prefilter for a separate precision pass. Allow at least
+     * ten milliseconds before predicting the old model. Charge its evaluation
+     * and pass only the new remaining budget to {@link #proposePrecise}.
+     * The margin is a heuristic, not a deadline guarantee.
+     */
+    public static boolean warrantsPrecisionCheck(Duration remainingCpu, int fractionalCoefficients) {
+        if (remainingCpu.isNegative()) throw new IllegalArgumentException("negative CPU time");
+        return warrantsPrecisionCheck(fractionalCoefficients) && remainingCpu.compareTo(Duration.ofMillis(10)) >= 0;
+    }
+
+    private static Tolerance precise(int fractionalCoefficients) {
+        return warrantsPrecisionCheck(fractionalCoefficients) ? PRECISE : SIMPLE_PRECISE;
     }
 
     private static GraphProposal propose(ScientificSearch search, double[][] x, double[] y,
                                          Optional<double[]> previous, EquationSearchDeadline clock,
-                                         boolean compact, int fractionalCoefficients) {
-        if (fractionalCoefficients < 0) throw new IllegalArgumentException("negative coefficient count");
+                                         boolean compact, Tolerance tolerance) {
         Objects.requireNonNull(previous);
         EquationCandidateContext.checkObservations(x, y);
         if (previous.isPresent() && previous.get().length != y.length) {
             throw new IllegalArgumentException("expected one prediction per training row");
         }
         if (clock.remainingNanos() < (compact ? 2_000_000L : 6_000_000L)) return GraphProposal.empty(clock.stopRequested());
-        if (previous.isPresent() && protects(y, previous.get(), compact && fractionalCoefficients < 4 ? 0.05 : 1e-4)) return GraphProposal.empty(clock.stopRequested());
+        if (previous.isPresent() && protects(y, previous.get(), tolerance)) {
+            return GraphProposal.empty(clock.stopRequested());
+        }
         long left = clock.remainingNanos();
         if (left < (compact ? 1_200_000L : 4_000_000L)) return GraphProposal.empty(clock.stopRequested());
         var phase = clock;
@@ -82,10 +130,18 @@ public final class GraphContinuation {
      * This is an eligibility test. It never certifies symbolic equivalence.
      */
     public static boolean protects(double[] y, double[] previous) {
-        return protects(y, previous, 1e-4);
+        return protects(y, previous, STANDARD);
+    }
+
+    static boolean protectsPrecise(double[] y, double[] previous, int fractionalCoefficients) {
+        return protects(y, previous, precise(fractionalCoefficients));
     }
 
     static boolean protects(double[] y, double[] previous, double relativeError) {
+        return protects(y, previous, new Tolerance(relativeError, STANDARD.absolute(), STANDARD.relative()));
+    }
+
+    private static boolean protects(double[] y, double[] previous, Tolerance limits) {
         if (y.length == 0 || y.length != previous.length) {
             throw new IllegalArgumentException("expected nonempty paired predictions");
         }
@@ -114,11 +170,11 @@ public final class GraphContinuation {
             double error = t - previous[i] / scale;
             residual += error * error;
             variance += (t - mean) * (t - mean);
-            double tolerance = 1e-8 + 1e-6 * Math.abs(y[i]);
+            double tolerance = limits.absolute() + limits.relative() * Math.abs(y[i]);
             exact &= Math.abs(previous[i] - y[i]) <= tolerance;
             shifted &= Math.abs(previous[i] + offset - y[i]) <= tolerance;
             scaled &= Math.abs(previous[i] * ratio - y[i]) <= tolerance;
         }
-        return exact || shifted || scaled || residual <= relativeError * relativeError * variance;
+        return exact || shifted || scaled || residual <= limits.norm() * limits.norm() * variance;
     }
 }
