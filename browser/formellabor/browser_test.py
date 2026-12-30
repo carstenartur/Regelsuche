@@ -59,6 +59,13 @@ def check_inputs(page):
         assert page.locator("#state.error").is_visible()
         assert not page.locator("#result").is_visible()
 
+    # Spaces after a CSV delimiter must not merge two columns into one decimal.
+    page.fill("#xy", "a,b,c,d\n1,2, 3,4\n5,6,7,8")
+    expect(page.locator("#size")).to_contain_text("2 × 4")
+    expect(page.locator("#ycol")).to_have_value("3")
+    page.fill("#xy", "x y\n1,2 3,4\n5,6 7,8")
+    expect(page.locator("#size")).to_contain_text("2 × 2")
+
     for delim in [";", ",", "\t", " "]:
         rows = [str(i) + delim + str(0.5 * i - 2).replace(".", "," if delim == ";" else ".")
                 for i in range(10)]

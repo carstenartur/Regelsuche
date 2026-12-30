@@ -26,7 +26,9 @@ function tableOf(text) {
   if(!lines.length)throw Error('Öffne eine Datei oder füge Messwerte ein.');
   if(lines.length>1025)throw Error('Mehr als 1.024 Messzeilen. Die Java-CLI unterstützt größere Dateien.');
   const probe=lines[Math.min(lines.length-1,1)][0].replace(/"(?:[^"]|"")*"/g,'q').trim();
-  const sep=probe.includes('\t')?'\t':probe.includes(';')?';':probe.includes(',')&&!/^[^ ]+,[^ ]+\s+\S+,\S+$/.test(probe)?',':' ';
+  const parts=probe.split(/\s+/);
+  const decimalPair=parts.length===2&&parts.every(v=>v.includes(',')&&Number.isFinite(numberValue(v)));
+  const sep=probe.includes('\t')?'\t':probe.includes(';')?';':probe.includes(',')&&!decimalPair?',':' ';
   const all=lines.map(([s,i])=>({data:tokenize(s,sep,i),line:i}));
   const first=all[0].data,m=first.length;
   if(m<2||m>128)throw Error('Bitte verwende 2 bis 128 Spalten mit Tabulator, Semikolon oder Komma als Trennzeichen.');
