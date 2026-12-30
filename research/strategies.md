@@ -63,7 +63,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
 - **Hypothese.** Kleine Restfehler können einen systematischen Zusammenhang mit einer ausgelassenen Eingabe zeigen. Kurze Konstantenausdrücke können gerundete Koeffizienten ersetzen.
 - **Umsetzungsstand.** Zwei zusätzliche Stufen im Profil `SYMBOLIC_REGRESSION` prüfen Vorschläge getrennt von der Anpassung. Die Automatik berücksichtigt die verbleibende Zeit. Exakte Interpolation auf ganzzahligen Daten verkürzt die Polynomprüfung.
-- **Befund.** In der [gepaarten Auswertung](inverse-refinement-20261229/README.md) gelangen mit einer gemeinsamen CPU-Sekunde zwei zusätzliche Treffer pro Reihe ohne Verlust. Bei den individuellen Grenzen schwanken die Ergebnisse. Nach der Speicheroptimierung gewannen wir zwei, zwei und einen Treffer und verloren je einen. Die beiden untersuchten Polynome brauchten im Median 19 % und 16 % weniger CPU-Zeit.
+- **Befund.** In der [gepaarten Auswertung](inverse-refinement-20261229/README.md) gelangen mit einer gemeinsamen CPU-Sekunde zwei zusätzliche Treffer pro Reihe ohne Verlust. Bei den individuellen Grenzen schwanken die Ergebnisse. Nach der Speicheroptimierung gewannen wir zwei, zwei und einen Treffer und verloren je einen. Die beiden untersuchten Polynome brauchten im Median 19 % und 16 % weniger CPU-Zeit. [Messwerte und Prüfweg](inverse-refinement-20261229/README.md#messwerte-und-prüfweg)
 - **Folgerung.** Die neuen Stufen bleiben im Standardprofil ausgeschaltet. Stark verrauschte Restfehler rechtfertigen keine Ersetzung.
 
 - [`InverseResidual.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseResidual.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseResidual.java | final class InverseResidual { -->
@@ -2191,6 +2191,13 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 - **Befund.** In 17 von 18 kurzen Läufen auf JDK 28 EA lag die Schaltung nach 1 GiB je Teilblock selbst ohne Erzeugungskosten noch zurück. Bei 4 KiB je Teilblock zeigte sie im längeren Lauf mit Neuerzeugung ab 827.392 Aufrufen und beim Neustart mit gespeicherter Klasse ab 557.056 Aufrufen einen durchgängigen Vorsprung. Der Abstand der Messpunkte betrug 8.192 Aufrufe. Je Zustand liegt ein langer Lauf vor.
 - **Folgerung.** Bei unbekannter Nutzung bleibt die direkte Tabelle die Vorgabe. Bei bekannter Serienlänge lokal kalibrieren und vor der Serie entscheiden. Die Klassendatei spart den Compilerlauf, während die JIT-Kompilierung in der neuen JVM erneut anfällt. Getrennte Prozessläufe erlauben keine isolierte Zuschreibung der Differenz an den Dateicache.
 
+### Wiederverwendung regulärer Ausdrücke
+
+- **Hypothese.** Bei gleicher Trefferprüfung spart ein einmal pro Gruppe kompiliertes Pattern wiederholten Aufbau.
+- **Umsetzungsstand.** [JMH und Rohdaten](../../research/benchmarks/regex/README.md) für 1, 10 und 100 IDs mit identischen Eingaben je Vergleich, Trefferprüfung und drei JVMs pro Kombination.
+- **Befund.** Bei einer ID liegen beide Mittelwerte bei rund 127–128 ns. Bei 10 und 100 IDs benötigt die Variante mit Wiederverwendung 31,7 bzw. 23,8 ns je ID gegenüber 129,0 bzw. 126,0 ns.
+- **Folgerung.** Die Lebensdauer des vorberechneten Objekts bestimmt die Messgrenze. Einmalige Kompilierung pro Gruppe gehört hier in die Zeitmessung.
+
 ### Hardwarezähler auf GitHub Actions
 
 - **Hypothese.** Weniger Maschinenbefehle pro Kodierung könnten die zusätzlichen Aufbaukosten des generierten Vektorcodes langfristig ausgleichen.
@@ -2218,6 +2225,14 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 - **Umsetzungsstand.** Die [JMH-Messreihe mit Einzelwerten](../../research/benchmarks/backblaze-packed-parity/amortization/factors/phases/variants/sizes/README.md) vergleicht sieben Varianten bei 1, 4, 16 und 64 KiB pro Shard auf JDK 25, 27 und 28 EA. Je Variante und JDK liefen sieben JVMs.
 - **Befund.** Mit allen Änderungen und leerer Tabelle lag die erste durchgängige Mehrheit gegen Backblaze je nach JDK bei 80–96, 24, 5–6 und 2 getesteten Aufrufen. Mit gefüllter Tabelle waren es 4–8, 1–2, 1 und 1. Die gemischte Messreihe auf JDK 25 ergab bei 4 KiB andere Werte als die separate Messung oben.
 - **Folgerung.** Die Blockgröße und den Zustand der Tabelle zusammen angeben. Die Schwellen gelten für das geprüfte Raster mit wiederverwendeten Puffern und gleicher Matrix. Aus den unterschiedlichen Messreihen lässt sich keine einzelne Ursache für die Schwankung ableiten.
+
+### Lebensdauer des generierten Compact-Encoders
+
+- **Hypothese.** Der auf JDK 21 und 25 ausgewählte Kandidat spart gegenüber Packed auch auf 27 und 28 EA Zeit, sobald ein Worker den Aufbau und die ersten langsamen Aufrufe ausgeglichen hat.
+- **Umsetzungsstand.** Die [JMH-Nachmessung](../../research/benchmarks/backblaze-packed-parity/discovery/tune/lifetime/README.md) hält CompactPREFERRED und die 17+3-Matrix fest. Je fünf Paare frischer JVMs pro JDK und Blockgröße erfassen den Verlauf. Separate Läufe prüfen Allokationen, JIT-Ereignisse und Aufträge mit fester Länge.
+- **Befund.** Auf der EPYC-VM lag Compact aufgewärmt bei allen vier Größen vor Packed. Bei 4 KiB je Teilblock lag der Median des ersten bis zum Messende gehaltenen Vorsprungs bei 14.336 bzw. 16.640 Aufrufen. Bei 64 KiB blieben drei von zehn Paaren bis zum Ende hinter Packed.
+- **Unabhängige Kontrolle.** In [zehn neuen Vergleichen](../../research/benchmarks/backblaze-packed-parity/discovery/tune/lifetime/field/README.md) bei 4 KiB je Teilblock lag nach 256 Aufrufen achtmal das Original vorn, nach 4.096 Aufrufen zehnmal Packed und nach 32.768 zehnmal Compact. Die Checkpoints derselben JVM sind voneinander abhängig.
+- **Folgerung.** Die Gesamtlaufzeit mit der tatsächlichen Auftragslänge auf der Zielhardware messen. Weder der Abschluss einer JIT-Kompilierung noch der Median der beobachteten Übergänge ist eine Umschaltregel. Der SDK-Standard bleibt unverändert.
 
 ### Amortisation der gepackten Parität
 

@@ -172,6 +172,17 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Qualified predecessor from merged PR 1832 (2026-12-29)
+
+[CI 52534805204](https://github.com/carstenartur/Regelsuche/actions/runs/52534805204) passed the product, archive and
+checkout-local checks for the integration of PR 1832. Its tree matches
+the merge at `3fbfca6663b1f95be45fa61c358d4439286b4027`. The unchanged metrics snapshot in
+product artifact 18154454133 records 1,336,660 estimated context units,
+concept radius 175 and normalized context debt 13.09.
+The [original reports and checksums](../ai-knowledge/baseline-history/2026-12-29-pr1832/provenance.json)
+identify the previous reference, the native extraction receipt and both
+commit IDs. The same thresholds and selectors apply to subsequent changes.
+
 ### Qualified predecessor from merged PR 1830 (2026-12-29)
 
 [CI 52507564936](https://github.com/carstenartur/Regelsuche/actions/runs/52507564936) passed the product, archive and
