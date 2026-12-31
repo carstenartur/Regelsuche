@@ -3,7 +3,10 @@ let personal='',rememberHead='auto',pending=false;
 function onSourceChange(reuse=false){
   if(pending){serial++;pending=false}
   $('example').value='custom';
-  selectExample();
+  // Editing a sample continues that experiment with the visible controls.
+  // Restoring pre-gallery settings here could silently release its test rows.
+  if(reuse){gallerySettings=null;sampleNote()}
+  else selectExample();
   personal=$('xy').value;rememberHead=$('head').value;
   configure(reuse);
 }
@@ -29,16 +32,17 @@ function swap(key){
   $('localtab').setAttribute('aria-pressed',String(!api));
   $('apitab').setAttribute('aria-pressed',String(api));
   if(!api&&current)draw(residuals);
-  if(api&&src&&!pending){$('state').textContent='';mapping()}
+  if(api&&src&&!pending){$('state').textContent='';exportSummary()}
 }
 function extras(){
+  $('domain').checked=false;
   const target=$('extras');target.replaceChildren();
   if(src&&src.names.length>2){
     const header=document.createElement('strong');header.textContent=tr('Weitere Eingaben für die Suche','Additional search inputs');target.append(header);
     src.names.forEach((s,i)=>{
       if(localColumns().includes(i))return;
       const label=document.createElement('label'), box=document.createElement('input');
-      box.type='checkbox';box.value=i;box.onchange=()=>{reset();mapping()};
+      box.type='checkbox';box.value=i;box.onchange=()=>{$('domain').checked=false;reset();mapping()};
       label.className='check';label.append(box,(i+1)+' · '+s);target.append(label);
     });
   }
@@ -83,7 +87,7 @@ for(const key of ['xcol','ycol','zcol'])$(key).onchange=()=>{
   extras();
   updateFamilies();
 };
-$('blind').onchange=()=>{reset();mapping()};
+$('blind').onchange=()=>{$('domain').checked=false;reset();mapping()};
 $('data').onsubmit=e=>{e.preventDefault();if(!pending&&!$('comparison').hidden)execute()};
 $('localtab').onclick=()=>swap('local');$('apitab').onclick=()=>swap('api');
 $('download').onclick=localCSV;$('toggle').onclick=()=>draw(!residuals);

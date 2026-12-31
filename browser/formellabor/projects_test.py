@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 
 def save(page, selector):
     with page.expect_download() as downloaded:
-        page.locator(selector).evaluate("button=>button.click()")
+        page.locator(selector).click()
     return downloaded.value.path().read_text(encoding="utf-8")
 
 
@@ -25,11 +25,13 @@ def load(page, project, success=True):
 
 def check(page):
     page.wait_for_selector('#result')
+    page.locator('#domain').evaluate('el=>el.checked=true')
     page.select_option('#locale', 'en')
     for code, count in [('cooling', 61), ('oscillation', 80), ('norris', 36), ('repeats', 60)]:
         page.click(f'[data-sample="{code}"]')
         page.wait_for_selector('#result')
         doc = json.loads(save(page, '#projectSave'))
+        assert not page.is_checked('#domain')
         assert doc['lang'] == 'en' and len(doc['mask']) == count
         assert '2' in doc['mask'] and not doc['revealTest']
         assert page.is_visible('#sampleSource') == (code == 'norris')
@@ -65,6 +67,10 @@ def check(page):
     assert page.input_value('#compareWith')
     assert page.input_value('#tolerance') == '0.5'
     page.click('#reveal')
+    fixed = json.loads(save(page, '#projectSave'))
+    load(page, fixed)
+    assert 'Erkundung' in page.inner_text('#testscore')
+    assert 'explorativ' in save(page, '#report')
     page.locator('#ranking button').nth(1).click()
     revealed = json.loads(save(page, '#projectSave'))
     assert revealed['revealTest'] and revealed['frozen'] != revealed['selected']
@@ -119,6 +125,21 @@ def check(page):
     assert '<script' not in report and 'Content-Security-Policy' in report
 
 
+def check_edit(page):
+    page.click('[data-sample=cooling]')
+    page.wait_for_selector('#result')
+    page.locator('#domain').evaluate('el=>el.checked=true')
+    page.fill('#xy', page.input_value('#xy') + '\n')
+    assert not page.is_checked('#domain')
+    assert page.input_value('#engine') == 'discovery' and page.is_checked('#blind')
+    assert page.input_value('#tolerance') == '0.5'
+    assert page.evaluate('symbolRows().fit.length') == 40
+    page.click('#apitab')
+    training = json.loads(save(page, '#saveapi'))
+    assert len(training['data'].splitlines()) == 49
+    assert not training['positiveRealReciprocals']
+
+
 def main():
     if not __debug__:
         raise RuntimeError('Run with Python assertions enabled')
@@ -131,6 +152,8 @@ def main():
         page.on('request', lambda r: errors.append(r.url) if r.url.startswith('http') else None)
         page.goto((Path(__file__).parent.resolve() / 'target/Regelsuche-Formellabor.html').as_uri())
         check(page)
+        page.reload()
+        check_edit(page)
         assert not errors, errors
         print('Projects, test isolation, import rejection, reports and SVG passed')
         browser.close()

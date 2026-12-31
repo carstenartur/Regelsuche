@@ -115,6 +115,9 @@ function installProjects() {
     $('engine').value=ready.quick?'fit':'discovery';
     switchEngine();swap('local');
     session=ready;
+    // A project may have been opened in another session. Treat any already
+    // revealed test as exploratory, even if its original model is still selected.
+    if(ready.revealTest){markTest();ready.reused=true}
     residuals=s.residuals;
     showModel(ready.models.find(m=>m.id===doc.selected));
     if(doc.comparison!==null) {
@@ -230,7 +233,7 @@ function installProjects() {
       'Formulas came from a project file. Predictions and statistics were recomputed. Provenance, fitting and separation of the data are unverified.'));
     if(revealTest) {
       p(tr('Bei Öffnung des Abschlusstests ausgewählt · ','Selected when opening the final test · ')+name(frozen)+
-        (selected!==frozen?tr('. Der nachträgliche Vergleich ist explorativ. Für eine unabhängige Prüfung sind neue Daten nötig.',
+        (selected!==frozen||ctx.reused?tr('. Der nachträgliche Vergleich ist explorativ. Für eine unabhängige Prüfung sind neue Daten nötig.',
           '. Comparisons after disclosure are exploratory. Use new data for an independent test.'):''));
     } else if(mask.includes('2')) {
       p(tr('Der Abschlusstest bleibt verdeckt. Seine Messwerte fließen weder in die Grafiken noch in die Kennzahlen ein.',

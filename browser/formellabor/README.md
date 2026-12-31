@@ -127,6 +127,7 @@ python3 model_test.py
 python3 xlsx_test.py
 python3 projects_test.py
 python3 pwa_test.py
+python3 launcher_test.py
 ```
 
 Der lokale XLSX-Import liest die erste Tabelle mit bis zu 1.024 Datenzeilen und 128 Spalten. Für komprimierte Arbeitsmappen wird ein Browser mit `DecompressionStream('deflate-raw')` benötigt. Es gelten 4 MiB Dateigröße und 1 MiB für die extrahierte Tabelle. Datumszellen sind numerische Serienwerte. Formelzellen zuerst durch Werte ersetzen.

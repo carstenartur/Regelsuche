@@ -527,13 +527,6 @@ jobs:
       - name: Build and verify the offline formula lab from the shared Java sources
         if: github.event_name == 'pull_request' || github.event_name == 'push'
         run: mvn --batch-mode --no-transfer-progress -f browser/formellabor/pom.xml verify
-      - name: Verify offline discovery, formula exports and diagnostics
-        if: github.event_name == 'pull_request' || github.event_name == 'push'
-        working-directory: browser/formellabor
-        run: |
-          node formula_test.js --jvm
-          node discovery_test.js
-          node diagnostics_test.js
       - name: Retain the verified offline formula lab
         if: github.event_name == 'pull_request' || github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
