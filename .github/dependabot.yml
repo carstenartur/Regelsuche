@@ -7,6 +7,8 @@ updates:
   # including major, UI-sensitive, GraalVM and Playwright updates.
   - package-ecosystem: maven
     directory: /
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
     groups:
@@ -35,10 +37,13 @@ updates:
   # updated together with their readable version comments.
   - package-ecosystem: github-actions
     directory: /
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
     groups:
       workflow-actions:
+        update-types: [minor, patch]
         patterns:
           - "*"
 
@@ -61,6 +66,8 @@ updates:
       - "reproduction/environments/v4/Dockerfile.reproduction"
       - "reproduction/environments/v5/Dockerfile.reproduction"
       - "Dockerfile.safe-runtime-qualification"
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
     ignore:
