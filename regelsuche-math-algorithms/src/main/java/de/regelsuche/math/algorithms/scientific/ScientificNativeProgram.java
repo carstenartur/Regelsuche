@@ -111,6 +111,7 @@ public final class ScientificNativeProgram implements ToDoubleFunction<double[]>
     public ScientificNativeProgram pow(ScientificNativeProgram other) { return binary(NativeScalarNode.Operation.POWER, other); }
     public ScientificNativeProgram sin() { return unary(NativeScalarNode.Operation.SIN); }
     public ScientificNativeProgram cos() { return unary(NativeScalarNode.Operation.COS); }
+    public ScientificNativeProgram tan() { return unary(NativeScalarNode.Operation.TAN); }
     public ScientificNativeProgram tanh() { return unary(NativeScalarNode.Operation.TANH); }
     public ScientificNativeProgram atan() { return unary(NativeScalarNode.Operation.ATAN); }
     public ScientificNativeProgram sign() { return unary(NativeScalarNode.Operation.SIGN); }

@@ -121,15 +121,17 @@ final class ExactObservedPolynomial {
         return formula(numerators, denominators, col);
     }
 
-    /** Both interpolation paths emit the same sparse Horner tree from reduced, representable coefficients. */
+    /** Both interpolation paths emit the same Horner tree from reduced, representable coefficients. */
     static ScientificFormula formula(long[] numerators, long[] denominators, int col) {
         var input = ScientificFormula.input(col);
         int degree = numerators.length - 1;
         var value = fraction(numerators[degree], denominators[degree]);
         boolean monic = numerators[degree] == 1 && denominators[degree] == 1;
+        // With no power operator use dense Horner, including missing degrees, before validation.
+        boolean sparse = SearchGrammar.current().allows(FormulaOperator.POWER);
         int previous = degree;
         for (int i = degree - 1; i >= 0; i--) {
-            if (i > 0 && numerators[i] == 0) continue;
+            if (sparse && i > 0 && numerators[i] == 0) continue;
             int gap = previous - i;
             var power = gap == 1 ? input : input.pow(ScientificFormula.literal(gap));
             value = previous == degree && monic ? power : value.multiply(power);

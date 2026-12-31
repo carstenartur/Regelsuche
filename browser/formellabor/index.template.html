@@ -4,193 +4,115 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Regelsuche · Formellabor</title>
-<style>
-*{box-sizing:border-box}
-:root{color:#193d3b;--green:#00675e;--muted:#4e6766;--line:#cbd9d5;--blue:#195f96;--orange:#b75412;font:16px/1.5 system-ui,sans-serif;background:#f4f6f2}
-body{margin:0} header,main,footer{max-width:1120px;padding-inline:24px;margin:auto}header{padding-top:22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-weight:750;font-size:1.07rem;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}.brand svg{background:var(--green);border-radius:8px}.local{font-size:.83rem;color:var(--green);font-weight:600;display:flex;align-items:center;gap:8px}.local:before{content:'';height:8px;width:8px;background:#138e78;display:inline-block;border-radius:100%}
-h1,h2,p{margin:0}h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.055em;line-height:1.13;font-weight:650;margin:32px 0 8px}h2{font-size:1.12rem;letter-spacing:-.018em}
-.lead,p,small,footer,summary{color:var(--muted)}.lead{margin-bottom:24px;max-width:47rem}p,summary{font-size:.91rem}small{font-size:.82rem}
-.grid{display:grid;grid-template-columns:30% 1fr;gap:18px;align-items:start}.pane{border:1px solid var(--line);border-radius:14px;background:white;padding:22px;min-width:0}
-form{display:flex;flex-direction:column;gap:12px}label,th{font-size:.84rem;font-weight:650}.sub{color:var(--muted);font-weight:400;float:right}
-select,textarea,button{font:inherit;color:inherit;width:100%;border-radius:7px;min-width:0;padding:9px 10px;border:1px solid #90aba5;background:white}
-.picker{position:relative;display:flex;align-items:center;justify-content:space-between;border:1px solid #90aba5;border-radius:7px;min-height:44px;padding-inline:10px}.picker:after{content:"";width:7px;height:7px;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px 8px}.picker:focus-within{outline:3px solid #3985bf;outline-offset:2px}.picker select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}textarea{font-weight:400}textarea,code,.num{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
-textarea{min-height:180px;height:345px;resize:vertical;line-height:1.48;background:#fbfcfa;font-size:.95rem;margin-top:5px}
-button{cursor:pointer;border:none;background:var(--green);color:white;font-weight:650;padding:12px}button:hover{background:#004940}button:disabled{opacity:.6;cursor:progress}button:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #3985bf;outline-offset:2px}
-#state{min-height:1.4em;font-size:.85rem;color:var(--green)}#state.error{color:#913118;font-weight:600}
-.summary{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.caption{text-transform:uppercase;letter-spacing:.105em;font-weight:700;color:var(--muted);font-size:.71rem}
-#name{font-size:1.48rem;font-weight:650}#formula{display:block;color:var(--green);overflow-wrap:anywhere;font-size:1.06rem;margin-top:7px;font-weight:600}
-#rmse{font-size:1.35rem;font-weight:650;color:var(--blue);font-variant-numeric:tabular-nums}
-#graph{display:block;width:100%;margin:12px 0 0;height:250px}.key{display:flex;gap:15px;align-items:center;font-size:.8rem;color:var(--muted);flex-wrap:wrap}
-.key span:before{display:inline-block;content:'';width:8px;height:8px;background:var(--green);border-radius:100%;margin-right:6px}
-.key span:nth-child(2):before{background:white;border:2px solid var(--orange);border-radius:1px;height:7px;width:7px}
-.key span:nth-child(3):before{width:15px;height:2px;background:var(--blue);margin-bottom:4px}
-table{width:100%;font-size:.9rem;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:16px 0 10px}td,th{padding:9px 7px;text-align:right;border-bottom:1px solid #dfe7e4}th{font-size:.78rem;color:var(--muted)}td:first-child,th:first-child{text-align:left}
-tr.best{background:#e5f5ee;color:#005249;font-weight:700}details{margin-top:16px;max-width:100%}summary{cursor:pointer;color:var(--green);font-weight:600}details code{display:block;overflow-wrap:anywhere;margin-top:8px}footer{margin:18px auto 38px}footer p{max-width:58rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.76rem}#idle{padding:36px 0}article[hidden],div[hidden]{display:none}
-@media(max-width:720px){header,main,footer{padding-inline:13px}.grid{grid-template-columns:1fr;gap:12px}.pane{padding:15px}.lead{font-size:.96rem;margin-bottom:15px}textarea{height:130px;min-height:110px}.key{gap:10px}.local{font-size:.75rem}h1{margin-top:24px}.sub{float:none;margin-left:10px}th,td{font-size:.79rem;padding:8px 4px}#graph{height:215px}#formula{font-size:.95rem}.summary{gap:6px}}
-</style>
-<header><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 23 C12 22 17 20 26 6" fill="none" stroke="white" stroke-width="2"/><g fill="#ffd191"><circle cx="7" cy="21" r="2"/><circle cx="14" cy="23" r="2"/><circle cx="19" cy="14" r="2"/><circle cx="25" cy="9" r="2"/></g></svg>Regelsuche</div><div class="local">Offline · TeaVM</div></header>
+<style>__STYLE__</style>
+<header><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 23 C12 22 17 20 26 6" fill="none" stroke="white" stroke-width="2"/><g fill="#ffd191"><circle cx="7" cy="21" r="2"/><circle cx="14" cy="23" r="2"/><circle cx="19" cy="14" r="2"/><circle cx="25" cy="9" r="2"/></g></svg>Regelsuche</div><div class="local">Lokal im Browser</div></header>
 <main>
-<h1>Welche Formel passt?</h1>
-<div class="lead">Vergleiche bis zu sechs Kurven an deinen Messwerten. Regelsuche berechnet die Koeffizienten direkt im Browser. Jede fünfte Zeile bleibt für die Modellwahl zurück.</div>
+<h1>Formellabor</h1>
+<p class="lead">Finde ein Modell für deine Messreihe und prüfe seine Vorhersagen. Die Berechnung läuft auf deinem Gerät.</p>
 <div class="grid">
-<form class="pane" id="data"><h2>Messwerte</h2>
-<label for="example">Beispiel laden</label>
-<div class="picker"><span id="choice" aria-hidden="true">Parabel</span><select id="example"><option value="poly">Parabel</option><option value="wave">Sinus mit Messfehlern</option><option value="root">Wurzel</option><option value="log">Logarithmus</option><option value="line">Gerade</option><option value="cube">Kubische Kurve</option><option disabled value="custom">Eigene Werte</option></select></div>
-<label for="xy">Zwei Spalten <span class="sub">x und y</span>
-<textarea id="xy" maxlength="16000" spellcheck="false" autocorrect="off" autocomplete="off" required></textarea></label>
-<small>10 bis 128 verschiedene x-Werte. Füge zwei Spalten aus einer Tabelle ein oder trenne die Werte mit einem Semikolon. Dezimalkommas sind erlaubt.</small>
-<button type="submit" id="run">Formeln vergleichen</button><div id="state" role="status" aria-live="polite"></div></form>
-<section class="pane" aria-label="Ergebnis"><p id="idle">Der Java-Kern wird im Browser gestartet …</p>
+<form novalidate id="data" class="pane">
+<div class="row"><h2>Messwerte</h2><button class="textbtn" type="button" id="clear">Leeren</button></div>
+<div class="pair">
+<button type="button" id="open" class="outline">Datei öffnen</button>
+<input id="file" type="file" accept=".csv,.tsv,.txt,text/plain,text/csv,text/tab-separated-values" hidden>
+<select id="example" aria-label="Messreihe auswählen">
+<option value="custom">Eigene Daten</option>
+<optgroup label="Anwendungen"><option value="sensor">Kalibrierung</option><option value="power">Leistung</option></optgroup>
+<optgroup label="Kurven"><option value="poly" selected>Parabel</option><option value="line">Gerade</option><option value="cube">Kubische Kurve</option><option value="wave">Sinus</option><option value="root">Wurzel</option><option value="log">Logarithmus</option></optgroup></select></div>
+<div><label for="xy" class="row"><span id="source">Beispieldaten</span><span id="size"></span></label>
+<textarea spellcheck="false" autocorrect="off" autocomplete="off" id="xy" aria-describedby="hint" placeholder="Zeit;Strecke&#10;0;0,2&#10;1;2,3&#10;2;4,2&#10;…"></textarea>
+<small id="hint">CSV oder Tabelle einfügen. Bei Dezimalkommas mit Semikolon oder Tabulator trennen.</small></div>
+<div class="row"><label for="head">Kopfzeile</label><select id="head"><option value="auto">Automatisch</option><option value="yes">Ja</option><option value="no">Nein</option></select></div>
+<div class="pair"><label>Eingabe x<select id="xcol"></select></label><label>Ziel y<select id="ycol"></select></label></div>
+<label id="second" hidden>Zweite Eingabe z (optional)<select id="zcol"></select></label>
+<details id="language">
+<summary>Operatoren <span id="opcount"></span></summary>
+<p>„Aus“ sperrt den Operator im Labor und im API-Export. „Bevorzugt“ gibt ihm in der Java-Suche Vorrang. Der lokale Vergleich bleibt bei den ausgewählten Modellfamilien.</p>
+<div class="row"><button id="unlimited" class="textbtn" type="button">Alle Operatoren freigeben</button>
+<button id="erbench" class="textbtn" type="button">ERBench bevorzugen</button>
+<button id="only" class="textbtn" type="button">Nur bevorzugte erlauben</button></div>
+<div id="ops"></div>
+<small>„ERBench bevorzugen“ gibt den neun Grundoperatoren für ERBench-Referenzformeln Vorrang. Gesperrte Operatoren bleiben gesperrt. „Nur bevorzugte erlauben“ sperrt alle übrigen Operatoren. Diese optionale Einschränkung kann passende Lösungen ausschließen.</small>
+<div id="constants"></div>
+<small>Potenz, tanh, Arkustangens, Vorzeichen, Betrag und benannte Konstanten betreffen nur die Java-Suche. Das Labor bildet x² und x³ durch Multiplikation. Angepasste Zahlen bleiben frei.</small>
+</details>
+<label class="check"><input type="checkbox" id="blind">Letzte 20 % als Abschlusstest reservieren</label>
+<div id="localrun">
+<details id="families"><summary>Modelle auswählen <span id="amount"></span></summary>
+<div id="familylist"></div>
+<div class="row"><button id="all" type="button" class="textbtn">Alle</button><button type="button" id="polyonly" class="textbtn">Nur Polynome</button><button type="button" id="none" class="textbtn">Keine</button></div>
+<small>Die ersten neun Modelle verwenden nur x. Wähle eine zweite Eingabe für die vier weiteren Modelle. Das Labor überspringt markierte Modelle mit gesperrten Operatoren. Ohne Addition oder Multiplikation vergleicht es die zulässigen Grundformen ohne Anpassung.</small></details>
+<button type="submit" id="run">Formeln vergleichen</button>
+<small>10 bis 1.024 Zeilen. Bei nur einer Eingabe müssen die x-Werte verschieden sein. Jede fünfte Zeile außerhalb des Abschlusstests dient der Modellwahl.</small></div>
+<div id="state" role="status" aria-live="polite"></div>
+</form>
+<section class="pane work">
+<div class="tabs" role="group" aria-label="Arbeitsbereich">
+<button id="localtab" type="button" aria-pressed="true" aria-controls="comparison">Modellvergleich</button>
+<button id="apitab" type="button" aria-pressed="false" aria-controls="api">API-Export</button>
+</div>
+<section id="comparison" aria-label="Modellvergleich">
+<p id="idle">Der Java-Kern wird im Browser gestartet …</p>
 <article id="result" hidden>
 <div class="summary"><div><div class="caption">Gewähltes Modell</div><h2 id="name"></h2></div>
-<div><div class="caption">Prüffehler · RMSE</div><div id="rmse"></div></div></div>
+<div><div class="caption">Auswahlfehler · RMSE</div><div id="rmse"></div></div></div>
 <code id="formula"></code>
-<svg id="graph" role="img" aria-label="Messwerte und Vorhersage des gewählten Modells"></svg>
-<div class="key"><span id="fitcount">Anpassung</span><span id="holdcount">Prüfung</span><span>Vorhersage</span></div>
-<table aria-label="Modellvergleich nach Fehler"><thead><tr><th>Modell</th><th>Anpassung</th><th>Prüfung</th></tr></thead><tbody id="ranking"></tbody></table>
+<p id="testscore" hidden></p>
+<details id="forecast"><summary>Neuen Wert vorhersagen</summary>
+<form id="predict"><div class="pair">
+<label><span id="xlabel">x</span><input id="qx" type="text" inputmode="decimal" required></label>
+<label id="secondquery" hidden><span id="zlabel">z</span><input id="qz" type="text" inputmode="decimal"></label>
+</div><button id="compute" type="submit" class="outline">Vorhersage berechnen</button>
+<output id="prediction" aria-live="polite"></output></form></details>
+<small id="axes" style="overflow-wrap:anywhere"></small><svg id="graph" role="img" aria-label="Messwerte und Vorhersage des gewählten Modells"></svg>
+<div class="key"><span id="fitcount">Anpassung</span><span id="holdcount">Prüfung</span><span id="legend">Vorhersage</span><span id="testcount" hidden>Abschlusstest</span></div>
+<table aria-label="Modellvergleich nach Fehler"><thead><tr><th>Modell</th><th>Anpassung</th><th>Auswahl</th></tr></thead><tbody id="ranking"></tbody></table>
 <p id="interpret"></p>
-<details><summary>Wie wird ausgewählt?</summary>
-<p>Der Java-Kern passt für jede vorgegebene Kurvenfamilie die Koeffizienten an. Sinus, Wurzel und natürlicher Logarithmus erhalten jeweils einen Faktor und einen Offset. Der Sinus verwendet x im Bogenmaß. Die Wurzel setzt x ≥ 0 voraus, der Logarithmus x &gt; 0.</p>
-<p>Die Tabelle zeigt jeweils die Wurzel aus dem Mittel der quadrierten Abweichungen in Einheiten von y. Maßgeblich ist der kleinste Fehler auf den Prüfzeilen. Bei Unterschieden bis 10⁻¹⁰ × max(1, max |y|) entscheidet die Reihenfolge Gerade, Parabel, kubische Kurve, Sinus, Wurzel, Logarithmus. Die blaue Linie verbindet die Vorhersagen an den gemessenen x-Werten. Ein kleiner Fehler ist kein Beweis für eine Identität.</p>
-<p>Die Anzeige rundet auf sechs signifikante Stellen. Der Java-Kern lieferte folgenden Ausdruck mit x0 als Eingabe und Dezimalpunkt.</p><code id="full"></code>
+<div id="actions"><button type="button" class="outline" id="download">Vorhersagen als CSV</button><button type="button" class="outline" id="toggle" aria-pressed="false">Residuen anzeigen</button></div><details><summary>Wie wird ausgewählt?</summary>
+<p>Für jedes gewählte und zulässige Modell passt der Java-Kern die Koeffizienten an, wenn Addition und Multiplikation erlaubt sind. Sinus, Kosinus, Tangens, Exponentialfunktion, Wurzel und natürlicher Logarithmus erhalten jeweils einen Faktor und einen Offset. Winkel sind im Bogenmaß angegeben. Der Tangens ist an Polstellen undefiniert. Die Wurzel setzt x ≥ 0 voraus, der Logarithmus x &gt; 0.</p>
+<p>Die Tabelle zeigt jeweils die Wurzel aus dem Mittel der quadrierten Abweichungen in Einheiten von y. Maßgeblich ist der kleinste Fehler auf den Auswahlzeilen. Bei Unterschieden bis 10⁻¹⁰ × max(1, max |y|) entscheidet die Reihenfolge der Modelle in der Auswahlliste. Die optional reservierten letzten Zeilen bleiben bei der Anpassung und der Auswahl einschließlich der Toleranz unberücksichtigt. Die Verbindung der Messstellen trifft keine Aussage über das Verhalten dazwischen. Ein kleiner Fehler ist kein Beweis für eine Identität.</p>
+<p>Die Anzeige rundet Koeffizienten auf sechs signifikante Stellen. Der Java-Kern lieferte folgenden Ausdruck mit x0 für x, gegebenenfalls x1 für z und einem Dezimalpunkt.</p><code id="full"></code>
 </details></article>
 </section>
-</div></main>
-<footer><p>Regelsuche mit TeaVM __TEAVM__. Die Modellwahl nutzt die zurückgehaltenen Zeilen. Eine unabhängige Prüfung erfordert weitere Messungen. Für die vollständige symbolische Suche gibt es die JVM-Workbench.</p>
+<section id="api" aria-label="Anfrage vorbereiten" hidden>
+<h2>Symbolische Suche vorbereiten</h2>
+<p>Die Suche läuft in der Java-Workbench. Hier stellst du die Anfrage zusammen und speicherst sie lokal. Die Datei enthält deine Messwerte.</p><p>Die Operatoren und Konstanten aus dem Eingabebereich gelten auch für die Anfrage. Die Modellauswahl gilt nur im Browser.</p>
+<div class="pair">
+<label>Suchprofil<select id="profile"></select></label>
+<label>CPU-Budget in ms<input type="number" min="1" max="2000" step="1" id="cpu" value="1500"></label>
+</div>
+<div id="extras"></div><p id="mapping"></p>
+<p id="exportRows" aria-live="polite"></p>
+<div class="pair"><button type="button" id="saveapi">Anfrage als JSON</button><button type="button" class="outline" id="savecsv">Trainingsdaten als CSV</button></div>
+<p id="apistate" role="status"></p>
+<details class="instructions"><summary>Wie nutze ich die Dateien?</summary>
+<p>Öffne in der Workbench „Formelsuche für Messwerte“ und wähle „Formellabor-JSON laden“. Prüfe die Eingaben und klicke dann auf „Formel suchen“. Für den direkten API-Aufruf übermittle das JSON als POST mit dem Inhaltstyp <code>application/json</code> an <code>/api/scientific-search</code> deiner eigenen Workbench. Verwende die dort eingerichtete Anmeldung. Im Ergebnis zeigen <code>decisions</code> die Planung und <code>stages</code> und <code>costs</code> die ausgeführten Schritte.</p>
+<p>Alternativ den Inhalt der CSV-Datei in „Formelsuche für Messwerte“ einfügen und dort Profil und Verfahren auswählen. Die CSV enthält nur Zahlen, mit dem Zielwert in der letzten Spalte. Die Workbench akzeptiert 8 bis 1.024 Zeilen und bis zu 16 Eingabespalten.</p></details>
+<div class="row"><h2>Verfahren</h2><button type="button" class="textbtn" id="defaults">Zurücksetzen</button></div>
+<p id="counts"></p>
+<div class="pair"><input type="search" id="filter" placeholder="Name oder Kürzel" aria-label="Verfahren filtern"><select id="visible" aria-label="Anzeige der Verfahren"><option value="all">Alle Verfahren</option><option value="on">Ein und Automatisch</option><option value="diff">Eigene Änderungen</option></select></div>
+<small>Ein Profilwechsel setzt die Verfahrensauswahl zurück. Operatoren und Konstanten bleiben erhalten. „Ein“ bleibt an Voraussetzungen und Budget gebunden. „Automatisch“ prüft zusätzlich die Eignung.</small>
+<div id="methods"></div><small id="empty" hidden>Kein Verfahren im Filter.</small>
+<label class="check"><input type="checkbox" id="domain">Ich sichere für die Regel ln(1/z) = −ln(z) zu, dass z und 1/z im gesamten Definitionsbereich positiv, reell und endlich sind.</label>
+</section>
+</section></div></main>
+<footer><p>Regelsuche mit TeaVM __TEAVM__. Wenn du deine Auswahl anhand des Abschlusstests änderst, brauchst du für eine unabhängige Prüfung neue Messungen. Für die vollständige symbolische Suche gibt es die JVM-Workbench.</p>
 <details><summary>Technik und Lizenzen</summary><p>Die Java-Methode ScientificFormulaFit.fit läuft als JavaScript in einem separaten Web Worker. Das Labor verwendet denselben Java-Quelltext für die Anpassung wie die JVM. Alle Messwerte bleiben in diesem Browserfenster.</p>
 <p>Generative KI hat zur Entwicklung und zu den Tests beigetragen. <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/ai-use.md" target="_blank" rel="noopener noreferrer">KI-Einsatz im Projekt</a></p>
 <pre>__LICENSES__</pre></details></footer>
 <script id="core" type="application/octet-stream">__CORE__
-self.onmessage = event => self.postMessage(compareFits(event.data));
+self.onmessage = ({data}) => {
+  const {values, inputs, models, operators, testRows, query} = data;
+  self.postMessage(query
+    ? estimate(values, inputs, models, operators, testRows, query)
+    : compareMeasurements(values, inputs, models, operators, testRows));
+};
 </script>
 <script>
 'use strict';
-const $=id=>document.getElementById(id);
-const labels=['Gerade','Parabel','Kubische Kurve','Sinus','Wurzel','Logarithmus'];
-const examples=__EXAMPLES__;
-const showNum=n=>n===0?'0':Math.abs(n)<.0001||Math.abs(n)>=100000?n.toExponential(2).replace('.',','):n.toLocaleString('de-DE',{maximumSignificantDigits:5});
-function read() {
-  let values=[],seen=new Set();
-  for(const [idx,line] of $('xy').value.trim().split(/\r?\n/).entries()){
-    const s=line.trim();if(!s)continue;
-    if(!idx && /^x[;,\s]+y$/i.test(s))continue;
-    const cols=s.includes(';')?s.split(';'):s.includes('\t')?s.split('\t'):s.includes(', ')?s.split(','):s.includes(' ')?s.split(/\s+/):s.split(',');
-    const row=cols.map(v=>v.trim().replace(',','.')).map(v=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(v)?Number(v):NaN);
-    if(row.length!==2||row.some(n=>!Number.isFinite(n)||Math.abs(n)>10000))throw Error('Zeile '+(idx+1)+' benötigt zwei Zahlen zwischen −10.000 und 10.000.');
-    if(seen.has(row[0]))throw Error('Zeile '+(idx+1)+' enthält einen bereits verwendeten x-Wert.');
-    seen.add(row[0]);values.push(row);
-  }
-  if(values.length<10||values.length>128)throw Error('Bitte gib 10 bis 128 Messwertpaare ein.');
-  return values;
-}
-let current=null;
-function chart(data,model){
-  const view=$('graph'),w=Math.max(270,view.clientWidth),h=view.clientHeight,l=60,r=w-18,t=14,b=h-31;
-  view.replaceChildren();view.setAttribute('viewBox','0 0 '+w+' '+h);
-  const pts=data.map(([x,y],i)=>({x,y,v:model.pred[i],test:model.mask[i]==='1'})).sort((a,b)=>a.x-b.x);
-  const min=pts[0].x,max=pts.at(-1).x;
-  const ys=pts.flatMap(p=>[p.y,p.v]);
-  const low=Math.min(...ys),high=Math.max(...ys);
-  const span=high-low<1e-12?1:high-low,mid=(high+low)/2;
-  const X=x=>l+(x-min)/(max-min)*(r-l),Y=y=>(t+b)/2-(y-mid)/span*(b-t)*.9;
-  function paint(tag,attrs,content){
-    const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
-    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
-    if(content!==undefined)el.textContent=content;
-    view.append(el);return el;
-  }
-  const txt={fill:'#4e6766','font-size':'11px'};
-  for(let i=0;i<5;i++){
-    const y=mid+span*(.5-i/4);
-    paint('line',{x1:l,x2:r,y1:Y(y),y2:Y(y),stroke:'#dce4e2'});
-    paint('text',{x:l-9,y:Y(y)+4,'text-anchor':'end',...txt},showNum(+y.toPrecision(3)));
-  }
-  const ticks=w<450?2:4;
-  for(let i=0;i<=ticks;i++){
-    const x=min+(max-min)*i/ticks;
-    paint('text',{x:X(x),y:b+18,'text-anchor':i===ticks?'end':i===0?'start':'middle',...txt},showNum(+x.toPrecision(3)));
-  }
-  paint('polyline',{points:pts.map(p=>X(p.x)+','+Y(p.v)).join(' '),fill:'none',stroke:'#195f96','stroke-width':2.4});
-  for(const p of pts) {
-    const dot=p.test?paint('rect',{x:X(p.x)-4,y:Y(p.y)-4,width:8,height:8,stroke:'#b75412',fill:'white','stroke-width':2.1}):paint('circle',{cx:X(p.x),cy:Y(p.y),r:3.8,stroke:'white',fill:'#00675e','stroke-width':1});
-    const label=document.createElementNS(dot.namespaceURI,'title');
-    label.textContent='x = '+showNum(p.x)+' · y = '+showNum(p.y)+' · Modell = '+showNum(p.v);
-    dot.append(label);
-  }
-}
-function render(data,response){
-  const [mask,...lines]=response.trim().split('\n');
-  if(mask.length!==data.length || !/^[01]+$/.test(mask))throw Error('Ungültige Aufteilung der Messwerte.');
-  const results=lines.filter(Boolean).map(line=>{
-    const [id,expr,train,hold,...pred]=line.split('\t');
-    return {mask,id:+id,expr,train:+train,hold:+hold,pred:pred.map(Number)};
-  }).filter(c=>c.pred.length===data.length&&[c.train,c.hold,...c.pred].every(Number.isFinite));
-  if(!results.length)throw Error('Für diese Werte konnte keine Kurve angepasst werden.');
-  const tol=1e-10*Math.max(1,...data.map(r=>Math.abs(r[1])));
-  results.sort((a,b)=>a.hold-b.hold);
-  const tied=results.filter(c=>c.hold-results[0].hold<=tol).sort((a,b)=>a.id-b.id);
-  const ordered=tied.concat(results.filter(c=>!tied.includes(c))),best=ordered[0];
-  $('name').textContent=labels[best.id];$('rmse').textContent=showNum(best.hold);
-  $('full').textContent=best.expr;
-  const fmt=best.expr.replace(/\d+\.\d+(?:E[-+]?\d+)?/g,m=>(+Number(m).toPrecision(6)).toString().replace('.',',').replace('e+','e'))
-    .replaceAll('(x0*x0)','X²').replaceAll('(X²*x0)','X³')
-    .replaceAll('log(x0)','L').replaceAll('sqrt(x0)','R').replaceAll('sin(x0)','S').replaceAll('x0','X');
-  const simple=fmt.replace(/[()]/g,'').replaceAll('+-','−').replaceAll('*',' · ')
-    .replaceAll('+',' + ').replaceAll('−',' − ').replaceAll('-','−')
-    .replaceAll('X','x').replaceAll('L','ln(x)').replaceAll('R','√(x)').replaceAll('S','sin(x)');
-  $('formula').textContent='y ≈ '+simple;
-  const tb=$('ranking');tb.replaceChildren();
-  for(const c of ordered){
-    const tr=tb.insertRow();if(c===best)tr.className='best';
-    for(const value of [labels[c.id],showNum(c.train),showNum(c.hold)])tr.insertCell().textContent=value;
-  }
-  const hold=mask.split('1').length-1;
-  $('fitcount').textContent='Anpassung ('+(data.length-hold)+')';
-  $('holdcount').textContent='Prüfung ('+hold+')';
-  $('interpret').textContent=(tied.length>1?'Die Prüffehler der ersten '+tied.length+' Modelle sind praktisch gleich. ':'')+
-    (results.length<6?'Es erscheinen nur berechenbare Kurven für den vorliegenden Wertebereich.':'Beide Spalten zeigen den RMSE in den Einheiten von y.');
-  $('idle').hidden=true;$('result').hidden=false;
-  current=[data,best];chart(data,best);
-}
-let active;
-function reset(){
-  if(active){active();active=null}
-  $('run').disabled=false;
-  current=null;$('result').hidden=true;$('idle').hidden=false;
-  $('state').textContent='';$('state').className='';
-  $('idle').textContent='Starte den Vergleich für deine Messwerte.';
-}
-function execute(){
-  reset();
-  function error(msg){reset();$('state').className='error';$('state').textContent=msg;}
-  try {
-    const data=read();
-    $('state').textContent='Berechnung läuft …';$('run').disabled=true;
-    $('idle').textContent='Der Java-Kern passt die Kurven an …';
-    const workerURL=URL.createObjectURL(new Blob([$('core').textContent],{type:'text/javascript'}));
-    const worker=new Worker(workerURL);
-    const timer=setTimeout(()=>error('Die Berechnung hat das Zeitlimit von 5 Sekunden erreicht.'),5000);
-    active=()=>{clearTimeout(timer);worker.terminate();URL.revokeObjectURL(workerURL)};
-    worker.onerror=()=>{error('Der Browser konnte den lokalen Worker nicht ausführen. Bitte öffne die HTML-Datei in einem aktuellen Browser.');};
-    worker.onmessage=e=>{
-      reset();
-      try{render(data,e.data);$('state').textContent=data.length+' Messwertpaare ausgewertet.'}
-      catch(ex){error(ex.message)}
-    };
-    worker.postMessage(Float64Array.from(data.flat()));
-  } catch(ex){error(ex.message)}
-}
-function choice(){$('choice').textContent=$('example').selectedOptions[0].textContent}
-function example(){
-  choice();
-  $('xy').value=examples[$('example').value];
-  execute();
-}
-$('example').onchange=example;
-$('xy').oninput=()=>{$('example').value='custom';choice();reset()};
-$('data').onsubmit=e=>{e.preventDefault();execute()};
-window.addEventListener('resize',()=>{if(current)chart(...current)});
-example();
-</script></html>
+const $ = id => document.getElementById(id);
+const examples = __EXAMPLES__;
+const catalog = __CATALOG__;
+__SCRIPT__
+</script>
+</html>

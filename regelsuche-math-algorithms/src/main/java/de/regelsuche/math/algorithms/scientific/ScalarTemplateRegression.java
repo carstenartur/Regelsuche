@@ -216,6 +216,15 @@ public final class ScalarTemplateRegression {
                 if (!Double.isFinite(a) || !Double.isFinite(r) || a <= 0 || r <= 0) {
                     return java.util.Optional.empty();
                 }
+                var language = SearchGrammar.current();
+                if (!language.allows(FormulaOperator.POWER)) {
+                    if (!language.allows(FormulaOperator.EXP) || !language.allows(FormulaOperator.LOG)
+                            || !language.allows(FormulaOperator.MULTIPLY)) return java.util.Optional.empty();
+                    // Measure support with the actual candidate, including the rounding of exp and log.
+                    return supported("geometric-sequence", format(a) + " * exp(log(" + format(r) + ") * x)",
+                            samples, new TemplateExpression(x -> coefficient(a).multiply(coefficient(r).log().multiply(x).exp())),
+                            minimumSupport, responseScale);
+                }
                 return supported(
                     "geometric-sequence",
                     format(a) + " * " + format(r) + "^x",

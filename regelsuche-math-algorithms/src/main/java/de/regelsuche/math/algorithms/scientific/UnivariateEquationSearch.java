@@ -17,16 +17,20 @@ final class UnivariateEquationSearch {
         double constant = mean * targetScale;
         result.put(Double.toString(constant), new EquationModel("mean", Double.toString(constant), 1, 1, ScientificFormula.literal(constant)));
         for (int column = 0; column < x[0].length; column++) {
-            int feature = column;
             List<ScalarTemplateRegression.Sample> points = new ArrayList<>(x.length);
             for (int i = 0; i < x.length; i++) {
                 points.add(new ScalarTemplateRegression.Sample(i, x[i][column], y[i]));
             }
             for (var fit : ScalarTemplateRegression.fit(points, 2)) {
-                String expression = fit.expression().replace("x", "x" + column).replace("^", "**");
-                var size = templateSize(fit.templateName());
+                var prediction = fit.bindColumn(column);
+                boolean logSequence = fit.templateName().equals("geometric-sequence")
+                        && !SearchGrammar.current().allows(FormulaOperator.POWER);
+                // Render the bound tree so column substitution cannot change the x in exp.
+                String expression = logSequence && prediction instanceof ScientificFormula formula
+                        ? formula.expression() : fit.expression().replace("x", "x" + column).replace("^", "**");
+                var size = logSequence ? new TemplateSize(7, 2) : templateSize(fit.templateName());
                 EquationModel model = new EquationModel(fit.templateName(), expression, size.complexity(), size.parameters(),
-                    fit.bindColumn(feature));
+                    prediction);
                 result.putIfAbsent(expression, model);
             }
             if (targetScale != 0) {

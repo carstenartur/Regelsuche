@@ -14,6 +14,9 @@ import java.util.function.Supplier;
 /** Immutable configuration for one or more independent searches or stored-formula replays. */
 public final class ScientificSearch {
     private final Map<SearchCapability, ActivationMode> modes;
+    private final FormulaLanguage language;
+    private final CompositionPlan composition;
+    private final GraphPlan graph;
     private final boolean positive;
     private final EquationSearchOptions template;
     private final SearchBudget budget;
@@ -21,7 +24,10 @@ public final class ScientificSearch {
     private final List<RecoveryAlternatives.TinyTerm> terms;
 
     private ScientificSearch(Builder b) {
+        composition = b.composition;
+        graph = b.graph;
         modes = Collections.unmodifiableMap(new EnumMap<>(b.modes));
+        language = new FormulaLanguage(b.allowed, b.preferred, b.constants);
         positive = b.positive;
         template = b.template;
         budget = new SearchBudget(Optional.ofNullable(b.cpu), b.scope, Optional.ofNullable(b.wall), b.work);
@@ -29,13 +35,44 @@ public final class ScientificSearch {
         terms = List.copyOf(b.terms);
     }
 
+    private ScientificSearch(ScientificSearch source, EquationCandidateWorkBudget work, GraphPlan plan) {
+        composition = source.composition;
+        graph = plan;
+        modes = source.modes;
+        language = source.language;
+        positive = source.positive;
+        template = source.template;
+        var time = source.budget;
+        budget = new SearchBudget(time.cpu(), time.scope(), time.wall(), work);
+        providers = source.providers;
+        terms = source.terms;
+    }
+
+    ScientificSearch withWork(EquationCandidateWorkBudget work) {
+        return budget.work().equals(work) ? this : new ScientificSearch(this, work, graph);
+    }
+
+    ScientificSearch withGraphCapacity(int capacity) {
+        if (capacity >= graph.capacity()) return this;
+        return new ScientificSearch(this, budget.work(), new GraphPlan(capacity, graph.featureWidth(),
+                graph.prior(), graph.neutralStart(), graph.structure()));
+    }
+
     public static Builder builder() { return new Builder(); }
     public Map<SearchCapability, ActivationMode> modes() { return modes; }
+    public GraphPlan graph() { return graph; }
+    public CompositionPlan composition() { return composition; }
+    public FormulaLanguage language() { return language; }
     public SearchBudget budget() { return budget; }
 
     public static final class Builder {
         private EnumMap<SearchCapability, ActivationMode> modes = new EnumMap<>(SearchProfile.STANDARD.modes());
         private EquationSearchOptions template = EquationSearchOptions.standard();
+        private Set<FormulaOperator> allowed = FormulaLanguage.unrestricted().allowedOperators();
+        private Set<FormulaOperator> preferred = Set.of();
+        private Set<FormulaConstant> constants = FormulaLanguage.unrestricted().allowedConstants();
+        private GraphPlan graph = GraphPlan.disabled();
+        private CompositionPlan composition = CompositionPlan.disabled();
         private boolean positive;
         private Duration cpu;
         private Duration wall;
@@ -93,8 +130,22 @@ public final class ScientificSearch {
             return this;
         }
 
+        /** Hard syntax restriction. An empty set allows only inputs and numeric leaves. */
+        public Builder allowedOperators(Set<FormulaOperator> values) { allowed = Set.copyOf(values); return this; }
+        public Builder allowedOperators(FormulaOperator... values) { return allowedOperators(Set.of(values)); }
+        /** Prioritize a bounded pass over this vocabulary without excluding other allowed operators. */
+        public Builder preferredOperators(Set<FormulaOperator> values) { preferred = Set.copyOf(values); return this; }
+        public Builder preferredOperators(FormulaOperator... values) { return preferredOperators(Set.of(values)); }
+        /** Controls named dictionary substitutions, never the numerical fitting of coefficients. */
+        public Builder allowedConstants(Set<FormulaConstant> values) { constants = Set.copyOf(values); return this; }
+        public Builder allowedConstants(FormulaConstant... values) { return allowedConstants(Set.of(values)); }
+
         /** Caller guarantee for the full input domain, never inferred from fitting samples. */
         public Builder positiveRealReciprocals(boolean value) { positive = value; return this; }
+        /** Optional DAG pass using this search's language, work limits and deadline. */
+        public Builder graph(GraphPlan value) { graph = Objects.requireNonNull(value); return this; }
+        /** Enable bounded composition in discover and recover. Existing refine calls stay local. */
+        public Builder composition(CompositionPlan value) { composition = Objects.requireNonNull(value); return this; }
         public Builder cpuBudget(Duration value) { cpu = Objects.requireNonNull(value); return this; }
         public Builder cpuScope(SearchBudget.CpuScope value) { scope = Objects.requireNonNull(value); return this; }
         public Builder wallBudget(Duration value) { wall = Objects.requireNonNull(value); return this; }
@@ -136,21 +187,62 @@ public final class ScientificSearch {
         try (var costs = SearchCosts.open()) {
             List<EquationCandidateProvider> supplied = new ArrayList<>();
             for (var factory : providers) supplied.add(Objects.requireNonNull(factory.get()));
-            var result = ScientificEquationSearch.discoverPlanned(x, y, groups, this, supplied, deadline);
+            var result = SearchGrammar.within(language, () ->
+                    ScientificEquationSearch.discoverPlanned(x, y, groups, this, supplied, deadline));
             return new Result(result.run(), result.plan(), result.refinement(), result.bestFormula(),
                     result.selectionReason(), result.archive(), costs.entries());
         }
     }
 
+    /**
+     * Run just the optional graph stage within this invocation's budget. Use
+     * only fitting data to choose a single formula, then confirm on both held-out
+     * folds. An empty proposal leaves an existing portfolio answer unchanged.
+     */
+    public GraphProposal graphProposal(double[][] x, double[] y) {
+        var deadline = budget.start();
+        return GraphSearch.propose(this, x, y, deadline);
+    }
+
     /** Postprocess a stored formula without running a discovery algorithm or reading evaluation labels. */
     public FormulaRefinement.Result refine(ScientificFormula original, double[][] x, double[] y) {
+        return refine(original, x, y, budget.start());
+    }
+
+    /**
+     * Replay an existing model and search for a different composition under one deadline.
+     * Reserve every fifth observation for confirmation. Never expose a confirmation score
+     * to the proposal ordering. Without a composition plan this delegates to refinement.
+     */
+    public CompositionResult recover(ScientificFormula original, double[][] x, double[] y) {
         var deadline = budget.start();
+        if (composition.trials() == 0 || y.length < 10) {
+            var refined = refine(original, x, y, deadline);
+            return new CompositionResult(refined.selected(), refined, 0, deadline.stopRequested());
+        }
+        EquationCandidateContext.checkObservations(x, y);
+        int count = y.length - y.length / 5;
+        double[][] fitX = new double[count][];
+        double[] fitY = new double[count];
+        for (int i = 0, j = 0; i < y.length; i++) {
+            if (i % 5 == 4) continue;
+            fitX[j] = x[i];
+            fitY[j++] = y[i];
+        }
+        var refined = refine(original, fitX, fitY, deadline);
+        return CompositionSearch.recover(this, refined, fitX, fitY, x, y, deadline);
+    }
+
+    private FormulaRefinement.Result refine(ScientificFormula original, double[][] x, double[] y,
+                                             EquationSearchDeadline deadline) {
+        if (!language.allows(Objects.requireNonNull(original)))
+            throw new IllegalArgumentException("stored formula outside requested language");
         if (x.length == 0 || x.length != y.length || x[0] == null || x[0].length == 0)
             throw new IllegalArgumentException("nonempty aligned observations required");
         for (int i = 0; i < x.length; i++) ScientificEquationSearch.validateRow(x[i], y[i], x[0].length, i);
         try (var costs = SearchCosts.open()) {
             var active = SearchRegistry.refinements(modes, x.length, x[0].length, positive, !terms.isEmpty());
-            var result = refineWithinBudget(original, x, y, active, deadline);
+            var result = SearchGrammar.within(language, () -> refineWithinBudget(original, x, y, active, deadline));
             result.selection().ifPresent(c -> SearchCosts.winner(c.reason()));
             return result.measured(costs.entries());
         }

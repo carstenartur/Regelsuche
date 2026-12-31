@@ -112,6 +112,7 @@ public final class IntervalSearch {
                     }
                     case SIN -> adjoint[a]+=d*Math.cos(u);
                     case COS -> adjoint[a]-=d*Math.sin(u);
+                    case TAN -> adjoint[a]+=d*(1+value[i]*value[i]);
                     case LOG -> adjoint[a]+=d/u;
                     case EXP -> adjoint[a]+=d*value[i];
                     case TANH -> adjoint[a]+=d*(1-value[i]*value[i]);

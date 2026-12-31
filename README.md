@@ -36,10 +36,12 @@ can inspect how it was obtained and where its claim ends.
 | Java optimization | [Reed–Solomon encoder study](research/benchmarks/backblaze-packed-parity/OVERVIEW.md) | Check construction costs, memory use and the number of calls needed to recover the initial cost. |
 | Research and submissions | [Current research status](docs/discovery-status.md) · [Published manuscripts](https://carstenartur.github.io/Regelsuche/forschungsnotizen/) | Read the dated result, its evidence and its review status. A passing build alone does not qualify a mathematical claim. |
 
-For a first experiment, open the [Formellabor](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html) (German).
-Choose a sample or paste 10–128 pairs of numbers. The browser fits up to six
-curve families locally using the [same Java code as the JVM](browser/formellabor/README.md).
-Every fifth row helps select a model. Use a separate data set to assess the chosen model.
+For a first experiment, open the [published Formellabor demo](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html) (German)
+and choose a sample or paste your measurements.
+The [local build from this checkout](browser/formellabor/README.md#offline-datei-erzeugen)
+accepts CSV files with 10–1,024 measurements for browser fitting. Compare nine models
+with one input or up to 13 with two inputs. You can reserve the last 20% for a final
+test or export a Java search request with up to 16 inputs.
 
 The recorded demo uses retained historical evidence, including SDK 0.5.2,
 with [explicit provenance](docs/demos/README.md).

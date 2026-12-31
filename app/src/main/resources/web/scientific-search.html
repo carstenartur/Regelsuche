@@ -11,7 +11,7 @@
   <header>
     <a href="/">← Regelsuche Workbench</a>
     <h1>Formelsuche für Messwerte</h1>
-    <p>Wähle ein Suchprofil und prüfe, welche Verfahren der Java-Kern für deine Daten einplant.</p>
+    <p>Wähle ein Suchprofil und die Bausteine deiner Formel. Erst „Formel suchen“ sendet die Messwerte an diese Workbench.</p>
   </header>
   <main>
     <form id="search">
@@ -20,9 +20,14 @@
           <section>
             <h2>Messreihe</h2>
             <label for="data">Eingaben und Zielwert</label>
-            <textarea id="data" rows="9" spellcheck="false" required aria-describedby="hint"></textarea>
-            <p id="hint">8 bis 1.024 Zeilen ohne Kopfzeile. Pro Zeile 1 bis 16 Eingaben und zuletzt der Zielwert. Dezimalpunkt verwenden, Spalten mit Komma, Semikolon oder Tabulator trennen.</p>
-            <button type="button" id="example">Beispieldaten einsetzen</button>
+            <textarea id="data" rows="6" spellcheck="false" required aria-describedby="hint"></textarea>
+            <p id="hint">8 bis 1.024 Zeilen ohne Kopfzeile. Je 1 bis 16 Eingaben, dann der Zielwert. Dezimalpunkt verwenden und Spalten mit Komma, Semikolon oder Tab trennen.</p>
+            <div class="toolbar">
+              <button type="button" id="load">Formellabor-JSON laden</button>
+              <input id="file" type="file" accept=".json,application/json" hidden>
+              <button type="button" id="example">Beispiel laden</button>
+            </div>
+            <small id="source" role="status"></small>
           </section>
           <section>
             <h2>Suche</h2>
@@ -35,9 +40,25 @@
               <span>Ich sichere für die Regel log(1/z) = −log(z) zu, dass z und 1/z im gesamten Definitionsbereich positiv, reell und endlich sind.</span></label>
           </section>
         </div>
+        <details id="language">
+          <summary>Operatoren und Konstanten <span id="counts"></span></summary>
+          <p>„Bevorzugt“ gibt einem Operator bei der Suche Vorrang. „Ausgeschlossen“ verbietet ihn in der Formel. Die Auswahl bleibt beim Wechsel des Suchprofils erhalten.</p>
+          <div class="toolbar">
+            <button type="button" id="erbench">ERBench bevorzugen</button>
+            <button type="button" id="only">Nur bevorzugte erlauben</button>
+            <button type="button" id="all">Alle Operatoren freigeben</button>
+          </div>
+          <p id="presetHint"></p>
+          <div id="operators"></div>
+          <fieldset id="constants">
+            <legend>Erlaubte benannte Konstanten</legend>
+            <div class="toolbar" id="constantList"></div>
+            <small>Die Koeffizienten bleiben frei anpassbar. Für π braucht die Suche 4 × atan(1), für e den Ausdruck exp(1) und für √2 die Wurzelfunktion.</small>
+          </fieldset>
+        </details>
         <details id="settings">
           <summary>Verfahren anpassen <span id="changes"></span></summary>
-          <p>„Automatisch“ lässt den Suchplan entscheiden. „Ein“ fordert ein Verfahren an, sofern Voraussetzungen und Budget es zulassen. Ein Profilwechsel setzt Änderungen zurück.</p>
+          <p>„Automatisch“ lässt den Suchplan entscheiden. „Ein“ fordert ein Verfahren an, sofern Voraussetzungen und Budget es zulassen. Ein Profilwechsel setzt die Verfahrensauswahl und die Zusicherung zum Definitionsbereich zurück.</p>
           <div class="toolbar">
             <label for="filter">Verfahren filtern</label>
             <input type="search" id="filter" placeholder="z. B. LOG oder SCALE">

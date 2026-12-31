@@ -210,7 +210,7 @@ public final class ScientificFormulaConditioning {
 
     private static boolean supported(NativeScalarNode.Operation operation) {
         return switch (operation) {
-            case ADD, SUBTRACT, MULTIPLY, DIVIDE, SIN, COS, TANH, ATAN, EXP, LOG,
+            case ADD, SUBTRACT, MULTIPLY, DIVIDE, SIN, COS, TAN, TANH, ATAN, EXP, LOG,
                     ABS, SQRT, CBRT, LOG1P, NEGATE -> true;
             default -> false;
         };
@@ -228,6 +228,7 @@ public final class ScientificFormulaConditioning {
             case LOG1P -> logAbs(a) - Math.log1p(a) - logAbs(value);
             case SIN -> logAbs(a) + logAbs(Math.cos(a)) - logAbs(value);
             case COS -> logAbs(a) + logAbs(Math.sin(a)) - logAbs(value);
+            case TAN -> logAbs(a) - 2 * logAbs(Math.cos(a)) - logAbs(value);
             case ATAN -> logAbs(a) - 2 * Math.log(Math.hypot(1, a)) - logAbs(value);
             case TANH -> logAbs(a) + Math.log(4) - 2 * Math.abs(a)
                     - 2 * Math.log1p(Math.exp(-2 * Math.abs(a))) - logAbs(value);

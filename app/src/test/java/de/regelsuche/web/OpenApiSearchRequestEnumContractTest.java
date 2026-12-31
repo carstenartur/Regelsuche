@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import de.regelsuche.input.InputType;
+import de.regelsuche.math.algorithms.scientific.FormulaConstant;
+import de.regelsuche.math.algorithms.scientific.FormulaOperator;
 import de.regelsuche.scoring.cost.TransformationGoal;
 import de.regelsuche.search.SearchProfile;
 import java.io.IOException;
@@ -44,6 +46,22 @@ class OpenApiSearchRequestEnumContractTest {
             strings(object(properties.get("goal")).get("enum")),
             "OpenAPI goals must exactly match TransformationGoal"
         );
+    }
+
+    @Test
+    void scientificOperatorAndConstantListsMatchTheSearchEngine() throws IOException {
+        var node = specification();
+        for (String key : List.of("paths", "/api/scientific-search", "post", "requestBody",
+                "content", "application/json", "schema", "properties")) {
+            node = object(node.get(key));
+        }
+        for (String key : List.of("allowedOperators", "preferredOperators", "allowedConstants")) {
+            var field = object(node.get(key));
+            assertEquals("array", field.get("type"));
+            assertEquals(Boolean.TRUE, field.get("uniqueItems"));
+            var expected = key.equals("allowedConstants") ? names(FormulaConstant.values()) : names(FormulaOperator.values());
+            assertEquals(expected, strings(object(field.get("items")).get("enum")));
+        }
     }
 
     private Map<String, Object> specification() throws IOException {

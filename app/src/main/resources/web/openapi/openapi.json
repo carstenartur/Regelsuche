@@ -33,7 +33,7 @@
       "get": {
         "tags": ["Search"],
         "operationId": "getScientificSearchCatalog",
-        "summary": "Suchprofile, Fähigkeiten und Voreinstellungen abfragen",
+        "summary": "Suchprofile, Fähigkeiten, Operatoren, Konstanten und ERBench-Vorwahl abfragen",
         "x-regelsuche-context": "/api/scientific-search",
         "responses": {
           "200": {"description": "SDK-Katalog", "content": {"application/json": {"schema": {"type": "object"}}}},
@@ -55,6 +55,21 @@
               "data": {"type": "string", "description": "Numerische CSV-Daten ohne Kopfzeile, Zielwert in der letzten Spalte"},
               "cpuMillis": {"type": "integer", "minimum": 1, "maximum": 2000},
               "overrides": {"type": "object", "additionalProperties": {"type": "string", "enum": ["AUTO", "ENABLED", "DISABLED"]}},
+              "allowedOperators": {
+                "description": "Erlaubte Operatoren in der Formel. Ohne Angabe sind alle erlaubt, bei leerer Liste keiner.",
+                "type": "array", "uniqueItems": true,
+                "items": {"type": "string", "enum": ["ADD", "SUBTRACT", "MULTIPLY", "DIVIDE", "POWER", "SIN", "COS", "TAN", "TANH", "ATAN", "SIGN", "EXP", "LOG", "ABS", "SQRT"]}
+              },
+              "preferredOperators": {
+                "description": "Bevorzugte Operatoren müssen erlaubt sein. Die Vorwahl erbenchPreset im GET-Katalog ist optional.",
+                "type": "array", "uniqueItems": true,
+                "items": {"type": "string", "enum": ["ADD", "SUBTRACT", "MULTIPLY", "DIVIDE", "POWER", "SIN", "COS", "TAN", "TANH", "ATAN", "SIGN", "EXP", "LOG", "ABS", "SQRT"]}
+              },
+              "allowedConstants": {
+                "description": "Erlaubte benannte Konstanten. Ohne Angabe sind alle erlaubt, bei leerer Liste keine. Angepasste Zahlenwerte bleiben frei.",
+                "type": "array", "uniqueItems": true,
+                "items": {"type": "string", "enum": ["PI", "E", "SQRT_TWO"]}
+              },
               "positiveRealReciprocals": {"type": "boolean", "description": "Zusicherung positiver endlicher reeller Argumente und Kehrwerte im gesamten Definitionsbereich"}
             }
           }}}

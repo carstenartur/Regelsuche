@@ -16,7 +16,7 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     enum Op {
         ADD("+"), SUBTRACT("-"), MULTIPLY("*"), DIVIDE("/"), POWER("**"),
         SIN("sin"), COS("cos"), TANH("tanh"), ATAN("atan"), SIGN("sign"),
-        EXP("exp"), LOG("log"), ABS("abs"), SQRT("sqrt");
+        EXP("exp"), LOG("log"), ABS("abs"), SQRT("sqrt"), TAN("tan");
 
         final String symbol;
         final String key;
@@ -31,6 +31,7 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
                 case POWER -> Math.pow(x, y);
                 case SIN -> Math.sin(x);
                 case COS -> Math.cos(x);
+                case TAN -> Math.tan(x);
                 case TANH -> Math.tanh(x);
                 case ATAN -> Math.atan(x);
                 case SIGN -> Math.signum(x);
@@ -178,6 +179,7 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     public ScientificFormula pow(ScientificFormula right) { return binary(Op.POWER, right); }
     public ScientificFormula sin() { return unary(Op.SIN); }
     public ScientificFormula cos() { return unary(Op.COS); }
+    public ScientificFormula tan() { return unary(Op.TAN); }
     public ScientificFormula tanh() { return unary(Op.TANH); }
     public ScientificFormula atan() { return unary(Op.ATAN); }
     public ScientificFormula sign() { return unary(Op.SIGN); }

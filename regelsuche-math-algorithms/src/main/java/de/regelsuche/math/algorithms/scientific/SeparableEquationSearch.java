@@ -33,7 +33,7 @@ final class SeparableEquationSearch {
             sample[i] = x[row];
             response[i] = y[row];
         }
-        List<Block> blocks = blocks(sample);
+        List<Block> blocks = blocks(sample, x);
         var models = new ArrayList<EquationModel>();
         for (Link link : Link.values()) {
             double[] target = Arrays.stream(response).map(link::forward).toArray();
@@ -84,17 +84,34 @@ final class SeparableEquationSearch {
 
     private record Block(int axes, Factor factor, double[] values, double mean, double variance) {}
 
-    private static List<Block> blocks(double[][] x) {
+    private static List<Block> blocks(double[][] x, double[][] fitting) {
         var result = new ArrayList<Block>();
+        var language = SearchGrammar.current();
         for (int i = 0; i < x[0].length; i++) {
             var input = ScientificFormula.input(i);
             String u = "x" + i;
             var axis = new ArrayList<Factor>();
             axis.add(new Factor(u, 1, input));
             axis.add(new Factor("(" + u + "**2)", 3, input.multiply(input)));
-            axis.add(new Factor("sqrt(" + u + ")", 2, input.sqrt()));
+            if (language.allows(FormulaOperator.SQRT)) {
+                axis.add(new Factor("sqrt(" + u + ")", 2, input.sqrt()));
+            } else if (language.allows(FormulaOperator.EXP) && language.allows(FormulaOperator.LOG)
+                    && (language.allows(FormulaOperator.DIVIDE) || language.allows(FormulaOperator.MULTIPLY))
+                    && positiveColumn(fitting, i)) {
+                // This new factor needs positive inputs on the entire fitting fold, beyond the screen.
+                var halfLog = language.allows(FormulaOperator.DIVIDE)
+                        ? input.log().divide(ScientificFormula.literal(2))
+                        : ScientificFormula.literal(0.5).multiply(input.log());
+                var root = halfLog.exp();
+                axis.add(new Factor(root.expression(), 5, root));
+            }
             axis.add(new Factor("(1/" + u + ")", 3, ScientificFormula.literal(1).divide(input)));
             ElementaryFactors.addAxis(axis, i);
+            if (language.restricted()) {
+                // Add independent, typed candidates over raw inputs. Leave guarded native factors intact.
+                axis.add(new Factor("log(" + u + ")", 2, input.log()));
+                axis.add(new Factor("exp(" + u + ")", 2, input.exp()));
+            }
             addBlocks(result, 1 << i, axis, x);
             for (int j = i + 1; j < x[0].length; j++) {
                 var pair = new ArrayList<Factor>();
@@ -105,8 +122,16 @@ final class SeparableEquationSearch {
         return result;
     }
 
+    private static boolean positiveColumn(double[][] x, int column) {
+        for (double[] row : x) if (!(row[column] > 0) || !Double.isFinite(row[column])) return false;
+        return true;
+    }
+
     private static void addBlocks(List<Block> result, int axes, List<Factor> factors, double[][] x) {
+        var language = SearchGrammar.current();
         for (Factor factor : factors) {
+            if (language.restricted() && (!(factor.value() instanceof ScientificFormula f) || !language.allows(f)))
+                continue;
             double[] values = Arrays.stream(x).mapToDouble(factor.value()).toArray();
             if (!normalize(values)) continue;
             double mean = Arrays.stream(values).average().orElseThrow();

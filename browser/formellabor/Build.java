@@ -23,6 +23,7 @@ final class Build {
         Files.deleteIfExists(HTML);
         Files.deleteIfExists(JS);
         Files.deleteIfExists(OUTPUT.resolve("jvm-reference.json"));
+        Files.deleteIfExists(OUTPUT.resolve("catalog.json"));
         if (Runtime.version().feature() != 25 || args.length != 2) {
             throw new IllegalArgumentException("Expected JDK 25, the Maven runtime classpath and TeaVM version");
         }
@@ -57,8 +58,8 @@ final class Build {
 
     private static void compile(Path classes, String jars) throws Exception {
         String sources = String.join(File.pathSeparator, "../../regelsuche-core/src/main/java",
-                "../../regelsuche-math-algorithms/src/main/java");
-        run("javac", "-J-Xmx420m", "-proc:none", "-encoding", "UTF-8", "-Xlint:all,-serial,-try", "-Werror",
+                "../../regelsuche-math-algorithms/src/main/java", "../../regelsuche-discovery-sdk/src/main/java");
+        run("javac", "-J-Xmx220m", "-J-XX:ActiveProcessorCount=2", "-proc:none", "-encoding", "UTF-8", "-Xlint:all,-serial,-try", "-Werror",
                 "-cp", jars, "-sourcepath", sources, "-d", classes.toString(),
                 "src/main/java/de/regelsuche/formellabor/BrowserFit.java",
                 "src/test/java/de/regelsuche/formellabor/BrowserFitChecks.java");
@@ -74,7 +75,7 @@ final class Build {
 
     private static void assemble(String version) throws IOException {
         String worker = Files.readString(JS);
-        if (!worker.contains("compareFits") || worker.toLowerCase(Locale.ROOT).contains("</script")) {
+        if (!worker.contains("compareMeasurements") || !worker.contains("estimate") || worker.toLowerCase(Locale.ROOT).contains("</script")) {
             throw new IOException("Unexpected TeaVM export or unsafe script boundary");
         }
         var notice = new StringBuilder(Files.readString(Path.of("../../LICENSE")));
@@ -84,9 +85,14 @@ final class Build {
         }
         String licenses = notice.toString().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
         String examples = Files.readString(Path.of("examples.json")).replace("<", "\\u003c");
+        String catalog = Files.readString(OUTPUT.resolve("catalog.json")).replace("<", "\\u003c");
+        String script = Files.readString(Path.of("data.js")) + "\n" + Files.readString(Path.of("compare.js"))
+                + "\n" + Files.readString(Path.of("catalog.js")) + "\n" + Files.readString(Path.of("events.js"));
+        if (script.toLowerCase(Locale.ROOT).contains("</script")) throw new IOException("Unexpected script end");
         String page = Files.readString(Path.of("index.template.html")).replace("__TEAVM__", version)
-                .replace("__EXAMPLES__", examples).replace("__LICENSES__", licenses).replace("__CORE__", worker);
-        if (!page.contains(examples) || !page.contains(worker) || !page.contains(licenses) || !page.contains("self.onmessage")) {
+                .replace("__STYLE__", Files.readString(Path.of("style.css"))).replace("__SCRIPT__", script)
+                .replace("__CATALOG__", catalog).replace("__EXAMPLES__", examples).replace("__LICENSES__", licenses).replace("__CORE__", worker);
+        if (!page.contains(catalog) || !page.contains(script) || !page.contains(examples) || !page.contains(worker) || !page.contains(licenses) || !page.contains("self.onmessage")) {
             throw new IOException("Incomplete offline lab template");
         }
         Files.writeString(HTML, page);
