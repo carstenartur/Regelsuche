@@ -14,36 +14,42 @@
 <div class="row"><h2>Messwerte</h2><button class="textbtn" type="button" id="clear">Leeren</button></div>
 <div class="pair">
 <button type="button" id="open" class="outline">Datei öffnen</button>
-<input id="file" type="file" accept=".csv,.tsv,.txt,text/plain,text/csv,text/tab-separated-values" hidden>
+<input id="file" type="file" accept=".xlsx,.csv,.tsv,.txt,text/plain,text/csv,text/tab-separated-values" hidden>
 <select id="example" aria-label="Messreihe auswählen">
 <option value="custom">Eigene Daten</option>
 <optgroup label="Anwendungen"><option value="sensor">Kalibrierung</option><option value="power">Leistung</option></optgroup>
 <optgroup label="Kurven"><option value="poly" selected>Parabel</option><option value="line">Gerade</option><option value="cube">Kubische Kurve</option><option value="wave">Sinus</option><option value="root">Wurzel</option><option value="log">Logarithmus</option></optgroup></select></div>
 <div><label for="xy" class="row"><span id="source">Beispieldaten</span><span id="size"></span></label>
 <textarea spellcheck="false" autocorrect="off" autocomplete="off" id="xy" aria-describedby="hint" placeholder="Zeit;Strecke&#10;0;0,2&#10;1;2,3&#10;2;4,2&#10;…"></textarea>
-<small id="hint">CSV oder Tabelle einfügen. Bei Dezimalkommas mit Semikolon oder Tabulator trennen.</small></div>
+<small id="hint">XLSX oder CSV öffnen oder Tabelle einfügen. Bei Dezimalkommas mit Semikolon oder Tabulator trennen.</small></div>
 <div class="row"><label for="head">Kopfzeile</label><select id="head"><option value="auto">Automatisch</option><option value="yes">Ja</option><option value="no">Nein</option></select></div>
 <div class="pair"><label>Eingabe x<select id="xcol"></select></label><label>Ziel y<select id="ycol"></select></label></div>
 <label id="second" hidden>Zweite Eingabe z (optional)<select id="zcol"></select></label>
+<div id="extras"></div>
 <details id="language">
 <summary>Operatoren <span id="opcount"></span></summary>
-<p>„Aus“ sperrt den Operator im Labor und im API-Export. „Bevorzugt“ gibt ihm in der Java-Suche Vorrang. Der lokale Vergleich bleibt bei den ausgewählten Modellfamilien.</p>
+<p>„Aus“ sperrt den Operator im Labor und im API-Export. „Bevorzugt“ gibt ihm in der Java-Suche Vorrang. Die freie Suche kombiniert erlaubte Terme. Der Schnellvergleich verwendet feste Modellfamilien.</p>
 <div class="row"><button id="unlimited" class="textbtn" type="button">Alle Operatoren freigeben</button>
 <button id="erbench" class="textbtn" type="button">ERBench bevorzugen</button>
 <button id="only" class="textbtn" type="button">Nur bevorzugte erlauben</button></div>
 <div id="ops"></div>
 <small>„ERBench bevorzugen“ gibt den neun Grundoperatoren für ERBench-Referenzformeln Vorrang. Gesperrte Operatoren bleiben gesperrt. „Nur bevorzugte erlauben“ sperrt alle übrigen Operatoren. Diese optionale Einschränkung kann passende Lösungen ausschließen.</small>
 <div id="constants"></div>
-<small>Potenz, tanh, Arkustangens, Vorzeichen, Betrag und benannte Konstanten betreffen nur die Java-Suche. Das Labor bildet x² und x³ durch Multiplikation. Angepasste Zahlen bleiben frei.</small>
+<small>Potenz, tanh, Arkustangens, Vorzeichen, Betrag und benannte Konstanten gelten für die freie Suche und die JVM. Das Labor bildet x² und x³ durch Multiplikation. Angepasste Zahlen bleiben frei.</small>
 </details>
 <label class="check"><input type="checkbox" id="blind">Letzte 20 % als Abschlusstest reservieren</label>
 <div id="localrun">
+<label><span data-en="Method">Verfahren</span><select id="engine">
+<option value="fit" data-en="Quick comparison · up to 13 families">Schnellvergleich · bis zu 13 Familien</option>
+<option value="discovery" data-en="Symbolic discovery · offline">Symbolische Suche · offline</option></select></label>
+<div id="splitOptions" hidden><label class="check"><input type="checkbox" id="block"><span data-en="Select on the last fifth of distinct inputs">Letztes Fünftel der Eingabegruppen für die Auswahl</span></label>
+<small data-en="Up to 16 inputs. Repeated inputs stay together in development.">Bis zu 16 Eingaben. Wiederholungen bleiben in den Entwicklungsdaten zusammen.</small></div>
 <details id="families"><summary>Modelle auswählen <span id="amount"></span></summary>
 <div id="familylist"></div>
 <div class="row"><button id="all" type="button" class="textbtn">Alle</button><button type="button" id="polyonly" class="textbtn">Nur Polynome</button><button type="button" id="none" class="textbtn">Keine</button></div>
 <small>Die ersten neun Modelle verwenden nur x. Wähle eine zweite Eingabe für die vier weiteren Modelle. Das Labor überspringt markierte Modelle mit gesperrten Operatoren. Ohne Addition oder Multiplikation vergleicht es die zulässigen Grundformen ohne Anpassung.</small></details>
 <button type="submit" id="run">Formeln vergleichen</button>
-<small>10 bis 1.024 Zeilen. Bei nur einer Eingabe müssen die x-Werte verschieden sein. Jede fünfte Zeile außerhalb des Abschlusstests dient der Modellwahl.</small></div>
+<small id="fitHint" data-en="10–1,024 rows. Repeated inputs and extra columns use symbolic discovery.">10–1.024 Zeilen. Bei Wiederholungen und zusätzlichen Eingaben startet die symbolische Suche.</small></div>
 <div id="state" role="status" aria-live="polite"></div>
 </form>
 <section class="pane work">
@@ -57,21 +63,42 @@
 <div class="summary"><div><div class="caption">Gewähltes Modell</div><h2 id="name"></h2></div>
 <div><div class="caption">Auswahlfehler · RMSE</div><div id="rmse"></div></div></div>
 <code id="formula"></code>
+<small id="variables"></small>
+<button class="outline" type="button" id="reveal" hidden>Abschlusstest öffnen</button>
 <p id="testscore" hidden></p>
 <details id="forecast"><summary>Neuen Wert vorhersagen</summary>
 <form id="predict"><div class="pair">
 <label><span id="xlabel">x</span><input id="qx" type="text" inputmode="decimal" required></label>
 <label id="secondquery" hidden><span id="zlabel">z</span><input id="qz" type="text" inputmode="decimal"></label>
-</div><button id="compute" type="submit" class="outline">Vorhersage berechnen</button>
+</div><div class="pair" id="queryMore"></div><button id="compute" type="submit" class="outline">Vorhersage berechnen</button>
 <output id="prediction" aria-live="polite"></output></form></details>
 <small id="axes" style="overflow-wrap:anywhere"></small><svg id="graph" role="img" aria-label="Messwerte und Vorhersage des gewählten Modells"></svg>
 <div class="key"><span id="fitcount">Anpassung</span><span id="holdcount">Prüfung</span><span id="legend">Vorhersage</span><span id="testcount" hidden>Abschlusstest</span></div>
-<table aria-label="Modellvergleich nach Fehler"><thead><tr><th>Modell</th><th>Anpassung</th><th>Auswahl</th></tr></thead><tbody id="ranking"></tbody></table>
-<p id="interpret"></p>
-<div id="actions"><button type="button" class="outline" id="download">Vorhersagen als CSV</button><button type="button" class="outline" id="toggle" aria-pressed="false">Residuen anzeigen</button></div><details><summary>Wie wird ausgewählt?</summary>
-<p>Für jedes gewählte und zulässige Modell passt der Java-Kern die Koeffizienten an, wenn Addition und Multiplikation erlaubt sind. Sinus, Kosinus, Tangens, Exponentialfunktion, Wurzel und natürlicher Logarithmus erhalten jeweils einen Faktor und einen Offset. Winkel sind im Bogenmaß angegeben. Der Tangens ist an Polstellen undefiniert. Die Wurzel setzt x ≥ 0 voraus, der Logarithmus x &gt; 0.</p>
-<p>Die Tabelle zeigt jeweils die Wurzel aus dem Mittel der quadrierten Abweichungen in Einheiten von y. Maßgeblich ist der kleinste Fehler auf den Auswahlzeilen. Bei Unterschieden bis 10⁻¹⁰ × max(1, max |y|) entscheidet die Reihenfolge der Modelle in der Auswahlliste. Die optional reservierten letzten Zeilen bleiben bei der Anpassung und der Auswahl einschließlich der Toleranz unberücksichtigt. Die Verbindung der Messstellen trifft keine Aussage über das Verhalten dazwischen. Ein kleiner Fehler ist kein Beweis für eine Identität.</p>
-<p>Die Anzeige rundet Koeffizienten auf sechs signifikante Stellen. Der Java-Kern lieferte folgenden Ausdruck mit x0 für x, gegebenenfalls x1 für z und einem Dezimalpunkt.</p><code id="full"></code>
+<div id="actions"><button type="button" class="outline" id="toggle" aria-pressed="false">Residuen anzeigen</button>
+<button type="button" class="outline" id="download">Vorhersagen als CSV</button></div>
+<label><span data-en="Overlay another model (dashed)">Vergleichskurve (gestrichelt)</span><select id="compareWith"></select></label>
+<details id="diagnosticPanel"><summary data-en="Residuals, uncertainty and next measurement">Fehleranalyse, Unsicherheit und nächste Messung</summary>
+<div class="pair"><label><span data-en="Tolerance ±">Toleranz ±</span><input type="number" step="any" min="0" id="tolerance"></label>
+<label><span data-en="Measurement uncertainty ±">Messunsicherheit ±</span><input type="number" min="0" step="any" id="uncertainty"></label></div>
+<div id="diagnostics"></div></details>
+<details id="expressionPanel"><summary data-en="Copy or export a formula">Formel kopieren oder exportieren</summary>
+<label><span data-en="Target format">Zielformat</span><select id="syntax"></select></label><small id="syntaxHint"></small>
+<textarea id="expression" readonly aria-label="Export"></textarea>
+<div class="row"><button id="copyCode" type="button" data-en="Copy">Kopieren</button>
+<button id="fileCode" type="button" class="outline" data-en="Save">Speichern</button></div>
+<p id="clipboard" role="status"></p></details>
+<details id="algebra"><summary data-en="Computer algebra and domain">Computeralgebra und Definitionsbereich</summary>
+<dl id="casItems"></dl></details>
+<small id="checkMessage"></small>
+<h2 class="model-heading" data-en="Compare formulas">Formeln vergleichen</h2>
+<details><summary data-en="Accuracy and size · Pareto frontier">Genauigkeit und Größe · Pareto-Front</summary>
+<small id="limits"></small><div id="frontier"></div><p id="interpret"></p></details>
+<table aria-label="Modellvergleich nach Fehler"><thead><tr><th>Modell</th><th>Anpassung</th><th>Auswahl</th><th data-en="Size">Größe</th></tr></thead><tbody id="ranking"></tbody></table>
+<button id="allModels" type="button" class="outline" data-en="Export all models · JSON">Alle Modelle als JSON</button><details><summary>Wie wird ausgewählt?</summary>
+<p data-en="Discovery fits on training rows only. Within the tie threshold, smaller trees take priority, then shorter expressions. The final test stays hidden until requested.">Die freie Suche passt nur an Trainingszeilen an. Bei praktisch gleichen Auswahlfehlern bevorzugt sie kleinere Bäume, danach kürzere Ausdrücke. Ihre Toleranz ist das Maximum aus 10⁻¹⁰ der Spannweite und 16 Maschinengenauigkeiten des größten Betrags der Entwicklungsziele. Der Abschlusstest bleibt bis zum Öffnen verdeckt.</p>
+<p>Im Schnellvergleich passt für jedes gewählte und zulässige Modell der Java-Kern die Koeffizienten an, wenn Addition und Multiplikation erlaubt sind. Sinus, Kosinus, Tangens, Exponentialfunktion, Wurzel und natürlicher Logarithmus erhalten jeweils einen Faktor und einen Offset. Winkel sind im Bogenmaß angegeben. Der Tangens ist an Polstellen undefiniert. Die Wurzel setzt x ≥ 0 voraus, der Logarithmus x &gt; 0.</p>
+<p>Die Tabelle zeigt jeweils die Wurzel aus dem Mittel der quadrierten Abweichungen in Einheiten von y. Maßgeblich ist der kleinste Fehler auf den Auswahlzeilen. Im Schnellvergleich gilt bei Unterschieden bis 10⁻¹⁰ × max(1, max |y|) die Reihenfolge der Modelle in der Auswahlliste. Die optional reservierten letzten Zeilen bleiben bei der Anpassung und der Auswahl einschließlich der Toleranz unberücksichtigt. Die Verbindung der Messstellen trifft keine Aussage über das Verhalten dazwischen. Ein kleiner Fehler ist kein Beweis für eine Identität.</p>
+<p>Die Anzeige rundet Koeffizienten. Der ursprüngliche Ausdruck verwendet x0 für x, gegebenenfalls x1 für z und einen Dezimalpunkt.</p><code id="full"></code>
 </details></article>
 </section>
 <section id="api" aria-label="Anfrage vorbereiten" hidden>
@@ -81,13 +108,14 @@
 <label>Suchprofil<select id="profile"></select></label>
 <label>CPU-Budget in ms<input type="number" min="1" max="2000" step="1" id="cpu" value="1500"></label>
 </div>
-<div id="extras"></div><p id="mapping"></p>
+<p id="mapping"></p>
 <p id="exportRows" aria-live="polite"></p>
 <div class="pair"><button type="button" id="saveapi">Anfrage als JSON</button><button type="button" class="outline" id="savecsv">Trainingsdaten als CSV</button></div>
 <section id="jvmControls" hidden>
 <button type="button" id="javaRun">Vollständige Java-Suche starten</button>
-<small>Nur die Trainingsdaten gehen an die lokale JVM auf diesem Gerät.</small>
+<small>Die direkte Suche benötigt mindestens acht Anpassungszeilen. Auswahl- und Testzeilen bleiben im Browser.</small>
 <div id="javaStatus" role="status"></div><code id="javaFormula"></code>
+<button type="button" id="javaCompare" hidden data-en="Inspect and export JVM model">JVM-Modell prüfen und exportieren</button>
 <button type="button" class="outline" id="javaSave" hidden>Suchbericht speichern</button>
 </section>
 <p id="apistate" role="status"></p>
@@ -106,6 +134,14 @@
 <details><summary>Technik und Lizenzen</summary><p>Die Java-Methode ScientificFormulaFit.fit läuft als JavaScript in einem separaten Web Worker. Das Labor verwendet denselben Java-Quelltext für die Anpassung wie die JVM. Die Java-App verarbeitet Suchaufträge auf demselben Gerät.</p>
 <p>Generative KI hat zur Entwicklung und zu den Tests beigetragen. <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/ai-use.md" target="_blank" rel="noopener noreferrer">KI-Einsatz im Projekt</a></p>
 <pre>__LICENSES__</pre></details></footer>
+<script id="discovery" type="application/octet-stream">
+__DISCOVERY__
+self.onmessage=({data:{fit,options}})=>{
+  try{
+    self.postMessage({models:LabDiscovery.search(fit.map(r=>r.slice(0,-1)),fit.map(r=>r.at(-1)),options)});
+  }catch(e){self.postMessage({error:e.message})}
+};
+</script>
 <script id="core" type="application/octet-stream">__CORE__
 self.onmessage = ({data}) => {
   const {values, inputs, models, operators, testRows, query} = data;

@@ -32,11 +32,11 @@ function swap(key){
 function extras(){
   const target=$('extras');target.replaceChildren();
   if(src&&src.names.length>2){
-    const header=document.createElement('strong');header.textContent='Weitere Eingaben für die Java-API';target.append(header);
+    const header=document.createElement('strong');header.textContent=tr('Weitere Eingaben für die Suche','Additional search inputs');target.append(header);
     src.names.forEach((s,i)=>{
       if(localColumns().includes(i))return;
       const label=document.createElement('label'), box=document.createElement('input');
-      box.type='checkbox';box.value=i;box.onchange=mapping;
+      box.type='checkbox';box.value=i;box.onchange=()=>{reset();mapping()};
       label.className='check';label.append(box,(i+1)+' · '+s);target.append(label);
     });
   }
@@ -62,8 +62,9 @@ $('file').onchange=async()=>{
   const tick=++serial;
   reset();pending=true;$('state').textContent='Datei wird gelesen …';
   try{
-    if(file.size>1048576)throw Error('Die Datei ist größer als 1 MiB.');
-    const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    const workbook=/\.xlsx$/i.test(file.name);
+    if(!workbook&&file.size>1048576)throw Error('Die Datei ist größer als 1 MiB.');
+    const text=workbook?await LabWorkbook.read(file,lang):new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
     if(tick!==serial)return;
     if(text.includes('\u0000'))throw Error('Bitte Text als UTF-8-CSV speichern.');
     pending=false;$('head').value='auto';$('xy').value=text;$('xy').scrollTop=0;
@@ -112,7 +113,8 @@ function invalidateJava(){
   javaResult=null;
   $('javaRun').disabled=false;
   $('javaStatus').textContent=$('javaFormula').textContent='';
-  $('javaSave').hidden=true;
+  $('javaSave').hidden=$('javaCompare').hidden=true;
+  $('javaCompare').onclick=null;
 }
 if(document.documentElement.dataset.engine==='jvm'){
   $('jvmControls').hidden=false;
@@ -125,7 +127,9 @@ if(document.documentElement.dataset.engine==='jvm'){
     $('javaStatus').textContent='Suche läuft …';
     try{
       if(pending)throw Error('Die Datei wird noch eingelesen.');
-      const data=values(columns(),false).map(row=>row.join(',')).join('\n');
+      const split=symbolRows();
+      if(split.fit.length<8)throw Error(tr('Mindestens acht Anpassungszeilen nötig.','At least eight fitting rows required.'));
+      const data=split.fit.map(row=>row.join(',')).join('\n');
       const response=await fetch('search',{method:'POST',headers:{'Content-Type':'application/json'},
         body:jobText(data),signal:request.signal,redirect:'error',credentials:'omit'});
       if(!response.ok)throw Error('Java-Suche · HTTP '+response.status);
@@ -135,6 +139,17 @@ if(document.documentElement.dataset.engine==='jvm'){
       $('javaStatus').textContent=result.termination+' · '+result.ranked+' Kandidaten';
       $('javaFormula').textContent=result.formula||'Kein Ergebnis';
       $('javaSave').hidden=false;
+      if(result.formula){
+        $('javaCompare').hidden=false;
+        $('javaCompare').onclick=()=>{
+          try{
+            present(split.data,split.mask,[{id:200,name:'Java · '+result.profile,expr:result.formula}],split.indices);
+            swap('local');
+          }catch{
+            $('javaStatus').textContent=tr('Dieser Prädiktor ist nur als Java-Bericht verfügbar.','This predictor is available as a Java report only.');
+          }
+        };
+      }
     }catch(error){
       if(javaRequest===request)$('javaStatus').textContent=error.message;
     }finally{
@@ -142,4 +157,4 @@ if(document.documentElement.dataset.engine==='jvm'){
     }
   };
 }
-install();installVocabulary();choose();
+toolSetup();install();installVocabulary();choose();

@@ -3480,7 +3480,7 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 
 **Hypothese.** Eine bevorzugte oder eingeschränkte Funktionsmenge kann bei gleichem CPU-Limit mehr passende Formeln liefern. Entscheidend sind einzelne gewonnene und verlorene Treffer.
 
-**Umsetzungsstand.** Java-Kern, SDK, CLI und Workbench unterstützen die Auswahl. Das Formellabor prüft feste Modellfamilien lokal und exportiert die Auswahl für die Java-Suche.
+**Umsetzungsstand.** Java-Kern, SDK, CLI und Workbench unterstützen die Auswahl. Das Formellabor prüft feste Modellfamilien, erzeugt offline eigene Terme und übergibt die Auswahl für die Java-Suche direkt oder als Datei.
 
 **Befund.** Die Präferenz brachte zwei stabile zusätzliche symbolische Treffer auf 10.000 ERBench-Aufgaben und einzelne Verluste unter dem CPU-Limit. In der ersten Stichprobe gewann die harte Begrenzung einen Treffer und verlor sechs. Das Sperren von `POWER` deaktivierte auch Familien mit zulässigen Darstellungen. Alle sechs Kontrollformeln ließen sich mit erlaubten Operatoren auf den geprüften Daten wiedergeben.
 
@@ -3636,3 +3636,11 @@ Der [gepaarte Nachtest auf 512 öffentlichen Aufgaben](operator-selection-202612
 - [`ProjectedGraphSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedGraphSearch.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedGraphSearch.java | public static GraphProposal propose(ScientificSearch search, double[][] x, double[] y) { -->
 - [`RankProjection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RankProjection.java#L4) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RankProjection.java | final class RankProjection { -->
 - [`ProjectedGraphSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedGraphSearchTest.java#L56) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedGraphSearchTest.java | @Test void onlyOriginalFitRowsChooseTheAxisAndBuildTheCandidate() { -->
+
+
+## Symbolische Suche im Formellabor
+
+- **Hypothese.** Eine freie Zeitkonstante kann eine Abkühlkurve auch jenseits der Anpassungswerte beschreiben.
+- **Umsetzungsstand.** Die [lokale Suche](../../browser/formellabor/discovery.md) kombiniert Terme im Worker und trennt die Daten vor der Kandidatenerzeugung.
+- **Befund.** Der [Test](../../browser/formellabor/discovery_test.js) gewinnt auf der synthetischen Reihe die Exponentialkurve aus 40 Anpassungswerten zurück. Das feste kubische Vergleichsmodell weicht auf den letzten zwölf Werten systematisch ab.
+- **Folgerung.** Das Beispiel begründet die freie Anpassung und die getrennte [Fehleranalyse](../../browser/formellabor/diagnostics.md). Es ist kein allgemeiner Vergleich mit der JVM-Suche oder ERBench.
