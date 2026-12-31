@@ -18,6 +18,12 @@ function choose(){
   $('xy').value=code==='custom'?personal:examples[code];
   selectExample();
   configure();
+  if(code==='chamber'){
+    swap('calibration');
+    SensorLab.example();
+    return;
+  }
+  if(code!=='custom'&&!$('calibration').hidden)swap('local');
   if(code==='power'){
     $('zcol').value='1';
     extras();
@@ -27,11 +33,15 @@ function choose(){
   if(!$('comparison').hidden)execute();
 }
 function swap(key){
-  const api=key==='api';
-  $('api').hidden=!api;$('comparison').hidden=api;$('localrun').hidden=api;
-  $('localtab').setAttribute('aria-pressed',String(!api));
+  const api=key==='api', cal=key==='calibration', local=key==='local';
+  $('api').hidden=!api;$('comparison').hidden=!local;$('localrun').hidden=!local;
+  $('calibration').hidden=!cal;
+  $('data').toggleAttribute('data-calibrating',cal);
+  $('localtab').setAttribute('aria-pressed',String(local));
   $('apitab').setAttribute('aria-pressed',String(api));
-  if(!api&&current)draw(residuals);
+  $('calTab').setAttribute('aria-pressed',String(cal));
+  if(local&&current)draw(residuals);
+  if(cal&&src&&!pending)$('state').textContent='';
   if(api&&src&&!pending){$('state').textContent='';exportSummary()}
 }
 function extras(){
@@ -88,7 +98,8 @@ for(const key of ['xcol','ycol','zcol'])$(key).onchange=()=>{
   updateFamilies();
 };
 $('blind').onchange=()=>{$('domain').checked=false;reset();mapping()};
-$('data').onsubmit=e=>{e.preventDefault();if(!pending&&!$('comparison').hidden)execute()};
+$('data').onsubmit=e=>{e.preventDefault();if(!pending&&!$('comparison').hidden)execute();else if(!$('calibration').hidden)SensorLab.run()};
+$('calTab').onclick=()=>swap('calibration');
 $('localtab').onclick=()=>swap('local');$('apitab').onclick=()=>swap('api');
 $('download').onclick=localCSV;$('toggle').onclick=()=>draw(!residuals);
 $('saveapi').onclick=()=>apiExport(true);$('savecsv').onclick=()=>apiExport(false);

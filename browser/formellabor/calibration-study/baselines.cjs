@@ -99,7 +99,7 @@ function measure(fn,fit,selection,x) {
   const cpu=process.threadCpuUsage(start);
   const cpuUs=cpu.user+cpu.system;
   const status=cpuUs>budget*1000 || result.timeout?'timeout':Number.isFinite(result.value)?'ok':'missing';
-  return {value:result.value,id:result.id??'',cpuUs,status};
+  return {value:result.value,id:result.id??'',model:result.model,cpuUs,status};
 }
 function run(methods) {
   const warm=Array.from({length:16},(_,i)=>[i,1+i+i*i/100]);

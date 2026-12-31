@@ -91,6 +91,9 @@ function values(indices,local){
   if(!local&&(inputRows.length<8||inputRows.length>1024||indices.length>17))
     throw Error('Die API benötigt 8 bis 1.024 Zeilen außerhalb des Abschlusstests und 1 bis 16 Eingabespalten.');
 
+  return numericRows(inputRows,indices,local);
+}
+function numericRows(inputRows,indices,local){
   return inputRows.map(({data,line})=>{
     const row=indices.map(i=>{
       const n=numberValue(data[i]);

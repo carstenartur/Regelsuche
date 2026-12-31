@@ -1,5 +1,9 @@
 # Vorab festgelegter Vergleich von Sensorkennlinien
 
+[Ergebnisbericht](results.md) · [Kennzahlen je Fühler](results/metrics.csv) ·
+[Einzelprognosen](results/predictions.csv) · [Firmwarekosten](costs.md) ·
+[NIST und Pirani](examples.md)
+
 ## Frage und Geltungsbereich
 
 Wie gut lässt sich ein noch unbekannter Zustand zwischen zwei bekannten Stufen
@@ -43,24 +47,72 @@ Einzelablesungen und Extrapolation sind nicht Teil dieses Hauptvergleichs.
    zwischen positiven Zielwerten im Logarithmus und sonst linear.
    Verglichen wird mit dem [Quellstand vor der Erweiterung](https://github.com/carstenartur/Regelsuche/tree/be3bf0670790a71f6ebc960421263cf7ae7f9403/browser/formellabor).
 
-[baselines.cjs](baselines.cjs) verwendet den erzeugten JavaScript-Kern des
-eigenen Builds. Beim Schnellvergleich ergänzt eine mit Testmaske markierte
+[baselines.cjs](baselines.cjs) verwendet den mit TeaVM übersetzten
+Java-Kern. Beim Schnellvergleich ergänzt eine mit Testmaske markierte
 Zeile die Anfrage. Ihr Platzhalterwert ist null. Der wahre Zielwert wird
 erst zur Auswertung verwendet. [JvmBaseline.java](JvmBaseline.java) ruft
-den ausgewählten Java-Prädiktor direkt auf.
+den ausgewählten Java-Prädiktor direkt auf. [evaluate.cjs](evaluate.cjs)
+führt die Browser-Verfahren in wechselnder Reihenfolge aus, ergänzt die
+JVM-Ergebnisse und berechnet die Kennzahlen. Für die Firmwareprüfung
+reicht es das gewählte Modell nach der Zeitmessung direkt an die
+[Emulation](../firmware.js) weiter.
 
-## Kontrollen lokal reproduzieren
+## Hauptvergleich lokal reproduzieren
 
 Zuerst das [Offline-Formellabor bauen](../README.md#offline-datei-erzeugen).
 Danach mit JDK 25, Node.js 24.24 und einem einzelnen verfügbaren Kern
-(hier auf Linux beispielhaft CPU 3) in diesem Verzeichnis starten.
+(hier auf Linux beispielhaft CPU 3) in `browser/formellabor/calibration-study`
+ausführen. Die folgenden Befehle schreiben ausschließlich unter `../target`.
+Der [Konverter](data/prepare.py) ist nur nötig, um die mitgelieferten
+[Mittelwertpaare](data/curves.csv) aus den Originalmessungen neu zu erzeugen.
 
 ```sh
-taskset -c 3 node --single-threaded baselines.cjs > ../target/baselines.csv
 javac -Xlint:all -Werror -cp ../target/Regelsuche-Formellabor.jar -d ../target JvmBaseline.java
 taskset -c 3 java -XX:ActiveProcessorCount=1 -XX:+UseSerialGC -Xmx220m \
   -cp ../target:../target/Regelsuche-Formellabor.jar JvmBaseline data/curves.csv > ../target/jvm.csv
+taskset -c 3 node --single-threaded evaluate.cjs ../target/jvm.csv ../target/results
 ```
 
-Der [Konverter](data/prepare.py) ist nur nötig, um die mitgelieferten
-Mittelwerte anhand der Originalmessungen erneut zu erzeugen.
+Der [JVM-Lauf](results/jvm.csv) enthält für jede der 570 Prüfungen
+eine Zeile. Die Hauptauswertung erzeugt die [Einzelprognosen](results/predictions.csv),
+die [Kennzahlen](results/metrics.csv) sowie eine [Liste der Ausfälle](results/failures.json).
+Die veröffentlichten Dateien unter `results/` dienen als Vergleich.
+CPU-Zeiten variieren bei einer Wiederholung. Der [Ergebnisbericht](results.md)
+nennt den verwendeten Build und erläutert die Auflösung der Uhren.
+
+Für einen direkten Vergleich der Prognosen und Ausfälle ohne Zeitspalten
+können nach dem Lauf diese Befehle verwendet werden.
+
+```sh
+cmp results/predictions.csv ../target/results/predictions.csv
+cmp results/failures.json ../target/results/failures.json
+```
+
+## Optionale Prüfungen
+
+Die JavaScript-Vergleichsverfahren lassen sich auch gemeinsam
+ohne neue Kalibrierung und JVM ausführen. Für den Hauptvergleich ist
+dieser zusätzliche Lauf entbehrlich.
+
+```sh
+taskset -c 3 node --single-threaded baselines.cjs > ../target/baselines.csv
+```
+
+[firmware_test.js](../firmware_test.js) übersetzt die generierten Selbsttests
+und prüft beide Formate an allen 570 Testpunkten. [costs.cjs](costs.cjs)
+misst separat die Auswertung bereits angepasster Kennlinien. Dafür werden
+unter Linux `g++`, `cc` und GNU `size` benötigt. Die [300 Messzeilen](results/costs.csv)
+und der [Bericht zu Zeit und Speicher](costs.md) gehören zu dieser Zusatzmessung.
+
+```sh
+taskset -c 3 node --single-threaded ../firmware_test.js --study
+taskset -c 3 node --single-threaded costs.cjs > ../target/costs.csv
+```
+
+Für die [externen Beispiele](examples.md) müssen die dort beschriebenen
+Eingabedateien lokal vorliegen. [check-examples.cjs](check-examples.cjs)
+prüft ihre Inhalte vor dem Start.
+
+```sh
+taskset -c 4 node --single-threaded check-examples.cjs ../target/nist.json ../target/pirani.json
+```

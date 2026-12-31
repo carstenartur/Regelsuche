@@ -15,7 +15,35 @@ examples.norris='x;y\n'+[
   [11.1,10.2],[118.3,117.6],[229.2,228.9],[669.1,668.4],[448.9,449.2],[0.5,0.2]
 ].map(r=>r.join(';')).join('\n');
 
+// Derived from Torvela, University of Oulu, CC BY 4.0. See calibration-study/data.
+// Reserve four interior plateaus at the end so neither endpoint is lost.
+examples.chamber='DS18B20 [°C];TMP1 [°C]\n'+[
+  [-39.5854250000,-40.0872911950],
+  [-30.5827000000,-30.9736916675],
+  [-24.7586000000,-25.0839054575],
+  [-15.1044750000,-15.3287225675],
+  [-10.2727000000,-10.4217568750],
+  [-7.3528000000,-7.4794566600],
+  [-5.4225250000,-5.5248903150],
+  [-1.0083000000,-1.0615872275],
+  [-0.2173500000,-0.2748316650],
+  [0.7847250000,0.7480553000],
+  [2.9434000000,2.9275092550],
+  [7.4055000000,7.4008715150],
+  [10.3643500000,10.3785359225],
+  [15.3583250000,15.4034581575],
+  [21.3427250000,21.4386184925],
+  [31.2660000000,31.3682621775],
+  [41.2196500000,41.3483502075],
+  [-19.9347750000,-20.2268428125],
+  [-3.4700500000,-3.5652635725],
+  [4.9461000000,4.9318293750],
+  [26.3147500000,26.4237357150]
+].map(r=>r.join(';')).join('\n');
+
 const gallery={
+  chamber:['DS18B20 · 21 Mittelwerte aus der Klimakammer. Vier innere Temperaturstufen stehen am Ende für den Test bereit.',
+    'DS18B20 · 21 chamber averages. Four interior temperatures are placed last for testing.'],
   cooling:['Simulation · Vergleiche die kubische Näherung im Schnellvergleich mit der freien Suche. Welche Kurve nähert sich langfristig 20 °C?',
     'Simulation · Compare the quick cubic fit with discovery. Which curve tends to 20 °C over time?'],
   oscillation:['Simulation · Schätze Frequenz und Phase. Prüfe, wie gut die Formel die letzten Schwingungen vorhersagt.',
@@ -30,6 +58,7 @@ const gallery={
 function sampleNote(){
   const code=$('example').value;
   $('sampleNote').textContent=gallery[code]?.[lang==='en'?1:0]||'';
+  $('chamberSource').hidden=code!=='chamber';
   $('sampleSource').hidden=code!=='norris';
   for(const button of document.querySelectorAll('[data-sample]'))button.setAttribute('aria-pressed',String(button.dataset.sample===code));
 }
@@ -39,7 +68,7 @@ function selectExample(){
   sampleNote();
   const controls=['engine','blind','block','tolerance','uncertainty'].map($);
   const property=el=>el.type==='checkbox'?'checked':'value';
-  if(!['cooling','oscillation','repeats','norris'].includes(code)){
+  if(!['cooling','oscillation','repeats','norris','chamber'].includes(code)){
     if(gallerySettings){
       controls.forEach((el,i)=>el[property(el)]=gallerySettings[i]);
       gallerySettings=null;
@@ -66,6 +95,7 @@ function toggleLanguage(code){
   if($('example').value!=='custom')$('source').textContent=tr('Beispieldaten','Sample data');
   methodCounts();
   filterMethods();exportSummary();
+  SensorLab.redraw();
   if(current){
     const comparison=$('compareWith').value;
     const queries=[...$('predict').querySelectorAll('input')].map(e=>e.value);
@@ -89,7 +119,7 @@ function installGallery(){
   }
   const route=location.hash.slice(1).split('/');
   if(route[0]==='en')toggleLanguage('en');
-  const code=route.at(-1);
+  const code=route.at(-1)==='calibration'?'chamber':route.at(-1);
   if(Object.hasOwn(gallery,code))$('example').value=code;
   choose();
 }
