@@ -3644,3 +3644,10 @@ Der [gepaarte Nachtest auf 512 öffentlichen Aufgaben](operator-selection-202612
 - **Umsetzungsstand.** Die [lokale Suche](../../browser/formellabor/discovery.md) kombiniert Terme im Worker und trennt die Daten vor der Kandidatenerzeugung.
 - **Befund.** Der [Test](../../browser/formellabor/discovery_test.js) gewinnt auf der synthetischen Reihe die Exponentialkurve aus 40 Anpassungswerten zurück. Das feste kubische Vergleichsmodell weicht auf den letzten zwölf Werten systematisch ab.
 - **Folgerung.** Das Beispiel begründet die freie Anpassung und die getrennte [Fehleranalyse](../../browser/formellabor/diagnostics.md). Es ist kein allgemeiner Vergleich mit der JVM-Suche oder ERBench.
+
+## Sensorkalibrierung im Formellabor
+
+- **Hypothese.** Der direkte Vergleich einer Formel mit einer Stützstellentabelle kann bei begrenztem Rechenbudget die Vorhersage zwischen bekannten Stufen verbessern.
+- **Umsetzungsstand.** Das [Versuchsprotokoll](../../browser/formellabor/calibration-study/README.md) trennt 16 Anpassungspaare, vier Auswahlpaare und eine vollständige Teststufe je Durchlauf.
+- **Befund.** Die [Datenprüfung](../../browser/formellabor/calibration-study/data/README.md) ergibt 30 verschiedene Fühler mit je 21 stationären Stufen und je 400 zeitgleichen Beobachtungen.
+- **Folgerung.** Zuerst gegen einfache Kennlinien, beide bisherigen Suchwege und Tabellen vergleichen. Aus der gemeinsamen Kammermessung lässt sich keine Aussage über andere Sensortypen ableiten.
