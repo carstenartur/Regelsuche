@@ -2,7 +2,7 @@
 
 [Deutsch](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html) · [English](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html#en) · [Lokale Java-App](#vollständige-suche-auf-dem-eigenen-gerät)
 
-Das Formellabor vergleicht Modelle für eigene Messreihen und berechnet Vorhersagen. Die einzelne HTML-Datei läuft offline. Der Browser verarbeitet die Daten lokal in einem Web Worker. Auch beim Export wird keine Anfrage verschickt.
+Das Formellabor vergleicht Modelle für eigene Messreihen und berechnet Vorhersagen. Die einzelne HTML-Datei läuft offline. Der Browser verarbeitet die Daten lokal. Der normale Modellvergleich nutzt einen Web Worker. Auch beim Export wird keine Anfrage verschickt.
 
 ## Eine Messreihe auswerten
 
@@ -12,6 +12,17 @@ Das Formellabor vergleicht Modelle für eigene Messreihen und berechnet Vorhersa
 4. **Residuen anzeigen** zeigt Messwert minus Vorhersage. **Vorhersagen als CSV** speichert Quellzeile, Eingaben, Zielwert, Vorhersage, Residuum, Verwendung und Modell. Bei einer undefinierten Vorhersage im Abschlusstest bleiben Vorhersage und Residuum leer.
 
 Das Beispiel **Kalibrierung** simuliert die Temperatur als Funktion einer Sensorspannung. **Leistung** kombiniert Spannung und Stromstärke zu einer Leistung. Beide Beispiele dienen zum Ausprobieren.
+
+## Sensor kalibrieren
+
+[DS18B20 im Labor öffnen](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html#calibration) · [Kennlinien](calibration.md) · [Firmware und Tests](firmware.md) · [Vergleich an 30 realen Temperaturfühlern](calibration-study/README.md#ergebnisse)
+
+1. Bei **Kalibrierung** die Spalten für Rohwert x und Referenz y wählen. Hier zählt genau ein Eingang. Weitere Spalten und die Operatorwahl betreffen die anderen Arbeitsbereiche. Im Beispiel stammen die 21 Mittelwerte aus [Fühler g0.ID0](calibration-study/data/README.md) von Janne Erik Torvela, University of Oulu, CC BY 4.0.
+2. Für einen unabhängigen Test ganze Stufen aus dem Inneren des Messbereichs ans Ende stellen und **Letzte 20 %** aktivieren. Diese Zeilen bleiben bis zum Öffnen aus Anpassung, Auswahl, Diagramm und Ergebnisexporten ausgeschlossen. Bei sortierten Daten lägen die letzten Zeilen oft außerhalb des Bereichs. Dort liefert die Kalibrierung keine Vorhersage.
+3. Absolute und relative Toleranzen, Richtung und Grenzen vor dem Vergleich festlegen. Das Labor sortiert die verbleibenden verschiedenen x-Werte und reserviert jeden vierten außer dem letzten für die Auswahl. Wiederholungen eines Werts bleiben zusammen. Mit weniger als fünf verschiedenen x-Werten dient der Anpassungsfehler als Ersatz. Im Beispiel ergeben sich 13 Anpassungswerte, vier zur Auswahl und vier zum Test. Die [Studie](calibration-study/README.md) rotiert dagegen je einen Prüfwert.
+4. Eine Kennlinie auswählen und die Residuen prüfen. Die Tabelle zeigt vor der Rundung die Fehler der Auswahl und je Zahlenformat den Aufwand. **Rohwert prüfen und Messungen planen** nennt bis zu drei mögliche weitere Prüfstellen. Wer nach Öffnen des Abschlusstests das Modell ändert, braucht frische Prüfwerte.
+5. Mit **Bericht** ein eigenständiges HTML-Dokument speichern und bei Bedarf als PDF drucken. **Residuen** liefert die sichtbaren Messungen als CSV. Die Projektdateien des normalen Modellvergleichs enthalten keine Kalibrierung. Eingabetabelle separat aufheben.
+6. Zielplattform und Zahlenformat wählen. Die drei Dateien im selben Verzeichnis speichern. Die [Anleitung](firmware.md) erläutert, wie sich Rundung, ADC-Einheiten, Testvektoren, Speicher und Laufzeit auf der eigenen Platine prüfen lassen.
 
 ## Vier Experimente zum Einstieg
 
@@ -123,6 +134,9 @@ Nach dem Build im Verzeichnis `browser/formellabor` die Tests mit Node.js und de
 node formula_test.js --jvm
 node discovery_test.js
 node diagnostics_test.js
+node calibration_test.js
+node firmware_test.js
+python3 calibration_ui_test.py
 python3 model_test.py
 python3 xlsx_test.py
 python3 projects_test.py

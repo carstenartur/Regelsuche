@@ -18,7 +18,7 @@ class FormellaborBrowserTest {
                 Browser browser = playwright.chromium().launch()) {
             Page page = browser.newPage();
             for (String file : List.of("formula.js", "discovery.js", "models.js", "diagnostics.js",
-                    "calibration.js", "firmware.js")) {
+                    "calibration.js", "firmware.js", "calibration-report.js")) {
                 page.addScriptTag(new Page.AddScriptTagOptions().setPath(lab.resolve(file)));
             }
             assertEquals(Boolean.TRUE, page.evaluate("""
@@ -46,7 +46,14 @@ class FormellaborBrowserTest {
                     const fit = [[0,1],[1,3],[3,7]], check = [[2,5]];
                     const run = LabCalibration.train(fit,check,options);
                     const m = run.models[run.selected];
-                    return m.selection.violations===0 && run.next.length>0
+                    const report = CalibrationReport.html({
+                        lang:'en', names:['<em>reading</em>','reference'], fit, selection:check,
+                        options, job:run, model:m, firmware:{target:'esp32',mode:'fixed'},
+                        reserved:1, revealed:false, get test(){throw Error('Concealed test accessed')}
+                    });
+                    return report.includes('Calibration report') && report.includes('&lt;em&gt;reading')
+                        && !report.includes('<em>reading') && report.includes('Final test concealed')
+                        && m.selection.violations===0 && run.next.length>0
                         && Number.isNaN(LabCalibration.evaluate(m,4))
                         && LabCalibration.train(fit,check,{...options,maxY:0,allowed:['affine']}).selected===-1
                         && ['float','fixed'].every(mode => {

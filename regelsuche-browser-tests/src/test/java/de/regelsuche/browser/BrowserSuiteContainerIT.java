@@ -29,6 +29,7 @@ class BrowserSuiteContainerIT {
         "docs/index.html", "docs/demos/recorded-discovery.html",
         "browser/formellabor/formula.js", "browser/formellabor/discovery.js",
         "browser/formellabor/calibration.js", "browser/formellabor/firmware.js",
+        "browser/formellabor/calibration-report.js",
         "browser/formellabor/models.js", "browser/formellabor/diagnostics.js",
         "docs/generated/autonomous-discovery-walkthrough-exact-v2/representative-search.svg");
 

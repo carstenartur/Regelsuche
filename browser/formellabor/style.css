@@ -180,3 +180,38 @@ header{flex-wrap:wrap}
 }
 
 #locale{width:auto;min-width:6.25rem;padding-right:2rem}
+
+/* One-input calibration shares the source editor with the other workspaces. */
+[data-calibrating] :is(#second,#extras,#language){display:none}
+.tabs{flex-wrap:wrap;row-gap:0}
+#calibration{overflow-wrap:anywhere;min-width:0}
+#calibration input[type=text]{font:400 1rem/1.5 system-ui,sans-serif;width:100%;margin-top:5px;border:1px solid #90aba5;min-height:44px;border-radius:7px;padding:8px}
+#calForm .check{align-self:center}
+#calibration details{margin-block:14px}
+#calibration details[open] summary{margin-bottom:10px}
+#calibration figure{margin:14px 0}
+#calPlot svg{display:block;width:100%;height:auto}
+#calibration figcaption,#calibration .calHint{font-size:.9rem;color:var(--muted)}
+#calibration .calWarning{background:#fff3dc;color:#753500;border-left:4px solid #d87b27;padding:10px}
+#calibration .summary{margin-bottom:14px}
+#calScore{font-size:1.55rem;font-weight:650;font-variant-numeric:tabular-nums}
+#calFormula{display:block;white-space:pre-wrap;background:#f0f7f5;border-left:3px solid var(--green);padding:12px;margin:12px 0}
+#calibration .toolrow button{width:auto;max-width:100%;font-size:.89rem}
+#calibration .calScroll{overflow-x:auto;margin-block:8px}
+#calRank{table-layout:auto;font-variant-numeric:tabular-nums;min-width:510px;margin:0}
+#calRank td,#calRank th{font-size:.84rem;padding:8px 5px}
+#calRank tbody th{text-align:left;font-weight:500;max-width:14rem}
+#calRank .calCurrent>*{background:#dcf2ea;color:#06473f;font-weight:650}
+#calRank td{white-space:nowrap}
+#calibration output{display:block;margin:8px 0;font-weight:600}
+#calDownloads{margin-bottom:10px}
+#chamberSource{display:block}
+@media(max-width:470px){
+  #calibration .pair{grid-template-columns:minmax(0,1fr)}
+  .tabs{gap:0 10px}
+  .tabs button{padding:9px 1px;font-size:.81rem}
+  #calibration .summary{flex-wrap:wrap}
+}
+#calibration h2+.calHint,#calStatus,#calTest,#calQuant{margin-block:8px 14px}
+#calibration .calScroll:focus-visible{outline:2px solid #195f96}
+#calibration .summary{border-top:1px solid var(--line);padding-top:12px}

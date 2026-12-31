@@ -63,6 +63,7 @@ function render(data,response){
 }
 let active;
 function reset(){
+  SensorLab.reset();
   invalidateJava();
   if(active)active();
   $('run').disabled=false;

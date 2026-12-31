@@ -111,7 +111,9 @@ final class Build {
                 + "\n" + Files.readString(Path.of("data.js")) + "\n" + Files.readString(Path.of("compare.js"))
                 + "\n" + Files.readString(Path.of("catalog.js")) + "\n" + Files.readString(Path.of("workbench.js"))
                 + "\n" + Files.readString(Path.of("locale.js")) + "\n" + Files.readString(Path.of("gallery.js"))
-                + "\n" + Files.readString(Path.of("projects.js")) + "\n" + Files.readString(Path.of("events.js"))
+                + "\n" + Files.readString(Path.of("projects.js")) + "\n" + Files.readString(Path.of("calibration.js"))
+                + "\n" + Files.readString(Path.of("firmware.js")) + "\n" + Files.readString(Path.of("calibration-report.js"))
+                + "\n" + Files.readString(Path.of("calibration-ui.js")) + "\n" + Files.readString(Path.of("events.js"))
                 + "\n" + Files.readString(Path.of("pwa.js"));
         if (script.toLowerCase(Locale.ROOT).contains("</script")) throw new IOException("Unexpected script end");
         String page = Files.readString(Path.of("index.template.html")).replace("__TEAVM__", version)

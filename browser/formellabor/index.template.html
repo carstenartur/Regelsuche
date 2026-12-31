@@ -15,6 +15,7 @@
 <p class="lead" data-en="Find a formula for your measurements, test predictions and use the result in a spreadsheet, LaTeX or code.">Finde eine Formel für deine Messwerte, prüfe ihre Vorhersagen und übernimm sie in Excel, LaTeX oder Code.</p>
 <nav class="library" aria-label="Beispiele" data-en-aria-label="Examples">
 <span data-en="Try an example">Ausprobieren</span>
+<button type="button" data-sample="chamber" data-en="Calibrate a sensor">Sensor kalibrieren</button>
 <button type="button" data-sample="cooling" data-en="Cooling">Abkühlung</button>
 <button type="button" data-sample="norris" data-en="NIST calibration">NIST-Kalibrierung</button>
 <button type="button" data-sample="oscillation" data-en="Oscillation">Schwingung</button>
@@ -29,10 +30,12 @@
 <select id="example" aria-label="Messreihe auswählen">
 <option value="custom">Eigene Daten</option>
 <optgroup label="Anwendungen">
+<option value="chamber" data-en="Sensor · DS18B20">Sensor · DS18B20</option>
 <option value="cooling" data-en="Cooling">Abkühlung</option><option value="norris" data-en="NIST calibration">NIST-Kalibrierung</option>
 <option value="oscillation" data-en="Oscillation">Schwingung</option><option value="repeats" data-en="Repeat readings">Wiederholungen</option><option value="sensor">Kalibrierung</option><option value="power">Leistung</option></optgroup>
 <optgroup label="Kurven"><option value="poly" selected>Parabel</option><option value="line">Gerade</option><option value="cube">Kubische Kurve</option><option value="wave">Sinus</option><option value="root">Wurzel</option><option value="log">Logarithmus</option></optgroup></select></div>
-<div class="sample"><p id="sampleNote"></p><a id="sampleSource" hidden href="https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Norris.dat" target="_blank" rel="noopener noreferrer">NIST StRD · Norris</a></div>
+<div class="sample"><p id="sampleNote"></p><a id="sampleSource" hidden href="https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Norris.dat" target="_blank" rel="noopener noreferrer">NIST StRD · Norris</a>
+<small id="chamberSource" hidden><a href="https://github.com/JTorvela/nested_chamber_calibrate/tree/5d4454c31f01f53b00e375eccb74f92336bc7df6" target="_blank" rel="noopener noreferrer">Janne Erik Torvela, University of Oulu · g0.ID0</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></small></div>
 <div><label for="xy" class="row"><span id="source">Beispieldaten</span><span id="size"></span></label>
 <textarea spellcheck="false" autocorrect="off" autocomplete="off" id="xy" aria-describedby="hint" placeholder="Zeit;Strecke&#10;0;0,2&#10;1;2,3&#10;2;4,2&#10;…"></textarea>
 <small id="hint">XLSX oder CSV öffnen oder Tabelle einfügen. Bei Dezimalkommas mit Semikolon oder Tabulator trennen.</small></div>
@@ -69,8 +72,61 @@
 <section class="pane work">
 <div class="tabs" role="group" aria-label="Arbeitsbereich">
 <button id="localtab" type="button" aria-pressed="true" aria-controls="comparison">Modellvergleich</button>
+<button id="calTab" type="button" aria-pressed="false" aria-controls="calibration" data-en="Calibration">Kalibrierung</button>
 <button id="apitab" type="button" aria-pressed="false" aria-controls="api">API-Export</button>
 </div>
+<section id="calibration" aria-labelledby="calTab" hidden>
+<h2 data-en="Calibrate a sensor">Sensor kalibrieren</h2>
+<p class="calHint" data-en="Select raw input x and reference y. Use one pair per row. Put test points inside the measured range at the end of the table and reserve the last 20% to check the outcome.">Wähle Rohwert x und Referenz y. Trage je Zeile ein Paar ein. Für einen Abschlusstest setze Prüfpunkte aus dem Inneren des Messbereichs ans Ende und reserviere die letzten 20 %.</p>
+<form id="calForm" novalidate>
+<div class="pair">
+<label><span data-en="Absolute tolerance in y units">Absolute Toleranz in y-Einheiten</span><input id="calAbsolute" type="text" inputmode="decimal" value="0"></label>
+<label><span data-en="Relative tolerance in %">Relative Toleranz in %</span><input id="calRelative" type="text" inputmode="decimal" value="0"></label>
+</div>
+<small data-en="Allowed error = absolute + relative × |reference|. Two zeros switch off the tolerance check.">Erlaubter Fehler = absolut + relativ × |Referenz|. Zwei Nullen schalten die Toleranzprüfung aus.</small>
+<div class="pair">
+<label><span data-en="Direction">Verlauf</span><select id="calDirection"><option value="auto" data-en="From training data">Aus Anpassungsdaten</option><option value="none" data-en="Unrestricted">Ohne Vorgabe</option><option value="up" data-en="Nondecreasing">Monoton steigend</option><option value="down" data-en="Nonincreasing">Monoton fallend</option></select></label>
+<label class="check"><input type="checkbox" id="calPositive"><span data-en="Only nonnegative outputs">Nur nichtnegative Ausgaben</span></label>
+</div>
+<details><summary data-en="Physical output limits">Physikalische Ausgabegrenzen</summary>
+<div class="pair"><label>Minimum y<input id="calMin" inputmode="decimal" type="text"></label><label>Maximum y<input id="calMax" inputmode="decimal" type="text"></label></div>
+<small data-en="Leave blank for no limit. Limits apply within the fitted range.">Leere Felder lassen die Grenze offen. Die Vorgaben gelten im Anpassungsbereich.</small></details>
+<button id="calRun" type="submit" data-en="Compare formulas and tables">Formeln und Tabellen vergleichen</button>
+</form>
+<p id="calStatus" role="status"></p>
+<article id="calResult" hidden>
+<div class="summary"><div><div class="caption" data-en="Automatic choice">Automatische Wahl</div><h2 id="calBest"></h2></div>
+<div><div class="caption" id="calBasis"></div><div id="calScore"></div></div></div>
+<label><span data-en="Inspect and export">Ansehen und exportieren</span><select id="calChoice"></select></label>
+<code id="calFormula"></code>
+<div class="toolrow"><button id="calReveal" type="button" class="outline" data-en="Open final test">Abschlusstest öffnen</button>
+<button id="calReport" type="button" class="textbtn" data-en="Report · HTML / print">Bericht · HTML / Druck</button>
+<button id="calCSV" type="button" class="textbtn" data-en="Residuals · CSV">Residuen · CSV</button></div>
+<p id="calTest" aria-live="polite"></p>
+<figure><div id="calPlot"></div><figcaption id="calCaption"></figcaption></figure>
+<details open><summary data-en="Compare accuracy and cost">Genauigkeit und Aufwand vergleichen</summary>
+<small id="calRankHelp"></small><div class="calScroll" tabindex="0"><table id="calRank"></table></div>
+<small data-en="Bytes count numerical model parameters. Operation counts estimate arithmetic, comparisons and special functions per call. Measure speed on your board.">Bytes zählen die numerischen Modellparameter. Die Schätzung pro Aufruf zählt Rechenoperationen, Vergleiche und Sonderfunktionen. Miss die Laufzeit auf deiner Platine.</small>
+</details>
+<details><summary data-en="Try a raw reading and plan measurements">Rohwert prüfen und Messungen planen</summary>
+<label><span id="calXName"></span><input id="calX" type="text" inputmode="decimal"></label>
+<output id="calY"></output>
+<h3 data-en="Suggested next raw values">Vorschläge für weitere Rohwerte</h3>
+<small data-en="Test gaps where eligible curves disagree. Spread is the range of their predictions.">Prüfe Lücken, in denen sich die zulässigen Kennlinien unterscheiden. Die Streuung ist die Spannweite ihrer Vorhersagen.</small>
+<ol id="calNext"></ol></details>
+<h3 data-en="Use the curve on a microcontroller">Kennlinie auf einem Mikrocontroller nutzen</h3>
+<div class="pair">
+<label><span data-en="Platform">Plattform</span><select id="calTarget"><option value="arduino">Arduino</option><option value="esp32">ESP32</option><option value="stm32">STM32</option></select></label>
+<label><span data-en="Arithmetic">Zahlenformat</span><select id="calMode"><option value="float">Float32</option><option value="fixed" data-en="Fixed point · int32">Festkomma · int32</option></select></label></div>
+<p id="calQuant" aria-live="polite"></p>
+<div class="toolrow" id="calDownloads">
+<button type="button" class="outline" id="calHeader">calibration.h</button>
+<button type="button" class="outline" id="calAdapter">calibration_adapter.h</button>
+<button type="button" class="outline" id="calTests">calibration_test.c</button>
+</div>
+<small data-en="Use the ADC adapter only with matching raw ADC counts and resolution. For a digital sensor such as the DS18B20, pass readings in the training units to calibration_eval, encoded for the selected format. Test on your hardware before deployment.">Der ADC-Adapter setzt passende ADC-Rohwerte und dieselbe Auflösung voraus. Bei digitalen Sensoren wie dem DS18B20 die Messung in der Einheit der Anpassungsdaten für das gewählte Zahlenformat kodieren und an calibration_eval übergeben. Vor dem Einsatz auf der Zielhardware testen.</small>
+</article>
+</section>
 <section id="comparison" aria-label="Modellvergleich">
 <p id="idle">Der Java-Kern wird im Browser gestartet …</p>
 <article id="result" hidden>

@@ -3648,6 +3648,6 @@ Der [gepaarte Nachtest auf 512 öffentlichen Aufgaben](operator-selection-202612
 ## Sensorkalibrierung im Formellabor
 
 - **Hypothese.** Der direkte Vergleich einer Formel mit einer Stützstellentabelle kann bei begrenztem Rechenbudget die Vorhersage zwischen bekannten Stufen verbessern.
-- **Umsetzungsstand.** Der [Kalibrierkern](../../browser/formellabor/calibration.md) prüft Grenzen, Monotonie und Fehlerband. Der [Firmware-Export](../../browser/formellabor/firmware.md) vergleicht Float und Festkomma.
-- **Befund.** Die generierten Testvektoren und Vorhersagen für 570 verdeckte Stufen je Zahlenformat bestehen den Vergleich mit kompiliertem Code auf dem Entwicklungsrechner.
-- **Folgerung.** Die statistische Auswertung folgt dem [festgelegten Versuchsprotokoll](../../browser/formellabor/calibration-study/README.md). Für Laufzeit und Genauigkeit auf einer konkreten Platine sind eigene Messungen nötig.
+- **Umsetzungsstand.** Der [Kalibrierkern](../../browser/formellabor/calibration.md) prüft Grenzen, Monotonie und Fehlerband. Die [Oberfläche](../../browser/formellabor/README.md#sensor-kalibrieren) bietet Messvorschläge, Bericht und [Firmware-Export](../../browser/formellabor/firmware.md).
+- **Befund.** Im [Vergleich an 30 DS18B20](../../browser/formellabor/calibration-study/README.md#ergebnisse) erreicht die Kalibrierung 0,01401 °C RMSE gegenüber 0,01258 °C im bisherigen Schnellvergleich. Bei gleicher Obergrenze von 1.500 ms CPU-Zeit je Verfahren und Prüfung gibt es für alle 570 Testwerte Prognosen. Die Rundung verändert in keinem Fall die Toleranzentscheidung.
+- **Folgerung.** Den Schnellvergleich beibehalten. Die Kalibrierung separat für beschränkte Kennlinien und Firmware anbieten. Die [Kostenmessung](../../browser/formellabor/calibration-study/README.md#firmwarekosten) gilt für den Entwicklungsrechner. Andere Sensortypen und Zielplatinen benötigen eigene Versuche.
