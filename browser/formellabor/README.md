@@ -15,7 +15,7 @@ Das Beispiel **Kalibrierung** simuliert die Temperatur als Funktion einer Sensor
 
 ## Sensor kalibrieren
 
-[DS18B20 im Labor öffnen](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html#calibration) · [Kennlinien](calibration.md) · [Firmware und Tests](firmware.md) · [Vergleich an 30 realen Temperaturfühlern](calibration-study/results.md)
+[DS18B20 im Labor öffnen](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html#calibration) · [Kennlinien](calibration.md) · [Firmware und Tests](firmware.md) · [Vergleich an 30 realen Temperaturfühlern](calibration-study/README.md#ergebnisse)
 
 1. Bei **Kalibrierung** die Spalten für Rohwert x und Referenz y wählen. Hier zählt genau ein Eingang. Weitere Spalten und die Operatorwahl betreffen die anderen Arbeitsbereiche. Im Beispiel stammen die 21 Mittelwerte aus [Fühler g0.ID0](calibration-study/data/README.md) von Janne Erik Torvela, University of Oulu, CC BY 4.0.
 2. Für einen unabhängigen Test ganze Stufen aus dem Inneren des Messbereichs ans Ende stellen und **Letzte 20 %** aktivieren. Diese Zeilen bleiben bis zum Öffnen aus Anpassung, Auswahl, Diagramm und Ergebnisexporten ausgeschlossen. Bei sortierten Daten lägen die letzten Zeilen oft außerhalb des Bereichs. Dort liefert die Kalibrierung keine Vorhersage.

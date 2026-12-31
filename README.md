@@ -29,7 +29,7 @@ Open CSV or XLSX, or paste your table. Compare formulas by prediction error and 
 inspect residuals and reveal the reserved rows when you have chosen a model.
 Export to LaTeX, a spreadsheet or code. Keep the whole project on your device.
 The [sensor workspace](browser/formellabor/calibration.md) compares constrained curves and lookup tables,
-generates C code and tests, and shows the rounding error. See the [comparison on 30 temperature sensors](browser/formellabor/calibration-study/results.md).
+generates C code and tests, and shows the rounding error. See the [comparison on 30 temperature sensors](browser/formellabor/calibration-study/README.md#ergebnisse).
 The [standalone Java app](browser/formellabor/README.md#vollständige-suche-auf-dem-eigenen-gerät) adds the full SDK search.
 
 [**Fit your data in the browser**](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html)

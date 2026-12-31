@@ -1,4 +1,4 @@
-// Supplementary cost measurement only. See costs.md and README.md.
+// Supplementary cost measurement only. See README.md#firmwarekosten.
 // Linux: taskset -c 3 node --single-threaded costs.cjs > ../target/costs.csv
 'use strict';
 const fs=require('node:fs');
