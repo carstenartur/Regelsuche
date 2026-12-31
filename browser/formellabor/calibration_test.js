@@ -121,4 +121,27 @@ const large=Array.from({length:1024},(_,i)=>[i,i%2]);
 const full=train(large,[[.5,.5]],{absolute:.1,relative:.01});
 assert.equal(found(full,'adaptive').xs.length,1024);
 assert.ok(full.next.every(s=>Number.isFinite(s.score)));
+// The two observations at x=3 must leave the fit together, including
+// when their response differs from the interpolation of adjacent levels.
+const repeated=[[0,0],[1,1],[2,2],[3,5],[3,5],[4,4],[5,5],[6,6]];
+const stableOptions={stable:true,monotone:'none'};
+const cv=train(repeated,[[.5,.5]],stableOptions);
+assert.ok(cv.crossValidated);
+const lineTable=found(cv,'linear');
+assert.equal(lineTable.validation.n,7);
+near(lineTable.validation.rmse,Math.sqrt(10/7));
+assert.equal(lineTable.selection.rmse,0);
+const blended=found(cv,'blend');
+assert.equal(blended.xs.length,25);
+near(evaluate(blended,3),(5+evaluate(found(cv,'quadratic'),3))/2);
+const altered=train(repeated,[[.5,50]],stableOptions);
+assert.deepEqual(found(altered,'blend').ys,blended.ys);
+assert.equal(train(repeated,[],stableOptions).crossValidated,false);
+assert.equal(train(repeated,[[2,2]],stableOptions).crossValidated,false);
+assert.deepEqual(train(fit,[[.5,1.5]],stableOptions),train(fit,[[.5,1.5]],{monotone:'none'}));
+assert.equal(train(large,[[.5,.5]],stableOptions).crossValidated,false);
+assert.equal(train(repeated,[[.5,.5]],{...stableOptions,allowed:['linear']}).models
+  .find(m=>m.id==='blend').reason,'disabled');
+assert.equal(found(train(repeated,[[.5,.5]],{...stableOptions,maxY:4}),'blend').reason,'bounds');
+assert.throws(()=>train(repeated,[],{stable:'yes'}),RangeError);
 console.log('Calibration tests passed: fitting, selection, physical constraints, segmentation, tolerance, range, next measurements');

@@ -11,7 +11,7 @@ const SensorLab=(()=>{
     linear:tr('Lineare Tabelle','Linear table'),log:tr('Logarithmische Tabelle','Log table'),
     adaptive:tr('Linear in Teilbereichen','Adaptive linear'),
     adaptiveLog:tr('Logarithmisch in Teilbereichen','Adaptive log'),
-    isotonic:tr('Isotone Tabelle','Isotonic table')
+    isotonic:tr('Isotone Tabelle','Isotonic table'),blend:tr('Gemischte Tabelle','Blended table')
   })[m.id]||m.id;
   const firmware=()=>({target:$('calTarget').value,mode:$('calMode').value});
   const groups=()=>[experiment.fit,experiment.selection,...(experiment.revealed?[experiment.test]:[])];
@@ -47,7 +47,7 @@ const SensorLab=(()=>{
       const indices=[+$('xcol').value,+$('ycol').value];
       if(indices[0]===indices[1])throw Error(tr('Wähle verschiedene Spalten für x und y.','Choose different columns for x and y.'));
       const options={absolute:option('calAbsolute'),relative:option('calRelative')/100,
-        positive:$('calPositive').checked,monotone:$('calDirection').value,
+        stable:$('calStable').checked,positive:$('calPositive').checked,monotone:$('calDirection').value,
         minY:option('calMin',true),maxY:option('calMax',true),cpuMillis:1500};
       if(Math.max(options.minY??-Infinity,options.positive?0:-Infinity)>(options.maxY??Infinity))
         throw Error(tr('Die Ausgabegrenzen widersprechen sich.','Output limits conflict.'));
@@ -97,7 +97,7 @@ const SensorLab=(()=>{
   }
   function ranking(){
     const {job,model,selection,fit,options}=experiment;
-    const basis=selection.length?'selection':'fit';
+    const basis=job.crossValidated?'validation':selection.length?'selection':'fit';
     const rows=selection.length?selection:fit;
     const table=$('calRank');
     table.replaceChildren();
@@ -124,7 +124,7 @@ const SensorLab=(()=>{
       }catch{ /* The curve remains usable in double precision. */ }
       for(const v of [fmt(s.rmse,4),fmt(s.max,4),s.violations??'–',bytes,cost])row.insertCell().textContent=v;
     }
-    $('calRankHelp').textContent=(selection.length?
+    $('calRankHelp').textContent=(job.crossValidated?tr('Kreuzvalidierung und Auswahl','Cross-validation and selection'):selection.length?
       tr('Auswahlwerte','Selection rows'):tr('Nur Anpassungswerte','Fit rows only'))+
       tr(' · Fehler vor Rundung, Anzahl der Segmente beim Tabellennamen. Aufwand und Speicher für ',
         ' · Errors before rounding, segment count next to each table. Cost and storage for ')+
@@ -166,10 +166,12 @@ const SensorLab=(()=>{
     if(!selection.length)messages.push(tr('Weniger als fünf verschiedene Rohwerte. Auswahl nach Anpassungsfehler.',
       'Fewer than five distinct inputs. Choice based on fit errors.'));
     if(job.timedOut)messages.push(tr('Zeitlimit erreicht. Vergleich unvollständig.','Timeout. Comparison incomplete.'));
+    if(job.crossValidated)messages.push(tr('Kreuzvalidierung und Auswahl','Cross-validation and selection'));
+    else if(options.stable)messages.push(tr('Kreuzvalidierung nicht verfügbar','Cross-validation unavailable'));
     status(messages.join(' · '));
     $('calBest').textContent=name(best);
-    $('calBasis').textContent=selection.length?tr('Auswahl · RMSE','Selection · RMSE'):tr('Anpassung · RMSE','Fit · RMSE');
-    $('calScore').textContent=fmt((best.selection||best.fit).rmse);
+    $('calBasis').textContent=job.crossValidated?tr('Kreuzvalidierung + Auswahl · RMSE','Cross-validation + selection · RMSE'):selection.length?tr('Auswahl · RMSE','Selection · RMSE'):tr('Anpassung · RMSE','Fit · RMSE');
+    $('calScore').textContent=fmt((best.validation||best.selection||best.fit).rmse);
     const select=$('calChoice');select.replaceChildren();
     job.models.forEach((m,i)=>{if(m.valid)select.add(new Option(name(m)+(m===best?' · Auto':''),i,false,m===model))});
     $('calFormula').textContent=(model.kind==='poly'?

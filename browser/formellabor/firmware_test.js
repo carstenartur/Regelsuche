@@ -236,8 +236,10 @@ function cross() {
 // The withheld point is presented only to the exported evaluator.
 function study() {
   const {folds,budget}=require('./calibration-study/baselines.cjs');
-  const sensors=Map.groupBy(folds(),r=>r.sensor);
-  const settings={cpuMillis:budget,absolute:.05,relative:0,monotone:'none'};
+  const held=process.argv.includes('--held-out');
+  const stable=process.argv.includes('--stable');
+  const sensors=Map.groupBy(folds(held),r=>r.sensor);
+  const settings={stable,cpuMillis:budget,absolute:.05,relative:0,monotone:'none'};
   const rows=[];
   for (const [sensor,entries] of sensors) {
     const dir=fs.mkdtempSync(path.join(os.tmpdir(),'formellabor-check-'));
@@ -248,7 +250,7 @@ function study() {
       for (const {fit,selection,x} of entries) {
         const job=calibration.train(fit,selection,settings);
         const model=job.models[job.selected];
-        assert.ok(model && !job.timedOut);
+        assert.ok(model && !job.timedOut && (!stable || job.crossValidated));
         for (const mode of modes) {
           const code=fw.generate(model,{mode});
           const ns='case'+calls.length;
@@ -281,8 +283,9 @@ int verify() { return calibration_test() || !matches(${input}, ${output}); }
       rows.push({sensor,folds:entries.length,passed:calls.length});
     } finally { fs.rmSync(dir,{recursive:true,force:true}); }
   }
-  assert.equal(rows.reduce((s,r)=>s+r.passed,0),1140);
-  console.log(JSON.stringify({sensors:rows.length,folds:570,passed:1140}));
+  const count=held?1995:570;
+  assert.equal(rows.reduce((s,r)=>s+r.passed,0),2*count);
+  console.log(JSON.stringify({sensors:rows.length,folds:count,passed:2*count}));
 }
 if (require.main===module) {
   if (process.argv.includes('--cross')) cross();

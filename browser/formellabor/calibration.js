@@ -3,7 +3,7 @@
 const LabCalibration = (() => {
   'use strict';
   const ids = Object.freeze(['affine','quadratic','weightedAffine','weightedQuadratic',
-    'linear','log','adaptive','adaptiveLog','isotonic']);
+    'linear','log','adaptive','adaptiveLog','isotonic','blend']);
   const number = x => Number.isFinite(x) && Math.abs(x) <= 1e100;
   const limit = (o,y) => o.absolute + o.relative*Math.abs(y);
 
@@ -57,11 +57,15 @@ const LabCalibration = (() => {
   }
 
   function score(model,rows,o) {
+    return predictionScore(rows.map(([x,y])=>[evaluate(model,x),y]),o);
+  }
+
+  function predictionScore(rows,o) {
     if(!rows.length) return null;
     const scaled=o.absolute>0||o.relative>0;
     let n=0,total=0,max=0,norm=0,violations=0,zeroMisses=0,worst=0,relativeNorm=0;
-    for(const [x,y] of rows) {
-      const e=Math.abs(evaluate(model,x)-y);
+    for(const [prediction,y] of rows) {
+      const e=Math.abs(prediction-y);
       if(!Number.isFinite(e)) continue;
       n++;
       total+=e;
@@ -218,9 +222,50 @@ const LabCalibration = (() => {
     return candidates.sort((a,b)=>b.score-a.score || a.x-b.x).slice(0,3);
   }
 
+  // Sample an equal mix of local interpolation and a global quadratic.
+  // This is a regular linear table for both the browser and the device.
+  function blend(xs,ys,curve) {
+    const grid=[],values=[];
+    for(let i=1;i<xs.length;i++) {
+      for(let j=0;j<4;j++) {
+        const x=xs[i-1]+(xs[i]-xs[i-1])*j/4;
+        if(x>=xs[i] || grid.length && x<=grid.at(-1)) continue;
+        grid.push(x);
+        const local=between(x,xs[i-1],xs[i],ys[i-1],ys[i],false);
+        values.push((local+evaluate(curve,x))/2);
+      }
+    }
+    grid.push(xs.at(-1));
+    values.push((ys.at(-1)+evaluate(curve,xs.at(-1)))/2);
+    return table('blend','linear',grid,values);
+  }
+
+  // Hold out whole input levels. Never refit on selection rows. Discard
+  // incomplete comparisons rather than rewarding a smaller sample.
+  function crossValidate(fit,selection,xs,valid,options,o,finish) {
+    const tests=new Map(valid.map(m=>[m.id,selection.map(([x,y])=>[evaluate(m,x),y])]));
+    for(const level of xs.slice(1,-1)) {
+      if(performance.now()>=finish) return null;
+      const inner=build(fit.filter(([x])=>x!==level),[],options,finish,false);
+      if(inner.timedOut) return null;
+      for(const [id,pairs] of tests) {
+        const candidate=inner.models.find(m=>m.id===id && m.valid);
+        const predicted=candidate?evaluate(candidate,level):NaN;
+        for(const [x,y] of fit) if(x===level) pairs.push([predicted,y]);
+      }
+    }
+    return new Map(valid.map(m=>[m,predictionScore(tests.get(m.id),o)]));
+  }
+
   function train(fit,selection=[],options={}) {
+    if(options.stable!==undefined && typeof options.stable!=='boolean')
+      throw new RangeError('Expected boolean stable option');
+    const finish=performance.now()+settings(options).cpuMillis;
+    return build(fit,selection,options,finish,true);
+  }
+
+  function build(fit,selection,options,finish,outer) {
     const o=settings(options);
-    const finish=performance.now()+o.cpuMillis;
     const expired=()=>performance.now()>=finish;
     checkRows(fit);
     checkRows(selection);
@@ -256,7 +301,12 @@ const LabCalibration = (() => {
       m.valid=m.reason===null;
       models.push(m);
     }
-    polynomials(fit,min,max,o,false).forEach(offer);
+    const stable=options.stable && (!outer || useValidation && !warnings.includes('shared-inputs')
+      && xs.length>=6 && xs.length<=64);
+    const curves=polynomials(fit,min,max,o,false);
+    curves.forEach(offer);
+    if(stable && curves[1] && !expired())
+      offer(blend(xs,ys,curves[1]));
     offer(table('linear','linear',xs,ys));
     offer(table('log','log',xs,ys));
     if(!expired() && o.relative>0) polynomials(fit,min,max,o,true).forEach(offer);
@@ -272,10 +322,15 @@ const LabCalibration = (() => {
       offer(table('isotonic','linear',xs,projected));
     }
 
+    // Inner passes only need the candidate curves, never another selection.
+    if(!outer) return {models,timedOut:expired()};
     const key=useValidation?'selection':'fit';
     const valid=models.filter(m=>m.valid);
+    const cross=stable && valid.length
+      ? crossValidate(fit,selection,xs,valid,options,o,finish) : null;
+    const evidence=m=>cross?cross.get(m):m[key];
     const compare=(a,b)=>{
-      const x=a[key],y=b[key];
+      const x=evidence(a),y=evidence(b);
       return x.missing-y.missing || x.zeroMisses-y.zeroMisses ||
         (x.violations??0)-(y.violations??0) ||
         (x.normalized??x.rmse)-(y.normalized??y.rmse) || x.max-y.max;
@@ -284,12 +339,12 @@ const LabCalibration = (() => {
     // Compare each tied candidate with the same minimum, avoiding a
     // non-transitive comparator. Prefer a shorter model only at a numeric tie.
     if(valid.length) {
-      const best=valid[0][key];
+      const best=evidence(valid[0]);
       const maxBand=Math.max(...ys.map(y=>limit(o,y)));
       const band=best.normalized===null?1e-12*span:
         1e-12*Math.min(1,span/(maxBand||1));
       const tied=valid.filter(m=>{
-        const s=m[key];
+        const s=evidence(m);
         return s.missing===best.missing && s.zeroMisses===best.zeroMisses &&
           s.violations===best.violations &&
           (s.normalized??s.rmse)<=(best.normalized??best.rmse)+band;
@@ -297,13 +352,14 @@ const LabCalibration = (() => {
       tied.sort((a,b)=>a.complexity-b.complexity || compare(a,b));
       valid.splice(0,tied.length,...tied);
     }
+    if(cross) for(const m of valid) m.validation=cross.get(m);
     const selected=models.indexOf(valid[0]);
     const measured=new Set(xs);
     for(const [x] of selection) if(x>min&&x<max) measured.add(x);
     const next=suggestions(valid,Array.from(measured).sort((a,b)=>a-b),span,o);
     const timedOut=expired();
     if(timedOut) warnings.push('timeout');
-    return {models,selected,next,monotone,warnings,timedOut};
+    return {models,selected,next,monotone,warnings,timedOut,crossValidated:!!cross};
   }
   return Object.freeze({ids,train,evaluate,metrics});
 })();

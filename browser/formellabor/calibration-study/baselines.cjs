@@ -11,10 +11,10 @@ const {rank} = require('../models.js');
 const {search} = require('../discovery.js');
 const budget = 1500;
 
-function temperature() {
-  const csv = fs.readFileSync(path.join(__dirname,'data/curves.csv'),'utf8').replace(/\r\n/g,'\n');
+function temperature(held=false) {
+  const csv = fs.readFileSync(path.join(__dirname,held?'../target/held.csv':'data/curves.csv'),'utf8').replace(/\r\n/g,'\n');
   assert.equal(createHash('sha256').update(csv).digest('hex'),
-    '6157e1f5df6d03d6e32e223b4669b8a3fed156cbc2e6619e40d981cf8b02fc25');
+    held?'18f0a0fb207579df42bca5f2b722dd6422474fd5cc1c5abc034a5d30b3b09d86':'6157e1f5df6d03d6e32e223b4669b8a3fed156cbc2e6619e40d981cf8b02fc25');
   const sets = new Map();
   for (const line of csv.trim().split('\n').slice(1)) {
     const [sensor,level,x,y,n] = line.split(',');
@@ -24,15 +24,15 @@ function temperature() {
     assert([+x,+y,+level].every(Number.isFinite) && (!rows.length || rows.at(-1).x < +x));
     rows.push({level:+level,x:+x,y:+y});
   }
-  assert.equal(sets.size,30);
+  assert.equal(sets.size,held?105:30);
   for (const rows of sets.values()) assert.equal(rows.length,21);
   return sets;
 }
 
 // Allocate entire plateaus. The test target is never supplied to a method.
 // The quick Java fitter expects a selection row at every fifth position.
-function* folds() {
-  for (const [sensor,rows] of temperature()) {
+function* folds(held=false) {
+  for (const [sensor,rows] of temperature(held)) {
     for (let i=1;i<rows.length-1;i++) {
       const fit=[], selection=[];
       rows.filter((_,k)=>k!==i).forEach(({x,y},j)=>{
@@ -58,12 +58,12 @@ function quick(compare,models) {
     const rows=[];
     for (let i=0;i<fit.length;i++) {
       rows.push(fit[i]);
-      if ((i+1)%4===0) rows.push(selection[(i-3)/4]);
+      if ((i+1)%4===0 && (i+1)/4<=selection.length) rows.push(selection[(i-3)/4]);
     }
     rows.push([x,0]); // placeholder is masked as a test row in BrowserFit
     const text=compare(Float64Array.from(rows.flat()),1,models,-1,1);
     const [mask,...lines]=text.trim().split('\n');
-    assert.equal(mask,'00001'.repeat(4)+'2');
+    assert.equal(mask,'00001'.repeat(selection.length)+'0'.repeat(fit.length-4*selection.length)+'2');
     const entries=lines.map(line=>{
       const [id,expr,,, ...pred]=line.split('\t');
       return {id:+id,expr,pred:pred.map(Number)};
