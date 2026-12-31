@@ -123,3 +123,5 @@ summary::before{content:'';flex:none;width:7px;height:7px;border:solid currentCo
 details[open]>summary::before{transform:rotate(45deg);margin-bottom:3px}
 #language button:disabled{cursor:default}
 @media(min-width:721px){#data{gap:10px}textarea{height:150px}h1{margin-top:9px}.lead{margin-bottom:12px}}
+
+#javaFormula{display:block;color:var(--green);overflow-wrap:anywhere;margin:8px 0}

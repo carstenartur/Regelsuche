@@ -64,3 +64,13 @@ target/venv/bin/python browser_test.py
 ## Quellen und Lizenztexte
 
 Das HTML enthält die [MIT-Lizenz](../../LICENSE) des Projekts sowie [Hinweise](notices/) zur verwendeten Klassenbibliothek. Die Lizenz und NOTICE von TeaVM stammen aus [Version 0.14.1](https://github.com/konsoletyper/teavm/tree/1b7e2445d6cca7d12a0ce88b717e800bc6327670). Die ergänzenden Hinweise behandeln Unicode, Datums- und Zeitklassen, Joda-Time und JZlib. Bei einer Aktualisierung von TeaVM sind auch die zugehörigen Lizenztexte zu prüfen. [Hinweise zum KI-Einsatz](../../docs/ai-use.md)
+
+## Vollständige Suche auf dem eigenen Gerät
+
+Der obige Build erzeugt außerdem eine eigenständige Java-App. Mit JDK 25 starten und die im Terminal ausgegebene lokale Adresse im Browser öffnen.
+
+```sh
+java -jar browser/formellabor/target/Regelsuche-Formellabor.jar
+```
+
+Unter **API-Export** die Eingaben, das Profil und die Verfahren einstellen. **Vollständige Java-Suche starten** führt den SDK-Auftrag direkt aus. Die Java-App zeigt den Gewinner und speichert auf Wunsch den JSON-Bericht mit ausgeführten Suchstufen und Kosten. Der Abschlusstest bleibt im Browser. Die Adresse gilt für diese Sitzung und bindet ausschließlich an 127.0.0.1. Die Anwendung mit Strg+C beenden. Die separat geöffnete HTML-Datei bleibt netzwerkfrei.

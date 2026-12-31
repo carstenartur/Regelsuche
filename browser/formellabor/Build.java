@@ -44,6 +44,7 @@ final class Build {
                     "org.teavm.cli.TeaVMRunner", "-t", "js", "-d", OUTPUT.toString(),
                     "-f", JS.getFileName().toString(), "--js-module-type", "none", "-m", "-O", "1", BRIDGE);
             assemble(args[1]);
+            packageLauncher(classes, jars);
         } finally {
             deleteTemporaryClasses(classes);
         }
@@ -63,6 +64,23 @@ final class Build {
                 "-cp", jars, "-sourcepath", sources, "-d", classes.toString(),
                 "src/main/java/de/regelsuche/formellabor/BrowserFit.java",
                 "src/test/java/de/regelsuche/formellabor/BrowserFitChecks.java");
+    }
+
+    private static void packageLauncher(Path tmp, String jars) throws Exception {
+        Path classes = Files.createDirectory(tmp.resolve("launcher"));
+        Path jar = OUTPUT.resolve("Regelsuche-Formellabor.jar");
+        String sources = String.join(File.pathSeparator, "../../regelsuche-core/src/main/java",
+                "../../regelsuche-math-algorithms/src/main/java", "../../regelsuche-discovery-sdk/src/main/java");
+        run("javac", "-J-Xmx384m", "-J-XX:ActiveProcessorCount=2", "-proc:none", "-encoding", "UTF-8",
+                "-Xlint:all,-serial,-try", "-Werror", "-cp", jars, "-sourcepath", sources, "-d", classes.toString(),
+                "src/main/java/de/regelsuche/formellabor/LocalLab.java");
+        run("jar", "--create", "--file", jar.toString(), "--main-class", PACKAGE + "LocalLab",
+                "-C", classes.toString(), ".", "-C", OUTPUT.toString(), HTML.getFileName().toString(),
+                "-C", "../..", "LICENSE");
+        Path checks = Files.createDirectory(tmp.resolve("checks"));
+        run("javac", "-proc:none", "-encoding", "UTF-8", "-Xlint:all", "-Werror", "-cp", jar.toString(),
+                "-d", checks.toString(), "src/test/java/de/regelsuche/formellabor/LocalLabChecks.java");
+        run("java", "-Xmx256m", "-cp", jar + File.pathSeparator + checks, PACKAGE + "LocalLabChecks");
     }
 
     private static void run(String executable, String... args) throws Exception {

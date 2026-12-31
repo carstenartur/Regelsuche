@@ -43,11 +43,7 @@ function apiExport(json){
     const training=values(columns(),false);
     const data=training.map(row=>row.join(',')).join('\n');
     if(json){
-      const cpuMillis=$('cpu').valueAsNumber;
-      if(!Number.isInteger(cpuMillis)||cpuMillis<1||cpuMillis>2000)throw Error('Bitte eine ganze Zahl von 1 bis 2.000 Millisekunden wählen.');
-      if([...rows.values()].filter(r=>r.phase==='PROVIDER'&&r.select.value==='ENABLED').length>16)throw Error('Maximal 16 Kandidatenanbieter dürfen gleichzeitig auf „Ein“ stehen.');
-      const body=JSON.stringify({profile:profile().name,overrides:modifications(),cpuMillis,positiveRealReciprocals:$('domain').checked,data,...vocabulary()},null,2);
-      if(new Blob([body]).size>524288)throw Error('Die Anfrage überschreitet das Limit von 512 KiB.');
+      const body=jobText(data);
       save('Regelsuche-Anfrage.json',body,'application/json');
     }else save('Regelsuche-Messwerte.csv',data+'\n','text/csv');
     $('apistate').className='';$('apistate').textContent='Download für '+training.length+' Messungen vorbereitet. Es wurden keine Daten übertragen.';
@@ -118,4 +114,13 @@ function installVocabulary(){
     changeVocabulary();
   };
   changeVocabulary();
+}
+
+function jobText(data){
+  const cpuMillis=$('cpu').valueAsNumber;
+  if(!Number.isInteger(cpuMillis)||cpuMillis<1||cpuMillis>2000)throw Error('Bitte eine ganze Zahl von 1 bis 2.000 Millisekunden wählen.');
+  if([...rows.values()].filter(r=>r.phase==='PROVIDER'&&r.select.value==='ENABLED').length>16)throw Error('Maximal 16 Kandidatenanbieter dürfen gleichzeitig auf „Ein“ stehen.');
+  const body=JSON.stringify({profile:profile().name,overrides:modifications(),cpuMillis,positiveRealReciprocals:$('domain').checked,data,...vocabulary()},null,2);
+  if(new Blob([body]).size>524288)throw Error('Die Anfrage überschreitet das Limit von 512 KiB.');
+  return body;
 }

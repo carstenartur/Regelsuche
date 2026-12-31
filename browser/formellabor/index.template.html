@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-engine="offline">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
@@ -76,7 +76,7 @@
 </section>
 <section id="api" aria-label="Anfrage vorbereiten" hidden>
 <h2>Symbolische Suche vorbereiten</h2>
-<p>Die Suche läuft in der Java-Workbench. Hier stellst du die Anfrage zusammen und speicherst sie lokal. Die Datei enthält deine Messwerte.</p><p>Die Operatoren und Konstanten aus dem Eingabebereich gelten auch für die Anfrage. Die Modellauswahl gilt nur im Browser.</p>
+<p>Die lokale Java-App kann die Suche direkt starten. Die Offline-Datei exportiert einen Auftrag für die Workbench. Der Auftrag enthält Messwerte.</p><p>Die Operatoren und Konstanten aus dem Eingabebereich gelten auch für die Anfrage. Die Modellauswahl gilt nur im Browser.</p>
 <div class="pair">
 <label>Suchprofil<select id="profile"></select></label>
 <label>CPU-Budget in ms<input type="number" min="1" max="2000" step="1" id="cpu" value="1500"></label>
@@ -84,6 +84,12 @@
 <div id="extras"></div><p id="mapping"></p>
 <p id="exportRows" aria-live="polite"></p>
 <div class="pair"><button type="button" id="saveapi">Anfrage als JSON</button><button type="button" class="outline" id="savecsv">Trainingsdaten als CSV</button></div>
+<section id="jvmControls" hidden>
+<button type="button" id="javaRun">Vollständige Java-Suche starten</button>
+<small>Nur die Trainingsdaten gehen an die lokale JVM auf diesem Gerät.</small>
+<div id="javaStatus" role="status"></div><code id="javaFormula"></code>
+<button type="button" class="outline" id="javaSave" hidden>Suchbericht speichern</button>
+</section>
 <p id="apistate" role="status"></p>
 <details class="instructions"><summary>Wie nutze ich die Dateien?</summary>
 <p>Öffne in der Workbench „Formelsuche für Messwerte“ und wähle „Formellabor-JSON laden“. Prüfe die Eingaben und klicke dann auf „Formel suchen“. Für den direkten API-Aufruf übermittle das JSON als POST mit dem Inhaltstyp <code>application/json</code> an <code>/api/scientific-search</code> deiner eigenen Workbench. Verwende die dort eingerichtete Anmeldung. Im Ergebnis zeigen <code>decisions</code> die Planung und <code>stages</code> und <code>costs</code> die ausgeführten Schritte.</p>
@@ -97,7 +103,7 @@
 </section>
 </section></div></main>
 <footer><p>Regelsuche mit TeaVM __TEAVM__. Wenn du deine Auswahl anhand des Abschlusstests änderst, brauchst du für eine unabhängige Prüfung neue Messungen. Für die vollständige symbolische Suche gibt es die JVM-Workbench.</p>
-<details><summary>Technik und Lizenzen</summary><p>Die Java-Methode ScientificFormulaFit.fit läuft als JavaScript in einem separaten Web Worker. Das Labor verwendet denselben Java-Quelltext für die Anpassung wie die JVM. Alle Messwerte bleiben in diesem Browserfenster.</p>
+<details><summary>Technik und Lizenzen</summary><p>Die Java-Methode ScientificFormulaFit.fit läuft als JavaScript in einem separaten Web Worker. Das Labor verwendet denselben Java-Quelltext für die Anpassung wie die JVM. Die Java-App verarbeitet Suchaufträge auf demselben Gerät.</p>
 <p>Generative KI hat zur Entwicklung und zu den Tests beigetragen. <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/ai-use.md" target="_blank" rel="noopener noreferrer">KI-Einsatz im Projekt</a></p>
 <pre>__LICENSES__</pre></details></footer>
 <script id="core" type="application/octet-stream">__CORE__

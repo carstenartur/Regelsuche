@@ -1,3 +1,4 @@
+let javaResult=null, javaRequest=null;
 let personal='',rememberHead='auto',pending=false;
 function onSourceChange(reuse=false){
   if(pending){serial++;pending=false}
@@ -45,6 +46,7 @@ function columns(){
   return [...localColumns().slice(0,-1),...Array.from($('extras').querySelectorAll('input:checked'),el=>+el.value),+$('ycol').value];
 }
 function mapping(){
+  invalidateJava();
   $('apistate').textContent='';
   if(!src)return;
   const total=src.rows.length, count=trainingCount();
@@ -104,4 +106,40 @@ labels.forEach((name,id)=>{
 });
 $('all').onclick=()=>updateFamilies((1<<labels.length)-1);$('polyonly').onclick=()=>updateFamilies(7);$('none').onclick=()=>updateFamilies(0);
 updateFamilies((1<<labels.length)-1);
+function invalidateJava(){
+  javaRequest?.abort();
+  javaRequest=null;
+  javaResult=null;
+  $('javaRun').disabled=false;
+  $('javaStatus').textContent=$('javaFormula').textContent='';
+  $('javaSave').hidden=true;
+}
+if(document.documentElement.dataset.engine==='jvm'){
+  $('jvmControls').hidden=false;
+  $('javaSave').onclick=()=>save('Regelsuche-JVM.json',JSON.stringify(javaResult,null,2),'application/json');
+  $('javaRun').onclick=async()=>{
+    invalidateJava();
+    const request=new AbortController();
+    javaRequest=request;
+    $('javaRun').disabled=true;
+    $('javaStatus').textContent='Suche läuft …';
+    try{
+      if(pending)throw Error('Die Datei wird noch eingelesen.');
+      const data=values(columns(),false).map(row=>row.join(',')).join('\n');
+      const response=await fetch('search',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:jobText(data),signal:request.signal,redirect:'error',credentials:'omit'});
+      if(!response.ok)throw Error('Java-Suche · HTTP '+response.status);
+      const result=await response.json();
+      if(javaRequest!==request)return;
+      javaResult=result;
+      $('javaStatus').textContent=result.termination+' · '+result.ranked+' Kandidaten';
+      $('javaFormula').textContent=result.formula||'Kein Ergebnis';
+      $('javaSave').hidden=false;
+    }catch(error){
+      if(javaRequest===request)$('javaStatus').textContent=error.message;
+    }finally{
+      if(javaRequest===request)$('javaRun').disabled=false;
+    }
+  };
+}
 install();installVocabulary();choose();
