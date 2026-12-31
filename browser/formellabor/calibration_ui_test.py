@@ -48,7 +48,12 @@ def check_entry(page, language):
     assert page.is_visible('#calReveal') and page.is_visible('#calPlot svg')
     assert page.locator('#calPlot path').count() == 0
     check_width(page)
+    page.check('#calStable')
+    page.click('#calRun')
+    assert ('Cross-validation' if language == 'en' else 'Kreuzvalidierung') in page.text_content('#calBasis')
+    check_width(page)
     html = report(page)
+    assert ('held-out fit levels' if language == 'en' else 'verdeckte Anpassungsstufen') in html
     assert ('Calibration report' if language == 'en' else 'Kalibrierbericht') in html
     assert 'g0.ID0' in html and 'CC BY 4.0' in html and 'Janne Erik Torvela' in html
     assert '26.423735715' not in html.replace(',', '.')

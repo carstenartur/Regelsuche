@@ -3651,3 +3651,10 @@ Der [gepaarte Nachtest auf 512 öffentlichen Aufgaben](operator-selection-202612
 - **Umsetzungsstand.** Der [Kalibrierkern](../../browser/formellabor/calibration.md) prüft Grenzen, Monotonie und Fehlerband. Die [Oberfläche](../../browser/formellabor/README.md#sensor-kalibrieren) bietet Messvorschläge, Bericht und [Firmware-Export](../../browser/formellabor/firmware.md).
 - **Befund.** Im [Vergleich an 30 DS18B20](../../browser/formellabor/calibration-study/README.md#ergebnisse) erreicht die Kalibrierung 0,01401 °C RMSE gegenüber 0,01258 °C im bisherigen Schnellvergleich. Bei gleicher Obergrenze von 1.500 ms CPU-Zeit je Verfahren und Prüfung gibt es für alle 570 Testwerte Prognosen. Die Rundung verändert in keinem Fall die Toleranzentscheidung.
 - **Folgerung.** Den Schnellvergleich beibehalten. Die Kalibrierung separat für beschränkte Kennlinien und Firmware anbieten. Die [Kostenmessung](../../browser/formellabor/calibration-study/README.md#firmwarekosten) gilt für den Entwicklungsrechner. Andere Sensortypen und Zielplatinen benötigen eigene Versuche.
+
+## Sensorkennlinien mit verdeckten Messstufen auswählen
+
+- **Hypothese.** Zusätzliche Prüfungen an ganzen Messstufen und eine Mischung aus lokaler Interpolation und globaler Parabel können die Abhängigkeit von wenigen Auswahlwerten verringern.
+- **Umsetzungsstand.** Die optionale [Kreuzvalidierung](../../browser/formellabor/calibration.md#kreuzvalidierung) teilt das Zeitbudget von 1.500 ms mit allen Kandidaten. Der [Vergleich](../../browser/formellabor/calibration-study/selection.cjs) nutzt den bisherigen Schnellvergleich und die bisherige Kalibrierung als Kontrollen.
+- **Befund.** Bei 105 weiteren DS18B20 derselben Kampagne sinkt der RMSE gegenüber dem Schnellvergleich von 0,013857 auf 0,013239 °C. 46 Geräte gewinnen, 58 verlieren, eines bleibt gleich. Bei Ultraschall wechselt der Vorteil mit der Vorhersagerichtung. [Ergebnisse und Einzelfehler](../../browser/formellabor/calibration-study/README.md#kreuzvalidierung-nach-messstufe).
+- **Folgerung.** Beide Verfahren anbieten und die Wahl mit zurückgehaltenen Messungen je Gerät und Zielgröße prüfen.

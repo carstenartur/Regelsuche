@@ -129,7 +129,7 @@ const CalibrationReport = (() => {
       weightedQuadratic:tr('Gewichtete Parabel','Weighted quadratic'),
       linear:tr('Lineare Tabelle','Linear table'),log:tr('Logarithmische Tabelle','Log table'),
       adaptive:tr('Linear in Teilbereichen','Adaptive linear'),adaptiveLog:tr('Logarithmisch in Teilbereichen','Adaptive log'),
-      isotonic:tr('Isotone Tabelle','Isotonic table')
+      isotonic:tr('Isotone Tabelle','Isotonic table'),blend:tr('Gemischte Tabelle','Blended table')
     })[m.id]||m.id;
     const {absolute=0,relative=0,minY,maxY,positive}=options;
     const bands=absolute>0||relative>0;
@@ -180,13 +180,17 @@ const CalibrationReport = (() => {
     h(tr('Modellwahl','Model selection')).className='appendix';
     const automatic=job.models[job.selected];
     if(automatic) p(tr('Automatische Wahl','Automatic choice')+' · '+modelName(automatic));
+    if(job.crossValidated) p(tr('Die Wertung umfasst separate Auswahlwerte und verdeckte Anpassungsstufen.',
+      'Scoring includes selection rows and held-out fit levels.'));
+    const basis=job.crossValidated?tr('Wertung','Scoring'):tr('Auswahl','Selection');
     const comparison=table([tr('Modell','Model'),tr('Größe','Size'),tr('Anpassung','Fit')+' RMSE',
-      tr('Auswahl','Selection')+' RMSE',tr('Auswahl über Grenze','Selection over limit'),tr('Status','Status')]);
+      basis+' RMSE',basis+tr(' über Grenze',' over limit'),tr('Status','Status')]);
     const reasons={disabled:tr('Deaktiviert','Disabled'),bounds:tr('Wertebereich','Bounds'),
       monotone:tr('Monotonie','Monotonicity'),numeric:tr('Numerik','Arithmetic')};
     for(const m of job.models) {
       const active=m.id===model.id;
-      comparison([modelName(m),m.complexity,fmt(m.fit?.rmse),fmt(m.selection?.rmse),m.selection?.violations??'–',
+      const evidence=job.crossValidated?m.validation:m.selection;
+      comparison([modelName(m),m.complexity,fmt(m.fit?.rmse),fmt(evidence?.rmse),evidence?.violations??'–',
         active?tr('Gewählt','Selected'):m.valid?tr('Zulässig','Eligible'):reasons[m.reason]||'–'],active);
     }
     p(tr('Größe zählt Koeffizienten oder zwei Zahlen pro Stützstelle plus eins bei logarithmischer Interpolation. Die Zulassung bezieht sich auf Modell- und Bereichsvorgaben.',

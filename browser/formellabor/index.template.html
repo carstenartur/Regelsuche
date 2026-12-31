@@ -88,6 +88,7 @@
 <label><span data-en="Direction">Verlauf</span><select id="calDirection"><option value="auto" data-en="From training data">Aus Anpassungsdaten</option><option value="none" data-en="Unrestricted">Ohne Vorgabe</option><option value="up" data-en="Nondecreasing">Monoton steigend</option><option value="down" data-en="Nonincreasing">Monoton fallend</option></select></label>
 <label class="check"><input type="checkbox" id="calPositive"><span data-en="Only nonnegative outputs">Nur nichtnegative Ausgaben</span></label>
 </div>
+<label class="check"><input type="checkbox" id="calStable"><span data-en="Cross-validate by input level (6–64 fit levels)">Kreuzvalidierung nach Messstufe (6–64 Anpassungsstufen)</span></label>
 <details><summary data-en="Physical output limits">Physikalische Ausgabegrenzen</summary>
 <div class="pair"><label>Minimum y<input id="calMin" inputmode="decimal" type="text"></label><label>Maximum y<input id="calMax" inputmode="decimal" type="text"></label></div>
 <small data-en="Leave blank for no limit. Limits apply within the fitted range.">Leere Felder lassen die Grenze offen. Die Vorgaben gelten im Anpassungsbereich.</small></details>

@@ -310,3 +310,115 @@ noch abgerufen. Das Skript prüft SHA-256 nach Einlesen und erneuter JSON-Ausgab
 ```sh
 taskset -c 4 node --single-threaded check-examples.cjs ../target/nist.json ../target/pirani.json
 ```
+
+## Kreuzvalidierung nach Messstufe
+
+**Die neue Auswahl senkt bei 105 weiteren DS18B20 den Gesamt-RMSE um 4,46 %
+gegenüber dem Schnellvergleich.** Für 46 Geräte sinkt der RMSE, für 58 steigt
+er, bei einem bleibt er innerhalb von 10⁻¹² °C gleich. Größere Verbesserungen
+bei einzelnen Geräten wiegen die häufigeren kleinen Verluste auf. Wer jedes
+Gerät einzeln freigibt, sollte beide Verfahren mit unabhängigen Messungen
+am jeweiligen Gerät vergleichen.
+
+[Verfahren](../calibration.md#kreuzvalidierung) · [Vergleich](selection.cjs) ·
+[Auswertung](summarize.py) · [Einzelfehler und CPU-Zeiten](results/selection.csv)
+
+### Temperaturen
+
+Der ursprüngliche Versuch oben bleibt reproduzierbar. Im Folgeversuch
+dienten die 30 bekannten Geräte zur Entwicklung. Die neue Regel stand vor
+der Auswertung der übrigen 105 fest. Die Gruppen teilen dieselbe Kammer,
+denselben Durchlauf und dieselbe Referenz. Eine unabhängige Messkampagne
+steht aus. Es gelten die ursprünglichen Stufen, Aufteilungen, Toleranzen
+und CPU-Grenzen. Die Kontrollprognosen der ersten 570 Prüfungen stimmen für
+beide bisherigen Verfahren numerisch mit den gespeicherten Werten überein.
+
+| Geräte | Verfahren | RMSE °C | MAE °C | Max. °C | Über 0,05 °C |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 30 bekannte | Schnellvergleich | 0,012578 | 0,009581 | 0,049875 | 0/570 |
+| | Bisherige Kalibrierung | 0,014009 | 0,010201 | 0,053752 | 3/570 |
+| | Kreuzvalidierung | 0,012447 | 0,009324 | 0,052808 | 4/570 |
+| 105 weitere | Schnellvergleich | 0,013857 | 0,010387 | 0,067510 | 5/1.995 |
+| | Bisherige Kalibrierung | 0,014295 | 0,010348 | 0,072576 | 14/1.995 |
+| | Kreuzvalidierung | 0,013239 | 0,009771 | 0,056215 | 3/1.995 |
+
+Bei den 30 bekannten Geräten gewinnt die neue Auswahl gegen den
+Schnellvergleich 14-mal und verliert 16-mal. Gegen die bisherige Kalibrierung
+gewinnt sie 23-mal und verliert 7-mal. Bei den 105 weiteren Geräten sind es
+gegen die bisherige Kalibrierung 65 Gewinne, 39 Verluste und ein Gleichstand.
+Gegen den Schnellvergleich sinkt der Gesamt-RMSE in vier der fünf Gruppen.
+Über alle 135 Geräte sinkt er von 0,013583 auf 0,013067 °C. Die Zahl der
+Überschreitungen wächst dabei von fünf auf sieben. Deshalb bleibt die
+Kreuzvalidierung optional.
+
+### Andere Messgrößen
+
+RMSE jeweils in Einheiten der Zielspalte. Die erste Spalte beschreibt die
+Vorhersagerichtung. Nur innerhalb derselben Zeile vergleichen.
+
+| Aufgabe | Prüfungen | Schnellvergleich | Bisherige Kalibrierung | Kreuzvalidierung |
+| --- | ---: | ---: | ---: | ---: |
+| NIST 32066, Last → Signal | 9 | 0,00001723 | 0,00001723 | 0,00001723 |
+| NIST 32066, Signal → Last | 9 | 0,00017226 | 0,00017226 | 0,00017226 |
+| NIST Pontius, Last → Signal | 18 | 0,00015249 | 0,00018016 | 0,00015459 |
+| NIST Pontius, Signal → Last | 18 | 206,802 | 244,565 | 206,681 |
+| NIST Chwirut2, Abstand → Ultraschallsignal | 20 | 3,09636 | 2,64921 | 2,64921 |
+| NIST Chwirut2, Ultraschallsignal → Abstand | 20 | 0,37124 | 0,40458 | 0,40458 |
+| Pirani, X → Y, explorativ | 21 | 103,849 | 9,22439 | 9,22439 |
+
+Der Vorteil bei der Ultraschallantwort bestand bereits mit der bisherigen
+Kalibrierung. In der Gegenrichtung steigt der RMSE gegenüber dem
+Schnellvergleich um 8,98 %. Bei der Pirani-Kurve mit unklarer Herkunft
+überschreiten beide Kalibrierungen in 13 von 21 Fällen die relative
+Toleranz von 10 %. Die beiden Lastzellen zeigen keinen einheitlichen Vorteil.
+
+Für den direkten Vergleich mit dem Schnellverfahren mitteln wir bei den
+externen Daten alle Wiederholungen je Referenzstufe vor dem Aufteilen.
+Die Ergebnisse sind daher getrennt von den weiter oben ausgewerteten
+Einzelmessungen zu lesen. Für die Rückrichtung vertauschen wir nach der
+Mittelung die Spalten. Jeweils nach Eingang sortieren und jede innere Stufe
+einmal verdecken. Von n verbleibenden Stufen gehen k = ⌊n/5⌋ in die Auswahl.
+Ihre nullbasierten Positionen sind ⌊j × n / (k + 1)⌋ für j von 1 bis k.
+Nur die Reihenfolge der Übergabe an den Schnellvergleich ändert sich,
+damit seine feste Maske die gleichen Stufen zuordnet. Alle Verfahren
+sehen dieselben Paare. Die Lastzellen sind steigend, Ultraschall fallend.
+Für 32066 gilt vorwärts das bisherige absolute Band. Für Pirani gelten
+die bisherigen Vorgaben, für die übrigen Aufgaben keine Toleranzbänder.
+
+### Nachrechnen
+
+Alle 2.680 Prüfungen je Verfahren lieferten Werte. Kein Aufruf überschritt
+1.500 ms Thread-CPU-Zeit auf einem Kern einschließlich Auswahl und Vorhersage.
+Im dokumentierten Lauf lag das Maximum bei 72,011 ms. Die drei Verfahren laufen
+in wechselnder Reihenfolge. Die externe Messung erfasst auch den Aufwand
+der inneren Kreuzvalidierung. Es gibt keinen Übertrag freier CPU-Zeit.
+Die CSV enthält vorzeichenbehaftete Fehler (Prognose minus Ziel),
+die gewählte neue Kennlinie und Mikrosekunden je Verfahren. Bei externen
+Daten bezeichnet level den nullbasierten Index nach Sortierung.
+Die Temperaturauswertung beruht auf den [Daten von Janne Erik Torvela,
+University of Oulu, CC BY 4.0](data/README.md), auch für die weiteren IDs.
+
+Wie oben das Offline-Labor bauen und nist.json und pirani.json anlegen.
+Aus den NIST-Dateien [Pontius](https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Pontius.dat)
+und [Chwirut2](https://www.itl.nist.gov/div898/strd/nls/data/LINKS/DATA/Chwirut2.dat)
+jeweils den Datenblock mit 40 bzw. 54 Zeilen übernehmen. Die beiden
+Spalten y und x als numerische Paare [x,y] in Quellreihenfolge unter
+../target/pontius.json und ../target/chwirut2.json speichern. Alle
+Quellen werden anhand ihrer Prüfsummen kontrolliert. Mit Python 3.11
+und Node.js 24.24 im Studienverzeichnis ausführen.
+
+```sh
+python3 data/prepare.py --source /pfad/zu/example_data.csv --held-out >../target/held.csv
+taskset -c 3 node --single-threaded selection.cjs >../target/full.csv
+taskset -c 3 node --single-threaded selection.cjs --inverse >../target/inverse.csv
+python3 summarize.py >../target/selection.csv
+cut -d, -f1-6 results/selection.csv >../target/expected.csv
+cut -d, -f1-6 ../target/selection.csv | cmp - ../target/expected.csv
+node ../firmware_test.js --study --stable
+node ../firmware_test.js --study --stable --held-out
+```
+
+Beide Firmware-Läufe bestanden für alle 2.565 Temperaturprüfungen in
+Gleit- und Festkomma (5.130 kompilierte Fälle auf dem Entwicklungsrechner).
+Sie prüfen die Auswertung des generierten Codes. Laufzeit und Genauigkeit
+auf konkreten Mikrocontrollern bleiben offen.

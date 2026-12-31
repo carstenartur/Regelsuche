@@ -17,10 +17,16 @@ LEVELS = [-40, -30, -25, -20, -15, -10, -7, -5, -3, -1, 0, 1, 3, 5, 7, 10, 15, 2
 REFERENCE = "temp.vai"
 
 
-def prepare(raw):
+def prepare(raw, held_out=False):
     if hashlib.sha256(raw).hexdigest() != SHA256:
         raise ValueError("Source SHA-256 mismatch (use the pinned CSV with original CRLF)")
-    columns = SENSORS + [REFERENCE]
+    sensors = SENSORS
+    if held_out:
+        header = next(csv.reader(io.StringIO(raw.decode("utf-8"))))
+        sensors = [name for name in header if ".ID" in name and name not in SENSORS]
+        if len(set(sensors)) != 105:
+            raise ValueError("Unexpected held-out sensor count")
+    columns = sensors + [REFERENCE]
     totals = {level: dict.fromkeys(columns, Decimal(0)) for level in LEVELS}
     counts = dict.fromkeys(LEVELS, 0)
     for row in csv.DictReader(io.StringIO(raw.decode("utf-8"), newline="")):
@@ -37,7 +43,7 @@ def prepare(raw):
     output = io.StringIO(newline="")
     writer = csv.writer(output, lineterminator="\n")
     writer.writerow(["sensor", "level", "x", "y", "n"])
-    for sensor in SENSORS:
+    for sensor in sensors:
         for level in LEVELS:
             n = counts[level]
             x = totals[level][sensor] / n
@@ -51,13 +57,14 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--source", type=Path, help="Local copy of inputs/example_data.csv")
     source.add_argument("--download", action="store_true", help="Download the pinned CSV from GitHub")
+    parser.add_argument("--held-out", action="store_true", help="Use the other 105 sensors")
     args = parser.parse_args()
     if args.download:
         with urllib.request.urlopen(SOURCE, timeout=60) as response:
             raw = response.read(10_000_000)
     else:
         raw = args.source.read_bytes()
-    sys.stdout.buffer.write(prepare(raw))
+    sys.stdout.buffer.write(prepare(raw, args.held_out))
 
 
 if __name__ == "__main__":

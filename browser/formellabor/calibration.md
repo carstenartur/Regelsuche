@@ -40,6 +40,32 @@ Die adaptive Teilung bewertet die Mittelwerte je Stufe. Die anschließende
 Fehlerrechnung verwendet alle Einzelmessungen. Die Teilung ist eine Heuristik.
 Es kann eine kürzere Darstellung mit denselben Toleranzeigenschaften geben.
 
+## Kreuzvalidierung
+
+Die Option **Kreuzvalidierung nach Messstufe** (API `stable: true`) ergänzt
+die separate Auswahl bei 6 bis 64 verschiedenen Eingaben der Anpassung.
+Sie erfordert mindestens eine Auswahlstufe im Messbereich und getrennte
+Eingaben für Anpassung und Auswahl.
+Jede innere Anpassungsstufe wird mit allen Wiederholungen einmal weggelassen.
+Für jede Kennlinie fließen die Vorhersagefehler der weggelassenen Messungen
+und der separaten Auswahl gemeinsam in die Rangfolge ein. Jede Messung zählt
+einmal. Fehlt ein zulässiges Modell in einem Teildurchgang, zählt die
+Vorhersage als fehlend. Die ausgegebene Kurve bleibt auf den Anpassungsdaten
+trainiert. Alle Teildurchgänge teilen dieselbe Zeitgrenze.
+
+Als zusätzlicher Kandidat kombiniert die gemischte Tabelle die lineare
+Interpolation und die Parabel zu gleichen Teilen. Sie speichert pro Intervall
+vier Teilintervalle mit linearer Interpolation, höchstens 253 Stützstellen.
+Die physikalischen Prüfungen und der Firmware-Export verwenden diese
+Tabellenwerte. Eine größere Tabelle benötigt mehr Gerätespeicher.
+
+`crossValidated` kennzeichnet einen vollständigen Durchgang. Dann enthält
+`validation` je gültigem Modell die gemeinsamen Fehler. `selection` zeigt
+weiterhin nur die separaten Auswahlfehler. Bei einem Zeitabbruch verwirft
+die Auswahl unvollständige innere Ergebnisse. Die Option bleibt wegen der
+[unterschiedlichen Ergebnisse je Gerät](calibration-study/README.md#kreuzvalidierung-nach-messstufe)
+standardmäßig aus.
+
 ## Toleranzen und Rangfolge
 
 Ein Wert erfüllt die Toleranz, wenn der absolute Fehler höchstens
