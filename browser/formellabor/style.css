@@ -13,7 +13,7 @@ button{cursor:pointer;border:none;background:var(--green);color:white;font-weigh
 #state{min-height:1.4em;font-size:.85rem;color:var(--green)}#state.error{color:#913118;font-weight:600}
 .summary{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .caption{text-transform:uppercase;letter-spacing:.105em;font-weight:700;color:var(--muted);font-size:.71rem}
-#name{font-size:1.48rem;font-weight:650}#formula{display:block;color:var(--green);overflow-wrap:anywhere;font-size:1.06rem;margin-top:7px;font-weight:600}
+#name{font-size:1.48rem;font-weight:650}#formula{display:block;font-family:inherit;line-height:1.55;color:var(--green);overflow-wrap:anywhere;font-size:1.06rem;margin-top:7px;font-weight:600}
 #rmse{font-size:1.35rem;font-weight:650;color:var(--blue);font-variant-numeric:tabular-nums}
 #graph{display:block;width:100%;margin:12px 0 0;height:250px}.key{display:flex;gap:15px;align-items:center;font-size:.8rem;color:var(--muted);flex-wrap:wrap}
 .key span:before{display:inline-block;content:'';width:8px;height:8px;background:var(--green);border-radius:100%;margin-right:6px}
@@ -21,7 +21,7 @@ button{cursor:pointer;border:none;background:var(--green);color:white;font-weigh
 .key span:nth-child(3):before{width:15px;height:2px;background:var(--blue);margin-bottom:4px}
 table{width:100%;font-size:.9rem;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:16px 0 10px}td,th{padding:9px 7px;text-align:right;border-bottom:1px solid #dfe7e4}th{font-size:.78rem;color:var(--muted)}td:first-child,th:first-child{text-align:left}
 tr.best{background:#e5f5ee;color:#005249;font-weight:700}details{margin-top:16px;max-width:100%}summary{cursor:pointer;color:var(--green);font-weight:600}details code{display:block;overflow-wrap:anywhere;margin-top:8px}footer{margin:18px auto 38px}footer p{max-width:58rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.76rem}#idle{padding:36px 0}article[hidden],div[hidden]{display:none}
-@media(max-width:720px){header,main,footer{padding-inline:13px}.grid{grid-template-columns:1fr;gap:12px}.pane{padding:15px}.lead{font-size:.96rem;margin-bottom:15px}textarea{height:130px;min-height:110px}.key{gap:10px}.local{font-size:.75rem}h1{margin-top:24px}.sub{float:none;margin-left:10px}th,td{font-size:.79rem;padding:8px 4px}#graph{height:215px}#formula{font-size:.95rem}.summary{gap:6px}}
+@media(max-width:720px){header,main,footer{padding-inline:13px}.grid{grid-template-columns:1fr;gap:12px}.pane{padding:15px}.lead{font-size:.96rem;margin-bottom:15px}textarea{height:130px;min-height:110px}.key{gap:10px}.local{font-size:.75rem}h1{margin-top:24px}.sub{float:none;margin-left:10px}th,td{font-size:.79rem;padding:8px 4px}#graph{height:215px}#formula{font-size:1.02rem}.summary{gap:6px}}
 [hidden]{display:none!important}
 :root{background:#f4f7f5}
 main,header,footer{max-width:1180px}
@@ -123,3 +123,60 @@ summary::before{content:'';flex:none;width:7px;height:7px;border:solid currentCo
 details[open]>summary::before{transform:rotate(45deg);margin-bottom:3px}
 #language button:disabled{cursor:default}
 @media(min-width:721px){#data{gap:10px}textarea{height:150px}h1{margin-top:9px}.lead{margin-bottom:12px}}
+
+#javaFormula{display:block;color:var(--green);overflow-wrap:anywhere;margin:8px 0}
+.lab-diagnostics{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;overflow-wrap:anywhere}
+.lab-diagnostics details{margin-top:0}
+.lab-diagnostics details[open]>*+*{margin-top:8px}
+#diagnosticPanel>.pair,#splitOptions,#reveal,#expressionPanel label,#compareWith{margin-block:10px}
+#casItems, #variables,#ranking small{overflow-wrap:anywhere}
+dt{color:var(--green);font-weight:650}dd{margin:0 0 .65rem}
+#expression{white-space:pre-wrap;overflow-wrap:anywhere;min-height:84px;height:100px;margin:10px 0}
+#ranking button{text-align:left;overflow-wrap:anywhere}
+#ranking small{margin:0;font:400 .78rem/1.35 ui-monospace,monospace}
+#ranking td:first-child{width:53%}
+.work table{table-layout:fixed}
+.work th:first-child{width:49%}
+td,th{overflow-wrap:anywhere}
+.model-heading,#run{margin-top:14px}
+#run{font-size:1rem}
+#actions{margin-bottom:10px}
+#javaCompare{margin-bottom:9px}
+#diagnostics input{min-width:0;max-width:100%}
+#name{overflow-wrap:anywhere}
+@media(max-width:500px){
+  .work th:first-child{width:37%}
+  #ranking td,#ranking th{font-size:.76rem;padding:5px 2px}
+  #ranking small{font-size:.7rem}
+}
+#frontier{position:relative;margin:15px 16px 10px 12px;height:110px;border:solid var(--line);border-width:0 0 1px 1px}
+#frontier button{width:14px;height:14px;min-height:0;border-radius:50%;border:2px solid white;padding:0;position:absolute;transform:translate(-50%,50%);background:var(--muted)}
+#frontier button.optimal{border-radius:1px;transform:translate(-50%,50%) rotate(45deg);background:var(--green)}
+#frontier button[aria-pressed=true]{outline:2px solid var(--blue);z-index:1}
+#frontier button:is(:hover,:focus-visible){outline:3px solid var(--orange);z-index:2}
+header{flex-wrap:wrap}
+.toolrow,.library{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.toolrow>*{width:auto}
+#locale,#projectOpen{min-height:40px;padding:7px 10px;font-size:.91rem}
+.library{gap:8px;margin:12px 0 18px;font-size:.9rem}
+.library span{font-weight:620;margin-right:4px}
+.library button{background:transparent;color:var(--green);border:1px solid #b5cfc7;width:auto;padding:7px 13px;border-radius:20px;min-height:36px;font-size:.86rem}
+.library button[aria-pressed=true],.library button:hover{background:#d9efe8;border-color:#509a8b}
+.sample:has(p:empty){display:none}
+.sample{border-left:3px solid var(--green);padding-left:12px;font-size:.87rem}
+.sample a,footer a{color:var(--blue)}
+.output{margin-top:8px;border-block:1px solid var(--line);gap:4px 12px}
+.output button{font-size:.87rem;padding:6px 0}
+.privacy{font-size:.76rem}
+#lab-offline{margin-bottom:10px}
+#lab-offline small{color:var(--green);font-weight:600}
+@media(max-width:720px){
+  .toolrow,.library{gap:5px 9px}
+  .library button{font-size:.83rem;padding:6px 10px}
+  .library span{width:100%}
+  #locale,#projectOpen{font-size:.87rem}
+  .toolrow .local{width:100%}
+  #graph{height:225px}
+}
+
+#locale{width:auto;min-width:6.25rem;padding-right:2rem}

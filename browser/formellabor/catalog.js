@@ -17,7 +17,7 @@ function filterMethods(){
     element.hidden=!hint.includes(filter)||view==='diff'&&!(key in changes)||view==='on'&&select.value==='DISABLED';
     if(!element.hidden)shown++;
   }
-  $('counts').textContent=active+' ein · '+auto+' automatisch · '+(rows.size-active-auto)+' aus · '+Object.keys(changes).length+' geändert';
+  $('counts').textContent=lang==='en'?active+' on · '+auto+' automatic · '+(rows.size-active-auto)+' off · '+Object.keys(changes).length+' changed':active+' ein · '+auto+' automatisch · '+(rows.size-active-auto)+' aus · '+Object.keys(changes).length+' geändert';
   $('empty').hidden=shown>0;
 }
 function defaults(){
@@ -28,12 +28,12 @@ function defaults(){
 function install(){
   for(const p of catalog.profiles)$('profile').add(new Option(names[p.name],p.name));
   $('profile').value='SYMBOLIC_REGRESSION';
-  for(const {name,titleDe:title,phase} of catalog.capabilities){
+  for(const {name,titleDe:title,phase,description} of catalog.capabilities){
     const element=document.createElement('div'),select=document.createElement('select'),label=document.createElement('label'),code=document.createElement('code');
     element.className='method';code.textContent=name;label.append(title,code);select.id='op_'+name;label.htmlFor=select.id;
     for(const mode of catalog.modes)select.add(new Option(modes[mode],mode));
     select.onchange=()=>{mapping();filterMethods()};
-    element.append(label,select);$('methods').append(element);rows.set(name,{select,element,phase,hint:(name+' '+title).toLowerCase()});
+    element.append(label,select);$('methods').append(element);rows.set(name,{select,element,phase,hint:(name+' '+title+' '+description).toLowerCase()});
   }
   defaults();
 }
@@ -43,15 +43,11 @@ function apiExport(json){
     const training=values(columns(),false);
     const data=training.map(row=>row.join(',')).join('\n');
     if(json){
-      const cpuMillis=$('cpu').valueAsNumber;
-      if(!Number.isInteger(cpuMillis)||cpuMillis<1||cpuMillis>2000)throw Error('Bitte eine ganze Zahl von 1 bis 2.000 Millisekunden wählen.');
-      if([...rows.values()].filter(r=>r.phase==='PROVIDER'&&r.select.value==='ENABLED').length>16)throw Error('Maximal 16 Kandidatenanbieter dürfen gleichzeitig auf „Ein“ stehen.');
-      const body=JSON.stringify({profile:profile().name,overrides:modifications(),cpuMillis,positiveRealReciprocals:$('domain').checked,data,...vocabulary()},null,2);
-      if(new Blob([body]).size>524288)throw Error('Die Anfrage überschreitet das Limit von 512 KiB.');
+      const body=jobText(data);
       save('Regelsuche-Anfrage.json',body,'application/json');
     }else save('Regelsuche-Messwerte.csv',data+'\n','text/csv');
-    $('apistate').className='';$('apistate').textContent='Download für '+training.length+' Messungen vorbereitet. Es wurden keine Daten übertragen.';
-  }catch(e){$('apistate').className='error';$('apistate').textContent=e.message}
+    $('apistate').className='';$('apistate').textContent=tr('Download für '+training.length+' Messungen vorbereitet. Es wurden keine Daten übertragen.', 'Prepared '+training.length+' rows for download. No data transferred.');
+  }catch(e){$('apistate').className='error';$('apistate').textContent=LabLocale.error(e.message,lang)}
 }
 
 // Both the Worker and the request share the SDK's enumeration order and spelling.
@@ -69,11 +65,16 @@ function operatorMask(){
   return catalog.operators.reduce((mask,k,i)=>$('operator_'+k).value==='off'?mask:mask|(1<<i),0);
 }
 function changeVocabulary(){
-  const {allowedOperators=catalog.operators,preferredOperators=[]}=vocabulary();
+  const {preferredOperators=[]}=vocabulary();
   $('only').disabled=!preferredOperators.length;
-  $('opcount').textContent='('+allowedOperators.length+' erlaubt, '+preferredOperators.length+' bevorzugt)';
+  methodCounts();
   mapping();
   reset();
+}
+function methodCounts(){
+  const {allowedOperators=catalog.operators,preferredOperators=[]}=vocabulary();
+  $('opcount').textContent='('+allowedOperators.length+tr(' erlaubt, ',' allowed, ')+preferredOperators.length+tr(' bevorzugt)',' preferred)');
+  $('amount').textContent='('+selectedIds().length+tr(' von ',' of ')+familyCount()+tr(' markiert)',' selected)');
 }
 function installVocabulary(){
   const symbols={ADD:'Addition +',SUBTRACT:'Subtraktion −',MULTIPLY:'Produkt ×',DIVIDE:'Division ÷',
@@ -118,4 +119,13 @@ function installVocabulary(){
     changeVocabulary();
   };
   changeVocabulary();
+}
+
+function jobText(data){
+  const cpuMillis=$('cpu').valueAsNumber;
+  if(!Number.isInteger(cpuMillis)||cpuMillis<1||cpuMillis>2000)throw Error('Bitte eine ganze Zahl von 1 bis 2.000 Millisekunden wählen.');
+  if([...rows.values()].filter(r=>r.phase==='PROVIDER'&&r.select.value==='ENABLED').length>16)throw Error('Maximal 16 Kandidatenanbieter dürfen gleichzeitig auf „Ein“ stehen.');
+  const body=JSON.stringify({profile:profile().name,overrides:modifications(),cpuMillis,positiveRealReciprocals:$('domain').checked,data,...vocabulary()},null,2);
+  if(new Blob([body]).size>524288)throw Error('Die Anfrage überschreitet das Limit von 512 KiB.');
+  return body;
 }

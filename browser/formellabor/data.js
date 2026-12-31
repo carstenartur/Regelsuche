@@ -20,7 +20,7 @@ function tokenize(s,sep,no){
   if(quote)throw Error('Offene Anführungszeichen in Zeile '+no+'.');
   a.push(x.trim());return a;
 }
-function tableOf(text) {
+function tableOf(text,head=$('head').value) {
   if(text.length>1048576)throw Error('Die Tabelle ist größer als 1 MiB.');
   const lines=text.replace(/^\uFEFF/,'').split(/\r\n?|\n/).map((s,i)=>[s,i+1]).filter(([s])=>s.trim());
   if(!lines.length)throw Error('Öffne eine Datei oder füge Messwerte ein.');
@@ -33,17 +33,17 @@ function tableOf(text) {
   const first=all[0].data,m=first.length;
   if(m<2||m>128)throw Error('Bitte verwende 2 bis 128 Spalten mit Tabulator, Semikolon oder Komma als Trennzeichen.');
   for(const r of all)if(r.data.length!==m)throw Error('Zeile '+r.line+' enthält '+r.data.length+' statt '+m+' Spalten.');
-  const header=$('head').value==='yes'||($('head').value==='auto'&&first.every(s=>s&&!Number.isFinite(numberValue(s))&&/[a-zäöüßµ]/i.test(s))&&all.length>1&&all[1].data.filter(s=>Number.isFinite(numberValue(s))).length>=2);
+  const header=head==='yes'||(head==='auto'&&first.every(s=>s&&!Number.isFinite(numberValue(s))&&/[a-zäöüßµ]/i.test(s))&&all.length>1&&all[1].data.filter(s=>Number.isFinite(numberValue(s))).length>=2);
   if(header)all.shift();
   if(!all.length)throw Error('Unter der Kopfzeile fehlen Werte.');
   if(all.length>1024)throw Error('Maximal 1.024 Messzeilen möglich.');
-  const names=first.map((s,i)=>header&&s?s.substring(0,100):'Spalte '+(i+1));
+  const names=first.map((s,i)=>header&&s?s.substring(0,100):tr('Spalte ','Column ')+(i+1));
   return {names,rows:all,header};
 }
-function fail(msg){$('state').className='error';$('state').textContent=msg}
+function fail(msg){$('state').className='error';$('state').textContent=LabLocale.error(msg,lang)}
 function secondInput(previous){
   const z = $('zcol');
-  z.replaceChildren(new Option('Keine',''));
+  z.replaceChildren(new Option(tr('Keine','None'),''));
   $('second').hidden = !src || src.names.length < 3;
   if (!src) return;
   src.names.forEach((name,i)=>{
@@ -72,8 +72,8 @@ function configure(reuse=false){
       src.names.forEach((value,i)=>el.add(new Option((src.header?(i+1)+' · ':'')+value,String(i))));
       el.value=same?orig[k]:String(k===0?0:src.names.length-1);el.disabled=false;
     }
-    $('size').textContent=src.rows.length+' × '+src.names.length+(src.header?' · mit Kopf':'');
-    if($('head').value==='auto')$('head').options[0].textContent=src.header?'Automatisch · ja':'Automatisch · nein';
+    $('size').textContent=src.rows.length+' × '+src.names.length+(src.header?tr(' · mit Kopf',' · header'):'');
+    if($('head').value==='auto')$('head').options[0].textContent=src.header?tr('Automatisch · ja','Automatic · yes'):tr('Automatisch · nein','Automatic · no');
     secondInput(same?z:undefined);updateFamilies();extras();
     if(same){for(const box of $('extras').querySelectorAll('input'))box.checked=additional.includes(box.value); mapping()}
 
@@ -90,7 +90,7 @@ function values(indices,local){
   const inputRows=local?src.rows:src.rows.slice(0,trainingCount());
   if(!local&&(inputRows.length<8||inputRows.length>1024||indices.length>17))
     throw Error('Die API benötigt 8 bis 1.024 Zeilen außerhalb des Abschlusstests und 1 bis 16 Eingabespalten.');
-  const seen=new Set();
+
   return inputRows.map(({data,line})=>{
     const row=indices.map(i=>{
       const n=numberValue(data[i]);
@@ -98,8 +98,7 @@ function values(indices,local){
       if(local&&Math.abs(n)>1e100)throw Error('Bitte die Größenordnung in Zeile '+line+' verkleinern.');
       return n;
     });
-    if(local&&row.length===2&&seen.has(row[0]))throw Error('Zeile '+line+' enthält einen bereits verwendeten x-Wert.');
-    seen.add(row[0]);return row;
+return row;
   });
 }
 function read(){
@@ -115,24 +114,26 @@ function save(name,content,type){
 function localCSV(){
   if(!current)return;
   const [data,best]=current;
-  const header=['Quellzeile',...(data[0].length===2?['x']:['x','z']),'y','Vorhersage','Residuum','Verwendung','Modell'];
-  const use=['Anpassung','Auswahl','Abschlusstest'];
+  const head=data[0].slice(0,-1).map((_,i)=>'x'+i);
+  const header=lang==='en'?['Source row',...head,'y','Prediction','Residual','Partition','Model']:['Quellzeile',...head,'y','Vorhersage','Residuum','Verwendung','Modell'];
+  const use=lang==='en'?['Fit','Selection','Final test']:['Anpassung','Auswahl','Abschlusstest'];
   const lines=data.map((row,i)=>{
+    if(!session.revealTest&&best.mask[i]==='2')return null;
     const y=row.at(-1), pred=best.pred[i];
-    const numbers=[src.rows[i].line,...row,pred,y-pred].map(v=>Number.isFinite(v)?String(v).replace('.',','):'');
-    return [...numbers,use[best.mask[i]],labels[best.id]].join(';');
+    const numbers=[src.rows[i].line,...row,pred,y-pred].map(v=>Number.isFinite(v)?(lang==='de'?String(v).replace('.',','):String(v)):'');
+    return [...numbers,use[best.mask[i]],selectedName(best).replace(/[^a-zA-Z0-9äöüÄÖÜß +·_-]/g,'').replace(/^[ +_-]+/,'')].join(';');
   });
-  save('Regelsuche-Vorhersagen.csv','\ufeff'+[header.join(';'),...lines,''].join('\r\n'),'text/csv');
+  save('Regelsuche-Vorhersagen.csv','\ufeff'+[header.join(';'),...lines.filter(Boolean),''].join('\r\n'),'text/csv');
 }
 function draw(flag){
   if(!current)return;
   residuals=flag;
   $('toggle').setAttribute('aria-pressed',String(flag));
-  $('toggle').textContent=flag?'Kurve anzeigen':'Residuen anzeigen';
-  const columns=localColumns().map(i=>src.names[i]);
-  $('axes').textContent=(flag?'Residuen (Messwert − Vorhersage)':'y · '+columns.at(-1))+
-    (columns.length===2?'   /   x · '+columns[0]:'   /   Messzeile   ·   x = '+columns[0]+', z = '+columns[1]);
+  $('toggle').textContent=flag?tr('Kurve anzeigen','Show curve'):tr('Residuen anzeigen','Show residuals');
+  const columns=session.names;
+  $('axes').textContent=(flag?tr('Residuen (Messwert − Vorhersage)','Residuals (observation − prediction)'):'y · '+columns.at(-1))+
+    (columns.length===2?'   /   x · '+columns[0]:tr('   /   Messzeile','   /   Row'));
   $('graph').setAttribute('aria-label',$('axes').textContent);
-  $('legend').textContent=flag?'Nulllinie':'Vorhersage';
+  $('legend').textContent=flag?tr('Nulllinie','Zero line'):tr('Vorhersage','Prediction');
   chart(...current);
 }

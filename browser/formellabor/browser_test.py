@@ -156,6 +156,9 @@ def check_measurements(page):
     page.click("#run")
     wait_for_fit(page)
     assert page.inner_text("#name") == "Gerade"
+    assert not page.locator("#testscore").is_visible()
+    assert len(download(page,"#download").splitlines()) == 13
+    page.click("#reveal")
     assert "3 Zeilen" in page.inner_text("#testscore")
     original = [page.inner_text(s) for s in ("#full", "#ranking")]
     records[-1] = "196;14,25;41,50"
@@ -163,6 +166,7 @@ def check_measurements(page):
     page.click("#run")
     wait_for_fit(page)
     assert original == [page.inner_text(s) for s in ("#full", "#ranking")]
+    page.click("#reveal")
     page.click("#toggle")
     assert "Residuen" in page.inner_text("#axes")
     rows = list(csv.DictReader(io.StringIO(download(page, "#download")), delimiter=";"))

@@ -1,7 +1,12 @@
+let javaResult=null, javaRequest=null;
 let personal='',rememberHead='auto',pending=false;
 function onSourceChange(reuse=false){
   if(pending){serial++;pending=false}
   $('example').value='custom';
+  // Editing a sample continues that experiment with the visible controls.
+  // Restoring pre-gallery settings here could silently release its test rows.
+  if(reuse){gallerySettings=null;sampleNote()}
+  else selectExample();
   personal=$('xy').value;rememberHead=$('head').value;
   configure(reuse);
 }
@@ -9,8 +14,9 @@ function choose(){
   serial++;pending=false;
   const code=$('example').value;
   $('head').value=code==='custom'?rememberHead:'auto';
-  $('source').textContent=code==='custom'?'Eigene Tabelle':'Beispieldaten';
+  $('source').textContent=code==='custom'?tr('Eigene Tabelle','My table'):tr('Beispieldaten','Sample data');
   $('xy').value=code==='custom'?personal:examples[code];
+  selectExample();
   configure();
   if(code==='power'){
     $('zcol').value='1';
@@ -26,16 +32,17 @@ function swap(key){
   $('localtab').setAttribute('aria-pressed',String(!api));
   $('apitab').setAttribute('aria-pressed',String(api));
   if(!api&&current)draw(residuals);
-  if(api&&src&&!pending){$('state').textContent='';mapping()}
+  if(api&&src&&!pending){$('state').textContent='';exportSummary()}
 }
 function extras(){
+  $('domain').checked=false;
   const target=$('extras');target.replaceChildren();
   if(src&&src.names.length>2){
-    const header=document.createElement('strong');header.textContent='Weitere Eingaben für die Java-API';target.append(header);
+    const header=document.createElement('strong');header.textContent=tr('Weitere Eingaben für die Suche','Additional search inputs');target.append(header);
     src.names.forEach((s,i)=>{
       if(localColumns().includes(i))return;
       const label=document.createElement('label'), box=document.createElement('input');
-      box.type='checkbox';box.value=i;box.onchange=mapping;
+      box.type='checkbox';box.value=i;box.onchange=()=>{$('domain').checked=false;reset();mapping()};
       label.className='check';label.append(box,(i+1)+' · '+s);target.append(label);
     });
   }
@@ -44,11 +51,13 @@ function extras(){
 function columns(){
   return [...localColumns().slice(0,-1),...Array.from($('extras').querySelectorAll('input:checked'),el=>+el.value),+$('ycol').value];
 }
-function mapping(){
+function mapping(){invalidateJava();exportSummary()}
+function exportSummary(){
   $('apistate').textContent='';
   if(!src)return;
   const total=src.rows.length, count=trainingCount();
-  $('exportRows').textContent=count+' von '+total+' Messungen für die Suche in JSON und CSV. '+
+  $('exportRows').textContent=lang==='en'?count+' of '+total+' rows in the JSON and CSV exports. '+
+    (count===total?'All rows released for training.':(total-count)+' reserved test rows excluded.'):count+' von '+total+' Messungen für die Suche in JSON und CSV. '+
     (count===total?'Alle Messungen werden zum Training freigegeben.':
       'Die letzten '+(total-count)+' Zeilen bleiben für den Abschlusstest reserviert und werden nicht exportiert.');
   $('mapping').textContent=columns().map((c,k,a)=>(k===a.length-1?'y':'x'+k)+' = '+src.names[c]).join('   ·   ');
@@ -58,10 +67,11 @@ $('file').onchange=async()=>{
   const file=$('file').files[0];if(!file)return;
   $('file').value='';
   const tick=++serial;
-  reset();pending=true;$('state').textContent='Datei wird gelesen …';
+  reset();pending=true;$('state').textContent=tr('Datei wird gelesen …','Reading file …');
   try{
-    if(file.size>1048576)throw Error('Die Datei ist größer als 1 MiB.');
-    const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    const workbook=/\.xlsx$/i.test(file.name);
+    if(!workbook&&file.size>1048576)throw Error('Die Datei ist größer als 1 MiB.');
+    const text=workbook?await LabWorkbook.read(file,lang):new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
     if(tick!==serial)return;
     if(text.includes('\u0000'))throw Error('Bitte Text als UTF-8-CSV speichern.');
     pending=false;$('head').value='auto';$('xy').value=text;$('xy').scrollTop=0;
@@ -70,14 +80,14 @@ $('file').onchange=async()=>{
 };
 $('example').onchange=choose;
 $('clear').onclick=()=>{personal='';rememberHead='auto';$('example').value='custom';choose()};
-$('xy').oninput=()=>{$('source').textContent='Eigene Tabelle';onSourceChange(true)};
+$('xy').oninput=()=>{$('source').textContent=tr('Eigene Tabelle','My table');onSourceChange(true)};
 $('head').onchange=()=>{rememberHead=$('head').value;configure(true)};
 for(const key of ['xcol','ycol','zcol'])$(key).onchange=()=>{
   if(key!=='zcol')secondInput($('zcol').value);
   extras();
   updateFamilies();
 };
-$('blind').onchange=()=>{reset();mapping()};
+$('blind').onchange=()=>{$('domain').checked=false;reset();mapping()};
 $('data').onsubmit=e=>{e.preventDefault();if(!pending&&!$('comparison').hidden)execute()};
 $('localtab').onclick=()=>swap('local');$('apitab').onclick=()=>swap('api');
 $('download').onclick=localCSV;$('toggle').onclick=()=>draw(!residuals);
@@ -94,7 +104,7 @@ function selectedMask(){return selectedIds().reduce((n,i)=>n|(1<<i),0)}
 function updateFamilies(mask){
   if(mask!==undefined)for(const box of $('familylist').querySelectorAll('input'))box.checked=Boolean(mask&(1<<box.value));
   $('familylist').querySelectorAll('label').forEach((el,i)=>el.hidden=i>=familyCount());
-  $('amount').textContent='('+selectedIds().length+' von '+familyCount()+' markiert)';
+  $('amount').textContent='('+selectedIds().length+tr(' von ',' of ')+familyCount()+tr(' markiert)',' selected)');
   reset();
 }
 labels.forEach((name,id)=>{
@@ -104,4 +114,54 @@ labels.forEach((name,id)=>{
 });
 $('all').onclick=()=>updateFamilies((1<<labels.length)-1);$('polyonly').onclick=()=>updateFamilies(7);$('none').onclick=()=>updateFamilies(0);
 updateFamilies((1<<labels.length)-1);
-install();installVocabulary();choose();
+function invalidateJava(){
+  javaRequest?.abort();
+  javaRequest=null;
+  javaResult=null;
+  $('javaRun').disabled=false;
+  $('javaStatus').textContent=$('javaFormula').textContent='';
+  $('javaSave').hidden=$('javaCompare').hidden=true;
+  $('javaCompare').onclick=null;
+}
+if(document.documentElement.dataset.engine==='jvm'){
+  $('jvmControls').hidden=false;
+  $('javaSave').onclick=()=>save('Regelsuche-JVM.json',JSON.stringify(javaResult,null,2),'application/json');
+  $('javaRun').onclick=async()=>{
+    invalidateJava();
+    const request=new AbortController();
+    javaRequest=request;
+    $('javaRun').disabled=true;
+    $('javaStatus').textContent=tr('Suche läuft …','Searching …');
+    try{
+      if(pending)throw Error('Die Datei wird noch eingelesen.');
+      const split=symbolRows();
+      if(split.fit.length<8)throw Error(tr('Mindestens acht Anpassungszeilen nötig.','At least eight fitting rows required.'));
+      const data=split.fit.map(row=>row.join(',')).join('\n');
+      const response=await fetch('search',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:jobText(data),signal:request.signal,redirect:'error',credentials:'omit'});
+      if(!response.ok)throw Error('Java-Suche · HTTP '+response.status);
+      const result=await response.json();
+      if(javaRequest!==request)return;
+      javaResult=result;
+      $('javaStatus').textContent=result.termination+' · '+result.ranked+tr(' Kandidaten',' candidates');
+      $('javaFormula').textContent=result.formula||tr('Kein Ergebnis','No result');
+      $('javaSave').hidden=false;
+      if(result.formula){
+        $('javaCompare').hidden=false;
+        $('javaCompare').onclick=()=>{
+          try{
+            present(split.data,split.mask,[{id:200,name:'Java · '+result.profile,expr:result.formula}],split.indices);
+            swap('local');
+          }catch{
+            $('javaStatus').textContent=tr('Dieser Prädiktor ist nur als Java-Bericht verfügbar.','This predictor is available as a Java report only.');
+          }
+        };
+      }
+    }catch(error){
+      if(javaRequest===request)$('javaStatus').textContent=LabLocale.error(error.message,lang);
+    }finally{
+      if(javaRequest===request)$('javaRun').disabled=false;
+    }
+  };
+}
+toolSetup();install();installVocabulary();installProjects();installGallery();

@@ -44,6 +44,7 @@ final class Build {
                     "org.teavm.cli.TeaVMRunner", "-t", "js", "-d", OUTPUT.toString(),
                     "-f", JS.getFileName().toString(), "--js-module-type", "none", "-m", "-O", "1", BRIDGE);
             assemble(args[1]);
+            packageLauncher(classes, jars);
         } finally {
             deleteTemporaryClasses(classes);
         }
@@ -63,6 +64,23 @@ final class Build {
                 "-cp", jars, "-sourcepath", sources, "-d", classes.toString(),
                 "src/main/java/de/regelsuche/formellabor/BrowserFit.java",
                 "src/test/java/de/regelsuche/formellabor/BrowserFitChecks.java");
+    }
+
+    private static void packageLauncher(Path tmp, String jars) throws Exception {
+        Path classes = Files.createDirectory(tmp.resolve("launcher"));
+        Path jar = OUTPUT.resolve("Regelsuche-Formellabor.jar");
+        String sources = String.join(File.pathSeparator, "../../regelsuche-core/src/main/java",
+                "../../regelsuche-math-algorithms/src/main/java", "../../regelsuche-discovery-sdk/src/main/java");
+        run("javac", "-J-Xmx384m", "-J-XX:ActiveProcessorCount=2", "-proc:none", "-encoding", "UTF-8",
+                "-Xlint:all,-serial,-try", "-Werror", "-cp", jars, "-sourcepath", sources, "-d", classes.toString(),
+                "src/main/java/de/regelsuche/formellabor/LocalLab.java");
+        run("jar", "--create", "--file", jar.toString(), "--main-class", PACKAGE + "LocalLab",
+                "-C", classes.toString(), ".", "-C", OUTPUT.toString(), HTML.getFileName().toString(),
+                "-C", "../..", "LICENSE");
+        Path checks = Files.createDirectory(tmp.resolve("checks"));
+        run("javac", "-proc:none", "-encoding", "UTF-8", "-Xlint:all", "-Werror", "-cp", jar.toString(),
+                "-d", checks.toString(), "src/test/java/de/regelsuche/formellabor/LocalLabChecks.java");
+        run("java", "-Xmx256m", "-cp", jar + File.pathSeparator + checks, PACKAGE + "LocalLabChecks");
     }
 
     private static void run(String executable, String... args) throws Exception {
@@ -86,13 +104,20 @@ final class Build {
         String licenses = notice.toString().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
         String examples = Files.readString(Path.of("examples.json")).replace("<", "\\u003c");
         String catalog = Files.readString(OUTPUT.resolve("catalog.json")).replace("<", "\\u003c");
-        String script = Files.readString(Path.of("data.js")) + "\n" + Files.readString(Path.of("compare.js"))
-                + "\n" + Files.readString(Path.of("catalog.js")) + "\n" + Files.readString(Path.of("events.js"));
+        String discovery = Files.readString(Path.of("discovery.js"));
+        if (discovery.toLowerCase(Locale.ROOT).contains("</script")) throw new IOException("Unexpected script end");
+        String script = Files.readString(Path.of("formula.js")) + "\n" + Files.readString(Path.of("models.js"))
+                + "\n" + Files.readString(Path.of("diagnostics.js")) + "\n" + Files.readString(Path.of("xlsx.js"))
+                + "\n" + Files.readString(Path.of("data.js")) + "\n" + Files.readString(Path.of("compare.js"))
+                + "\n" + Files.readString(Path.of("catalog.js")) + "\n" + Files.readString(Path.of("workbench.js"))
+                + "\n" + Files.readString(Path.of("locale.js")) + "\n" + Files.readString(Path.of("gallery.js"))
+                + "\n" + Files.readString(Path.of("projects.js")) + "\n" + Files.readString(Path.of("events.js"))
+                + "\n" + Files.readString(Path.of("pwa.js"));
         if (script.toLowerCase(Locale.ROOT).contains("</script")) throw new IOException("Unexpected script end");
         String page = Files.readString(Path.of("index.template.html")).replace("__TEAVM__", version)
-                .replace("__STYLE__", Files.readString(Path.of("style.css"))).replace("__SCRIPT__", script)
+                .replace("__DISCOVERY__", discovery).replace("__STYLE__", Files.readString(Path.of("style.css"))).replace("__SCRIPT__", script)
                 .replace("__CATALOG__", catalog).replace("__EXAMPLES__", examples).replace("__LICENSES__", licenses).replace("__CORE__", worker);
-        if (!page.contains(catalog) || !page.contains(script) || !page.contains(examples) || !page.contains(worker) || !page.contains(licenses) || !page.contains("self.onmessage")) {
+        if (!page.contains(discovery) || !page.contains(catalog) || !page.contains(script) || !page.contains(examples) || !page.contains(worker) || !page.contains(licenses) || !page.contains("self.onmessage")) {
             throw new IOException("Incomplete offline lab template");
         }
         Files.writeString(HTML, page);
