@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>GraphPrior.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">GraphPrior.java</span></div><h1>GraphPrior.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.FormulaOperator.*;
+
+import java.util.Arrays;
+import java.util.SplittableRandom;
+
+/**
+ * Immutable frequency model for ordering graph proposals. Training evaluates
+ * independent synthetic programs. No externally supplied observations enter
+ * training. At search time only the fitting fold determines the ranking.
+ * Scores are heuristics, never evidence that a fitted expression is correct.
+ */
+public final class GraphPrior {
+<span class="fc" id="L15">    private static final int OPS = FormulaOperator.values().length;</span>
+<span class="fc" id="L16">    private static final int BASE = OPS + 1;</span>
+<span class="fc" id="L17">    private static final int TOTAL = OPS + OPS * BASE * BASE;</span>
+    private static final int GROUPS = 3 * 4 * 3 * 3;
+<span class="fc" id="L19">    private static final GraphPrior EMPTY = new GraphPrior(0, new int[0][]);</span>
+
+    private final int trained;
+    private final int[][] counts;
+
+<span class="fc" id="L24">    private GraphPrior(int trained, int[][] counts) {</span>
+<span class="fc" id="L25">        this.trained = trained;</span>
+<span class="fc" id="L26">        this.counts = counts;</span>
+<span class="fc" id="L27">    }</span>
+
+<span class="fc" id="L29">    public static GraphPrior empty() { return EMPTY; }</span>
+<span class="fc" id="L30">    public int trained() { return trained; }</span>
+
+    /**
+     * Run once outside the fitting loop. The count is the number of accepted
+     * programs, excluding nonfinite and degenerate examples. Memory is independent
+     * of the corpus size. A fixed seed reproduces the same training sequence.
+     */
+    public static GraphPrior train(int count, long seed) {
+<span class="fc bfc" id="L38" title="All 4 branches covered.">        if (count &lt; 0 || count &gt; 20_000_000) throw new IllegalArgumentException(&quot;invalid program count&quot;);</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (count == 0) return empty();</span>
+<span class="fc" id="L40">        int[][] counts = new int[GROUPS + 1][TOTAL + 1];</span>
+<span class="fc" id="L41">        var generator = new Generator(seed);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) generator.observe(counts);</span>
+<span class="fc" id="L43">        return new GraphPrior(count, counts);</span>
+    }
+
+    /** Snapshot of the ordering for one fitting problem. No data rows are retained. */
+    public Ranking rank(double[][] x, double[] y) {
+<span class="pc bpc" id="L48" title="2 of 8 branches missed.">        if (x.length == 0 || y.length != x.length || x[0] == null || x[0].length == 0) {</span>
+<span class="fc" id="L49">            throw new IllegalArgumentException(&quot;invalid training shape&quot;);</span>
+        }
+<span class="fc" id="L51">        int columns = x[0].length;</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        for (double[] row : x) {</span>
+<span class="pc bpc" id="L53" title="1 of 4 branches missed.">            if (row == null || row.length != columns) throw new IllegalArgumentException(&quot;ragged inputs&quot;);</span>
+<span class="fc bfc" id="L54" title="All 4 branches covered.">            for (double v : row) if (!Double.isFinite(v)) throw new IllegalArgumentException(&quot;nonfinite inputs&quot;);</span>
+        }
+<span class="fc bfc" id="L56" title="All 4 branches covered.">        for (double v : y) if (!Double.isFinite(v)) throw new IllegalArgumentException(&quot;nonfinite targets&quot;);</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (trained == 0) return Ranking.NEUTRAL;</span>
+<span class="fc" id="L58">        int group = group(x, y, columns);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        return group &lt; 0 ? Ranking.NEUTRAL : new Ranking(counts[group], counts[GROUPS]);</span>
+    }
+
+    /** Thread-safe lookup for a root operation and its immediate operand operations. */
+    public static final class Ranking {
+<span class="fc" id="L64">        private static final Ranking NEUTRAL = new Ranking(null, null);</span>
+        private final int[] local;
+        private final int[] global;
+        private final double backoff;
+        private final double scale;
+
+<span class="fc" id="L70">        private Ranking(int[] local, int[] global) {</span>
+<span class="fc" id="L71">            this.local = local;</span>
+<span class="fc" id="L72">            this.global = global;</span>
+            // Smooth small groups by adding 64 observations distributed like the full corpus.
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            backoff = global == null ? 0 : 64.0 / global[TOTAL];</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            scale = local == null ? 0 : 1.0 / (local[TOTAL] + 64.0);</span>
+<span class="fc" id="L76">        }</span>
+
+        /** Higher scores in [0,1] come first. Use null for leaves and absent operands. */
+        public double score(FormulaOperator parent, FormulaOperator left, FormulaOperator right) {
+<span class="fc bfc" id="L80" title="All 4 branches covered.">            if (parent == null || local == null) return 0;</span>
+<span class="fc" id="L81">            int p = parent.ordinal();</span>
+<span class="fc" id="L82">            int key = index(parent, left, right);</span>
+<span class="fc" id="L83">            double root = local[p] + backoff * global[p];</span>
+<span class="fc" id="L84">            double triplet = local[key] + backoff * global[key];</span>
+<span class="fc" id="L85">            return (0.65 * root + 0.35 * triplet) * scale;</span>
+        }
+    }
+
+    private static int index(FormulaOperator parent, FormulaOperator left, FormulaOperator right) {
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        int a = left == null ? OPS : left.ordinal();</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        int b = right == null ? OPS : right.ordinal();</span>
+<span class="fc bfc" id="L92" title="All 6 branches covered.">        if ((parent == ADD || parent == MULTIPLY) &amp;&amp; a &gt; b) {</span>
+<span class="fc" id="L93">            int t = a;</span>
+<span class="fc" id="L94">            a = b;</span>
+<span class="fc" id="L95">            b = t;</span>
+        }
+<span class="fc" id="L97">        return OPS + (parent.ordinal() * BASE + a) * BASE + b;</span>
+    }
+
+    // Group observations by sign, magnitude, relative spread and strongest linear
+    // association. Scale both axes before computing moments to avoid overflow.
+    private static int group(double[][] x, double[] y, int columns) {
+<span class="fc" id="L103">        double lo = y[0], hi = y[0];</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        for (double v : y) {</span>
+<span class="fc" id="L105">            lo = Math.min(lo, v);</span>
+<span class="fc" id="L106">            hi = Math.max(hi, v);</span>
+        }
+<span class="fc" id="L108">        double size = Math.max(Math.abs(lo), Math.abs(hi));</span>
+<span class="pc bpc" id="L109" title="1 of 4 branches missed.">        if (hi == lo || !Double.isFinite(size)) return -1;</span>
+<span class="fc" id="L110">        double mean = 0;</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        for (double v : y) mean += v / size;</span>
+<span class="fc" id="L112">        mean /= y.length;</span>
+<span class="fc" id="L113">        double variance = 0;</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        for (double v : y) {</span>
+<span class="fc" id="L115">            double d = v / size - mean;</span>
+<span class="fc" id="L116">            variance += d * d;</span>
+        }
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        if (variance &lt; 1e-20 * y.length) return -1;</span>
+<span class="fc" id="L119">        double strongest = 0;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int j = 0; j &lt; columns; j++) {</span>
+<span class="fc" id="L121">            double scale = 0;</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            for (double[] row : x) scale = Math.max(scale, Math.abs(row[j]));</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">            if (scale == 0) continue;</span>
+<span class="fc" id="L124">            double center = 0;</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            for (double[] row : x) center += row[j] / scale;</span>
+<span class="fc" id="L126">            center /= y.length;</span>
+<span class="fc" id="L127">            double spread = 0, cov = 0;</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L129">                double d = x[i][j] / scale - center;</span>
+<span class="fc" id="L130">                spread += d * d;</span>
+<span class="fc" id="L131">                cov += d * (y[i] / size - mean);</span>
+            }
+<span class="pc bpc" id="L133" title="1 of 2 branches missed.">            if (spread &gt; 1e-20 * y.length) strongest = Math.max(strongest, cov * cov / (spread * variance));</span>
+        }
+<span class="fc bfc" id="L135" title="All 4 branches covered.">        int sign = lo &gt;= 0 ? 0 : hi &lt;= 0 ? 1 : 2;</span>
+<span class="fc bfc" id="L136" title="All 6 branches covered.">        int magnitude = size &lt;= 1 ? 0 : size &lt; 4 ? 1 : size &lt; 32 ? 2 : 3;</span>
+<span class="fc bfc" id="L137" title="All 4 branches covered.">        int width = variance &lt; .01 * y.length ? 0 : variance &lt; .16 * y.length ? 1 : 2;</span>
+<span class="fc bfc" id="L138" title="All 4 branches covered.">        int dependence = strongest &lt; .25 ? 0 : strongest &lt; .9 ? 1 : 2;</span>
+<span class="fc" id="L139">        return ((sign * 4 + magnitude) * 3 + width) * 3 + dependence;</span>
+    }
+
+    /** Topologically ordered programs with one continuous constant and reusable nodes. */
+    private static final class Generator {
+        private static final int ROWS = 16;
+        private static final int INPUTS = 4;
+        private static final int START = INPUTS + 1;
+        private static final int END = START + 8;
+<span class="fc" id="L148">        private static final FormulaOperator[] BINARY = {ADD, SUBTRACT, MULTIPLY, DIVIDE};</span>
+<span class="fc" id="L149">        private static final FormulaOperator[] UNARY = {SIN, COS, EXP, LOG, TAN, SQRT};</span>
+        private final SplittableRandom random;
+<span class="fc" id="L151">        private final double[][] x = new double[ROWS][INPUTS];</span>
+<span class="fc" id="L152">        private final double[][] values = new double[END][ROWS];</span>
+<span class="fc" id="L153">        private final FormulaOperator[] op = new FormulaOperator[END];</span>
+<span class="fc" id="L154">        private final int[] key = new int[END];</span>
+
+<span class="fc" id="L156">        Generator(long seed) { random = new SplittableRandom(seed); }</span>
+
+        void observe(int[][] counts) {
+            sample: for (;;) {
+<span class="fc" id="L160">                int columns = random.nextInt(1, INPUTS + 1);</span>
+<span class="fc" id="L161">                int end = random.nextInt(START + 2, END + 1);</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">                for (int j = 0; j &lt; columns; j++) {</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">                    double low = random.nextBoolean() ? .1 : -2;</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">                    double high = random.nextBoolean() ? 1.5 : 4;</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">                    for (int i = 0; i &lt; ROWS; i++) x[i][j] = values[j][i] = random.nextDouble(low, high);</span>
+                }
+<span class="fc bfc" id="L167" title="All 2 branches covered.">                Arrays.fill(values[INPUTS], random.nextDouble(.125, 3) * (random.nextBoolean() ? 1 : -1));</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">                for (int k = START; k &lt; end; k++) {</span>
+<span class="fc bfc" id="L169" title="All 4 branches covered.">                    boolean binary = k == START || random.nextBoolean();</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">                    var choices = binary ? BINARY : UNARY;</span>
+<span class="fc" id="L171">                    var parent = choices[random.nextInt(choices.length)];</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">                    int a = k == START ? random.nextInt(columns) : k - 1;</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">                    int b = k == START ? INPUTS : random.nextInt(columns);</span>
+<span class="fc bfc" id="L174" title="All 6 branches covered.">                    if (binary &amp;&amp; k &gt; START &amp;&amp; random.nextBoolean()) b = random.nextInt(START, k);</span>
+<span class="fc bfc" id="L175" title="All 4 branches covered.">                    if (binary &amp;&amp; random.nextBoolean()) {</span>
+<span class="fc" id="L176">                        int t = a;</span>
+<span class="fc" id="L177">                        a = b;</span>
+<span class="fc" id="L178">                        b = t;</span>
+                    }
+<span class="fc" id="L180">                    op[k] = parent;</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">                    key[k] = index(parent, op[a], binary ? op[b] : null);</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">                    if (!evaluate(parent, values[a], values[b], values[k])) continue sample;</span>
+                }
+<span class="fc" id="L184">                int group = group(x, values[end - 1], columns);</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">                if (group &lt; 0) continue;</span>
+                // Each graph casts one vote per internal node and a heavier vote for its root.
+<span class="fc bfc" id="L187" title="All 2 branches covered.">                for (int k = START; k &lt; end; k++) {</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">                    int weight = k == end - 1 ? 8 : 1;</span>
+<span class="fc" id="L189">                    observe(counts[group], op[k].ordinal(), key[k], weight);</span>
+<span class="fc" id="L190">                    observe(counts[GROUPS], op[k].ordinal(), key[k], weight);</span>
+                }
+<span class="fc" id="L192">                return;</span>
+            }
+        }
+
+        private static void observe(int[] counts, int parent, int key, int weight) {
+<span class="fc" id="L197">            counts[parent] += weight;</span>
+<span class="fc" id="L198">            counts[key] += weight;</span>
+<span class="fc" id="L199">            counts[TOTAL] += weight;</span>
+<span class="fc" id="L200">        }</span>
+
+        private static boolean evaluate(FormulaOperator parent, double[] a, double[] b, double[] dest) {
+<span class="fc bfc" id="L203" title="All 2 branches covered.">            for (int i = 0; i &lt; ROWS; i++) {</span>
+<span class="pc bpc" id="L204" title="1 of 11 branches missed.">                dest[i] = switch (parent) {</span>
+<span class="fc" id="L205">                    case ADD -&gt; a[i] + b[i];</span>
+<span class="fc" id="L206">                    case SUBTRACT -&gt; a[i] - b[i];</span>
+<span class="fc" id="L207">                    case MULTIPLY -&gt; a[i] * b[i];</span>
+<span class="fc" id="L208">                    case DIVIDE -&gt; a[i] / b[i];</span>
+<span class="fc" id="L209">                    case SIN -&gt; StrictMath.sin(a[i]);</span>
+<span class="fc" id="L210">                    case COS -&gt; StrictMath.cos(a[i]);</span>
+<span class="fc" id="L211">                    case EXP -&gt; StrictMath.exp(a[i]);</span>
+<span class="fc" id="L212">                    case LOG -&gt; StrictMath.log(a[i]);</span>
+<span class="fc" id="L213">                    case TAN -&gt; StrictMath.tan(a[i]);</span>
+<span class="fc" id="L214">                    case SQRT -&gt; StrictMath.sqrt(a[i]);</span>
+<span class="nc" id="L215">                    default -&gt; throw new AssertionError(parent);</span>
+                };
+<span class="fc bfc" id="L217" title="All 2 branches covered.">                if (!Double.isFinite(dest[i])) return false;</span>
+            }
+<span class="fc" id="L219">            return true;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PortfolioWindow.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">PortfolioWindow.java</span></div><h1>PortfolioWindow.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.LongSupplier;
+
+/**
+ * Split the existing island or reconstruction window before either procedure starts.
+ * This is a separate, optional fitting stage after the common discovery prefix.
+ * Use a monotone nanosecond clock for the calling thread throughout one invocation.
+ * Validation data and task identities do not belong in this API.
+ */
+public final class PortfolioWindow {
+<span class="fc" id="L15">    public enum Path { KEEP, ISLAND, RECONSTRUCTION, COMPOSITION }</span>
+
+    /** A timed-out path cannot supply a proposal. Elapsed time includes any cooperative overrun. */
+    public record Result(Optional&lt;ScientificFormula&gt; proposal, Path path, long reservedNanos,
+                         long compositionNanos, long elapsedNanos, boolean expired) {
+<span class="fc" id="L20">        public Result {</span>
+<span class="fc" id="L21">            Objects.requireNonNull(proposal);</span>
+<span class="fc" id="L22">            Objects.requireNonNull(path);</span>
+<span class="pc bpc" id="L23" title="3 of 6 branches missed.">            if (reservedNanos &lt; 0 || compositionNanos &lt; 0 || elapsedNanos &lt; compositionNanos</span>
+<span class="pc bpc" id="L24" title="1 of 8 branches missed.">                    || proposal.isEmpty() != (path == Path.KEEP) || expired &amp;&amp; proposal.isPresent()) {</span>
+<span class="fc" id="L25">                throw new IllegalArgumentException(&quot;inconsistent portfolio result&quot;);</span>
+            }
+<span class="fc" id="L27">        }</span>
+    }
+
+    private static final long MIN_WINDOW = 8_000_000L;
+    private static final long MAX_SHARE = 8_000_000L;
+    private final ScientificSearch search;
+
+<span class="fc" id="L34">    public PortfolioWindow(CompositionPlan composition) {</span>
+<span class="fc" id="L35">        search = ScientificSearch.builder().composition(Objects.requireNonNull(composition)).build();</span>
+<span class="fc" id="L36">    }</span>
+
+    /** Maximum cost of the early attempt. The original search receives unused time back. */
+    public long reservationNanos(long allowance) {
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (allowance &lt; 0) throw new IllegalArgumentException(&quot;negative allowance&quot;);</span>
+<span class="fc bfc" id="L41" title="All 4 branches covered.">        return allowance &lt; MIN_WINDOW || search.composition().trials() == 0 ? 0</span>
+<span class="fc" id="L42">                : Math.min(MAX_SHARE, allowance / 4);</span>
+    }
+
+    /**
+     * Dispatch before replacing an existing window. On false, leave the original
+     * pipeline intact. For short univariate islands require separate locations for
+     * validation, at least two points per validation fold and space for the full
+     * composition share plus finalisation. This decision needs no response values.
+     */
+    public static boolean canReallocate(double[][] x, long allowance) {
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (allowance &lt; 0) throw new IllegalArgumentException(&quot;negative allowance&quot;);</span>
+<span class="pc bpc" id="L53" title="1 of 4 branches missed.">        if (allowance &lt; MIN_WINDOW || x.length &lt; 10) return false;</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (!BudgetedReconstruction.retainIslands(x)) return true;</span>
+<span class="fc bfc" id="L55" title="All 6 branches covered.">        if (allowance &lt; 4 * MAX_SHARE || x.length &lt; 16 || x.length &gt;= 24) return false;</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        for (int i = 1; i &lt; x.length; i++) {</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            for (int j = 0; j &lt; i; j++) {</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">                if (x[i][0] == x[j][0]) return false;</span>
+            }
+        }
+<span class="fc" id="L61">        return true;</span>
+    }
+
+    /**
+     * After a positive {@link #canReallocate} decision, use the portfolio's support rule to select the original procedure.
+     * The incumbent vector and expression must describe the same predictor on x.
+     * The optional formula archive is consumed by the reconstruction procedure.
+     * On KEEP the caller retains its previously available candidate set.
+     */
+    public Result allocate(double[][] x, double[] y, double[] incumbent, String expression,
+                           List&lt;ScientificFormula&gt; archive, long allowance, LongSupplier clock) {
+<span class="fc" id="L72">        long start = clock.getAsLong();</span>
+<span class="fc" id="L73">        long reserved = reservationNanos(allowance);</span>
+<span class="fc" id="L74">        Objects.requireNonNull(archive);</span>
+<span class="fc" id="L75">        Objects.requireNonNull(expression);</span>
+<span class="fc" id="L76">        EquationCandidateContext.checkObservations(x, y);</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        if (incumbent.length != y.length) throw new IllegalArgumentException(&quot;incumbent length&quot;);</span>
+<span class="fc" id="L78">        boolean islands = BudgetedReconstruction.retainIslands(x);</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        if (!canReallocate(x, allowance)) reserved = 0;</span>
+<span class="fc" id="L80">        var total = new EquationSearchDeadline(Math.max(0, allowance - (clock.getAsLong() - start)), clock, null);</span>
+<span class="fc" id="L81">        long end = Math.addExact(start, allowance);</span>
+<span class="fc" id="L82">        long early = 0;</span>
+<span class="pc bpc" id="L83" title="3 of 6 branches missed.">        if (reserved &gt; 0 &amp;&amp; y.length &gt;= 10 &amp;&amp; !total.stopRequested()) {</span>
+<span class="fc" id="L84">            long left = Math.max(0, reserved - (clock.getAsLong() - start));</span>
+<span class="fc" id="L85">            var deadline = new EquationSearchDeadline(left, clock, total);</span>
+<span class="fc" id="L86">            var proposed = compose(x, y, incumbent, deadline);</span>
+<span class="fc" id="L87">            early = clock.getAsLong() - start;</span>
+<span class="pc bpc" id="L88" title="2 of 6 branches missed.">            if (proposed != null &amp;&amp; early &lt; reserved &amp;&amp; !Thread.currentThread().isInterrupted()) {</span>
+<span class="fc" id="L89">                return result(proposed, Path.COMPOSITION, start, end, reserved, early, clock);</span>
+            }
+        }
+        // Cooperative inner fits can return after their deadline. Leave a quarter of
+        // the island window for finalisation and to protect downstream procedures.
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">        long margin = islands ? Math.min(16_000_000L, allowance / 4)</span>
+<span class="fc" id="L95">                : Math.min(500_000L, allowance / 16);</span>
+<span class="fc" id="L96">        long remaining = end - clock.getAsLong() - margin;</span>
+<span class="fc" id="L97">        ScientificFormula proposal = null;</span>
+<span class="pc bpc" id="L98" title="1 of 4 branches missed.">        if (remaining &gt; 0 &amp;&amp; !total.stopRequested()) {</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">            if (islands) {</span>
+<span class="nc" id="L100">                var bounded = new EquationSearchDeadline(remaining, clock, total);</span>
+<span class="nc" id="L101">                var raw = IslandSearch.searchWindow(x, y, incumbent, expression, bounded);</span>
+<span class="nc bnc" id="L102" title="All 4 branches missed.">                if (raw != null &amp;&amp; clock.getAsLong() &lt; end) {</span>
+<span class="nc" id="L103">                    var finished = IslandSearch.finish(x, y, raw.formula().expression(), raw, total);</span>
+<span class="nc bnc" id="L104" title="All 2 branches missed.">                    if (finished != null) proposal = finished.formula();</span>
+                }
+<span class="nc" id="L106">            } else {</span>
+<span class="fc" id="L107">                proposal = RecoveryWindow.allocate(x, y, archive, incumbent, remaining, clock).choice();</span>
+            }
+        }
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">        return result(proposal, islands ? Path.ISLAND : Path.RECONSTRUCTION, start, end, reserved, early, clock);</span>
+    }
+
+    private static Result result(ScientificFormula f, Path path, long start, long end, long reserved,
+                                 long early, LongSupplier clock) {
+<span class="fc" id="L115">        long now = clock.getAsLong();</span>
+<span class="pc bpc" id="L116" title="1 of 4 branches missed.">        boolean expired = now &gt;= end || Thread.currentThread().isInterrupted();</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        if (expired) f = null;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        return new Result(Optional.ofNullable(f), f == null ? Path.KEEP : path, reserved, early,</span>
+                now - start, expired);
+    }
+
+    /** Lock one candidate using only the fitting subset, then check all observations once. */
+    private ScientificFormula compose(double[][] x, double[] y, double[] incumbent, EquationSearchDeadline deadline) {
+<span class="fc" id="L124">        int[] fit = ValidationDesign.split(x)[0];</span>
+<span class="fc" id="L125">        int n = fit.length;</span>
+<span class="fc" id="L126">        double[][] fitX = new double[n][];</span>
+<span class="fc" id="L127">        double[] fitY = new double[n];</span>
+<span class="fc" id="L128">        boolean exact = true;</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L130">            int i = fit[j];</span>
+<span class="fc" id="L131">            fitX[j] = x[i];</span>
+<span class="fc" id="L132">            fitY[j] = y[i];</span>
+<span class="fc" id="L133">            double error = Math.abs(incumbent[i] - y[i]);</span>
+<span class="pc bpc" id="L134" title="1 of 4 branches missed.">            if (!Double.isFinite(error) || error &gt; 1e-11 * Math.abs(y[i]) + 32 * Math.ulp(y[i])) exact = false;</span>
+        }
+<span class="fc bfc" id="L136" title="All 4 branches covered.">        if (exact || deadline.stopRequested()) return null;</span>
+<span class="fc" id="L137">        var candidates = CompositionSearch.fit(search, fitX, fitY, deadline);</span>
+<span class="pc bpc" id="L138" title="2 of 4 branches missed.">        if (candidates.isEmpty() || deadline.stopRequested()) return null;</span>
+<span class="fc" id="L139">        var f = candidates.getFirst().formula().orElseThrow();</span>
+<span class="pc bpc" id="L140" title="1 of 4 branches missed.">        return CompositionSearch.matches(f, x, y, 1e-11) &amp;&amp; !deadline.stopRequested() ? f : null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

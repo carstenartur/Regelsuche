@@ -60,239 +60,249 @@ final class SparseAdditiveSearch {
 <span class="fc" id="L60">            String v = &quot;x&quot; + i;</span>
             // Preserve the original Math.pow calls and left-to-right products; these are
             // executable transports, not algebraic simplifications of the display strings.
-<span class="fc" id="L63">            add(bounded, x, v + &quot;**4&quot;, 3, input.pow(ScientificFormula.literal(4)));</span>
-<span class="fc" id="L64">            add(bounded, x, v + &quot;**5&quot;, 3, input.pow(ScientificFormula.literal(5)));</span>
-<span class="fc" id="L65">            add(bounded, x, v + &quot;*sqrt(Abs(&quot; + v + &quot;))&quot;, 5, input.multiply(input.abs().sqrt()));</span>
-<span class="fc" id="L66">            add(bounded, x, &quot;exp(-&quot; + v + &quot;)&quot;, 3, negative.exp());</span>
-<span class="fc" id="L67">            add(bounded, x, &quot;tanh(&quot; + v + &quot;)&quot;, 2, input.tanh());</span>
-<span class="fc" id="L68">            add(bounded, x, &quot;atan(&quot; + v + &quot;)&quot;, 2, input.atan());</span>
-<span class="fc" id="L69">            add(bounded, x, &quot;sign(&quot; + v + &quot;)&quot;, 2, input.sign());</span>
-<span class="fc" id="L70">            add(bounded, x, v + &quot;/(1+Abs(&quot; + v + &quot;))&quot;, 6,</span>
-<span class="fc" id="L71">                    input.divide(ScientificFormula.literal(1).add(input.abs())));</span>
-<span class="fc" id="L72">            add(bounded, x, v + &quot;/(1+&quot; + v + &quot;**2)&quot;, 7,</span>
-<span class="fc" id="L73">                    input.divide(ScientificFormula.literal(1).add(input.multiply(input))));</span>
-<span class="fc" id="L74">            add(bounded, x, &quot;exp(-&quot; + v + &quot;**2)&quot;, 5, negative.multiply(input).exp());</span>
-<span class="fc" id="L75">            add(bounded, x, v + &quot;*exp(-&quot; + v + &quot;**2)&quot;, 7, input.multiply(negative.multiply(input).exp()));</span>
-<span class="fc" id="L76">            add(bounded, x, v + &quot;*exp(-Abs(&quot; + v + &quot;))&quot;, 6, input.multiply(negativeAbs.exp()));</span>
-<span class="fc" id="L77">            add(bounded, x, &quot;exp(-Abs(&quot; + v + &quot;))&quot;, 4, negativeAbs.exp());</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            if (SearchGrammar.current().allows(FormulaOperator.POWER)) {</span>
+<span class="fc" id="L64">                add(bounded, x, v + &quot;**4&quot;, 3, input.pow(ScientificFormula.literal(4)));</span>
+<span class="fc" id="L65">                add(bounded, x, v + &quot;**5&quot;, 3, input.pow(ScientificFormula.literal(5)));</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            } else if (SearchGrammar.current().allows(FormulaOperator.MULTIPLY)) {</span>
+                // Fit new columns in their executable order. Do not rewrite an already validated Math.pow.
+<span class="fc" id="L68">                var square = input.multiply(input);</span>
+<span class="fc" id="L69">                var fourth = square.multiply(square);</span>
+<span class="fc" id="L70">                var fifth = fourth.multiply(input);</span>
+<span class="fc" id="L71">                add(bounded, x, fourth.expression(), 7, fourth);</span>
+<span class="fc" id="L72">                add(bounded, x, fifth.expression(), 9, fifth);</span>
+            }
+<span class="fc" id="L74">            add(bounded, x, v + &quot;*sqrt(Abs(&quot; + v + &quot;))&quot;, 5, input.multiply(input.abs().sqrt()));</span>
+<span class="fc" id="L75">            add(bounded, x, &quot;exp(-&quot; + v + &quot;)&quot;, 3, negative.exp());</span>
+<span class="fc" id="L76">            add(bounded, x, &quot;tanh(&quot; + v + &quot;)&quot;, 2, input.tanh());</span>
+<span class="fc" id="L77">            add(bounded, x, &quot;atan(&quot; + v + &quot;)&quot;, 2, input.atan());</span>
+<span class="fc" id="L78">            add(bounded, x, &quot;sign(&quot; + v + &quot;)&quot;, 2, input.sign());</span>
+<span class="fc" id="L79">            add(bounded, x, v + &quot;/(1+Abs(&quot; + v + &quot;))&quot;, 6,</span>
+<span class="fc" id="L80">                    input.divide(ScientificFormula.literal(1).add(input.abs())));</span>
+<span class="fc" id="L81">            add(bounded, x, v + &quot;/(1+&quot; + v + &quot;**2)&quot;, 7,</span>
+<span class="fc" id="L82">                    input.divide(ScientificFormula.literal(1).add(input.multiply(input))));</span>
+<span class="fc" id="L83">            add(bounded, x, &quot;exp(-&quot; + v + &quot;**2)&quot;, 5, negative.multiply(input).exp());</span>
+<span class="fc" id="L84">            add(bounded, x, v + &quot;*exp(-&quot; + v + &quot;**2)&quot;, 7, input.multiply(negative.multiply(input).exp()));</span>
+<span class="fc" id="L85">            add(bounded, x, v + &quot;*exp(-Abs(&quot; + v + &quot;))&quot;, 6, input.multiply(negativeAbs.exp()));</span>
+<span class="fc" id="L86">            add(bounded, x, &quot;exp(-Abs(&quot; + v + &quot;))&quot;, 4, negativeAbs.exp());</span>
         }
-<span class="fc" id="L79">        return bounded;</span>
+<span class="fc" id="L88">        return bounded;</span>
     }
 
     static ArrayList&lt;Column&gt; polynomial(double[][] x) {
-<span class="fc" id="L83">        var terms = new ArrayList&lt;Column&gt;();</span>
-<span class="fc" id="L84">        int dimensions = x[0].length;</span>
-<span class="fc bfc" id="L85" title="All 2 branches covered.">        for (int i = 0; i &lt; dimensions; i++) {</span>
-<span class="fc" id="L86">            var a = ScientificFormula.input(i);</span>
-<span class="fc" id="L87">            addPowers(terms, x, i);</span>
-<span class="fc bfc" id="L88" title="All 2 branches covered.">            for (int j = 0; j &lt; dimensions; j++) {</span>
-<span class="fc" id="L89">                var b = ScientificFormula.input(j);</span>
-<span class="fc bfc" id="L90" title="All 2 branches covered.">                if (i &lt; j) add(terms, x, &quot;x&quot; + i + &quot;*x&quot; + j, 3, a.multiply(b));</span>
-<span class="fc bfc" id="L91" title="All 4 branches covered.">                if (i != j &amp;&amp; dimensions &lt;= 4) {</span>
-<span class="fc" id="L92">                    add(terms, x, &quot;x&quot; + i + &quot;**2*x&quot; + j, 5, a.multiply(a).multiply(b));</span>
+<span class="fc" id="L92">        var terms = new ArrayList&lt;Column&gt;();</span>
+<span class="fc" id="L93">        int dimensions = x[0].length;</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        for (int i = 0; i &lt; dimensions; i++) {</span>
+<span class="fc" id="L95">            var a = ScientificFormula.input(i);</span>
+<span class="fc" id="L96">            addPowers(terms, x, i);</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">            for (int j = 0; j &lt; dimensions; j++) {</span>
+<span class="fc" id="L98">                var b = ScientificFormula.input(j);</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">                if (i &lt; j) add(terms, x, &quot;x&quot; + i + &quot;*x&quot; + j, 3, a.multiply(b));</span>
+<span class="fc bfc" id="L100" title="All 4 branches covered.">                if (i != j &amp;&amp; dimensions &lt;= 4) {</span>
+<span class="fc" id="L101">                    add(terms, x, &quot;x&quot; + i + &quot;**2*x&quot; + j, 5, a.multiply(a).multiply(b));</span>
                 }
-<span class="fc bfc" id="L94" title="All 6 branches covered.">                for (int k = j + 1; i &lt; j &amp;&amp; k &lt; dimensions &amp;&amp; dimensions &lt;= 4; k++) {</span>
-<span class="fc" id="L95">                    add(terms, x, &quot;x&quot; + i + &quot;*x&quot; + j + &quot;*x&quot; + k, 5,</span>
-<span class="fc" id="L96">                            a.multiply(b).multiply(ScientificFormula.input(k)));</span>
+<span class="fc bfc" id="L103" title="All 6 branches covered.">                for (int k = j + 1; i &lt; j &amp;&amp; k &lt; dimensions &amp;&amp; dimensions &lt;= 4; k++) {</span>
+<span class="fc" id="L104">                    add(terms, x, &quot;x&quot; + i + &quot;*x&quot; + j + &quot;*x&quot; + k, 5,</span>
+<span class="fc" id="L105">                            a.multiply(b).multiply(ScientificFormula.input(k)));</span>
                 }
             }
         }
-<span class="fc" id="L100">        return terms;</span>
+<span class="fc" id="L109">        return terms;</span>
     }
 
     static void addPowers(List&lt;Column&gt; terms, double[][] x, int axis) {
-<span class="fc" id="L104">        String variable = &quot;x&quot; + axis;</span>
-<span class="fc" id="L105">        var input = ScientificFormula.input(axis);</span>
-<span class="fc" id="L106">        add(terms, x, variable, 1, input);</span>
-<span class="fc" id="L107">        add(terms, x, variable + &quot;**2&quot;, 3, input.multiply(input));</span>
-<span class="fc" id="L108">        add(terms, x, variable + &quot;**3&quot;, 3, input.multiply(input).multiply(input));</span>
-<span class="fc" id="L109">    }</span>
+<span class="fc" id="L113">        String variable = &quot;x&quot; + axis;</span>
+<span class="fc" id="L114">        var input = ScientificFormula.input(axis);</span>
+<span class="fc" id="L115">        add(terms, x, variable, 1, input);</span>
+<span class="fc" id="L116">        add(terms, x, variable + &quot;**2&quot;, 3, input.multiply(input));</span>
+<span class="fc" id="L117">        add(terms, x, variable + &quot;**3&quot;, 3, input.multiply(input).multiply(input));</span>
+<span class="fc" id="L118">    }</span>
 
     private static void addHarmonics(double[][] x, double[] y, List&lt;Column&gt; polynomial,
                                      List&lt;Column&gt; elementary, List&lt;EquationModel&gt; models,
                                      BiConsumer&lt;EquationModel, EquationModel&gt; link) {
-<span class="fc bfc" id="L114" title="All 4 branches covered.">        if (x[0].length &gt; 4 || y.length &lt; 40) return;</span>
-<span class="fc" id="L115">        var extended = new ArrayList&lt;&gt;(elementary);</span>
-<span class="fc bfc" id="L116" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
-<span class="fc" id="L117">            int feature = i;</span>
-<span class="fc" id="L118">            double frequency = HarmonicFrequencySearch.estimate(x, y, feature);</span>
-<span class="fc bfc" id="L119" title="All 2 branches covered.">            if (Double.isFinite(frequency)) {</span>
-<span class="fc" id="L120">                String argument = Double.toString(frequency) + &quot;*x&quot; + feature;</span>
-<span class="fc" id="L121">                var formula = ScientificFormula.literal(frequency).multiply(ScientificFormula.input(feature));</span>
-<span class="fc" id="L122">                add(extended, x, &quot;sin(&quot; + argument + &quot;)&quot;, 4, feature, formula.sin());</span>
-<span class="fc" id="L123">                add(extended, x, &quot;cos(&quot; + argument + &quot;)&quot;, 4, feature, formula.cos());</span>
+<span class="fc bfc" id="L123" title="All 4 branches covered.">        if (x[0].length &gt; 4 || y.length &lt; 40) return;</span>
+<span class="fc" id="L124">        var extended = new ArrayList&lt;&gt;(elementary);</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
+<span class="fc" id="L126">            int feature = i;</span>
+<span class="fc" id="L127">            double frequency = HarmonicFrequencySearch.estimate(x, y, feature);</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">            if (Double.isFinite(frequency)) {</span>
+<span class="fc" id="L129">                String argument = Double.toString(frequency) + &quot;*x&quot; + feature;</span>
+<span class="fc" id="L130">                var formula = ScientificFormula.literal(frequency).multiply(ScientificFormula.input(feature));</span>
+<span class="fc" id="L131">                add(extended, x, &quot;sin(&quot; + argument + &quot;)&quot;, 4, feature, formula.sin());</span>
+<span class="fc" id="L132">                add(extended, x, &quot;cos(&quot; + argument + &quot;)&quot;, 4, feature, formula.cos());</span>
             }
         }
-<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (extended.size() &gt; elementary.size()) {</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        if (extended.size() &gt; elementary.size()) {</span>
             // Also fit the learned phases with polynomial backgrounds alone. Fixed-frequency
             // functions can be nearly parallel to a nearby learned frequency on a short interval.
-<span class="fc" id="L129">            var simple = new ArrayList&lt;&gt;(polynomial);</span>
-<span class="fc" id="L130">            simple.addAll(extended.subList(elementary.size(), extended.size()));</span>
-<span class="fc" id="L131">            path(simple, y, models, link);</span>
-<span class="fc" id="L132">            path(extended, y, models, link);</span>
+<span class="fc" id="L138">            var simple = new ArrayList&lt;&gt;(polynomial);</span>
+<span class="fc" id="L139">            simple.addAll(extended.subList(elementary.size(), extended.size()));</span>
+<span class="fc" id="L140">            path(simple, y, models, link);</span>
+<span class="fc" id="L141">            path(extended, y, models, link);</span>
         }
-<span class="fc" id="L134">    }</span>
+<span class="fc" id="L143">    }</span>
 
-<span class="fc" id="L136">    record Column(String expression, int complexity, int frequencyAxis, ToDoubleFunction&lt;double[]&gt; evaluate,</span>
+<span class="fc" id="L145">    record Column(String expression, int complexity, int frequencyAxis, ToDoubleFunction&lt;double[]&gt; evaluate,</span>
                           double[] values, double scale) {}
 
     static void add(List&lt;Column&gt; terms, double[][] x, String expression, int complexity,
                     ToDoubleFunction&lt;double[]&gt; evaluate) {
-<span class="fc" id="L141">        addColumn(terms, x, expression, complexity, evaluate);</span>
-<span class="fc" id="L142">    }</span>
+<span class="fc" id="L150">        addColumn(terms, x, expression, complexity, evaluate);</span>
+<span class="fc" id="L151">    }</span>
 
     /** Returns the accepted fit-fold column for reuse by restricted dictionaries. */
     static Column addColumn(List&lt;Column&gt; terms, double[][] x, String expression, int complexity,
                             ToDoubleFunction&lt;double[]&gt; evaluate) {
-<span class="fc" id="L147">        return add(terms, x, expression, complexity, -1, evaluate);</span>
+<span class="fc" id="L156">        return add(terms, x, expression, complexity, -1, evaluate);</span>
     }
 
     private static Column add(List&lt;Column&gt; terms, double[][] x, String expression, int complexity,
                             int frequencyAxis, ToDoubleFunction&lt;double[]&gt; evaluate) {
-<span class="fc" id="L152">        Column column = column(x, expression, complexity, frequencyAxis, evaluate);</span>
-<span class="fc bfc" id="L153" title="All 2 branches covered.">        if (column != null) terms.add(column);</span>
-<span class="fc" id="L154">        return column;</span>
+<span class="fc" id="L161">        Column column = column(x, expression, complexity, frequencyAxis, evaluate);</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        if (column != null) terms.add(column);</span>
+<span class="fc" id="L163">        return column;</span>
     }
 
     static Column column(double[][] x, String expression, int complexity, ToDoubleFunction&lt;double[]&gt; evaluate) {
-<span class="fc" id="L158">        return column(x, expression, complexity, -1, evaluate);</span>
+<span class="fc" id="L167">        return column(x, expression, complexity, -1, evaluate);</span>
     }
 
     private static Column column(double[][] x, String expression, int complexity, int frequencyAxis,
                                  ToDoubleFunction&lt;double[]&gt; evaluate) {
-<span class="fc" id="L163">        double[] values = new double[x.length];</span>
-<span class="fc" id="L164">        double magnitude = 0;</span>
-<span class="fc bfc" id="L165" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
-<span class="fc" id="L166">            values[i] = evaluate.applyAsDouble(x[i]);</span>
-<span class="fc bfc" id="L167" title="All 2 branches covered.">            if (!Double.isFinite(values[i])) return null;</span>
-<span class="fc" id="L168">            magnitude = Math.max(magnitude, Math.abs(values[i]));</span>
+<span class="fc bfc" id="L172" title="All 4 branches covered.">        if (evaluate instanceof ScientificFormula f &amp;&amp; !SearchGrammar.current().allows(f)) return null;</span>
+<span class="fc" id="L173">        double[] values = new double[x.length];</span>
+<span class="fc" id="L174">        double magnitude = 0;</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="fc" id="L176">            values[i] = evaluate.applyAsDouble(x[i]);</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">            if (!Double.isFinite(values[i])) return null;</span>
+<span class="fc" id="L178">            magnitude = Math.max(magnitude, Math.abs(values[i]));</span>
         }
-<span class="fc bfc" id="L170" title="All 2 branches covered.">        if (magnitude == 0) return null;</span>
-<span class="fc" id="L171">        double mean = 0;</span>
-<span class="fc bfc" id="L172" title="All 2 branches covered.">        for (double v : values) mean += v / magnitude / values.length;</span>
-<span class="fc" id="L173">        double variation = 0;</span>
-<span class="fc bfc" id="L174" title="All 2 branches covered.">        for (double v : values) {</span>
-<span class="fc" id="L175">            double deviation = v / magnitude - mean;</span>
-<span class="fc" id="L176">            variation += deviation * deviation;</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        if (magnitude == 0) return null;</span>
+<span class="fc" id="L181">        double mean = 0;</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        for (double v : values) mean += v / magnitude / values.length;</span>
+<span class="fc" id="L183">        double variation = 0;</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        for (double v : values) {</span>
+<span class="fc" id="L185">            double deviation = v / magnitude - mean;</span>
+<span class="fc" id="L186">            variation += deviation * deviation;</span>
         }
-<span class="fc" id="L178">        double scale = magnitude * Math.sqrt(variation / values.length);</span>
-<span class="pc bpc" id="L179" title="1 of 4 branches missed.">        if (scale &gt; magnitude * 1e-14 &amp;&amp; Double.isFinite(scale)) {</span>
-<span class="fc" id="L180">            return new Column(expression, complexity, frequencyAxis, evaluate, values, scale);</span>
+<span class="fc" id="L188">        double scale = magnitude * Math.sqrt(variation / values.length);</span>
+<span class="pc bpc" id="L189" title="1 of 4 branches missed.">        if (scale &gt; magnitude * 1e-14 &amp;&amp; Double.isFinite(scale)) {</span>
+<span class="fc" id="L190">            return new Column(expression, complexity, frequencyAxis, evaluate, values, scale);</span>
         }
-<span class="fc" id="L182">        return null;</span>
+<span class="fc" id="L192">        return null;</span>
     }
 
-<span class="fc" id="L185">    record Weighted(Column column, double slope) {</span>
-<span class="fc" id="L186">        double contribution() { return Math.abs(slope) * column.scale; }</span>
+<span class="fc" id="L195">    record Weighted(Column column, double slope) {</span>
+<span class="fc" id="L196">        double contribution() { return Math.abs(slope) * column.scale; }</span>
     }
 
     private static void path(List&lt;Column&gt; dictionary, double[] y, List&lt;EquationModel&gt; models,
                              BiConsumer&lt;EquationModel, EquationModel&gt; link) {
-<span class="pc bpc" id="L191" title="1 of 4 branches missed.">        if (dictionary.isEmpty() || dictionary.size() + 2 &gt;= y.length) return;</span>
-<span class="fc" id="L192">        var active = new ArrayList&lt;&gt;(dictionary);</span>
-<span class="fc bfc" id="L193" title="All 2 branches covered.">        while (!active.isEmpty()) {</span>
-<span class="fc" id="L194">            double[][] design = new double[active.size()][];</span>
-<span class="fc bfc" id="L195" title="All 2 branches covered.">            for (int i = 0; i &lt; design.length; i++) design[i] = active.get(i).values.clone();</span>
-<span class="fc" id="L196">            double[] slopes = CenteredLeastSquares.solve(design, y.clone());</span>
-<span class="fc" id="L197">            var fitted = new ArrayList&lt;Weighted&gt;(slopes.length);</span>
-<span class="fc bfc" id="L198" title="All 2 branches covered.">            for (int i = 0; i &lt; slopes.length; i++) {</span>
-<span class="pc bpc" id="L199" title="1 of 2 branches missed.">                if (!Double.isFinite(slopes[i])) return;</span>
-<span class="fc bfc" id="L200" title="All 2 branches covered.">                if (slopes[i] != 0) fitted.add(new Weighted(active.get(i), slopes[i]));</span>
+<span class="pc bpc" id="L201" title="1 of 4 branches missed.">        if (dictionary.isEmpty() || dictionary.size() + 2 &gt;= y.length) return;</span>
+<span class="fc" id="L202">        var active = new ArrayList&lt;&gt;(dictionary);</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">        while (!active.isEmpty()) {</span>
+<span class="fc" id="L204">            double[][] design = new double[active.size()][];</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">            for (int i = 0; i &lt; design.length; i++) design[i] = active.get(i).values.clone();</span>
+<span class="fc" id="L206">            double[] slopes = CenteredLeastSquares.solve(design, y.clone());</span>
+<span class="fc" id="L207">            var fitted = new ArrayList&lt;Weighted&gt;(slopes.length);</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">            for (int i = 0; i &lt; slopes.length; i++) {</span>
+<span class="pc bpc" id="L209" title="1 of 2 branches missed.">                if (!Double.isFinite(slopes[i])) return;</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">                if (slopes[i] != 0) fitted.add(new Weighted(active.get(i), slopes[i]));</span>
             }
-<span class="fc bfc" id="L202" title="All 2 branches covered.">            if (fitted.isEmpty()) return;</span>
-<span class="fc bfc" id="L203" title="All 2 branches covered.">            if (fitted.size() &lt;= MAX_TERMS) model(fitted, y, models, link);</span>
-<span class="fc" id="L204">            fitted.sort(Comparator.comparingDouble(Weighted::contribution).reversed());</span>
-<span class="fc bfc" id="L205" title="All 2 branches covered.">            int keep = fitted.size() &gt; MAX_TERMS ? Math.max(MAX_TERMS, fitted.size() * 2 / 3) : fitted.size() - 1;</span>
-<span class="fc" id="L206">            active.clear();</span>
-<span class="fc bfc" id="L207" title="All 2 branches covered.">            for (int i = 0; i &lt; keep; i++) active.add(fitted.get(i).column);</span>
-<span class="fc" id="L208">        }</span>
-<span class="fc" id="L209">    }</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">            if (fitted.isEmpty()) return;</span>
+<span class="fc bfc" id="L213" title="All 2 branches covered.">            if (fitted.size() &lt;= MAX_TERMS) model(fitted, y, models, link);</span>
+<span class="fc" id="L214">            fitted.sort(Comparator.comparingDouble(Weighted::contribution).reversed());</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">            int keep = fitted.size() &gt; MAX_TERMS ? Math.max(MAX_TERMS, fitted.size() * 2 / 3) : fitted.size() - 1;</span>
+<span class="fc" id="L216">            active.clear();</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">            for (int i = 0; i &lt; keep; i++) active.add(fitted.get(i).column);</span>
+<span class="fc" id="L218">        }</span>
+<span class="fc" id="L219">    }</span>
 
-<span class="fc" id="L211">    private record Summand(double coefficient, ToDoubleFunction&lt;double[]&gt; factor) {}</span>
+<span class="fc" id="L221">    private record Summand(double coefficient, ToDoubleFunction&lt;double[]&gt; factor) {}</span>
 
     private static void model(List&lt;Weighted&gt; terms, double[] y, List&lt;EquationModel&gt; models,
                              BiConsumer&lt;EquationModel, EquationModel&gt; link) {
-<span class="fc" id="L215">        double magnitude = 0;</span>
-<span class="fc bfc" id="L216" title="All 2 branches covered.">        for (double value : y) magnitude = Math.max(magnitude, Math.abs(value));</span>
-<span class="fc" id="L217">        double offset = intercept(terms, y, magnitude);</span>
-<span class="pc bpc" id="L218" title="1 of 2 branches missed.">        if (!Double.isFinite(offset)) return;</span>
-<span class="fc" id="L219">        var free = render(terms, offset, &quot;sparse_additive&quot;);</span>
-<span class="fc" id="L220">        models.add(free);</span>
-<span class="fc bfc" id="L221" title="All 2 branches covered.">        for (EquationModel restricted : LinkedAdditiveSearch.fit(terms, offset, y, magnitude)) {</span>
-<span class="fc" id="L222">            models.add(restricted);</span>
-<span class="fc" id="L223">            link.accept(free, restricted);</span>
-<span class="fc" id="L224">        }</span>
-<span class="fc" id="L225">    }</span>
+<span class="fc" id="L225">        double magnitude = 0;</span>
+<span class="fc bfc" id="L226" title="All 2 branches covered.">        for (double value : y) magnitude = Math.max(magnitude, Math.abs(value));</span>
+<span class="fc" id="L227">        double offset = intercept(terms, y, magnitude);</span>
+<span class="pc bpc" id="L228" title="1 of 2 branches missed.">        if (!Double.isFinite(offset)) return;</span>
+<span class="fc" id="L229">        var free = render(terms, offset, &quot;sparse_additive&quot;);</span>
+<span class="fc" id="L230">        models.add(free);</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">        for (EquationModel restricted : LinkedAdditiveSearch.fit(terms, offset, y, magnitude)) {</span>
+<span class="fc" id="L232">            models.add(restricted);</span>
+<span class="fc" id="L233">            link.accept(free, restricted);</span>
+<span class="fc" id="L234">        }</span>
+<span class="fc" id="L235">    }</span>
 
     static double intercept(List&lt;Weighted&gt; terms, double[] y, double magnitude) {
         // Mean residual, avoiding overflow of a raw sum of target values.
-<span class="fc" id="L229">        double intercept = 0;</span>
-<span class="fc bfc" id="L230" title="All 2 branches covered.">        for (int r = 0; r &lt; y.length; r++) {</span>
-<span class="fc" id="L231">            double residual = y[r];</span>
-<span class="fc bfc" id="L232" title="All 2 branches covered.">            for (Weighted term : terms) residual -= term.slope * term.column.values[r];</span>
-<span class="fc" id="L233">            intercept += residual / y.length;</span>
+<span class="fc" id="L239">        double intercept = 0;</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">        for (int r = 0; r &lt; y.length; r++) {</span>
+<span class="fc" id="L241">            double residual = y[r];</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">            for (Weighted term : terms) residual -= term.slope * term.column.values[r];</span>
+<span class="fc" id="L243">            intercept += residual / y.length;</span>
         }
-<span class="fc bfc" id="L235" title="All 2 branches covered.">        return Math.abs(intercept) &lt;= magnitude * 1e-13 ? 0 : intercept;</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">        return Math.abs(intercept) &lt;= magnitude * 1e-13 ? 0 : intercept;</span>
     }
 
     static EquationModel render(List&lt;Weighted&gt; terms, double intercept, String family) {
-<span class="fc" id="L239">        var expression = new StringBuilder();</span>
-<span class="fc" id="L240">        int complexity = 0;</span>
-<span class="fc bfc" id="L241" title="All 2 branches covered.">        if (intercept != 0) {</span>
-<span class="fc" id="L242">            expression.append(intercept);</span>
-<span class="fc" id="L243">            complexity = 1;</span>
+<span class="fc" id="L249">        var expression = new StringBuilder();</span>
+<span class="fc" id="L250">        int complexity = 0;</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">        if (intercept != 0) {</span>
+<span class="fc" id="L252">            expression.append(intercept);</span>
+<span class="fc" id="L253">            complexity = 1;</span>
         }
-<span class="fc" id="L245">        var retained = new ArrayList&lt;Summand&gt;(terms.size());</span>
-<span class="fc" id="L246">        var learnedFrequencies = new HashSet&lt;Integer&gt;();</span>
-<span class="fc bfc" id="L247" title="All 2 branches covered.">        for (Weighted term : terms) {</span>
-<span class="fc" id="L248">            retained.add(new Summand(term.slope, term.column.evaluate));</span>
-<span class="fc bfc" id="L249" title="All 2 branches covered.">            if (!expression.isEmpty()) {</span>
-<span class="fc" id="L250">                expression.append('+');</span>
-<span class="fc" id="L251">                complexity++;</span>
+<span class="fc" id="L255">        var retained = new ArrayList&lt;Summand&gt;(terms.size());</span>
+<span class="fc" id="L256">        var learnedFrequencies = new HashSet&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">        for (Weighted term : terms) {</span>
+<span class="fc" id="L258">            retained.add(new Summand(term.slope, term.column.evaluate));</span>
+<span class="fc bfc" id="L259" title="All 2 branches covered.">            if (!expression.isEmpty()) {</span>
+<span class="fc" id="L260">                expression.append('+');</span>
+<span class="fc" id="L261">                complexity++;</span>
             }
-<span class="fc" id="L253">            String factor = term.column.expression;</span>
-<span class="fc" id="L254">            expression.append('(').append(term.slope).append(&quot;)*&quot;).append(factor);</span>
-<span class="fc" id="L255">            complexity += term.column.complexity + 2;</span>
-<span class="fc bfc" id="L256" title="All 2 branches covered.">            if (term.column.frequencyAxis &gt;= 0) learnedFrequencies.add(term.column.frequencyAxis);</span>
-<span class="fc" id="L257">        }</span>
-<span class="fc bfc" id="L258" title="All 2 branches covered.">        int parameters = retained.size() + (intercept == 0 ? 0 : 1) + learnedFrequencies.size();</span>
-<span class="fc bfc" id="L259" title="All 2 branches covered.">        if (terms.stream().allMatch(term -&gt; term.column.evaluate instanceof ScientificFormula)) {</span>
-<span class="fc" id="L260">            var formula = ScientificFormula.literal(intercept);</span>
-<span class="fc bfc" id="L261" title="All 2 branches covered.">            for (Weighted term : terms) {</span>
-<span class="fc" id="L262">                formula = formula.add(ScientificFormula.literal(term.slope)</span>
-<span class="fc" id="L263">                        .multiply((ScientificFormula) term.column.evaluate));</span>
-<span class="fc" id="L264">            }</span>
-<span class="fc" id="L265">            return new EquationModel(family, expression.toString(), complexity, parameters, formula);</span>
+<span class="fc" id="L263">            String factor = term.column.expression;</span>
+<span class="fc" id="L264">            expression.append('(').append(term.slope).append(&quot;)*&quot;).append(factor);</span>
+<span class="fc" id="L265">            complexity += term.column.complexity + 2;</span>
+<span class="fc bfc" id="L266" title="All 2 branches covered.">            if (term.column.frequencyAxis &gt;= 0) learnedFrequencies.add(term.column.frequencyAxis);</span>
+<span class="fc" id="L267">        }</span>
+<span class="fc bfc" id="L268" title="All 2 branches covered.">        int parameters = retained.size() + (intercept == 0 ? 0 : 1) + learnedFrequencies.size();</span>
+<span class="fc bfc" id="L269" title="All 2 branches covered.">        if (terms.stream().allMatch(term -&gt; term.column.evaluate instanceof ScientificFormula)) {</span>
+<span class="fc" id="L270">            var formula = ScientificFormula.literal(intercept);</span>
+<span class="fc bfc" id="L271" title="All 2 branches covered.">            for (Weighted term : terms) {</span>
+<span class="fc" id="L272">                formula = formula.add(ScientificFormula.literal(term.slope)</span>
+<span class="fc" id="L273">                        .multiply((ScientificFormula) term.column.evaluate));</span>
+<span class="fc" id="L274">            }</span>
+<span class="fc" id="L275">            return new EquationModel(family, expression.toString(), complexity, parameters, formula);</span>
         }
-<span class="fc" id="L267">        double offset = intercept;</span>
-<span class="fc" id="L268">        ToDoubleFunction&lt;double[]&gt; prediction = row -&gt; {</span>
-<span class="fc" id="L269">            double result = offset;</span>
-<span class="fc bfc" id="L270" title="All 2 branches covered.">            for (Summand term : retained) result += term.coefficient * term.factor.applyAsDouble(row);</span>
-<span class="fc" id="L271">            return result;</span>
+<span class="fc" id="L277">        double offset = intercept;</span>
+<span class="fc" id="L278">        ToDoubleFunction&lt;double[]&gt; prediction = row -&gt; {</span>
+<span class="fc" id="L279">            double result = offset;</span>
+<span class="fc bfc" id="L280" title="All 2 branches covered.">            for (Summand term : retained) result += term.coefficient * term.factor.applyAsDouble(row);</span>
+<span class="fc" id="L281">            return result;</span>
         };
-<span class="fc" id="L273">        var nativeTerms = terms.stream().map(term -&gt; ScientificNativeProgram.of(term.column.evaluate)).toList();</span>
-<span class="fc bfc" id="L274" title="All 2 branches covered.">        if (nativeTerms.stream().allMatch(java.util.Optional::isPresent)) {</span>
-<span class="fc" id="L275">            prediction = new NativePredictor(prediction, () -&gt; {</span>
-<span class="fc" id="L276">                var program = ScientificNativeProgram.literal(offset);</span>
-<span class="fc bfc" id="L277" title="All 2 branches covered.">                for (int i = 0; i &lt; terms.size(); i++) {</span>
-<span class="fc" id="L278">                    program = program.add(ScientificNativeProgram.literal(terms.get(i).slope)</span>
-<span class="fc" id="L279">                            .multiply(nativeTerms.get(i).orElseThrow()));</span>
+<span class="fc" id="L283">        var nativeTerms = terms.stream().map(term -&gt; ScientificNativeProgram.of(term.column.evaluate)).toList();</span>
+<span class="fc bfc" id="L284" title="All 2 branches covered.">        if (nativeTerms.stream().allMatch(java.util.Optional::isPresent)) {</span>
+<span class="fc" id="L285">            prediction = new NativePredictor(prediction, () -&gt; {</span>
+<span class="fc" id="L286">                var program = ScientificNativeProgram.literal(offset);</span>
+<span class="fc bfc" id="L287" title="All 2 branches covered.">                for (int i = 0; i &lt; terms.size(); i++) {</span>
+<span class="fc" id="L288">                    program = program.add(ScientificNativeProgram.literal(terms.get(i).slope)</span>
+<span class="fc" id="L289">                            .multiply(nativeTerms.get(i).orElseThrow()));</span>
                 }
-<span class="fc" id="L281">                return program;</span>
+<span class="fc" id="L291">                return program;</span>
             });
         }
-<span class="fc" id="L284">        return new EquationModel(family, expression.toString(), complexity, parameters, prediction);</span>
+<span class="fc" id="L294">        return new EquationModel(family, expression.toString(), complexity, parameters, prediction);</span>
     }
 
     static final class NativePredictor extends NativeSourcePredictor {
         private final ToDoubleFunction&lt;double[]&gt; prediction;
 
         private NativePredictor(ToDoubleFunction&lt;double[]&gt; prediction, java.util.function.Supplier&lt;ScientificNativeProgram&gt; factory) {
-<span class="fc" id="L291">            super(factory);</span>
-<span class="fc" id="L292">            this.prediction = prediction;</span>
-<span class="fc" id="L293">        }</span>
+<span class="fc" id="L301">            super(factory);</span>
+<span class="fc" id="L302">            this.prediction = prediction;</span>
+<span class="fc" id="L303">        }</span>
 
-<span class="fc" id="L295">        @Override public double applyAsDouble(double[] row) { return prediction.applyAsDouble(row); }</span>
+<span class="fc" id="L305">        @Override public double applyAsDouble(double[] row) { return prediction.applyAsDouble(row); }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

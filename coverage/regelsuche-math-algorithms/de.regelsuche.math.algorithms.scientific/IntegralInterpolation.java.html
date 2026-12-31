@@ -22,7 +22,7 @@ final class IntegralInterpolation {
                                                            EquationSearchDeadline deadline) {
 <span class="fc" id="L23">        long[] nodes = new long[degree + 1];</span>
 <span class="fc" id="L24">        long[] values = new long[nodes.length];</span>
-<span class="pc bpc" id="L25" title="1 of 4 branches missed.">        if (!collectNodes(x, y, column, nodes, values) || deadline.stopRequested()) return Optional.empty();</span>
+<span class="fc bfc" id="L25" title="All 4 branches covered.">        if (!collectNodes(x, y, column, nodes, values) || deadline.stopRequested()) return Optional.empty();</span>
 
 <span class="fc" id="L27">        long[] divisors = dividedDifferences(nodes, values);</span>
 <span class="fc" id="L28">        long scale = 1;</span>
@@ -46,7 +46,7 @@ final class IntegralInterpolation {
 <span class="fc" id="L46">        int used = 0;</span>
 <span class="fc bfc" id="L47" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
 <span class="fc" id="L48">            double axis = x[i][column];</span>
-<span class="pc bpc" id="L49" title="2 of 4 branches missed.">            if (Math.abs(axis) &gt; 0x1.0p30 || axis != Math.rint(axis)</span>
+<span class="pc bpc" id="L49" title="1 of 4 branches missed.">            if (Math.abs(axis) &gt; 0x1.0p30 || axis != Math.rint(axis)</span>
 <span class="pc bpc" id="L50" title="2 of 4 branches missed.">                    || Math.abs(y[i]) &gt; 0x1.0p53 || y[i] != Math.rint(y[i])) return false;</span>
 <span class="fc bfc" id="L51" title="All 4 branches covered.">            if (used == nodes.length || i % 5 == 4) continue;</span>
 <span class="fc" id="L52">            int k = 0;</span>

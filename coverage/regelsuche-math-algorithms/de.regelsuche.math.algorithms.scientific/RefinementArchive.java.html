@@ -15,51 +15,85 @@ import java.util.Optional;
 final class RefinementArchive {
     private final ScientificSearch search;
     private final SearchPlan plan;
-<span class="fc" id="L18">    private final LinkedHashMap&lt;Expr, FormulaRefinement.Result&gt; entries = new LinkedHashMap&lt;&gt;();</span>
+    private final DiscoveryWork work;
+<span class="fc" id="L19">    private final LinkedHashMap&lt;Expr, FormulaRefinement.Result&gt; entries = new LinkedHashMap&lt;&gt;();</span>
 
-<span class="fc" id="L20">    RefinementArchive(ScientificSearch search, SearchPlan plan) {</span>
-<span class="fc" id="L21">        this.search = search;</span>
-<span class="fc" id="L22">        this.plan = plan;</span>
+    RefinementArchive(ScientificSearch search, SearchPlan plan) {
+<span class="fc" id="L22">        this(search, plan, DiscoveryWork.split(search, false, ScientificEquationSearch.MAX_SAMPLED_ROWS));</span>
 <span class="fc" id="L23">    }</span>
 
-<span class="fc" id="L25">    List&lt;FormulaRefinement.Result&gt; snapshot() { return List.copyOf(entries.values()); }</span>
+<span class="fc" id="L25">    RefinementArchive(ScientificSearch search, SearchPlan plan, DiscoveryWork work) {</span>
+<span class="fc" id="L26">        this.work = work;</span>
+<span class="fc" id="L27">        this.search = search;</span>
+<span class="fc" id="L28">        this.plan = plan;</span>
+<span class="fc" id="L29">    }</span>
+
+    /** Run the opt-in graph portfolio before the slower families. Hold its
+     * candidates apart until validation so provider routing stays independent. */
+    List&lt;EquationModel&gt; earlyGraph(double[][] x, double[] y, EquationSearchDeadline deadline) {
+<span class="pc bpc" id="L34" title="1 of 4 branches missed.">        if (search.graph().structure().percent() == 0 || search.graph().capacity() == 0) return List.of();</span>
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        var slice = deadline.limited()</span>
+<span class="nc" id="L36">                ? new EquationSearchDeadline(deadline.remainingNanos() / 3, () -&gt; -deadline.remainingNanos(), deadline)</span>
+<span class="fc" id="L37">                : deadline;</span>
+<span class="fc" id="L38">        return SearchCosts.measure(&quot;GRAPH&quot;, () -&gt; GraphSearch.discover(work.graph(), x, y, slice));</span>
+    }
+
+    List&lt;EquationModel&gt; compositions(List&lt;EquationModel&gt; seeds, List&lt;EquationModel&gt; additional,
+                                     double[][] fitX, double[] fitY, EquationSearchDeadline deadline) {
+<span class="fc bfc" id="L43" title="All 4 branches covered.">        boolean lateGraph = search.graph().capacity() &gt; 0 &amp;&amp; search.graph().structure().percent() == 0;</span>
+<span class="fc bfc" id="L44" title="All 4 branches covered.">        if (search.composition().trials() == 0 &amp;&amp; !lateGraph) return List.of();</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        return SearchCosts.measure(search.composition().trials() == 0 ? &quot;GRAPH&quot; : &quot;COMPOSITION&quot;, () -&gt; {</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">            for (var batch : List.of(seeds, additional)) {</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">                for (var model : batch) {</span>
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">                    if (deadline.stopRequested()) return List.of();</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">                    if (CompositionSearch.matches(model.evaluator(), fitX, fitY, 1e-7)) return List.of();</span>
+<span class="fc" id="L50">                }</span>
+<span class="fc" id="L51">            }</span>
+<span class="fc" id="L52">            List&lt;EquationModel&gt; models = CompositionSearch.fit(work.composition(), fitX, fitY, deadline);</span>
+<span class="pc bpc" id="L53" title="1 of 6 branches missed.">            if (!models.isEmpty() || !lateGraph || deadline.stopRequested()) return models;</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            if (search.composition().trials() == 0) return GraphSearch.discover(work.graph(), fitX, fitY, deadline);</span>
+<span class="fc" id="L55">            return SearchCosts.measure(&quot;GRAPH&quot;, () -&gt; GraphSearch.discover(work.graph(), fitX, fitY, deadline));</span>
+        });
+    }
+
+<span class="fc" id="L59">    List&lt;FormulaRefinement.Result&gt; snapshot() { return List.copyOf(entries.values()); }</span>
 
     Optional&lt;FormulaRefinement.Result&gt; lookup(ScientificFormula formula) {
-<span class="pc bpc" id="L28" title="1 of 4 branches missed.">        if (entries.isEmpty() || !eligible(formula)) return Optional.empty();</span>
-<span class="fc" id="L29">        return Optional.ofNullable(entries.get(formula.tree()));</span>
+<span class="pc bpc" id="L62" title="1 of 4 branches missed.">        if (entries.isEmpty() || !eligible(formula)) return Optional.empty();</span>
+<span class="fc" id="L63">        return Optional.ofNullable(entries.get(formula.tree()));</span>
     }
 
     private static boolean eligible(ScientificFormula f) {
-<span class="pc bpc" id="L33" title="3 of 6 branches missed.">        return f.portableTree().isPresent() &amp;&amp; f.depth() &lt;= 64 &amp;&amp; f.operationCount() &lt;= 500</span>
-<span class="pc bpc" id="L34" title="1 of 2 branches missed.">                &amp;&amp; FormulaTreeOps.nodes(f.tree()) &lt;= 1024;</span>
+<span class="pc bpc" id="L67" title="3 of 6 branches missed.">        return f.portableTree().isPresent() &amp;&amp; f.depth() &lt;= 64 &amp;&amp; f.operationCount() &lt;= 500</span>
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">                &amp;&amp; FormulaTreeOps.nodes(f.tree()) &lt;= 1024;</span>
     }
 
     void collect(List&lt;EquationModel&gt; seeds, List&lt;EquationModel&gt; additional, double[][] x, double[] y,
                  EquationSearchDeadline deadline) {
-<span class="fc bfc" id="L39" title="All 4 branches covered.">        if (plan.enabled().stream().noneMatch(c -&gt; c.phase() == SearchPhase.REFINEMENT)) return;</span>
-<span class="fc" id="L40">        var budget = search.budget().work().fitting();</span>
-<span class="fc" id="L41">        int limit = Math.min(budget.maxPopulation(), budget.maxCandidates());</span>
-<span class="pc bpc" id="L42" title="1 of 4 branches missed.">        if (limit == 0 || deadline.stopRequested()) return;</span>
-<span class="fc" id="L43">        var scored = new ArrayList&lt;FittingFormulaArchive.Entry&gt;();</span>
-<span class="fc" id="L44">        var seen = new HashSet&lt;Expr&gt;();</span>
-<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (var source : List.of(seeds, additional)) {</span>
-<span class="fc bfc" id="L46" title="All 2 branches covered.">            for (var model : source) {</span>
-<span class="pc bpc" id="L47" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return;</span>
-<span class="fc" id="L48">                var formula = model.archiveFormula().orElse(null);</span>
-<span class="pc bpc" id="L49" title="3 of 6 branches missed.">                if (formula == null || !eligible(formula) || !seen.add(formula.tree())) continue;</span>
-<span class="fc" id="L50">                double error = 0;</span>
-<span class="fc bfc" id="L51" title="All 2 branches covered.">                for (int i = 0; i &lt; y.length; i++) {</span>
-<span class="fc" id="L52">                    double diff = formula.applyAsDouble(x[i]) - y[i];</span>
-<span class="fc" id="L53">                    error = Math.fma(diff, diff, error);</span>
+<span class="fc bfc" id="L73" title="All 4 branches covered.">        if (plan.enabled().stream().noneMatch(c -&gt; c.phase() == SearchPhase.REFINEMENT)) return;</span>
+<span class="fc" id="L74">        var budget = search.budget().work().fitting();</span>
+<span class="fc" id="L75">        int limit = Math.min(budget.maxPopulation(), budget.maxCandidates());</span>
+<span class="pc bpc" id="L76" title="1 of 4 branches missed.">        if (limit == 0 || deadline.stopRequested()) return;</span>
+<span class="fc" id="L77">        var scored = new ArrayList&lt;FittingFormulaArchive.Entry&gt;();</span>
+<span class="fc" id="L78">        var seen = new HashSet&lt;Expr&gt;();</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        for (var source : List.of(seeds, additional)) {</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            for (var model : source) {</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return;</span>
+<span class="fc" id="L82">                var formula = model.archiveFormula().orElse(null);</span>
+<span class="pc bpc" id="L83" title="3 of 8 branches missed.">                if (formula == null || !search.language().allows(formula) || !eligible(formula) || !seen.add(formula.tree())) continue;</span>
+<span class="fc" id="L84">                double error = 0;</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">                for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L86">                    double diff = formula.applyAsDouble(x[i]) - y[i];</span>
+<span class="fc" id="L87">                    error = Math.fma(diff, diff, error);</span>
                 }
-<span class="pc bpc" id="L55" title="1 of 2 branches missed.">                if (Double.isFinite(error)) scored.add(new FittingFormulaArchive.Entry(formula, error / y.length));</span>
-<span class="fc" id="L56">            }</span>
-<span class="fc" id="L57">        }</span>
-<span class="fc bfc" id="L58" title="All 2 branches covered.">        for (var entry : FittingFormulaArchive.select(scored, limit)) {</span>
-<span class="pc bpc" id="L59" title="1 of 2 branches missed.">            if (deadline.stopRequested()) break;</span>
-<span class="fc" id="L60">            var result = search.refineWithinBudget(entry.formula(), x, y, plan.enabled(), deadline);</span>
-<span class="fc" id="L61">            entries.put(entry.formula().tree(), result);</span>
-<span class="fc" id="L62">        }</span>
-<span class="fc" id="L63">    }</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">                if (Double.isFinite(error)) scored.add(new FittingFormulaArchive.Entry(formula, error / y.length));</span>
+<span class="fc" id="L90">            }</span>
+<span class="fc" id="L91">        }</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        for (var entry : FittingFormulaArchive.select(scored, limit)) {</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">            if (deadline.stopRequested()) break;</span>
+<span class="fc" id="L94">            var result = search.refineWithinBudget(entry.formula(), x, y, plan.enabled(), deadline);</span>
+<span class="fc" id="L95">            entries.put(entry.formula().tree(), result);</span>
+<span class="fc" id="L96">        }</span>
+<span class="fc" id="L97">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

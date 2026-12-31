@@ -5,74 +5,46 @@ import com.sun.net.httpserver.HttpHandler;
 import de.regelsuche.http.StreamingJsonRequestBody;
 import de.regelsuche.sdk.discovery.EquationSearchRequest;
 import java.io.IOException;
-import java.math.BigDecimal;
-import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.Semaphore;
 import static de.regelsuche.web.WorkbenchHttpTransport.sendJson;
 import static de.regelsuche.web.WorkbenchHttpTransport.sendStatus;
 
 /** Bounded, local scientific discovery. The transport performs method checks and authentication. */
 final class ScientificSearchRoutes implements HttpHandler {
-<span class="fc" id="L18">    private static final Set&lt;String&gt; FIELDS = Set.of(&quot;profile&quot;, &quot;data&quot;, &quot;cpuMillis&quot;, &quot;overrides&quot;, &quot;positiveRealReciprocals&quot;);</span>
-<span class="fc" id="L19">    private final Semaphore permit = new Semaphore(1);</span>
+<span class="fc" id="L15">    private final Semaphore permit = new Semaphore(1);</span>
     private final StreamingJsonRequestBody body;
 
-<span class="fc" id="L22">    ScientificSearchRoutes(int maxBytes) {</span>
-<span class="fc" id="L23">        body = new StreamingJsonRequestBody(Math.min(maxBytes, 512 * 1024));</span>
-<span class="fc" id="L24">    }</span>
+<span class="fc" id="L18">    ScientificSearchRoutes(int maxBytes) {</span>
+<span class="fc" id="L19">        body = new StreamingJsonRequestBody(Math.min(maxBytes, 512 * 1024));</span>
+<span class="fc" id="L20">    }</span>
 
     @Override public void handle(HttpExchange exchange) throws IOException {
-<span class="fc" id="L27">        exchange.getResponseHeaders().set(&quot;Cache-Control&quot;, &quot;no-store&quot;);</span>
-<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (&quot;GET&quot;.equals(exchange.getRequestMethod())) {</span>
-<span class="fc" id="L29">            sendJson(exchange, 200, EquationSearchRequest.catalogJson());</span>
-<span class="fc" id="L30">            return;</span>
+<span class="fc" id="L23">        exchange.getResponseHeaders().set(&quot;Cache-Control&quot;, &quot;no-store&quot;);</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        if (&quot;GET&quot;.equals(exchange.getRequestMethod())) {</span>
+<span class="fc" id="L25">            sendJson(exchange, 200, EquationSearchRequest.catalogJson());</span>
+<span class="fc" id="L26">            return;</span>
         }
-<span class="fc" id="L32">        String media = exchange.getRequestHeaders().getFirst(&quot;Content-Type&quot;);</span>
-<span class="pc bpc" id="L33" title="1 of 4 branches missed.">        if (media == null || !&quot;application/json&quot;.equalsIgnoreCase(media.split(&quot;;&quot;, 2)[0].strip())) {</span>
-<span class="fc" id="L34">            sendStatus(exchange, 415, &quot;application/json erforderlich&quot;);</span>
-<span class="fc" id="L35">            return;</span>
+<span class="fc" id="L28">        String media = exchange.getRequestHeaders().getFirst(&quot;Content-Type&quot;);</span>
+<span class="pc bpc" id="L29" title="1 of 4 branches missed.">        if (media == null || !&quot;application/json&quot;.equalsIgnoreCase(media.split(&quot;;&quot;, 2)[0].strip())) {</span>
+<span class="fc" id="L30">            sendStatus(exchange, 415, &quot;application/json erforderlich&quot;);</span>
+<span class="fc" id="L31">            return;</span>
         }
-<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        if (!permit.tryAcquire()) {</span>
-<span class="nc" id="L38">            sendStatus(exchange, 429, &quot;Eine Suche ist noch aktiv.&quot;);</span>
-<span class="nc" id="L39">            return;</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">        if (!permit.tryAcquire()) {</span>
+<span class="nc" id="L34">            sendStatus(exchange, 429, &quot;Eine Suche ist noch aktiv.&quot;);</span>
+<span class="nc" id="L35">            return;</span>
         }
         try {
-<span class="fc" id="L42">            sendJson(exchange, 200, run(body.readObject(exchange)));</span>
-<span class="fc" id="L43">        } catch (IllegalArgumentException ex) {</span>
-<span class="pc bpc" id="L44" title="1 of 2 branches missed.">            sendStatus(exchange, 400, ex.getMessage() == null ? &quot;Ungültige Eingabe&quot; : ex.getMessage());</span>
+<span class="fc" id="L38">            sendJson(exchange, 200, run(body.readObject(exchange)));</span>
+<span class="fc" id="L39">        } catch (IllegalArgumentException ex) {</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">            sendStatus(exchange, 400, ex.getMessage() == null ? &quot;Ungültige Eingabe&quot; : ex.getMessage());</span>
         } finally {
-<span class="fc" id="L46">            permit.release();</span>
+<span class="fc" id="L42">            permit.release();</span>
         }
-<span class="fc" id="L48">    }</span>
+<span class="fc" id="L44">    }</span>
 
     static String run(Map&lt;String, Object&gt; input) {
-<span class="pc bpc" id="L51" title="1 of 4 branches missed.">        if (!input.keySet().equals(FIELDS) || !(input.get(&quot;profile&quot;) instanceof String profile)</span>
-<span class="pc bpc" id="L52" title="2 of 4 branches missed.">                || !(input.get(&quot;data&quot;) instanceof String data) || !(input.get(&quot;overrides&quot;) instanceof Map&lt;?, ?&gt; modes)</span>
-<span class="pc bpc" id="L53" title="1 of 2 branches missed.">                || !(input.get(&quot;positiveRealReciprocals&quot;) instanceof Boolean positive)</span>
-<span class="pc bpc" id="L54" title="1 of 2 branches missed.">                || !(input.get(&quot;cpuMillis&quot;) instanceof Number cpu)) {</span>
-<span class="fc" id="L55">            throw new IllegalArgumentException(&quot;Profilauswahl, Messwerte und CPU-Limit von 1 bis 2000 ms prüfen&quot;);</span>
-        }
-        // Preserve the exact JSON value. A double conversion can hide fractional milliseconds.
-        long millis;
-        try {
-<span class="fc" id="L60">            millis = new BigDecimal(cpu.toString()).longValueExact();</span>
-<span class="fc" id="L61">        } catch (ArithmeticException | NumberFormatException invalid) {</span>
-<span class="fc" id="L62">            throw new IllegalArgumentException(&quot;CPU-Limit muss eine ganze Zahl sein&quot;, invalid);</span>
-<span class="fc" id="L63">        }</span>
-<span class="pc bpc" id="L64" title="1 of 4 branches missed.">        if (millis &lt; 1 || millis &gt; 2000) {</span>
-<span class="fc" id="L65">            throw new IllegalArgumentException(&quot;CPU-Limit muss zwischen 1 und 2000 ms liegen&quot;);</span>
-        }
-<span class="fc" id="L67">        var values = new LinkedHashMap&lt;String, String&gt;();</span>
-<span class="fc" id="L68">        modes.forEach((key, mode) -&gt; {</span>
-<span class="pc bpc" id="L69" title="2 of 4 branches missed.">            if (!(key instanceof String name) || !(mode instanceof String value)) {</span>
-<span class="nc" id="L70">                throw new IllegalArgumentException(&quot;Ungültige Verfahrensauswahl&quot;);</span>
-            }
-<span class="fc" id="L72">            values.put(name, value);</span>
-<span class="fc" id="L73">        });</span>
-<span class="fc" id="L74">        var request = EquationSearchRequest.parse(profile, values, millis, 5000, positive);</span>
-<span class="fc" id="L75">        return request.reportJson(request.fit(data, 1024, 16));</span>
+<span class="fc" id="L47">        return EquationSearchRequest.runJob(input);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

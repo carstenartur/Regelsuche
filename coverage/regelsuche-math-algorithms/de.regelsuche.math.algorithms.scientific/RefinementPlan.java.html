@@ -48,9 +48,9 @@ import java.util.Set;
 <span class="pc bpc" id="L48" title="1 of 4 branches missed.">            if (c == SearchCapability.INVERSE_RESIDUALS</span>
 <span class="pc bpc" id="L49" title="2 of 4 branches missed.">                    &amp;&amp; (x[0].length &gt; 8 || original.operationCount() &gt; 32 || x.length &lt; 15))</span>
 <span class="nc" id="L50">                return &quot;inverse search requires 15 rows, up to 8 columns and 32 operations&quot;;</span>
-<span class="pc bpc" id="L51" title="5 of 10 branches missed.">            if (!plausible &amp;&amp; c != SearchCapability.MISSING_VARIABLES &amp;&amp; c != SearchCapability.INVERSE_RESIDUALS</span>
+<span class="pc bpc" id="L51" title="2 of 10 branches missed.">            if (!plausible &amp;&amp; c != SearchCapability.MISSING_VARIABLES &amp;&amp; c != SearchCapability.INVERSE_RESIDUALS</span>
                     &amp;&amp; c != SearchCapability.HIGH_PRECISION &amp;&amp; c != SearchCapability.JOINT_SCALE)
-<span class="nc" id="L53">                return &quot;fitting error exceeds equivalence tolerance&quot;;</span>
+<span class="fc" id="L53">                return &quot;fitting error exceeds equivalence tolerance&quot;;</span>
 <span class="fc bfc" id="L54" title="All 4 branches covered.">            if (plausible &amp;&amp; c == SearchCapability.MISSING_VARIABLES)</span>
 <span class="fc" id="L55">                return &quot;no resolvable fitting residual&quot;;</span>
 <span class="fc" id="L56">            return null;</span>
@@ -64,10 +64,10 @@ import java.util.Set;
 <span class="pc bpc" id="L64" title="3 of 6 branches missed.">                case COMMON_FACTORS -&gt; !product || !radical || !division ? &quot;no divided radical factor&quot; : null;</span>
 <span class="nc bnc" id="L65" title="All 4 branches missed.">                case REAL_NORMALIZATION -&gt; !log &amp;&amp; !radical ? &quot;no logarithm or radical&quot; : null;</span>
 <span class="pc bpc" id="L66" title="1 of 4 branches missed.">                case RECIPROCAL_LOGS -&gt; !log || !division ? &quot;no logarithm with a quotient&quot; : null;</span>
-<span class="pc bpc" id="L67" title="1 of 4 branches missed.">                case INTEGER_RELATIONS -&gt; !uncertain || fractions &gt; 2 ? &quot;requires one or two fitted coefficients&quot; : null;</span>
-<span class="pc bpc" id="L68" title="2 of 4 branches missed.">                case INVERSE_RESIDUALS -&gt; columns == 0 || Integer.bitCount(columns) == width</span>
-<span class="pc" id="L69">                        ? &quot;no omitted input with a varying base expression&quot; : null;</span>
-<span class="pc bpc" id="L70" title="1 of 2 branches missed.">                case MISSING_VARIABLES -&gt; Integer.bitCount(columns) == width ? &quot;all input columns used&quot; : null;</span>
+<span class="fc bfc" id="L67" title="All 4 branches covered.">                case INTEGER_RELATIONS -&gt; !uncertain || fractions &gt; 2 ? &quot;requires one or two fitted coefficients&quot; : null;</span>
+<span class="fc bfc" id="L68" title="All 4 branches covered.">                case INVERSE_RESIDUALS -&gt; columns == 0 || Integer.bitCount(columns) == width</span>
+<span class="fc" id="L69">                        ? &quot;no omitted input with a varying base expression&quot; : null;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">                case MISSING_VARIABLES -&gt; Integer.bitCount(columns) == width ? &quot;all input columns used&quot; : null;</span>
 <span class="nc" id="L71">                default -&gt; null;</span>
             };
         }

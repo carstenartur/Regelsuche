@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CompositionScheduler.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">CompositionScheduler.java</span></div><h1>CompositionScheduler.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+/**
+ * Per-invocation budget routing. Every live branch receives a first block.
+ * Thereafter a bounded reward from fitting error competes with an exploration
+ * bonus. Finished branches immediately release their remaining share.
+ */
+final class CompositionScheduler {
+    private final boolean adaptive;
+    private final int[] pulls;
+    private final double[] reward;
+    private int total;
+
+<span class="fc" id="L14">    CompositionScheduler(boolean adaptive, int count) {</span>
+<span class="fc" id="L15">        this.adaptive = adaptive;</span>
+<span class="fc" id="L16">        this.pulls = new int[count];</span>
+<span class="fc" id="L17">        this.reward = new double[count];</span>
+<span class="fc" id="L18">    }</span>
+
+    int next() {
+<span class="fc" id="L21">        int best = -1;</span>
+<span class="fc" id="L22">        double high = Double.NEGATIVE_INFINITY;</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        for (int i = 0; i &lt; pulls.length; i++) {</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">            if (pulls[i] &lt; 0) continue;</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">            if (pulls[i] == 0) return i;</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">            double score = adaptive ? reward[i] + Math.sqrt(Math.log1p(total) / pulls[i]) : -pulls[i];</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">            if (score &gt; high) {</span>
+<span class="fc" id="L28">                best = i;</span>
+<span class="fc" id="L29">                high = score;</span>
+            }
+        }
+<span class="fc" id="L32">        return best;</span>
+    }
+
+    void observe(int branch, double loss, boolean finished) {
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (finished) {</span>
+<span class="fc" id="L37">            pulls[branch] = -1;</span>
+<span class="fc" id="L38">            return;</span>
+        }
+<span class="fc" id="L40">        total++;</span>
+<span class="fc" id="L41">        pulls[branch]++;</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        double quality = Double.isFinite(loss) ? 1 / (1 + Math.sqrt(Math.max(0, loss))) : 0;</span>
+<span class="fc" id="L43">        reward[branch] += (quality - reward[branch]) / pulls[branch];</span>
+<span class="fc" id="L44">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

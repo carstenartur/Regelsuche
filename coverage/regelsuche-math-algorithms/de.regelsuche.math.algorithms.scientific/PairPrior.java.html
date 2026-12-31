@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PairPrior.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">PairPrior.java</span></div><h1>PairPrior.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.SplittableRandom;
+
+/**
+ * Immutable, exchangeable priority for a pair of intermediate expressions.
+ * Compares two real subterms of a synthetic program with a competing pair
+ * sharing one of them. Only fitting rows are required when ranking proposals.
+ * This preference is independent of the model acceptance check.
+ */
+public final class PairPrior {
+    private static final int BINS = 6;
+    private static final int TWO = BINS * BINS;
+    private static final int THREE = TWO * BINS;
+    private static final int FIVE = THREE * TWO;
+<span class="fc" id="L16">    private static final PairPrior EMPTY = new PairPrior(0, new int[0][]);</span>
+
+    private final int trained;
+    private final int[][] observations;
+
+<span class="fc" id="L21">    private PairPrior(int trained, int[][] observations) {</span>
+<span class="fc" id="L22">        this.trained = trained;</span>
+<span class="fc" id="L23">        this.observations = observations;</span>
+<span class="fc" id="L24">    }</span>
+
+    /** Neutral ordering. */
+<span class="fc" id="L27">    public static PairPrior empty() { return EMPTY; }</span>
+
+    /** Number of accepted training programs, two examples per program. */
+<span class="fc" id="L30">    public int trained() { return trained; }</span>
+
+    /**
+     * Train once from synthetic data, independently of any subsequent task.
+     * Each accepted target uses both sampled operands. In the negative example
+     * the second operand is replaced by another expression over the same inputs.
+     * Training storage is independent of the number of examples.
+     */
+    public static PairPrior train(int programs, long seed) {
+<span class="fc bfc" id="L39" title="All 4 branches covered.">        if (programs &lt; 0 || programs &gt; 20_000_000) throw new IllegalArgumentException(&quot;programs&quot;);</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (programs == 0) return empty();</span>
+<span class="fc" id="L41">        int[][] counts = new int[2][THREE + FIVE + FIVE * TWO];</span>
+<span class="fc" id="L42">        var generator = new Generator(seed);</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        for (int i = 0; i &lt; programs; i++) generator.observe(counts);</span>
+<span class="fc" id="L44">        return new PairPrior(programs, counts);</span>
+    }
+
+    /** Score in [0,1]. Back off toward simpler features for sparse signatures. */
+    double score(double[] y, double[] a, double[] b) {
+<span class="pc bpc" id="L49" title="2 of 6 branches missed.">        if (y.length == 0 || a.length != y.length || b.length != y.length)</span>
+<span class="fc" id="L50">            throw new IllegalArgumentException(&quot;inconsistent observation count&quot;);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (trained == 0) return .5;</span>
+<span class="fc" id="L52">        int key = signature(y, a, b);</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (key &lt; 0) return 0;</span>
+<span class="fc" id="L54">        double coarse = estimate(key % THREE, .5, 16);</span>
+<span class="fc" id="L55">        double intermediate = estimate(THREE + key % FIVE, coarse, 24);</span>
+<span class="fc" id="L56">        return estimate(THREE + FIVE + key, intermediate, 32);</span>
+    }
+
+    private double estimate(int key, double parent, int weight) {
+<span class="fc" id="L60">        int positives = observations[1][key];</span>
+<span class="fc" id="L61">        return (positives + weight * parent) / (positives + observations[0][key] + weight);</span>
+    }
+
+    private static int bin(double x) {
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (x &lt; .25) return 0;</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (x &lt; .5) return 1;</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (x &lt; .75) return 2;</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (x &lt; .92) return 3;</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (x &lt; .995) return 4;</span>
+<span class="fc" id="L70">        return 5;</span>
+    }
+
+    private static double correlation(double dot, double xx, double yy) {
+<span class="pc bpc" id="L74" title="2 of 4 branches missed.">        return xx &gt; 0 &amp;&amp; yy &gt; 0 ? Math.min(1, Math.abs(dot) / Math.sqrt(xx * yy)) : 0;</span>
+    }
+
+    // One symmetric signature per pair. A pure interaction such as a*b can
+    // have zero correlation with either operand. Measure both the raw product
+    // and centered interaction, and test the two inverse relations y*a and y*b.
+    private static int signature(double[] y, double[] a, double[] b) {
+<span class="fc" id="L81">        int n = y.length;</span>
+<span class="fc" id="L82">        double sy = 0, sa = 0, sb = 0;</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L84">            sy = Math.max(sy, Math.abs(y[i]));</span>
+<span class="fc" id="L85">            sa = Math.max(sa, Math.abs(a[i]));</span>
+<span class="fc" id="L86">            sb = Math.max(sb, Math.abs(b[i]));</span>
+        }
+<span class="pc bpc" id="L88" title="1 of 8 branches missed.">        if (!(sy &gt; 0 &amp;&amp; sa &gt; 0 &amp;&amp; sb &gt; 0) || !Double.isFinite(sy)</span>
+<span class="pc bpc" id="L89" title="2 of 4 branches missed.">                || !Double.isFinite(sa) || !Double.isFinite(sb)) return -1;</span>
+
+<span class="fc" id="L91">        double my = 0, ma = 0, mb = 0, mp = 0, mr = 0, ms = 0;</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L93">            double t = y[i] / sy, u = a[i] / sa, v = b[i] / sb;</span>
+<span class="fc" id="L94">            my += t;</span>
+<span class="fc" id="L95">            ma += u;</span>
+<span class="fc" id="L96">            mb += v;</span>
+<span class="fc" id="L97">            mp += u * v;</span>
+<span class="fc" id="L98">            mr += t * u;</span>
+<span class="fc" id="L99">            ms += t * v;</span>
+        }
+<span class="fc" id="L101">        my /= n;</span>
+<span class="fc" id="L102">        ma /= n;</span>
+<span class="fc" id="L103">        mb /= n;</span>
+<span class="fc" id="L104">        mp /= n;</span>
+<span class="fc" id="L105">        mr /= n;</span>
+<span class="fc" id="L106">        ms /= n;</span>
+<span class="fc" id="L107">        double yy = 0, aa = 0, bb = 0, ya = 0, yb = 0, ab = 0;</span>
+<span class="fc" id="L108">        double pp = 0, yp = 0, rr = 0, br = 0, ss = 0, as = 0, cc = 0, yc = 0;</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L110">            double t = y[i] / sy, u = a[i] / sa, v = b[i] / sb;</span>
+<span class="fc" id="L111">            double p = u * v - mp, r = t * u - mr, s = t * v - ms;</span>
+<span class="fc" id="L112">            t -= my;</span>
+<span class="fc" id="L113">            u -= ma;</span>
+<span class="fc" id="L114">            v -= mb;</span>
+<span class="fc" id="L115">            double c = u * v - (mp - ma * mb);</span>
+<span class="fc" id="L116">            yy += t * t;</span>
+<span class="fc" id="L117">            aa += u * u;</span>
+<span class="fc" id="L118">            bb += v * v;</span>
+<span class="fc" id="L119">            ya += t * u;</span>
+<span class="fc" id="L120">            yb += t * v;</span>
+<span class="fc" id="L121">            ab += u * v;</span>
+<span class="fc" id="L122">            pp += p * p;</span>
+<span class="fc" id="L123">            yp += t * p;</span>
+<span class="fc" id="L124">            rr += r * r;</span>
+<span class="fc" id="L125">            br += v * r;</span>
+<span class="fc" id="L126">            ss += s * s;</span>
+<span class="fc" id="L127">            as += u * s;</span>
+<span class="fc" id="L128">            cc += c * c;</span>
+<span class="fc" id="L129">            yc += t * c;</span>
+        }
+<span class="fc bfc" id="L131" title="All 2 branches covered.">        if (Math.min(yy, Math.min(aa, bb)) &lt; 1e-24 * n) return -1;</span>
+<span class="fc" id="L132">        double ca = ya / Math.sqrt(yy * aa), cb = yb / Math.sqrt(yy * bb);</span>
+<span class="fc" id="L133">        double overlap = ab / Math.sqrt(aa * bb);</span>
+<span class="fc" id="L134">        double weak = Math.min(Math.abs(ca), Math.abs(cb)), strong = Math.max(Math.abs(ca), Math.abs(cb));</span>
+<span class="fc" id="L135">        double product = correlation(yp, yy, pp);</span>
+<span class="fc" id="L136">        double inverse = Math.max(correlation(br, bb, rr), correlation(as, aa, ss));</span>
+        // Multiple correlation of the joint linear projection, if full rank.
+<span class="fc" id="L138">        double det = 1 - overlap * overlap;</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        double joint = det &lt; 1e-10 ? strong : Math.sqrt(Math.max(0,</span>
+                (ca * ca + cb * cb - (2 * overlap) * (ca * cb)) / det));
+<span class="fc" id="L141">        int coarse = bin(strong) + BINS * bin(joint) + TWO * bin(Math.max(product, inverse));</span>
+<span class="fc" id="L142">        int context = bin(weak) + BINS * bin(Math.abs(overlap));</span>
+<span class="fc" id="L143">        int interaction = bin(correlation(yc, yy, cc)) + BINS * bin(product);</span>
+<span class="fc" id="L144">        return coarse + THREE * context + FIVE * interaction;</span>
+    }
+
+    private static final class Generator {
+        private static final int ROWS = 12;
+        private final SplittableRandom random;
+<span class="fc" id="L150">        private final double[][] x = new double[4][ROWS];</span>
+<span class="fc" id="L151">        private final double[] a = new double[ROWS], b = new double[ROWS], distractor = new double[ROWS];</span>
+<span class="fc" id="L152">        private final double[] y = new double[ROWS];</span>
+
+<span class="fc" id="L154">        Generator(long seed) { random = new SplittableRandom(seed); }</span>
+
+        void observe(int[][] counts) {
+            sample: for (;;) {
+<span class="fc" id="L158">                int columns = random.nextInt(2, x.length + 1);</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">                for (int j = 0; j &lt; columns; j++) {</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">                    double low = random.nextBoolean() ? .1 : -2;</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">                    double high = random.nextBoolean() ? 1.5 : 4;</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">                    for (int i = 0; i &lt; ROWS; i++) x[j][i] = random.nextDouble(low, high);</span>
+                }
+<span class="fc" id="L164">                generate(a, columns);</span>
+<span class="fc" id="L165">                generate(b, columns);</span>
+<span class="fc" id="L166">                generate(distractor, columns);</span>
+<span class="fc bfc" id="L167" title="All 6 branches covered.">                if (same(a, b) || same(a, distractor) || same(b, distractor)) continue;</span>
+<span class="fc" id="L168">                int op = random.nextInt(12);</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">                for (int i = 0; i &lt; ROWS; i++) {</span>
+<span class="fc" id="L170">                    double u = a[i], v = b[i];</span>
+<span class="fc bfc" id="L171" title="All 12 branches covered.">                    y[i] = switch (op) {</span>
+<span class="fc" id="L172">                        case 0 -&gt; u + v;</span>
+<span class="fc" id="L173">                        case 1 -&gt; u - v;</span>
+<span class="fc" id="L174">                        case 2 -&gt; u * v;</span>
+<span class="fc" id="L175">                        case 3 -&gt; u / v;</span>
+<span class="fc" id="L176">                        case 4 -&gt; u * (u + v);</span>
+<span class="fc" id="L177">                        case 5 -&gt; v * (u - v);</span>
+<span class="fc" id="L178">                        case 6 -&gt; (u + v) / (u - v);</span>
+<span class="fc" id="L179">                        case 7 -&gt; StrictMath.sin(u) * v;</span>
+<span class="fc" id="L180">                        case 8 -&gt; u + StrictMath.cos(v);</span>
+<span class="fc" id="L181">                        case 9 -&gt; StrictMath.sin(u + v);</span>
+<span class="fc" id="L182">                        case 10 -&gt; StrictMath.cos(u * v);</span>
+<span class="fc" id="L183">                        default -&gt; (u + v) * (u - v);</span>
+<span class="fc" id="L184">                    };</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">                    if (!Double.isFinite(y[i])) continue sample;</span>
+                }
+<span class="fc" id="L187">                int positive = signature(y, a, b), negative = signature(y, a, distractor);</span>
+<span class="pc bpc" id="L188" title="1 of 4 branches missed.">                if (positive &lt; 0 || negative &lt; 0) continue;</span>
+<span class="fc" id="L189">                add(counts[1], positive);</span>
+<span class="fc" id="L190">                add(counts[0], negative);</span>
+<span class="fc" id="L191">                return;</span>
+            }
+        }
+
+        private static boolean same(double[] left, double[] right) {
+<span class="fc bfc" id="L196" title="All 4 branches covered.">            for (int i = 0; i &lt; ROWS; i++) if (left[i] != right[i]) return false;</span>
+<span class="fc" id="L197">            return true;</span>
+        }
+
+        private static void add(int[] counts, int key) {
+<span class="fc" id="L201">            counts[key % THREE]++;</span>
+<span class="fc" id="L202">            counts[THREE + key % FIVE]++;</span>
+<span class="fc" id="L203">            counts[THREE + FIVE + key]++;</span>
+<span class="fc" id="L204">        }</span>
+
+        private void generate(double[] dest, int columns) {
+<span class="fc" id="L207">            int i = random.nextInt(columns);</span>
+<span class="fc" id="L208">            int j = (i + random.nextInt(1, columns)) % columns;</span>
+<span class="fc" id="L209">            int op = random.nextInt(10);</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">            for (int k = 0; k &lt; ROWS; k++) {</span>
+<span class="fc" id="L211">                double u = x[i][k], v = x[j][k];</span>
+<span class="fc bfc" id="L212" title="All 10 branches covered.">                dest[k] = switch (op) {</span>
+<span class="fc" id="L213">                    case 0 -&gt; u + v;</span>
+<span class="fc" id="L214">                    case 1 -&gt; u - v;</span>
+<span class="fc" id="L215">                    case 2 -&gt; u * v;</span>
+<span class="fc" id="L216">                    case 3 -&gt; u / v;</span>
+<span class="fc" id="L217">                    case 4 -&gt; StrictMath.sin(u);</span>
+<span class="fc" id="L218">                    case 5 -&gt; StrictMath.cos(u);</span>
+<span class="fc" id="L219">                    case 6 -&gt; StrictMath.exp(u);</span>
+<span class="fc" id="L220">                    case 7 -&gt; u * u;</span>
+<span class="fc" id="L221">                    case 8 -&gt; StrictMath.sin(u) + v;</span>
+<span class="fc" id="L222">                    default -&gt; StrictMath.sin(u) * v;</span>
+<span class="fc" id="L223">                };</span>
+            }
+<span class="fc" id="L225">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

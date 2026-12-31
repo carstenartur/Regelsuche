@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>StructuralCoordinates.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">StructuralCoordinates.java</span></div><h1>StructuralCoordinates.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.Op.*;
+
+import de.regelsuche.math.algorithms.scientific.ScientificFormula.Op;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * Greedy reductions of the fitting matrix. Two columns are replaced by one
+ * coordinate. The next level fits the derivatives again on that smaller space.
+ * CODEC follows Kahlmeyer et al., Dimension Reduction for Symbolic Regression,
+ * section 3 (arXiv:2506.19537). Local derivative tests are additional soft
+ * preferences. Neither statistic proves a substitution valid on new data.
+ */
+final class StructuralCoordinates {
+<span class="fc" id="L18">    private static final Op[] PAIRS = {ADD, MULTIPLY, SUBTRACT, DIVIDE};</span>
+    private static final int MAX_ROWS = 48;
+    private static final int MAX_AXES = 6;
+    private static final int LIMIT = 8;
+
+    private StructuralCoordinates() {}
+
+<span class="fc" id="L25">    private record Axis(ScientificFormula formula, double[] raw, double[] scaled, double scale) {</span>
+        static Axis of(ScientificFormula formula, double[] raw) {
+<span class="fc" id="L27">            double mean = 0;</span>
+<span class="fc" id="L28">            boolean varies = false;</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">            for (double v : raw) {</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">                if (!Double.isFinite(v)) return null;</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">                varies |= v != raw[0];</span>
+<span class="fc" id="L32">                mean += v / raw.length;</span>
+            }
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            if (!varies) return null;</span>
+<span class="fc" id="L35">            double norm = 0;</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            for (double v : raw) norm = Math.hypot(norm, v - mean);</span>
+<span class="fc" id="L37">            double scale = norm / Math.sqrt(raw.length);</span>
+<span class="pc bpc" id="L38" title="2 of 4 branches missed.">            if (!(scale &gt; 0) || !Double.isFinite(scale)) return null;</span>
+<span class="fc" id="L39">            double[] scaled = new double[raw.length];</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">            for (int i = 0; i &lt; raw.length; i++) scaled[i] = (raw[i] - mean) / scale;</span>
+<span class="fc" id="L41">            return new Axis(formula, raw, scaled, scale);</span>
+        }
+    }
+
+<span class="fc" id="L45">    private record Candidate(int a, int b, Axis axis, double score) {}</span>
+
+    /** Upper ranks count y &lt;= y_i. Lower ranks count y &gt;= y_i, including ties. */
+<span class="fc" id="L48">    private record Ranks(int[] upper, double correction, double denominator) {</span>
+        static Ranks of(double[] y) {
+<span class="fc" id="L50">            int[] upper = new int[y.length];</span>
+<span class="fc" id="L51">            double correction = 0, denominator = 0;</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L53">                int lower = 0;</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">                for (double value : y) {</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">                    if (value &lt;= y[i]) upper[i]++;</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">                    if (value &gt;= y[i]) lower++;</span>
+                }
+<span class="fc" id="L58">                correction += lower * lower;</span>
+<span class="fc" id="L59">                denominator += lower * (y.length - lower);</span>
+            }
+<span class="fc" id="L61">            return new Ranks(upper, correction, denominator);</span>
+        }
+
+        double codec(double[][] remainder, double[] axis) {
+<span class="fc" id="L65">            double numerator = -correction;</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            for (int i = 0; i &lt; axis.length; i++) {</span>
+<span class="fc" id="L67">                double best = Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L68">                int neighbour = -1;</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                for (int j = 0; j &lt; axis.length; j++) {</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">                    if (i == j) continue;</span>
+<span class="fc" id="L71">                    double diff = axis[i] - axis[j];</span>
+<span class="fc" id="L72">                    double squared = remainder[i][j] + diff * diff;</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">                    if (squared &lt; best) {</span>
+<span class="fc" id="L74">                        best = squared;</span>
+<span class="fc" id="L75">                        neighbour = j;</span>
+                    }
+                }
+<span class="fc" id="L78">                numerator += axis.length * Math.min(upper[i], upper[neighbour]);</span>
+            }
+<span class="fc" id="L80">            return numerator / denominator;</span>
+        }
+    }
+
+    static List&lt;ScientificFormula&gt; propose(double[][] x, double[] y, FormulaLanguage language,
+                                            EquationSearchDeadline deadline) {
+<span class="fc" id="L86">        int n = Math.min(MAX_ROWS, x.length);</span>
+<span class="pc bpc" id="L87" title="3 of 8 branches missed.">        if (n &lt; 5 || x[0].length &lt; 2 || x[0].length &gt; MAX_AXES || deadline.stopRequested()) return List.of();</span>
+<span class="fc" id="L88">        double[] target = new double[n];</span>
+<span class="fc" id="L89">        double magnitude = 0;</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L91">            target[i] = y[(int) ((long) i * (x.length - 1) / (n - 1))];</span>
+<span class="fc" id="L92">            magnitude = Math.max(magnitude, Math.abs(target[i]));</span>
+        }
+<span class="fc" id="L94">        Ranks ranks = Ranks.of(target);</span>
+<span class="pc bpc" id="L95" title="1 of 4 branches missed.">        if (ranks.denominator == 0 || !Double.isFinite(magnitude)) return List.of();</span>
+        // Preserve the zero for the multiplicative derivative identity.
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) target[i] /= magnitude;</span>
+<span class="fc" id="L98">        var axes = new ArrayList&lt;Axis&gt;();</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        for (int k = 0; k &lt; x[0].length; k++) {</span>
+<span class="fc" id="L100">            double[] values = new double[n];</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) values[i] = x[(int) ((long) i * (x.length - 1) / (n - 1))][k];</span>
+<span class="fc" id="L102">            Axis axis = Axis.of(ScientificFormula.input(k), values);</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            if (axis != null) axes.add(axis);</span>
+        }
+<span class="fc" id="L105">        var result = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc" id="L106">        var alternatives = new ArrayList&lt;Candidate&gt;();</span>
+<span class="pc bpc" id="L107" title="1 of 4 branches missed.">        while (axes.size() &gt;= 2 &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L108">            List&lt;Candidate&gt; level = rank(axes, ranks, target, language, deadline);</span>
+<span class="pc bpc" id="L109" title="2 of 4 branches missed.">            if (level.isEmpty() || deadline.stopRequested()) break;</span>
+<span class="fc" id="L110">            level.sort(Comparator.comparingDouble(Candidate::score).reversed());</span>
+<span class="fc" id="L111">            Candidate best = level.getFirst();</span>
+<span class="fc" id="L112">            result.add(best.axis.formula);</span>
+<span class="fc" id="L113">            alternatives.addAll(level.subList(1, Math.min(LIMIT, level.size())));</span>
+<span class="fc" id="L114">            axes.set(best.a, best.axis);</span>
+<span class="fc" id="L115">            axes.remove(best.b);</span>
+<span class="fc" id="L116">        }</span>
+<span class="fc" id="L117">        alternatives.sort(Comparator.comparingDouble(Candidate::score).reversed());</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        for (Candidate alternative : alternatives) {</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            if (result.size() == LIMIT) break;</span>
+<span class="fc" id="L120">            result.add(alternative.axis.formula);</span>
+<span class="fc" id="L121">        }</span>
+<span class="fc" id="L122">        return List.copyOf(result);</span>
+    }
+
+    private static List&lt;Candidate&gt; rank(List&lt;Axis&gt; axes, Ranks ranks, double[] target,
+                                         FormulaLanguage language, EquationSearchDeadline deadline) {
+<span class="fc" id="L127">        int n = target.length;</span>
+<span class="fc" id="L128">        var derivatives = new ArrayList&lt;LocalFit&gt;();</span>
+<span class="fc" id="L129">        int anchors = Math.min(7, n);</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        for (int i = 0; i &lt; anchors; i++) {</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">            if (deadline.stopRequested()) return List.of();</span>
+<span class="fc" id="L132">            derivatives.add(localFit(axes, target, i * (n - 1) / (anchors - 1)));</span>
+        }
+<span class="fc" id="L134">        var choices = new ArrayList&lt;Candidate&gt;();</span>
+<span class="fc" id="L135">        double[][] rest = new double[n][n];</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        for (int a = 0; a &lt; axes.size(); a++) {</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">            for (int b = a + 1; b &lt; axes.size(); b++) {</span>
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return List.of();</span>
+<span class="fc" id="L139">                remainingDistances(axes, a, b, rest);</span>
+<span class="fc" id="L140">                rankPair(axes, a, b, language, ranks, rest, derivatives, choices);</span>
+            }
+        }
+<span class="fc" id="L143">        return choices;</span>
+    }
+
+    private static void rankPair(List&lt;Axis&gt; axes, int a, int b, FormulaLanguage language, Ranks ranks,
+                                 double[][] rest, List&lt;LocalFit&gt; derivatives, List&lt;Candidate&gt; choices) {
+<span class="fc bfc" id="L148" title="All 2 branches covered.">        for (Op op : PAIRS) {</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">            if (!language.allows(FormulaOperator.valueOf(op.name()))) continue;</span>
+<span class="fc bfc" id="L150" title="All 6 branches covered.">            for (int order = 0; order &lt; (op == SUBTRACT || op == DIVIDE ? 2 : 1); order++) {</span>
+<span class="fc bfc" id="L151" title="All 4 branches covered.">                int l = order == 0 ? a : b, r = order == 0 ? b : a;</span>
+<span class="fc" id="L152">                Axis left = axes.get(l), right = axes.get(r);</span>
+<span class="fc" id="L153">                double[] values = new double[rest.length];</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">                for (int i = 0; i &lt; rest.length; i++) values[i] = op.evaluate(left.raw[i], right.raw[i]);</span>
+<span class="fc" id="L155">                Axis combined = Axis.of(left.formula.binary(op, right.formula), values);</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">                if (combined == null) continue;</span>
+<span class="fc" id="L157">                double prior = 0;</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">                for (LocalFit fit : derivatives) prior += fit.support(op, l, r, left, right);</span>
+<span class="fc" id="L159">                double score = ranks.codec(rest, combined.scaled) + 0.6 * prior / derivatives.size();</span>
+<span class="fc" id="L160">                choices.add(new Candidate(a, b, combined, score));</span>
+            }
+        }
+<span class="fc" id="L163">    }</span>
+
+    // Distances on untouched axes are common to all substitutions of this pair.
+    private static void remainingDistances(List&lt;Axis&gt; axes, int a, int b, double[][] rest) {
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        for (int i = 0; i &lt; rest.length; i++) {</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            for (int j = 0; j &lt; i; j++) {</span>
+<span class="fc" id="L169">                double squared = 0;</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">                for (int k = 0; k &lt; axes.size(); k++) {</span>
+<span class="fc bfc" id="L171" title="All 4 branches covered.">                    if (k == a || k == b) continue;</span>
+<span class="fc" id="L172">                    double[] x = axes.get(k).scaled;</span>
+<span class="fc" id="L173">                    double diff = x[i] - x[j];</span>
+<span class="fc" id="L174">                    squared += diff * diff;</span>
+                }
+<span class="fc" id="L176">                rest[i][j] = rest[j][i] = squared;</span>
+            }
+        }
+<span class="fc" id="L179">    }</span>
+
+<span class="fc" id="L181">    private record LocalFit(int anchor, double[] gradient, double[][] mixed, double value) {</span>
+        double support(Op op, int a, int b, Axis left, Axis right) {
+            // If F = h(g(a,b), rest), its partial gradient is parallel to that of g.
+            // For a/b use (b,-a), avoiding 1/b^2 near a pole.
+<span class="fc bfc" id="L185" title="All 4 branches covered.">            boolean additive = op == ADD || op == SUBTRACT;</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">            double u = left.scale * (additive ? 1 : right.raw[anchor]);</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">            double v = right.scale * (additive ? 1 : left.raw[anchor]);</span>
+<span class="fc bfc" id="L188" title="All 4 branches covered.">            if (op == SUBTRACT || op == DIVIDE) v = -v;</span>
+<span class="fc" id="L189">            double scale = Math.hypot(u, v);</span>
+<span class="fc" id="L190">            double x = gradient[a], y = gradient[b], energy = x * x + y * y;</span>
+<span class="pc bpc" id="L191" title="3 of 6 branches missed.">            if (!(scale &gt; 0) || !Double.isFinite(scale) || energy &lt; 1e-14) return 0;</span>
+<span class="fc" id="L192">            double dot = (u / scale * x + v / scale * y) / Math.sqrt(energy);</span>
+            // Additive separability implies F_ab = 0. Multiplicative
+            // separability implies F F_ab - F_a F_b = 0, even across sign changes.
+<span class="fc bfc" id="L195" title="All 2 branches covered.">            double defect = additive ? mixed[a][b] : value * mixed[a][b] - x * y;</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">            double typical = additive ? Math.sqrt(energy) : energy;</span>
+<span class="fc" id="L197">            return dot * dot * (0.8 + 0.2 * typical / (typical + Math.abs(defect)));</span>
+        }
+    }
+
+    /** Gaussian-weighted quadratic in standardized coordinates around a fitting point.
+     * A ridge keeps the normal system positive definite on short or collinear samples. */
+    private static LocalFit localFit(List&lt;Axis&gt; axes, double[] y, int anchor) {
+<span class="fc" id="L204">        int d = axes.size(), terms = 1 + d + d * (d + 1) / 2;</span>
+<span class="fc" id="L205">        double[][] matrix = new double[terms][terms + 1];</span>
+<span class="fc" id="L206">        double[] row = new double[terms];</span>
+<span class="fc" id="L207">        row[0] = 1;</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">        for (int t = 0; t &lt; y.length; t++) {</span>
+<span class="fc" id="L209">            double distance = 0;</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">            for (int i = 0; i &lt; d; i++) {</span>
+<span class="fc" id="L211">                double[] axis = axes.get(i).scaled;</span>
+<span class="fc" id="L212">                double diff = axis[t] - axis[anchor];</span>
+<span class="fc" id="L213">                row[i + 1] = diff;</span>
+<span class="fc" id="L214">                distance += diff * diff;</span>
+            }
+<span class="fc" id="L216">            int next = d + 1;</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">            for (int i = 1; i &lt;= d; i++)</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">                for (int j = i; j &lt;= d; j++) row[next++] = row[i] * row[j];</span>
+<span class="fc" id="L219">            double weight = Math.exp(-distance / d);</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">            for (int i = 0; i &lt; terms; i++) {</span>
+<span class="fc" id="L221">                double factor = weight * row[i];</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">                for (int j = 0; j &lt; terms; j++) matrix[i][j] += factor * row[j];</span>
+<span class="fc" id="L223">                matrix[i][terms] += factor * y[t];</span>
+            }
+        }
+<span class="fc bfc" id="L226" title="All 2 branches covered.">        for (int i = 0; i &lt; terms; i++) {</span>
+<span class="fc" id="L227">            matrix[i][i] += 1e-5;</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">            for (int j = i + 1; j &lt; terms; j++) {</span>
+<span class="fc" id="L229">                double factor = matrix[j][i] / matrix[i][i];</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">                for (int k = i + 1; k &lt;= terms; k++) matrix[j][k] -= factor * matrix[i][k];</span>
+            }
+        }
+<span class="fc bfc" id="L233" title="All 2 branches covered.">        for (int i = terms - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L234">            double sum = matrix[i][terms];</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">            for (int j = i + 1; j &lt; terms; j++) sum -= matrix[i][j] * row[j];</span>
+<span class="fc" id="L236">            row[i] = sum / matrix[i][i];</span>
+        }
+<span class="fc" id="L238">        double[] gradient = new double[d];</span>
+<span class="fc" id="L239">        System.arraycopy(row, 1, gradient, 0, d);</span>
+<span class="fc" id="L240">        double[][] mixed = new double[d][d];</span>
+<span class="fc" id="L241">        int next = d + 1;</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">        for (int i = 0; i &lt; d; i++)</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">            for (int j = i; j &lt; d; j++) mixed[i][j] = mixed[j][i] = row[next++];</span>
+<span class="fc" id="L244">        return new LocalFit(anchor, gradient, mixed, row[0]);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

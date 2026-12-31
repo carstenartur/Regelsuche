@@ -230,7 +230,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Zwei neue Kernkontrollen vergleichen 7.860 Eingaben über Grade 1–3 und fünf Normierungen bitweise beziehungsweise nach NaN-Klasse mit der ursprünglichen Horner-Arithmetik und dem wiederhergestellten Formelbaum. Der SDK-Kompositionstest entdeckt eine Quadratik, transportiert den tatsächlich ausgewählten Gewinner, bildet seine Ableitungen und akzeptiert den ratenbeschränkten Entwurf auf einem unabhängigen Raster. Die erste Prüfung belegte die vorherige Archivlücke; ein weiterer Testfehler korrigierte einen fälschlich exakt vorgegebenen Anfangszustand auf den tatsächlichen Start der gelernten Zielkurve, ohne den Initialzustandsvertrag zu lockern.
 - **Folgerung.** Eine konkrete Wiederverwendungslücke ist geschlossen. Der [Gesamtbericht](three-approach-integration-20261212.md) unterscheidet diese Verbindung von zusätzlicher Erkennungsqualität oder Wettbewerbsgewinnen. Die analytische Weiterrechnung macht eine gelernte Kurve nicht zu einem exakten physikalischen Gesetz.
 
-- [`ScientificFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java#L102) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java | static ScientificFormula horner(ScientificFormula coordinate, double[] coefficients) { -->
+- [`ScientificFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java#L103) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java | static ScientificFormula horner(ScientificFormula coordinate, double[] coefficients) { -->
 - [`ResearchWorkflowCompositionTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ResearchWorkflowCompositionTest.java#L33) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ResearchWorkflowCompositionTest.java | class ResearchWorkflowCompositionTest { -->
 
 ## Normierungskosten bei der Auswahl univariater Polynome berücksichtigen
@@ -467,7 +467,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Die [native Vorher/nachher-Qualifikation](scientific-capabilities/portable/README.md) erhält 36 Captures mit 4.074 Features/Modellen und 338.142 Vorhersagewerten exakt, einschließlich Reihenfolge, Rankings, vorzeichenbehafteter Null und nichtendlicher Proben. NaN-Payload und -Vorzeichen sind dabei kanonisiert. Im gemeinsamen Quellenstand sinkt die bestehende optionale rekursive Referenz dagegen von 1/16 auf 0/16 Treffer: zusätzliche portable Startformeln verändern ihren Ablauf unter gleichem Budget. Native Referenz und neuer Projektionsgenerator behalten 4/16 beziehungsweise 15/16 Treffer. Die Portabilität ist damit ein Architekturgewinn mit offengelegtem Suchkompromiss, keine monotone Qualitätssteigerung aller optionalen Profile.
 - **Folgerung.** Gemeinsame Darstellung übernehmen, numerische Verträge erhalten. Nichtkonstante atan/sign-Stammfunktionen bleiben im getrennten Calculus-Stand ausdrücklich unsupported.
 
-- [`ScientificFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java#L182) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java | public ScientificFormula atan() { return unary(Op.ATAN); } -->
+- [`ScientificFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java#L184) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java | public ScientificFormula atan() { return unary(Op.ATAN); } -->
 - [`PortableScientificUnaryTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java | class PortableScientificUnaryTest { -->
 - [`PortableSparseDictionaryTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableSparseDictionaryTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableSparseDictionaryTest.java | class PortableSparseDictionaryTest { -->
 
@@ -3475,3 +3475,172 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 - [`ResidueCoverSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/ResidueCoverSearch.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/ResidueCoverSearch.java | public final class ResidueCoverSearch { -->
 - [`PeriodicSelectionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/PeriodicSelectionTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/PeriodicSelectionTest.java | class PeriodicSelectionTest { -->
 - [`ResidueCoverSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/ResidueCoverSearchTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/ResidueCoverSearchTest.java | class ResidueCoverSearchTest { -->
+
+## Operatoren und benannte Konstanten je Suchauftrag
+
+**Hypothese.** Eine bevorzugte oder eingeschränkte Funktionsmenge kann bei gleichem CPU-Limit mehr passende Formeln liefern. Entscheidend sind einzelne gewonnene und verlorene Treffer.
+
+**Umsetzungsstand.** Java-Kern, SDK, CLI und Workbench unterstützen die Auswahl. Das Formellabor prüft feste Modellfamilien, erzeugt offline eigene Terme und übergibt die Auswahl für die Java-Suche direkt oder als Datei.
+
+**Befund.** Die Präferenz brachte zwei stabile zusätzliche symbolische Treffer auf 10.000 ERBench-Aufgaben und einzelne Verluste unter dem CPU-Limit. In der ersten Stichprobe gewann die harte Begrenzung einen Treffer und verlor sechs. Das Sperren von `POWER` deaktivierte auch Familien mit zulässigen Darstellungen. Alle sechs Kontrollformeln ließen sich mit erlaubten Operatoren auf den geprüften Daten wiedergeben.
+
+Der [gepaarte Nachtest auf 512 öffentlichen Aufgaben](operator-selection-20261230/README.md) bestätigte ohne Vorgabe alle 512 Formeltexte vom 22. Dezember. Die Präferenz gewann einen numerischen Treffer ohne Verlust. Die korrigierte harte Auswahl gewann acht und verlor sieben symbolische Treffer. Numerisch gewann sie fünf und verlor 65.
+
+**Folgerung.** Die Operatorwahl bleibt optional. Eine harte Grenze eignet sich für Anwendungen mit verbindlicher Formelsprache. Für die allgemeine Suche bleibt der bisherige Standard erhalten.
+
+- [`FormulaOperator.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaOperator.java#L4) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaOperator.java | public enum FormulaOperator { -->
+- [`LanguageCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LanguageCandidates.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LanguageCandidates.java | final class LanguageCandidates { -->
+- [`FormulaLanguageTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FormulaLanguageTest.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FormulaLanguageTest.java | class FormulaLanguageTest { -->
+- [`PowerProductSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PowerProductSearch.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PowerProductSearch.java | final class PowerProductSearch { -->
+- [`RestrictedTemplateTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RestrictedTemplateTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RestrictedTemplateTest.java | class RestrictedTemplateTest { -->
+
+## Teilformeln unter einem gemeinsamen Suchbudget kombinieren
+
+**Hypothese.** Wenn die Suche verschiedene Teilstrukturen behält und wiederverwendet, kann sie bei gleichem Budget mehr zusammengesetzte Formeln symbolisch erkennen, ohne bisherige Treffer zu verlieren.
+
+**Umsetzungsstand.** `CompositionPlan` aktiviert fünf einzeln abschaltbare Verfahren. Die Suche verwendet Teilausdrücke mehrfach, hält strukturell verschiedene Kandidaten vor, zerlegt Ziele über Umkehrfunktionen, lernt die Reihenfolge aus erfolgreichen Formelbäumen und verteilt Versuche nach dem bisherigen Sucherfolg. `discover` prüft den Vorschlag zusammen mit den anderen Modellen. Bei `recover` bleibt jede fünfte Zeile für die Bestätigung des zuvor festgelegten Vorschlags reserviert.
+
+**Befund.** In der allgemeinen Suche gewann die geschützte, gestufte Variante in allen drei Durchgängen dieselben 93 von 10.000 ERBench-Aufgaben ohne symbolischen Verlust. Die Blindaufgaben blieben unverändert. Im stärkeren gespeicherten Portfolio waren 86 der 93 bereits symbolische Treffer. Der [Paarvergleich](composition-search.md) beschreibt die unterschiedlichen Ausgangspunkte, den Rechenaufwand und die Verluste gegenüber anderen optionalen Varianten.
+
+**Folgerung.** Die Erweiterung bleibt optional. Sie verbrauchte innerhalb der gleichen Zeitgrenzen zusätzliche CPU-Zeit. Die Schutzregel entstand auf den betrachteten Fällen. Ein unabhängiger Nachweis für neue Formelfamilien steht aus.
+
+## Zeit vor Inselsuche und Rekonstruktion reservieren
+
+**Hypothese.** Ein vorab begrenzter Anteil der Suchzeit kann Strukturen zugänglich machen, für die nach dem bisherigen Portfolio keine Rechenzeit übrig bleibt.
+
+**Umsetzungsstand.** Das optionale Java-Verfahren `PortfolioWindow` entscheidet anhand von Messstellen und Budget, ob sich ein Austausch anbietet. Es gibt ungenutzte Zeit an das bisherige Verfahren zurück und prüft die festgelegte Komposition auch auf Randwerten.
+
+**Befund.** In drei Reihen mit je 10.000 ERBench-Aufgaben stieg die Zahl symbolischer Treffer gegenüber dem stärkeren Portfolio von 3.457, 3.456 und 3.453 um jeweils zwei. Alle bisherigen Treffer blieben auch bei umgekehrter Startreihenfolge erhalten. Auf den internen Blindaufgaben gab es keine Änderung. Der [Paarvergleich](portfolio-window.md) beschreibt die aufgabenspezifischen CPU-Grenzen, die Kosten und die wiederverwendeten Zwischenstände.
+
+**Folgerung.** Die frühe Komposition gewinnt gegenüber der Nachsuche im Restbudget eine weitere Aufgabe. Weil die Auswahlregel nach Verlusten auf den wiederverwendeten Messreihen entstand, bleibt das Verfahren bis zu einer unabhängigen Prüfung optional.
+
+## Zwischenergebnisse im Formelgraphen mehrfach verwenden
+
+**Hypothese.** Eine Suche über Rechengraphen kann innerhalb desselben Aufgabenbudgets längere Ausdrücke finden, wenn sie Zwischenergebnisse als neue Eingangsvariablen verwendet, gleichwertige Operationen zusammenfasst und die Reihenfolge aus synthetischen Beispielen lernt.
+
+**Umsetzungsstand.** Die optionale [Graphsuche](graph-search.md) ist in der allgemeinen Suche und als eigene Stufe für bestehende Portfolios verfügbar. Sie kombiniert schichtweise Aufzählung mit einer indexierten Suche nach dem zweiten Operanden. Bei zwei Durchläufen teilen sich feste und gelernte Reihenfolge ein gemeinsames Zeit- und Arbeitsbudget.
+
+**Befund.** In den drei lokalen Reihen stiegen die symbolischen Treffer von 3.459, 3.458 und 3.455 auf 3.501, 3.500 und 3.499 von je 10.000. Die kombinierte Variante verlor keinen bisherigen Treffer. Die internen Blindaufgaben blieben unverändert. Von den 497 zuvor verfehlten langen synthetischen Aufgaben mit höchstens sieben verschiedenen Teiloperationen wurden acht, acht und neun neu erkannt.
+
+**Folgerung.** Bei fester Reihenfolge gelangen in zwei Reihen mehr Treffer und der Gesamtaufwand war niedriger. Das Vortraining bleibt optional. Die Ergebnisse begründen keine Aussage über eine offizielle Neueinreichung.
+
+## Richtige Teilausdrücke erkennen und weiterverfolgen
+
+**Hypothese.** Bei knappen Suchzeiten kann die Bewertung eines Teilausdrucks anhand seiner konkreten Werte die Auswahl derjenigen Eingangsgrößen verbessern, die mehrere Zweige einer gesuchten Formel benötigen.
+
+**Umsetzungsstand.** Die optionale [Struktursuche](structure-search.md) kombiniert gelernte Bewertungen mit Dimensionsreduktion, lokalen Ableitungstests und einer gezielten Paarsuche. Sie kann vor der bisherigen Graphsuche laufen oder mit dem verbleibenden Budget eines vorhandenen Portfolios aufgerufen werden. Der Vergleich mit den Referenzbäumen findet erst nach dem Suchlauf statt.
+
+**Befund.** In drei lokalen Reihen stieg die Zahl symbolischer Treffer im Restbudget um 49, 41 und 52 ohne Verlust. Die internen Kontrollaufgaben blieben unverändert. Die [paarweisen Summen](graph-continuation.csv) enthalten auch die strenge Zeitwertung.
+
+**Folgerung.** Die zusätzliche Suche bleibt optional. Beim Austausch der vorherigen Stufe gehen Treffer verloren.
+
+## Tiefe reservieren und vorhandene Operanden kombinieren
+
+**Hypothese.** Eine gute Einzelbewertung reicht selten aus, wenn mehrere für sich schwache Operanden erst zusammen das Ziel erklären. Ein ausgewiesener Budgetanteil für mehrere Ebenen könnte die Zahl richtig fortgesetzter Teilformeln erhöhen.
+
+**Umsetzungsstand.** Die optionale [Tiefensuche](depth-search.md) kombiniert getrennte Ebenen mit der systematischen Paarbildung, einer Umkehrung über zwei Operationen, einer gelernten gemeinsamen Bewertung und dem Vergleich mehrerer passender Kandidaten. Der Test trennt erreichte Tiefe, wirklich erzeugte Referenzknoten und symbolische Treffer.
+
+**Befund.** Die geschützte Fortsetzung ab sechs Millisekunden Restzeit brachte 3, 4 und 5 zusätzliche Treffer ohne beobachteten Verlust. Beim Ersatz der bisherigen Struktursuche gingen über alle drei Reihen 104 Treffer verloren. Der [Vergleich](depth-search.md#lokaler-vergleich) trennt die jeweils verwendeten Zeitkonten und Auswertungen.
+
+**Folgerung.** Die bestehende Suche beibehalten. Die Tiefe allein sagt wenig darüber aus, ob passende Teilausdrücke kombiniert werden. Die Schutzschwelle wurde anhand der Messungen gewählt und benötigt weitere unabhängige Prüfung.
+
+## Zwei Zweige einer Formel gemeinsam prüfen
+
+**Hypothese.** Zwei einzeln schwache Ausdrücke können erst zusammen das Ziel erklären. Ein Index über mögliche nächste Operationen könnte passende Paare finden, bevor die Einzelauswahl sie verwirft.
+
+**Umsetzungsstand.** Die optionale Zweigsuche prüft mögliche Anschlüsse an einer Zeile, anschließend auf allen Prüfwerten der Erzeugung und danach mit der üblichen unabhängigen Bestätigung. Der Aufrufer kann die [kurze Fortsetzung](depth-search.md#kurze-fortsetzung) getrennt von der Zweigsuche aktivieren. Vorhandene Pläne und die Standardauswahl bleiben bestehen.
+
+**Befund.** In den drei lokalen Reihen brachte die kurze Fortsetzung mit bisheriger Tiefensuche 3, 2 und 3 weitere symbolische Treffer gegenüber der Sechs-Millisekunden-Stufe. Mit der neuen Zweigsuche waren es 1, 1 und 2. Die [paarweisen Summen](branch-continuation.csv) enthalten beide Zeitwertungen und den Vorversuch mit umgekehrter Rangfolge. Im [Vergleich vom 31. Dezember](scalar-index/chain-20261231.md) gewann die kurze Tiefensuche nach Aufteilung der Suchphasen 4, 3 und 2 Treffer.
+
+**Folgerung.** Die geschützte kurze Fortsetzung ist in beiden Konfigurationen nützlich. Der Vorteil einer bestimmten Zweigauswahl ist bei diesen kurzen Fenstern nicht stabil. Keine automatische Umschaltung.
+
+## Kurze Ausdrücke an einem Messpunkt indizieren
+
+**Hypothese.** Ein einzelner Funktionswert kann zum schnellen Nachschlagen möglicher Partner dienen, bevor die Suche ganze Vektoren belegt. So lassen sich mehr Zweige verbinden, die für sich allein wenig erklären.
+
+**Umsetzungsstand.** Die optionale Methode `withScalarIndex` erzeugt kurze Terme auf einer Anpassungszeile. Erst passende Paare gelangen nach weiterer Prüfung in den Graphen. Die Methode `proposeCompact` kann zusätzlich die Anzahl der nicht ganzzahligen Koeffizienten eines vorhandenen Modells berücksichtigen.
+
+**Befund.** In einem [Vergleich mit identischen Restzeiten](scalar-index/README.md) gewann die neue Ergänzung gegenüber der erneuten Tiefensuche 7, 7 und 5 symbolische Treffer. Beide Zeitwertungen zeigten keinen verlorenen Treffer. In 400 konstruierten Fällen stieg die Zahl numerisch bestätigter Lösungen von 72 auf 207. Bei den 100 tiefsten Formeln scheiterten beide Verfahren vollständig. Die [erneute Messung](scalar-index/chain-20261231.md) ergab nach der kurzen Tiefensuche 8, 4 und 1 zusätzliche symbolische Treffer.
+
+**Folgerung.** Zuerst bisherige Treffer sichern und den Index im Restfenster einsetzen. Der Versuch, zwei frühere Stufen zu ersetzen, kostete 58 öffentliche Treffer. Die Standardstrategie bleibt unverändert.
+
+## Präzise Näherungen mit vielen Koeffizienten erneut prüfen
+
+**Hypothese.** Eine numerisch gute Näherung kann die Suche nach einer einfacheren, exakten Formel zu früh beenden. Das ist bei vielen angepassten Koeffizienten besonders plausibel.
+
+**Umsetzungsstand.** Die optionale Methode `warrantsPrecisionCheck` prüft das Restbudget und die Zahl der nicht ganzzahligen Koeffizienten vor der Auswertung des vorhandenen Modells. `proposePrecise` verwendet für solche Modelle engere Fehlertoleranzen. Die bisherige Suche bleibt unverändert.
+
+**Befund.** In den [drei lokalen Vergleichen](scalar-index/precision.md) gewann der zusätzliche Durchlauf mit mindestens 10 ms Restzeit gegenüber dem bisherigen Index 26, 27 und 26 symbolische Treffer. Beide Zeitwertungen zeigten keine verlorenen Treffer. Die Blindaufgaben blieben unverändert. Eine alternative Tiefensuche im selben Fenster fand auch einzelne andere Lösungen. Bei der [erneuten Messung mit zusätzlicher Arbeitsgrenze](scalar-index/chain-20261231.md) kamen gegenüber dem Index je Wiederholung 74, 77 und 76 symbolische Treffer aus je 30.000 Wertungen hinzu.
+
+**Folgerung.** Nur für hochgenaue Daten als Zusatzversuch einsetzen. Ein kürzeres Restfenster brachte weitere symbolische Lösungen, kostete bei strenger Fristwertung aber numerische Treffer.
+
+- [`ScientificSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java#L217) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java | public CompositionResult recover(ScientificFormula original, double[][] x, double[] y) { -->
+- [`RefinementArchive.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RefinementArchive.java#L41) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RefinementArchive.java | List<EquationModel> compositions(List<EquationModel> seeds, List<EquationModel> additional, -->
+- [`CompositionPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionPlan.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionPlan.java | public record CompositionPlan(Set<Strategy> strategies, CompositionPrior prior, int trials, int width, -->
+- [`CompositionSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionSearch.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionSearch.java | final class CompositionSearch { -->
+- [`CompositionBeam.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionBeam.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionBeam.java | final class CompositionBeam { -->
+- [`CompositionPrior.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionPrior.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionPrior.java | public final class CompositionPrior { -->
+- [`CompositionScheduler.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionScheduler.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionScheduler.java | final class CompositionScheduler { -->
+- [`CompositionSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CompositionSearchTest.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CompositionSearchTest.java | class CompositionSearchTest { -->
+- [`CompositionBeamTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CompositionBeamTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CompositionBeamTest.java | class CompositionBeamTest { -->
+- [`CompositionPriorTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CompositionPriorTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CompositionPriorTest.java | class CompositionPriorTest { -->
+- [`PortfolioWindow.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PortfolioWindow.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PortfolioWindow.java | public final class PortfolioWindow { -->
+- [`PortfolioWindowTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortfolioWindowTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortfolioWindowTest.java | class PortfolioWindowTest { -->
+- [`ScientificSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java#L202) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java | public GraphProposal graphProposal(double[][] x, double[] y) { -->
+- [`GraphPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphPlan.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphPlan.java | public record GraphPlan(int capacity, int featureWidth, GraphPrior prior, boolean neutralStart, -->
+- [`GraphProposal.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphProposal.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphProposal.java | public record GraphProposal(Optional<ScientificFormula> formula, int nodes, int duplicates, -->
+- [`GraphSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphSearch.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphSearch.java | final class GraphSearch { -->
+- [`ExpressionGraph.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExpressionGraph.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExpressionGraph.java | final class ExpressionGraph { -->
+- [`GraphPrior.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphPrior.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphPrior.java | public final class GraphPrior { -->
+- [`GraphJoin.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphJoin.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphJoin.java | final class GraphJoin { -->
+- [`GraphSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphSearchTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphSearchTest.java | class GraphSearchTest { -->
+- [`GraphJoinTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphJoinTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphJoinTest.java | class GraphJoinTest { -->
+- [`StructurePlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructurePlan.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructurePlan.java | public record StructurePlan(SubtermPrior prior, int percent, Optional<PairPrior> depth, boolean linked, -->
+- [`SubtermPrior.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SubtermPrior.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SubtermPrior.java | public final class SubtermPrior { -->
+- [`StructuralCoordinates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructuralCoordinates.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructuralCoordinates.java | final class StructuralCoordinates { -->
+- [`StructureTrace.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureTrace.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureTrace.java | final class StructureTrace { -->
+- [`StructurePlanTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StructurePlanTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StructurePlanTest.java | class StructurePlanTest { -->
+- [`StructuralCoordinatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StructuralCoordinatesTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StructuralCoordinatesTest.java | class StructuralCoordinatesTest { -->
+- [`SubtermPriorTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SubtermPriorTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SubtermPriorTest.java | class SubtermPriorTest { -->
+- [`PairPrior.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PairPrior.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PairPrior.java | public final class PairPrior { -->
+- [`BackwardChain.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/BackwardChain.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/BackwardChain.java | final class BackwardChain { -->
+- [`DepthSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/DepthSearchTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/DepthSearchTest.java | class DepthSearchTest { -->
+- [`PairPriorTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PairPriorTest.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PairPriorTest.java | class PairPriorTest { -->
+- [`BackwardChainTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/BackwardChainTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/BackwardChainTest.java | class BackwardChainTest { -->
+- [`GraphContinuation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphContinuation.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphContinuation.java | public final class GraphContinuation { -->
+- [`GraphContinuationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphContinuationTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphContinuationTest.java | class GraphContinuationTest { -->
+- [`DiscoveryWork.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DiscoveryWork.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DiscoveryWork.java | record DiscoveryWork(ScientificSearch pipeline, ScientificSearch composition, ScientificSearch graph) { -->
+- [`DiscoveryWorkTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/DiscoveryWorkTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/DiscoveryWorkTest.java | class DiscoveryWorkTest { -->
+- [`LinkedBranches.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LinkedBranches.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LinkedBranches.java | final class LinkedBranches { -->
+- [`LinkedBranchesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/LinkedBranchesTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/LinkedBranchesTest.java | class LinkedBranchesTest implements BackwardChain.Builder { -->
+- [`GraphContinuation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphContinuation.java#L53) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphContinuation.java | Optional<double[]> previous, int fractionalCoefficients) { -->
+- [`ScalarJoin.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarJoin.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarJoin.java | final class ScalarJoin { -->
+- [`ScalarJoinTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScalarJoinTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScalarJoinTest.java | class ScalarJoinTest { -->
+- [`ScalarLimitsTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScalarLimitsTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScalarLimitsTest.java | class ScalarLimitsTest { -->
+- [`GraphContinuation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphContinuation.java#L66) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphContinuation.java | public static GraphProposal proposePrecise(ScientificSearch search, double[][] x, double[] y, -->
+- [`GraphContinuation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphContinuation.java#L94) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphContinuation.java | public static boolean warrantsPrecisionCheck(Duration remainingCpu, int fractionalCoefficients) { -->
+- [`GraphContinuationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphContinuationTest.java#L68) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphContinuationTest.java | @Test void conservativePrecisionWindowStartsAtTenMilliseconds() { -->
+- [`GraphContinuationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphContinuationTest.java#L42) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphContinuationTest.java | @Test void preciseContinuationChallengesOnlyTheMoreComplexApproximation() { -->
+- [`GraphPriorTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphPriorTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphPriorTest.java | class GraphPriorTest { -->
+
+## Nach einem Fehlschlag eine Eingabespalte auslassen
+
+**Hypothese.** Eine schwach abhängige Messgröße kann viele unnötige Teilausdrücke erzeugen. Lässt man diese Spalte probeweise aus, kann die Graphsuche mit dem verbleibenden Budget eine passende Formel finden.
+
+**Umsetzungsstand.** `ProjectedGraphSearch.propose` bestimmt die schwächste Spalte anhand der Rangabstände auf den Anpassungszeilen. Die [optionale Projektion](scalar-index/projection.md) behält die ursprüngliche Zeilenteilung und prüft das Ergebnis mit den ursprünglichen Eingabeindizes. Der Aufrufer behält die frühere Antwort bis zur Bestätigung.
+
+**Befund.** Im [Vergleich vom 31. Dezember 2026](scalar-index/chain-20261231.md) gewann die Projektion nach der begrenzten Präzisionsprüfung 11, 12 und 11 öffentliche symbolische Treffer aus je 30.000 Wertungen. Beide Fristwertungen zeigten keine symbolischen oder numerischen Verluste. Die internen Aufgaben blieben unverändert. Acht Kombinationen aus Aufgabe und Messreihe gewannen in allen Wiederholungen. Bei vier davon blieb der Auswerter jeweils innerhalb seiner Zeitgrenze.
+
+**Folgerung.** Nur nach einem erfolglosen Versuch ergänzen. Eine schwache Einzelabhängigkeit kann eine wichtige Wechselwirkung verdecken. Beim direkten Ersatz gingen auf 400 konstruierten Formeln 36 bisherige numerische Treffer verloren. Ein unabhängiger Vergleich mit neuen Formelfamilien und bekannter Variablenbelegung kann diese Grenze prüfen.
+
+- [`ProjectedGraphSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedGraphSearch.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedGraphSearch.java | public static GraphProposal propose(ScientificSearch search, double[][] x, double[] y) { -->
+- [`RankProjection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RankProjection.java#L4) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RankProjection.java | final class RankProjection { -->
+- [`ProjectedGraphSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedGraphSearchTest.java#L56) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedGraphSearchTest.java | @Test void onlyOriginalFitRowsChooseTheAxisAndBuildTheCandidate() { -->
+
+
+## Symbolische Suche im Formellabor
+
+- **Hypothese.** Eine freie Zeitkonstante kann eine Abkühlkurve auch jenseits der Anpassungswerte beschreiben.
+- **Umsetzungsstand.** Die [lokale Suche](../../browser/formellabor/discovery.md) kombiniert Terme im Worker und trennt die Daten vor der Kandidatenerzeugung.
+- **Befund.** Der [Test](../../browser/formellabor/discovery_test.js) gewinnt auf der synthetischen Reihe die Exponentialkurve aus 40 Anpassungswerten zurück. Das feste kubische Vergleichsmodell weicht auf den letzten zwölf Werten systematisch ab.
+- **Folgerung.** Das Beispiel begründet die freie Anpassung und die getrennte [Fehleranalyse](../../browser/formellabor/diagnostics.md). Es ist kein allgemeiner Vergleich mit der JVM-Suche oder ERBench.

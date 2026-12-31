@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DiscoveryWork.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">DiscoveryWork.java</span></div><h1>DiscoveryWork.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+/**
+ * Fixed reservations made before the first generator runs. Providers and recursive
+ * search remain one pipeline with their own allocation policy. Fitting remainders
+ * go to that pipeline, composition and graph in order, skipping inactive phases.
+ */
+<span class="fc" id="L8">record DiscoveryWork(ScientificSearch pipeline, ScientificSearch composition, ScientificSearch graph) {</span>
+    static DiscoveryWork split(ScientificSearch search, boolean pipeline, int fittingRows) {
+<span class="fc bfc" id="L10" title="All 2 branches covered.">        boolean compose = search.composition().trials() &gt; 0;</span>
+<span class="fc bfc" id="L11" title="All 2 branches covered.">        boolean graph = search.graph().capacity() &gt; 0;</span>
+<span class="fc bfc" id="L12" title="All 4 branches covered.">        if (!compose &amp;&amp; !graph) return new DiscoveryWork(search, search, search);</span>
+
+<span class="fc bfc" id="L14" title="All 6 branches covered.">        int phases = (pipeline ? 1 : 0) + (compose ? 1 : 0) + (graph ? 1 : 0);</span>
+<span class="fc" id="L15">        long total = search.budget().work().maxGenerationEvaluations();</span>
+<span class="fc bfc" id="L16" title="All 2 branches covered.">        long optional = total - (pipeline ? share(total, phases, 0) : 0);</span>
+<span class="fc" id="L17">        long trials = Math.min(optional, CompositionSearch.generationCeiling(search, fittingRows));</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        if (!graph) optional = trials;</span>
+
+        // GraphSearch.discover already subtracts the full composition ceiling from
+        // this pool, even when graph runs first. Do not subtract the trials twice.
+<span class="fc" id="L22">        return new DiscoveryWork(</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">                reserve(search, phases, pipeline ? 0 : -1, total - optional),</span>
+<span class="fc bfc" id="L24" title="All 4 branches covered.">                reserve(search, phases, compose ? (pipeline ? 1 : 0) : -1, trials),</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">                reserve(search, phases, graph ? phases - 1 : -1, optional));</span>
+    }
+
+    private static ScientificSearch reserve(ScientificSearch search, int phases, int index, long generation) {
+<span class="fc" id="L29">        var budget = search.budget().work().fitting();</span>
+<span class="fc" id="L30">        var fitting = budget.allowance((int) share(budget.maxCandidates(), phases, index),</span>
+<span class="fc" id="L31">                share(budget.maxEvaluations(), phases, index));</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        return search.withWork(fitting.withGenerationEvaluations(index &lt; 0 ? 0 : generation));</span>
+    }
+
+    private static long share(long total, int phases, int index) {
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (index &lt; 0) return 0;</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        return total / phases + (index &lt; total % phases ? 1 : 0);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

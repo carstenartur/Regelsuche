@@ -108,8 +108,8 @@ final class SearchRegistry {
         static Data inspect(double[][] x, double[] y, boolean grouped) {
 <span class="fc" id="L109">            int varying = 0;</span>
 <span class="fc bfc" id="L110" title="All 2 branches covered.">            for (int j = 0; j &lt; x[0].length; j++) {</span>
-<span class="pc bpc" id="L111" title="1 of 2 branches missed.">                for (int i = 1; i &lt; x.length; i++) {</span>
-<span class="pc bpc" id="L112" title="1 of 2 branches missed.">                    if (x[i][j] != x[0][j]) { varying++; break; }</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">                for (int i = 1; i &lt; x.length; i++) {</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">                    if (x[i][j] != x[0][j]) { varying++; break; }</span>
                 }
             }
 <span class="fc" id="L115">            int turns = 0, last = 0;</span>

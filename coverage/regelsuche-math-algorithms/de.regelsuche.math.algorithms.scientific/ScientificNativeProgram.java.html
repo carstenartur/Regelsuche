@@ -111,97 +111,98 @@ public final class ScientificNativeProgram implements ToDoubleFunction&lt;double
 <span class="fc" id="L111">    public ScientificNativeProgram pow(ScientificNativeProgram other) { return binary(NativeScalarNode.Operation.POWER, other); }</span>
 <span class="fc" id="L112">    public ScientificNativeProgram sin() { return unary(NativeScalarNode.Operation.SIN); }</span>
 <span class="fc" id="L113">    public ScientificNativeProgram cos() { return unary(NativeScalarNode.Operation.COS); }</span>
-<span class="fc" id="L114">    public ScientificNativeProgram tanh() { return unary(NativeScalarNode.Operation.TANH); }</span>
-<span class="fc" id="L115">    public ScientificNativeProgram atan() { return unary(NativeScalarNode.Operation.ATAN); }</span>
-<span class="fc" id="L116">    public ScientificNativeProgram sign() { return unary(NativeScalarNode.Operation.SIGN); }</span>
-<span class="fc" id="L117">    public ScientificNativeProgram exp() { return unary(NativeScalarNode.Operation.EXP); }</span>
-<span class="fc" id="L118">    public ScientificNativeProgram expm1() { return unary(NativeScalarNode.Operation.EXPM1); }</span>
-<span class="fc" id="L119">    public ScientificNativeProgram log() { return unary(NativeScalarNode.Operation.LOG); }</span>
-<span class="fc" id="L120">    public ScientificNativeProgram abs() { return unary(NativeScalarNode.Operation.ABS); }</span>
-<span class="fc" id="L121">    public ScientificNativeProgram sqrt() { return unary(NativeScalarNode.Operation.SQRT); }</span>
-<span class="fc" id="L122">    public ScientificNativeProgram cbrt() { return unary(NativeScalarNode.Operation.CBRT); }</span>
-<span class="fc" id="L123">    public ScientificNativeProgram log1p() { return unary(NativeScalarNode.Operation.LOG1P); }</span>
-<span class="fc" id="L124">    public ScientificNativeProgram negate() { return unary(NativeScalarNode.Operation.NEGATE); }</span>
+<span class="fc" id="L114">    public ScientificNativeProgram tan() { return unary(NativeScalarNode.Operation.TAN); }</span>
+<span class="fc" id="L115">    public ScientificNativeProgram tanh() { return unary(NativeScalarNode.Operation.TANH); }</span>
+<span class="fc" id="L116">    public ScientificNativeProgram atan() { return unary(NativeScalarNode.Operation.ATAN); }</span>
+<span class="fc" id="L117">    public ScientificNativeProgram sign() { return unary(NativeScalarNode.Operation.SIGN); }</span>
+<span class="fc" id="L118">    public ScientificNativeProgram exp() { return unary(NativeScalarNode.Operation.EXP); }</span>
+<span class="fc" id="L119">    public ScientificNativeProgram expm1() { return unary(NativeScalarNode.Operation.EXPM1); }</span>
+<span class="fc" id="L120">    public ScientificNativeProgram log() { return unary(NativeScalarNode.Operation.LOG); }</span>
+<span class="fc" id="L121">    public ScientificNativeProgram abs() { return unary(NativeScalarNode.Operation.ABS); }</span>
+<span class="fc" id="L122">    public ScientificNativeProgram sqrt() { return unary(NativeScalarNode.Operation.SQRT); }</span>
+<span class="fc" id="L123">    public ScientificNativeProgram cbrt() { return unary(NativeScalarNode.Operation.CBRT); }</span>
+<span class="fc" id="L124">    public ScientificNativeProgram log1p() { return unary(NativeScalarNode.Operation.LOG1P); }</span>
+<span class="fc" id="L125">    public ScientificNativeProgram negate() { return unary(NativeScalarNode.Operation.NEGATE); }</span>
 
     /** Rebinds only input-column identities, retaining all guards and operation ordering. */
     public ScientificNativeProgram remapColumns(int... columns) {
-<span class="fc" id="L128">        Objects.requireNonNull(columns, &quot;columns&quot;);</span>
-<span class="pc bpc" id="L129" title="1 of 4 branches missed.">        if (columns.length &lt; 1 || columns.length &gt; MAX_COLUMNS) throw new IllegalArgumentException(&quot;invalid native column mapping&quot;);</span>
-<span class="fc" id="L130">        int[] retained = columns.clone();</span>
-<span class="fc bfc" id="L131" title="All 2 branches covered.">        for (int column : retained) {</span>
-<span class="fc bfc" id="L132" title="All 4 branches covered.">            if (column &lt; 0 || column &gt;= MAX_COLUMNS) throw new IllegalArgumentException(&quot;native column mapping outside range&quot;);</span>
+<span class="fc" id="L129">        Objects.requireNonNull(columns, &quot;columns&quot;);</span>
+<span class="pc bpc" id="L130" title="1 of 4 branches missed.">        if (columns.length &lt; 1 || columns.length &gt; MAX_COLUMNS) throw new IllegalArgumentException(&quot;invalid native column mapping&quot;);</span>
+<span class="fc" id="L131">        int[] retained = columns.clone();</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        for (int column : retained) {</span>
+<span class="fc bfc" id="L133" title="All 4 branches covered.">            if (column &lt; 0 || column &gt;= MAX_COLUMNS) throw new IllegalArgumentException(&quot;native column mapping outside range&quot;);</span>
         }
-<span class="fc" id="L134">        return new ScientificNativeProgram(NativeProgramTrees.remap(root, retained));</span>
+<span class="fc" id="L135">        return new ScientificNativeProgram(NativeProgramTrees.remap(root, retained));</span>
     }
 
     /** Returns the operand unchanged when finite, including either sign of zero; otherwise NaN. */
     public ScientificNativeProgram requireFinite() {
-<span class="fc" id="L139">        return new ScientificNativeProgram(new NativeScalarNode.Finite(root));</span>
+<span class="fc" id="L140">        return new ScientificNativeProgram(new NativeScalarNode.Finite(root));</span>
     }
 
     /** Preserves the two existing rational families' distinct cancellation guards. */
     public static ScientificNativeProgram guardedDenominator(ScientificNativeProgram sum,
             ScientificNativeProgram magnitude, boolean requireFinite) {
-<span class="fc" id="L145">        return new ScientificNativeProgram(new NativeScalarNode.Denominator(sum.root, magnitude.root, requireFinite));</span>
+<span class="fc" id="L146">        return new ScientificNativeProgram(new NativeScalarNode.Denominator(sum.root, magnitude.root, requireFinite));</span>
     }
 
     /** Executes sign * exp(log(abs(coefficient)) + ordered exponent * log(abs(base))). */
     public static ScientificNativeProgram signedLogProduct(double coefficient, List&lt;PowerFactor&gt; factors) {
-<span class="pc bpc" id="L150" title="1 of 2 branches missed.">        if (!Double.isFinite(coefficient)) throw new IllegalArgumentException(&quot;nonfinite native coefficient&quot;);</span>
-<span class="fc" id="L151">        var retained = List.copyOf(factors).stream().map(f -&gt; new NativeScalarNode.Factor(f.base.root, f.exponent, f.parity)).toList();</span>
-<span class="fc" id="L152">        return new ScientificNativeProgram(new NativeScalarNode.LogProduct(coefficient, retained));</span>
+<span class="pc bpc" id="L151" title="1 of 2 branches missed.">        if (!Double.isFinite(coefficient)) throw new IllegalArgumentException(&quot;nonfinite native coefficient&quot;);</span>
+<span class="fc" id="L152">        var retained = List.copyOf(factors).stream().map(f -&gt; new NativeScalarNode.Factor(f.base.root, f.exponent, f.parity)).toList();</span>
+<span class="fc" id="L153">        return new ScientificNativeProgram(new NativeScalarNode.LogProduct(coefficient, retained));</span>
     }
 
     ScientificNativeProgram unary(NativeScalarNode.Operation operation) {
-<span class="fc" id="L156">        return new ScientificNativeProgram(new NativeScalarNode.Scalar(operation, root, null));</span>
+<span class="fc" id="L157">        return new ScientificNativeProgram(new NativeScalarNode.Scalar(operation, root, null));</span>
     }
 
     ScientificNativeProgram binary(NativeScalarNode.Operation operation, ScientificNativeProgram other) {
-<span class="fc" id="L160">        return new ScientificNativeProgram(new NativeScalarNode.Scalar(operation, root, Objects.requireNonNull(other).root));</span>
+<span class="fc" id="L161">        return new ScientificNativeProgram(new NativeScalarNode.Scalar(operation, root, Objects.requireNonNull(other).root));</span>
     }
 
     /** Canonical typed data, unrelated to the human-readable equation display. */
-<span class="fc" id="L164">    public Expr tree() { return NativeProgramTrees.tree(root); }</span>
+<span class="fc" id="L165">    public Expr tree() { return NativeProgramTrees.tree(root); }</span>
 
     /** Restores only the bounded native language; no callbacks, reflection or source code. */
     public static ScientificNativeProgram fromTree(Expr tree, int columns) {
-<span class="pc bpc" id="L168" title="2 of 4 branches missed.">        if (columns &lt; 1 || columns &gt; MAX_COLUMNS) throw new IllegalArgumentException(&quot;native measurement width outside range&quot;);</span>
-<span class="fc" id="L169">        return new ScientificNativeProgram(NativeProgramTrees.restore(tree, columns));</span>
+<span class="pc bpc" id="L169" title="2 of 4 branches missed.">        if (columns &lt; 1 || columns &gt; MAX_COLUMNS) throw new IllegalArgumentException(&quot;native measurement width outside range&quot;);</span>
+<span class="fc" id="L170">        return new ScientificNativeProgram(NativeProgramTrees.restore(tree, columns));</span>
     }
 
-<span class="fc" id="L172">    public int nodeCount() { return root.nodes(); }</span>
+<span class="fc" id="L173">    public int nodeCount() { return root.nodes(); }</span>
 
     /**
      * Projects only identical ordinary formula operations. Guards, specialized native
      * arithmetic and unsupported function spellings are reported rather than removed.
      * This accessor does not change algebraic search-seed or archive eligibility.
      */
-<span class="fc" id="L179">    public ScientificExpressionExport expressionExport() { return ScientificExpressionExport.project(root); }</span>
+<span class="fc" id="L180">    public ScientificExpressionExport expressionExport() { return ScientificExpressionExport.project(root); }</span>
 
-<span class="fc" id="L181">    @Override public double applyAsDouble(double[] inputs) { return root.evaluate(inputs, null, null); }</span>
+<span class="fc" id="L182">    @Override public double applyAsDouble(double[] inputs) { return root.evaluate(inputs, null, null); }</span>
 
     /** Tracing executes this program's node methods and bounds retained replay events, not source-loop work. */
     public Trace trace(double[] inputs, int maximumEvents) {
-<span class="pc bpc" id="L185" title="1 of 4 branches missed.">        if (maximumEvents &lt; 0 || maximumEvents &gt; MAX_TRACE_EVENTS) throw new IllegalArgumentException(&quot;native trace limit outside range&quot;);</span>
-<span class="fc" id="L186">        var recorder = new Recorder(maximumEvents);</span>
-<span class="fc" id="L187">        double result = root.evaluate(inputs, recorder, &quot;root&quot;);</span>
-<span class="fc bfc" id="L188" title="All 2 branches covered.">        return new Trace(Double.doubleToRawLongBits(result), recorder.events, recorder.count, recorder.count &gt; recorder.events.size());</span>
+<span class="pc bpc" id="L186" title="1 of 4 branches missed.">        if (maximumEvents &lt; 0 || maximumEvents &gt; MAX_TRACE_EVENTS) throw new IllegalArgumentException(&quot;native trace limit outside range&quot;);</span>
+<span class="fc" id="L187">        var recorder = new Recorder(maximumEvents);</span>
+<span class="fc" id="L188">        double result = root.evaluate(inputs, recorder, &quot;root&quot;);</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        return new Trace(Double.doubleToRawLongBits(result), recorder.events, recorder.count, recorder.count &gt; recorder.events.size());</span>
     }
 
     static final class Recorder {
         private final int maximum;
-<span class="fc" id="L193">        private final List&lt;Event&gt; events = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L194">        private final List&lt;Event&gt; events = new ArrayList&lt;&gt;();</span>
         private long count;
 
-<span class="fc" id="L196">        Recorder(int maximum) { this.maximum = maximum; }</span>
+<span class="fc" id="L197">        Recorder(int maximum) { this.maximum = maximum; }</span>
 
         void record(String path, EventKind kind, String operation, double result, boolean rejected, double... operands) {
-<span class="fc" id="L199">            count++;</span>
-<span class="fc bfc" id="L200" title="All 2 branches covered.">            if (events.size() == maximum) return;</span>
-<span class="fc" id="L201">            var bits = new ArrayList&lt;Long&gt;(operands.length);</span>
-<span class="fc bfc" id="L202" title="All 2 branches covered.">            for (double operand : operands) bits.add(Double.doubleToRawLongBits(operand));</span>
-<span class="fc" id="L203">            events.add(new Event(path, kind, operation, bits, Double.doubleToRawLongBits(result), rejected));</span>
-<span class="fc" id="L204">        }</span>
+<span class="fc" id="L200">            count++;</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">            if (events.size() == maximum) return;</span>
+<span class="fc" id="L202">            var bits = new ArrayList&lt;Long&gt;(operands.length);</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">            for (double operand : operands) bits.add(Double.doubleToRawLongBits(operand));</span>
+<span class="fc" id="L204">            events.add(new Event(path, kind, operation, bits, Double.doubleToRawLongBits(result), rejected));</span>
+<span class="fc" id="L205">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

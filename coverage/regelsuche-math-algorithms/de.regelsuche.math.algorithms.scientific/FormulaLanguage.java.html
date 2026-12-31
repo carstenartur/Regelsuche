@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FormulaLanguage.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">FormulaLanguage.java</span></div><h1>FormulaLanguage.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import java.util.EnumSet;
+import java.util.Set;
+
+/**
+ * Syntax of executable model trees. Preferences influence proposal order only.
+ * A named constant in the dictionary uses its existing executable construction,
+ * which must also satisfy the operator restrictions. Numeric coefficients remain free.
+ */
+public record FormulaLanguage(Set&lt;FormulaOperator&gt; allowedOperators, Set&lt;FormulaOperator&gt; preferredOperators,
+                              Set&lt;FormulaConstant&gt; allowedConstants) {
+<span class="fc" id="L15">    private static final FormulaLanguage ALL = new FormulaLanguage(</span>
+<span class="fc" id="L16">            EnumSet.allOf(FormulaOperator.class), Set.of(), EnumSet.allOf(FormulaConstant.class));</span>
+
+<span class="fc" id="L18">    public FormulaLanguage {</span>
+<span class="fc" id="L19">        allowedOperators = Set.copyOf(allowedOperators);</span>
+<span class="fc" id="L20">        preferredOperators = Set.copyOf(preferredOperators);</span>
+<span class="fc" id="L21">        allowedConstants = Set.copyOf(allowedConstants);</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        if (!allowedOperators.containsAll(preferredOperators))</span>
+<span class="fc" id="L23">            throw new IllegalArgumentException(&quot;preferred operators must be allowed&quot;);</span>
+<span class="fc" id="L24">    }</span>
+
+<span class="fc" id="L26">    public static FormulaLanguage unrestricted() { return ALL; }</span>
+
+    public boolean restricted() {
+<span class="fc bfc" id="L29" title="All 4 branches covered.">        return allowedOperators.size() != ALL.allowedOperators.size() || allowedConstants.size() != ALL.allowedConstants.size();</span>
+    }
+
+<span class="fc" id="L32">    public boolean allows(FormulaOperator operator) { return allowedOperators.contains(operator); }</span>
+<span class="fc" id="L33">    public boolean prefers(FormulaOperator operator) { return preferredOperators.contains(operator); }</span>
+
+    /** With hard limits we require a checkable tree. Never interpret a model's display string. */
+    public boolean allows(ScientificFormula formula) {
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (!restricted()) return true;</span>
+<span class="pc bpc" id="L38" title="3 of 6 branches missed.">        return formula.portableTree().isPresent() &amp;&amp; formula.depth() &lt;= 128 &amp;&amp; formula.operationCount() &lt;= 8192</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">                &amp;&amp; accepts(formula.tree());</span>
+    }
+
+    private boolean accepts(Expr expr) {
+<span class="fc bfc" id="L43" title="All 4 branches covered.">        if (!(expr instanceof FunctionExpr fn) || ScientificFormula.isLiteral(fn)) return true;</span>
+<span class="fc" id="L44">        var op = FormulaOperator.valueOf(ScientificFormula.operation(fn).name());</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (!allows(op)) return false;</span>
+<span class="fc bfc" id="L46" title="All 4 branches covered.">        if (allowedConstants.size() != ALL.allowedConstants.size() &amp;&amp; excludedConstant(op, fn)) return false;</span>
+<span class="fc bfc" id="L47" title="All 4 branches covered.">        for (var child : fn.arguments()) if (!accepts(child)) return false;</span>
+<span class="fc" id="L48">        return true;</span>
+    }
+
+    private boolean excludedConstant(FormulaOperator op, FunctionExpr fn) {
+<span class="fc bfc" id="L52" title="All 4 branches covered.">        return switch (op) {</span>
+<span class="pc bpc" id="L53" title="2 of 4 branches missed.">            case EXP -&gt; !allowedConstants.contains(FormulaConstant.E) &amp;&amp; is(fn.argument(), 1);</span>
+<span class="pc bpc" id="L54" title="2 of 4 branches missed.">            case SQRT -&gt; !allowedConstants.contains(FormulaConstant.SQRT_TWO) &amp;&amp; is(fn.argument(), 2);</span>
+<span class="pc bpc" id="L55" title="1 of 4 branches missed.">            case MULTIPLY -&gt; !allowedConstants.contains(FormulaConstant.PI) &amp;&amp; is(fn.argument(), 4)</span>
+<span class="pc bpc" id="L56" title="2 of 4 branches missed.">                    &amp;&amp; fn.arguments().get(1) instanceof FunctionExpr right &amp;&amp; right.name().equals(&quot;atan&quot;)</span>
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">                    &amp;&amp; is(right.argument(), 1);</span>
+<span class="fc" id="L58">            default -&gt; false;</span>
+        };
+    }
+
+    private static boolean is(Expr node, double expected) {
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        return node instanceof FunctionExpr fn &amp;&amp; ScientificFormula.isLiteral(fn)</span>
+<span class="pc bpc" id="L64" title="2 of 4 branches missed.">                &amp;&amp; ScientificFormula.literalValue(fn) == expected;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -4,7 +4,12 @@ Regelsuche lets you inspect symbolic derivations, search for equations in
 measurements and derive checked computation plans. Use the browser Workbench
 for interactive exploration or the Java SDK for your own programs.
 
-**Try it first:** [open the recorded demo](https://carstenartur.github.io/Regelsuche/demos/recorded-discovery.html).
+**Find a formula in your own data.** [Open Formellabor](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html#en) or start with
+[a cooling curve](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html#en/cooling). Compare the fitted expressions before revealing the
+final 12 readings. [Read about the two offline search methods](../browser/formellabor/README.md)
+and the [full Java search](../browser/formellabor/README.md#vollständige-suche-auf-dem-eigenen-gerät).
+
+**For a saved search trace,** [open the recorded demo](https://carstenartur.github.io/Regelsuche/demos/recorded-discovery.html).
 You can inspect a retained search trace without installing Java. It is a
 recording with historical evidence and SDK 0.5.2 output, not a live search or a
 new 0.5.5 benchmark. [Provenance](demos/README.md).

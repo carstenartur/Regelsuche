@@ -171,8 +171,8 @@ public final class RecoveryAlternatives {
 <span class="fc" id="L171">            rational(deadline);</span>
 <span class="fc bfc" id="L172" title="All 2 branches covered.">            if (automaticChoice(modes)) return;</span>
         }
-<span class="pc" id="L174">        measure(COMPOSITE_CONSTANTS, () -&gt; CompositeConstants.propose(model, x, y, deadline)</span>
-<span class="nc" id="L175">                .ifPresent(value -&gt; offer(value, COMPOSITE_CONSTANTS, List.of(&quot;composite-constant&quot;))));</span>
+<span class="fc" id="L174">        measure(COMPOSITE_CONSTANTS, () -&gt; CompositeConstants.propose(model, x, y, deadline)</span>
+<span class="pc" id="L175">                .ifPresent(value -&gt; offer(value, COMPOSITE_CONSTANTS, List.of(&quot;composite-constant&quot;))));</span>
 <span class="pc bpc" id="L176" title="1 of 2 branches missed.">        if (automaticChoice(modes)) return;</span>
 <span class="fc" id="L177">        measure(INVERSE_RESIDUALS, () -&gt; InverseResidual.propose(model, x, y, deadline)</span>
 <span class="fc" id="L178">                .ifPresent(value -&gt; offer(value, INVERSE_RESIDUALS, List.of(&quot;inverse-residual&quot;))));</span>
@@ -282,7 +282,7 @@ public final class RecoveryAlternatives {
 
     private void offer(ScientificFormula f, SearchCapability reason, List&lt;String&gt; details) {
 <span class="fc" id="L284">        SearchCosts.generated(reason, 1);</span>
-<span class="pc bpc" id="L285" title="3 of 6 branches missed.">        if (done() || f.depth() &gt; 64 || FormulaTreeOps.nodes(f.tree()) &gt; 1024</span>
+<span class="pc bpc" id="L285" title="4 of 8 branches missed.">        if (done() || !SearchGrammar.current().allows(f) || f.depth() &gt; 64 || FormulaTreeOps.nodes(f.tree()) &gt; 1024</span>
 <span class="fc bfc" id="L286" title="All 4 branches covered.">                || model.tree().equals(f.tree()) || candidates.containsKey(f.tree())) return;</span>
 <span class="fc" id="L287">        SearchCosts.admitted(reason, 1);</span>
 <span class="fc bfc" id="L288" title="All 3 branches covered.">        var check = switch (reason) {</span>

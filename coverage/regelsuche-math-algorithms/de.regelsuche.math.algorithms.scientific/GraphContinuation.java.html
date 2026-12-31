@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>GraphContinuation.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">GraphContinuation.java</span></div><h1>GraphContinuation.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.time.Duration;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Optional guard for extending a previous search using only its remaining
+ * budget. The caller retains its previous answer whenever no proposal returns.
+ * The observations here are training data. Independent test rows stay outside.
+ */
+public final class GraphContinuation {
+    private GraphContinuation() {}
+
+    /**
+     * Extend the supplied search with its configured graph plan, grammar and
+     * remaining work and time. Charge earlier work, including any prediction
+     * of the incumbent, before constructing the search. Reserve room for export.
+     */
+    public static GraphProposal propose(ScientificSearch search, double[][] x, double[] y,
+                                        Optional&lt;double[]&gt; previous) {
+<span class="fc" id="L22">        return propose(search, x, y, previous, search.budget().start());</span>
+    }
+
+    static GraphProposal propose(ScientificSearch search, double[][] x, double[] y,
+                                 Optional&lt;double[]&gt; previous, EquationSearchDeadline clock) {
+<span class="fc" id="L27">        return propose(search, x, y, previous, clock, false);</span>
+    }
+
+    /**
+     * Short-window alternative. Protect training fits whose residual norm is
+     * within 5% of the centered target norm, and keep half the remaining time
+     * for finishing and export. Works with either depth or linked branches.
+     * Always account for preprocessing and enforce a final external deadline.
+     */
+    public static GraphProposal proposeCompact(ScientificSearch search, double[][] x, double[] y,
+                                               Optional&lt;double[]&gt; previous) {
+<span class="fc" id="L38">        return propose(search, x, y, previous, search.budget().start(), true);</span>
+    }
+
+    static GraphProposal propose(ScientificSearch search, double[][] x, double[] y,
+                                 Optional&lt;double[]&gt; previous, EquationSearchDeadline clock, boolean compact) {
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        return propose(search, x, y, previous, clock, compact, compact ? SIMPLE : STANDARD);</span>
+    }
+
+    /**
+     * Supply the count of nonintegral coefficients in the previous model.
+     * With four or more, challenge a potentially overfitted approximation,
+     * but still protect near-exact fits and changes of origin or units.
+     * This is a training-only routing heuristic, not evidence of equivalence.
+     */
+    public static GraphProposal proposeCompact(ScientificSearch search, double[][] x, double[] y,
+                                               Optional&lt;double[]&gt; previous, int fractionalCoefficients) {
+<span class="fc" id="L54">        return propose(search, x, y, previous, search.budget().start(), true,</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">                warrantsPrecisionCheck(fractionalCoefficients) ? STANDARD : SIMPLE);</span>
+    }
+
+    /**
+     * Short-window continuation for high-precision training data. With four
+     * or more nonintegral coefficients, protect a residual norm up to 1e-10
+     * of the centered target norm. Simpler models retain the 5% threshold.
+     * In both cases the pointwise checks, including offset and scale, allow
+     * an absolute error of 1e-11 plus 1e-10 times the absolute target value.
+     * Keep the previous answer unless a proposal passes independent validation.
+     */
+    public static GraphProposal proposePrecise(ScientificSearch search, double[][] x, double[] y,
+                                               Optional&lt;double[]&gt; previous, int nonintegralCoefficients) {
+<span class="fc" id="L68">        return propose(search, x, y, previous, search.budget().start(), true, precise(nonintegralCoefficients));</span>
+    }
+
+<span class="fc" id="L71">    private record Tolerance(double norm, double absolute, double relative) {}</span>
+<span class="fc" id="L72">    private static final Tolerance STANDARD = new Tolerance(1e-4, 1e-8, 1e-6);</span>
+<span class="fc" id="L73">    private static final Tolerance SIMPLE = new Tolerance(0.05, 1e-8, 1e-6);</span>
+<span class="fc" id="L74">    private static final Tolerance PRECISE = new Tolerance(1e-10, 1e-11, 1e-10);</span>
+<span class="fc" id="L75">    private static final Tolerance SIMPLE_PRECISE = new Tolerance(0.05, 1e-11, 1e-10);</span>
+
+    /**
+     * Optional prefilter for callers with very little time left. Count the
+     * nonintegral coefficients before evaluating the previous model. Callers
+     * can skip the entire precision pass for simpler models to save that cost.
+     * A false result alone says nothing about the fit of the model.
+     */
+    public static boolean warrantsPrecisionCheck(int fractionalCoefficients) {
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        if (fractionalCoefficients &lt; 0) throw new IllegalArgumentException(&quot;negative coefficient count&quot;);</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        return fractionalCoefficients &gt;= 4;</span>
+    }
+
+    /**
+     * Conservative prefilter for a separate precision pass. Allow at least
+     * ten milliseconds before predicting the old model. Charge its evaluation
+     * and pass only the new remaining budget to {@link #proposePrecise}.
+     * The margin is a heuristic, not a deadline guarantee.
+     */
+    public static boolean warrantsPrecisionCheck(Duration remainingCpu, int fractionalCoefficients) {
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        if (remainingCpu.isNegative()) throw new IllegalArgumentException(&quot;negative CPU time&quot;);</span>
+<span class="fc bfc" id="L96" title="All 4 branches covered.">        return warrantsPrecisionCheck(fractionalCoefficients) &amp;&amp; remainingCpu.compareTo(Duration.ofMillis(10)) &gt;= 0;</span>
+    }
+
+    private static Tolerance precise(int fractionalCoefficients) {
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        return warrantsPrecisionCheck(fractionalCoefficients) ? PRECISE : SIMPLE_PRECISE;</span>
+    }
+
+    private static GraphProposal propose(ScientificSearch search, double[][] x, double[] y,
+                                         Optional&lt;double[]&gt; previous, EquationSearchDeadline clock,
+                                         boolean compact, Tolerance tolerance) {
+<span class="fc" id="L106">        Objects.requireNonNull(previous);</span>
+<span class="fc" id="L107">        EquationCandidateContext.checkObservations(x, y);</span>
+<span class="fc bfc" id="L108" title="All 4 branches covered.">        if (previous.isPresent() &amp;&amp; previous.get().length != y.length) {</span>
+<span class="fc" id="L109">            throw new IllegalArgumentException(&quot;expected one prediction per training row&quot;);</span>
+        }
+<span class="fc bfc" id="L111" title="All 4 branches covered.">        if (clock.remainingNanos() &lt; (compact ? 2_000_000L : 6_000_000L)) return GraphProposal.empty(clock.stopRequested());</span>
+<span class="fc bfc" id="L112" title="All 4 branches covered.">        if (previous.isPresent() &amp;&amp; protects(y, previous.get(), tolerance)) {</span>
+<span class="fc" id="L113">            return GraphProposal.empty(clock.stopRequested());</span>
+        }
+<span class="fc" id="L115">        long left = clock.remainingNanos();</span>
+<span class="fc bfc" id="L116" title="All 4 branches covered.">        if (left &lt; (compact ? 1_200_000L : 4_000_000L)) return GraphProposal.empty(clock.stopRequested());</span>
+<span class="fc" id="L117">        var phase = clock;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        if (clock.limited()) {</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            long reserve = compact ? left / 2 : Math.min(5_000_000L, left / 3);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">            if (compact) search = search.withGraphCapacity((int) Math.min(search.graph().capacity(),</span>
+<span class="fc" id="L121">                    Math.max(2048, left / 1150)));</span>
+<span class="fc" id="L122">            phase = new EquationSearchDeadline(left - reserve, () -&gt; -clock.remainingNanos(), clock);</span>
+        }
+<span class="fc" id="L124">        var result = GraphSearch.propose(search, x, y, phase);</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        return clock.stopRequested() ? GraphProposal.empty(true) : result;</span>
+    }
+
+    /**
+     * Protect a close fit, or a match up to a global offset or scale.
+     * This is an eligibility test. It never certifies symbolic equivalence.
+     */
+    public static boolean protects(double[] y, double[] previous) {
+<span class="fc" id="L133">        return protects(y, previous, STANDARD);</span>
+    }
+
+    static boolean protectsPrecise(double[] y, double[] previous, int fractionalCoefficients) {
+<span class="fc" id="L137">        return protects(y, previous, precise(fractionalCoefficients));</span>
+    }
+
+    static boolean protects(double[] y, double[] previous, double relativeError) {
+<span class="fc" id="L141">        return protects(y, previous, new Tolerance(relativeError, STANDARD.absolute(), STANDARD.relative()));</span>
+    }
+
+    private static boolean protects(double[] y, double[] previous, Tolerance limits) {
+<span class="pc bpc" id="L145" title="1 of 4 branches missed.">        if (y.length == 0 || y.length != previous.length) {</span>
+<span class="fc" id="L146">            throw new IllegalArgumentException(&quot;expected nonempty paired predictions&quot;);</span>
+        }
+<span class="fc" id="L148">        double scale = 0;</span>
+<span class="fc" id="L149">        int pivot = 0;</span>
+<span class="fc" id="L150">        boolean finite = true;</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">            if (!Double.isFinite(y[i])) throw new IllegalArgumentException(&quot;nonfinite target&quot;);</span>
+<span class="fc" id="L153">            finite &amp;= Double.isFinite(previous[i]);</span>
+<span class="fc" id="L154">            scale = Math.max(scale, Math.abs(y[i]));</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            if (Math.abs(previous[i]) &gt; Math.abs(previous[pivot])) pivot = i;</span>
+        }
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        if (!finite) return false;</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        if (scale == 0) return true;</span>
+<span class="fc" id="L159">        double mean = 0, offset = 0;</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L161">            mean += y[i] / scale;</span>
+<span class="fc" id="L162">            offset += (y[i] - previous[i]) / y.length;</span>
+        }
+<span class="fc" id="L164">        mean /= y.length;</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        double ratio = previous[pivot] == 0 ? Double.NaN : y[pivot] / previous[pivot];</span>
+<span class="fc" id="L166">        double residual = 0, variance = 0;</span>
+<span class="fc" id="L167">        boolean exact = true, shifted = true, scaled = true;</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L169">            double t = y[i] / scale;</span>
+<span class="fc" id="L170">            double error = t - previous[i] / scale;</span>
+<span class="fc" id="L171">            residual += error * error;</span>
+<span class="fc" id="L172">            variance += (t - mean) * (t - mean);</span>
+<span class="fc" id="L173">            double tolerance = limits.absolute() + limits.relative() * Math.abs(y[i]);</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">            exact &amp;= Math.abs(previous[i] - y[i]) &lt;= tolerance;</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">            shifted &amp;= Math.abs(previous[i] + offset - y[i]) &lt;= tolerance;</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">            scaled &amp;= Math.abs(previous[i] * ratio - y[i]) &lt;= tolerance;</span>
+        }
+<span class="fc bfc" id="L178" title="All 8 branches covered.">        return exact || shifted || scaled || residual &lt;= limits.norm() * limits.norm() * variance;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

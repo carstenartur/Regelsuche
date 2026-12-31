@@ -26,6 +26,15 @@ Datenanforderungen oder wegen des Zeitlimits ohne Vorschlag bleiben. Die
    zugänglich. Die internen Prüfmengen fließen in die Auswahl ein.
    Eine unabhängige Gütemessung erfordert separate Daten.
 
+## Formelsprache pro Aufruf
+
+`ScientificSearch.Builder` trennt das Profil der Verfahren von der [Auswahl mathematischer Operationen](../search-clients.md#welche-formeln-darf-ein-verfahren-vorschlagen).
+Die unveränderliche `FormulaLanguage` gilt für einen synchronen Aufruf. Eigene Anbieter sehen sie in `EquationCandidateContext.language()`. Eine verschachtelte Suche hat ihre eigenen Einstellungen.
+
+Bei aktiven elementaren Funktionen prüft `LanguageCandidates` bis zu 128 Grundterme. Bei einer reinen Präferenz muss ein zusätzlicher Grundterm die Summe der quadratischen Fehler gegenüber dem Mittelwert der Anpassungsdaten senken. Dieser Vorschlag erhält weder eine angepasste Steigung noch einen Achsenabschnitt. Bei einer harten Vorgabe kann die Stufe auch zulässige Skalierungen oder Verschiebungen anpassen. Rekursive Generatoren ordnen und beschränken ihre Operatoren. Die Suche kann ganze Potenz- und Quotientenfamilien auslassen und ungeeignete Spalten aus Wörterbüchern streichen. Einzelne spezialisierte Verfahren berechnen intern weitere Vorschläge. Der Kern prüft die verfügbaren ausführbaren Bäume vor der Aufnahme in die Rangliste und prüft auch Verfeinerungen. Ein Verbot beschränkt die Ergebnissprache. Es verbietet keine interne Rechenoperation des numerischen Lösers und garantiert keine kürzere Laufzeit.
+
+Bei ausgeschaltetem `POWER` kann die exakte Polynominterpolation zu jeder Stufe des Horner-Schemas eine Multiplikation ausführen. In der dünn besetzten Regression können Produkte als eigene Spalten dienen. Diese Formeln werden in der geänderten Rechenreihenfolge geprüft. Guard- oder Blackbox-Modelle ohne prüfbaren Baum bleiben ausgeschlossen.
+
 ## Profile und Steuerung
 
 | Profil aus [SearchProfile](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchProfile.java) | Ausgangsauswahl |

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScientificSearchCatalog.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.discovery</a> &gt; <span class="el_source">ScientificSearchCatalog.java</span></div><h1>ScientificSearchCatalog.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.discovery;
+
+import de.regelsuche.json.JsonWriter;
+import de.regelsuche.math.algorithms.scientific.ActivationMode;
+import de.regelsuche.math.algorithms.scientific.FormulaConstant;
+import de.regelsuche.math.algorithms.scientific.FormulaOperator;
+import de.regelsuche.math.algorithms.scientific.SearchCapability;
+import de.regelsuche.math.algorithms.scientific.SearchProfile;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+
+/** Shared catalog for Java clients, the Workbench and the standalone measurement tool. */
+public final class ScientificSearchCatalog {
+    private ScientificSearchCatalog() {}
+
+    /** Optional preference for experiments, independent of the selected search profile. */
+<span class="fc" id="L18">    public static final List&lt;String&gt; ERBENCH_PRESET = List.of(&quot;ADD&quot;, &quot;SUBTRACT&quot;, &quot;MULTIPLY&quot;, &quot;DIVIDE&quot;,</span>
+            &quot;SIN&quot;, &quot;COS&quot;, &quot;TAN&quot;, &quot;LOG&quot;, &quot;EXP&quot;);
+
+    public static String catalogJson() {
+<span class="fc" id="L22">        var writer = new JsonWriter().beginObject()</span>
+<span class="fc" id="L23">            .stringArray(&quot;operators&quot;, Arrays.stream(FormulaOperator.values()).map(Enum::name).toList())</span>
+<span class="fc" id="L24">            .stringArray(&quot;constants&quot;, Arrays.stream(FormulaConstant.values()).map(Enum::name).toList())</span>
+<span class="fc" id="L25">            .stringArray(&quot;erbenchPreset&quot;, ERBENCH_PRESET)</span>
+<span class="fc" id="L26">            .stringArray(&quot;modes&quot;, Arrays.stream(ActivationMode.values()).map(Enum::name).toList());</span>
+<span class="fc" id="L27">        writer.array(&quot;profiles&quot;, profiles -&gt; {</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">            for (var profile : SearchProfile.values()) {</span>
+<span class="fc" id="L29">                profiles.objectValue(item -&gt; item.property(&quot;name&quot;, profile.name()).object(&quot;defaults&quot;, defaults -&gt; {</span>
+<span class="fc" id="L30">                    var modes = profile.modes();</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">                    for (var cap : SearchCapability.values()) defaults.property(cap.name(), modes.get(cap).name());</span>
+<span class="fc" id="L32">                }));</span>
+            }
+<span class="fc" id="L34">        });</span>
+<span class="fc" id="L35">        writer.array(&quot;capabilities&quot;, list -&gt; {</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            for (var cap : SearchCapability.values()) {</span>
+<span class="fc" id="L37">                list.objectValue(item -&gt; item.property(&quot;name&quot;, cap.name()).property(&quot;phase&quot;, cap.phase().name())</span>
+<span class="fc" id="L38">                        .property(&quot;titleDe&quot;, TITLES.get(cap)).property(&quot;description&quot;, cap.description()));</span>
+            }
+<span class="fc" id="L40">        });</span>
+<span class="fc" id="L41">        return writer.endObject().toString();</span>
+    }
+
+<span class="fc" id="L44">    private static final Map&lt;SearchCapability, String&gt; TITLES = Map.ofEntries(</span>
+<span class="fc" id="L45">            Map.entry(SearchCapability.UNIVARIATE, &quot;Kurven und Polynome je Eingabespalte anpassen&quot;),</span>
+<span class="fc" id="L46">            Map.entry(SearchCapability.POWER_PRODUCTS, &quot;Produkte von Potenzen anpassen&quot;),</span>
+<span class="fc" id="L47">            Map.entry(SearchCapability.SHIFTED_POWERS, &quot;Verschobene Potenzfunktionen anpassen&quot;),</span>
+<span class="fc" id="L48">            Map.entry(SearchCapability.ELEMENTARY_FUNCTIONS, &quot;Elementare Funktionen der Eingaben prüfen&quot;),</span>
+<span class="fc" id="L49">            Map.entry(SearchCapability.SPARSE_ADDITIVE, &quot;Summen mit wenigen Termen anpassen&quot;),</span>
+<span class="fc" id="L50">            Map.entry(SearchCapability.SPARSE_RATIONAL, &quot;Brüche mit wenigen Termen anpassen&quot;),</span>
+<span class="fc" id="L51">            Map.entry(SearchCapability.SEPARABLE_FUNCTIONS, &quot;Separierbare Funktionen anpassen&quot;),</span>
+<span class="fc" id="L52">            Map.entry(SearchCapability.OUTPUT_POWERS, &quot;Potenzen der Zielgröße mit Vorzeichen prüfen&quot;),</span>
+<span class="fc" id="L53">            Map.entry(SearchCapability.SEPARABLE_CONSTRAINTS, &quot;Separierbare Modelle mit Nebenbedingungen prüfen&quot;),</span>
+<span class="fc" id="L54">            Map.entry(SearchCapability.OUTER_FUNCTIONS, &quot;Eine äußere Funktion auf eine gelernte Summe anwenden&quot;),</span>
+<span class="fc" id="L55">            Map.entry(SearchCapability.FORWARD_SEARCH, &quot;Terme schrittweise hinzufügen&quot;),</span>
+<span class="fc" id="L56">            Map.entry(SearchCapability.SIGNAL_DIAGNOSTICS, &quot;Wachstum und Frequenzen der Restfehler untersuchen&quot;),</span>
+<span class="fc" id="L57">            Map.entry(SearchCapability.DYNAMIC_SIGNAL_DIAGNOSTICS, &quot;Zeitlich veränderliche Frequenzen untersuchen&quot;),</span>
+<span class="fc" id="L58">            Map.entry(SearchCapability.RECURSIVE_SEARCH, &quot;Formelbäume rekursiv weiterentwickeln&quot;),</span>
+<span class="fc" id="L59">            Map.entry(SearchCapability.COUPLED_TERMS, &quot;Potenzen und nichtlineare Faktoren kombinieren&quot;),</span>
+<span class="fc" id="L60">            Map.entry(SearchCapability.IMPLICIT_POWER_RELATIONS, &quot;Implizite und zweigliedrige Potenzgesetze prüfen&quot;),</span>
+<span class="fc" id="L61">            Map.entry(SearchCapability.FACTORED_RESPONSES, &quot;Eine Eingabe aus der Zielgröße ausklammern&quot;),</span>
+<span class="fc" id="L62">            Map.entry(SearchCapability.SIMPLE_EXPONENTS, &quot;Nahe gelegene rationale Exponenten prüfen&quot;),</span>
+<span class="fc" id="L63">            Map.entry(SearchCapability.JOINT_FREQUENCIES, &quot;Mehrere unabhängige Schwingungen gemeinsam anpassen&quot;),</span>
+<span class="fc" id="L64">            Map.entry(SearchCapability.CONDITION_FREQUENCY_LAWS, &quot;Frequenz aus Versuchsbedingungen ableiten&quot;),</span>
+<span class="fc" id="L65">            Map.entry(SearchCapability.SIMPLE_CONSTANTS, &quot;Einfache Konstanten mit freien Parametern vergleichen&quot;),</span>
+<span class="fc" id="L66">            Map.entry(SearchCapability.NESTED_ARGUMENTS, &quot;Rechenausdrücke als Funktionsargumente prüfen&quot;),</span>
+<span class="fc" id="L67">            Map.entry(SearchCapability.RESIDUAL_REFINEMENT, &quot;Zusätzliche Terme an die Restfehler anpassen&quot;),</span>
+<span class="fc" id="L68">            Map.entry(SearchCapability.MODULATED_HARMONICS, &quot;Modulierte harmonische Schwingungen anpassen&quot;),</span>
+<span class="fc" id="L69">            Map.entry(SearchCapability.COMPOSED_COORDINATE_LAWS, &quot;Verkettungen von Koordinatenfunktionen prüfen&quot;),</span>
+<span class="fc" id="L70">            Map.entry(SearchCapability.JOINT_COORDINATE_PAIRS, &quot;Zwei Koordinaten gemeinsam anpassen&quot;),</span>
+<span class="fc" id="L71">            Map.entry(SearchCapability.EXACT_OBSERVED_POLYNOMIALS, &quot;Polynome einer Variablen exakt prüfen&quot;),</span>
+<span class="fc" id="L72">            Map.entry(SearchCapability.EXACT_MULTIVARIATE_POLYNOMIALS, &quot;Polynome mehrerer Variablen exakt prüfen&quot;),</span>
+<span class="fc" id="L73">            Map.entry(SearchCapability.EXTRAPOLATION_SELECTION, &quot;Vorhersagen am Rand des Messbereichs vergleichen&quot;),</span>
+<span class="fc" id="L74">            Map.entry(SearchCapability.RECOMBINED_RESPONSES, &quot;Gelernte Teilfunktionen neu kombinieren&quot;),</span>
+<span class="fc" id="L75">            Map.entry(SearchCapability.EXPANDED_COORDINATE_LAWS, &quot;Zusätzliche Koordinatenfunktionen prüfen&quot;),</span>
+<span class="fc" id="L76">            Map.entry(SearchCapability.PROJECTED_COORDINATE_LAWS, &quot;Gemeinsame Terme aus den Koordinaten herausrechnen&quot;),</span>
+<span class="fc" id="L77">            Map.entry(SearchCapability.SHORT_DECIMAL_COEFFICIENTS, &quot;Koeffizienten mit weniger Nachkommastellen prüfen&quot;),</span>
+<span class="fc" id="L78">            Map.entry(SearchCapability.SYMBOLIC_COEFFICIENT_RECOVERY, &quot;Koeffizienten symbolisch rekonstruieren&quot;),</span>
+<span class="fc" id="L79">            Map.entry(SearchCapability.TRANSLATED_RESPONSES, &quot;Verschobene Zielgrößen prüfen&quot;),</span>
+<span class="fc" id="L80">            Map.entry(SearchCapability.NESTED_COORDINATE_LAWS, &quot;Verschachtelte Koordinatenfunktionen anpassen&quot;),</span>
+<span class="fc" id="L81">            Map.entry(SearchCapability.INNER_COORDINATE_COEFFICIENTS, &quot;Koeffizienten innerer Funktionen anpassen&quot;),</span>
+<span class="fc" id="L82">            Map.entry(SearchCapability.SHARED_SUBEXPRESSIONS, &quot;Wiederverwendbare Teilausdrücke suchen&quot;),</span>
+<span class="fc" id="L83">            Map.entry(SearchCapability.MULTI_COORDINATE_LAWS, &quot;Gekoppelte Koordinaten mit variablem Aufwand suchen&quot;),</span>
+<span class="fc" id="L84">            Map.entry(SearchCapability.SEARCH_DIAGNOSTICS, &quot;Suchaufwand und Abbruchgründe protokollieren&quot;),</span>
+<span class="fc" id="L85">            Map.entry(SearchCapability.STABLE_FORMULA_CANDIDATES, &quot;Numerisch stabilere Formeln prüfen&quot;),</span>
+<span class="fc" id="L86">            Map.entry(SearchCapability.ROBUST_FITTING, &quot;Modelle robust gegen Ausreißer anpassen&quot;),</span>
+<span class="fc" id="L87">            Map.entry(SearchCapability.TRANSIENT_FITTING, &quot;Kurzzeitige Ausschläge bei der Anpassung beachten&quot;),</span>
+<span class="fc" id="L88">            Map.entry(SearchCapability.ADAPTIVE_BRANCHES, &quot;Verzweigungen anhand der Daten auswählen&quot;),</span>
+<span class="fc" id="L89">            Map.entry(SearchCapability.ADAPTIVE_INVERSE, &quot;Umkehrfunktionen anhand der Daten kombinieren&quot;),</span>
+<span class="fc" id="L90">            Map.entry(SearchCapability.ADDITIVE_KNOTS, &quot;Summen mit Knickstellen anpassen&quot;),</span>
+<span class="fc" id="L91">            Map.entry(SearchCapability.BIDIRECTIONAL_EQUATIONS, &quot;Gleichungen vorwärts und rückwärts suchen&quot;),</span>
+<span class="fc" id="L92">            Map.entry(SearchCapability.COUPLED_SUBTREES, &quot;Abhängige Teilbäume gemeinsam anpassen&quot;),</span>
+<span class="fc" id="L93">            Map.entry(SearchCapability.DYNAMIC_SPARSE, &quot;Kurze Summen und Produkte im Logarithmusraum suchen&quot;),</span>
+<span class="fc" id="L94">            Map.entry(SearchCapability.FREQUENCY_MODULATION, &quot;Frequenzmodulation rekonstruieren&quot;),</span>
+<span class="fc" id="L95">            Map.entry(SearchCapability.INVERSE_COMPOSITION, &quot;Verkettete Transformationen umkehren&quot;),</span>
+<span class="fc" id="L96">            Map.entry(SearchCapability.INVERSE_TREE, &quot;Umkehrungen in Formelbäumen untersuchen&quot;),</span>
+<span class="fc" id="L97">            Map.entry(SearchCapability.JOINT_BLOCKS, &quot;Wiederverwendbare Formelblöcke suchen&quot;),</span>
+<span class="fc" id="L98">            Map.entry(SearchCapability.KNOT_INTERACTIONS, &quot;Wechselwirkungen zwischen Knickfunktionen prüfen&quot;),</span>
+<span class="fc" id="L99">            Map.entry(SearchCapability.LOG_INTEGRAL, &quot;Integralbeziehungen im logarithmischen Raum prüfen&quot;),</span>
+<span class="fc" id="L100">            Map.entry(SearchCapability.NESTED_DECOMPOSITION, &quot;Verschachtelte Ausdrücke zerlegen&quot;),</span>
+<span class="fc" id="L101">            Map.entry(SearchCapability.PHASE_BLOCKS, &quot;Wiederverwendbare Phasenterme rekonstruieren&quot;),</span>
+<span class="fc" id="L102">            Map.entry(SearchCapability.POLYNOMIAL_MODULATION, &quot;Polynomiale Modulation anpassen&quot;),</span>
+<span class="fc" id="L103">            Map.entry(SearchCapability.PROJECTED_RESPONSES, &quot;Projektionen der Zielgröße prüfen&quot;),</span>
+<span class="fc" id="L104">            Map.entry(SearchCapability.RECURSIVE_BRANCHES, &quot;Verzweigungen rekursiv verfolgen&quot;),</span>
+<span class="fc" id="L105">            Map.entry(SearchCapability.RECURSIVE_DENOMINATORS, &quot;Voneinander abhängige Nenner suchen&quot;),</span>
+<span class="fc" id="L106">            Map.entry(SearchCapability.RECURSIVE_STRUCTURE, &quot;Teilstrukturen rekursiv kombinieren&quot;),</span>
+<span class="fc" id="L107">            Map.entry(SearchCapability.SHIFTED_FACTORS, &quot;Verschobene Faktoren rekonstruieren&quot;),</span>
+<span class="fc" id="L108">            Map.entry(SearchCapability.STRUCTURE_RECONSTRUCTION, &quot;Formelstruktur aus Messwerten ableiten&quot;),</span>
+<span class="fc" id="L109">            Map.entry(SearchCapability.VALIDATION_GUIDED, &quot;Vorschläge auf internen Prüfdaten vergleichen&quot;),</span>
+<span class="fc" id="L110">            Map.entry(SearchCapability.SYMBOLIC_CONSTANTS, &quot;Einfache Konstanten und exakte Umformungen prüfen&quot;),</span>
+<span class="fc" id="L111">            Map.entry(SearchCapability.COMMON_FACTORS, &quot;Gemeinsame Faktoren unter Wurzeln suchen&quot;),</span>
+<span class="fc" id="L112">            Map.entry(SearchCapability.INTEGER_RELATIONS, &quot;Ganzzahlige Beziehungen zwischen Konstanten suchen&quot;),</span>
+<span class="fc" id="L113">            Map.entry(SearchCapability.JOINT_SCALE, &quot;Gemeinsame Skalierung von Quadraten und Kuben suchen&quot;),</span>
+<span class="fc" id="L114">            Map.entry(SearchCapability.RECIPROCAL_LOGS, &quot;Logarithmen positiver Kehrwerte umformen&quot;),</span>
+<span class="fc" id="L115">            Map.entry(SearchCapability.MISSING_VARIABLES, &quot;Restfehler auf fehlende Eingaben prüfen&quot;),</span>
+<span class="fc" id="L116">            Map.entry(SearchCapability.RATIONAL_REFINEMENT, &quot;Exakte Polynome und einfache Bruchkoeffizienten suchen&quot;),</span>
+<span class="fc" id="L117">            Map.entry(SearchCapability.REAL_NORMALIZATION, &quot;Wurzeln und ungerade Logarithmuspotenzen normalisieren&quot;),</span>
+<span class="fc" id="L118">            Map.entry(SearchCapability.INVERSE_RESIDUALS, &quot;Fehlende Eingabe aus dem Restfehler zurückrechnen&quot;),</span>
+<span class="fc" id="L119">            Map.entry(SearchCapability.COMPOSITE_CONSTANTS, &quot;Kurze Kombinationen reeller Konstanten prüfen&quot;),</span>
+<span class="fc" id="L120">            Map.entry(SearchCapability.HIGH_PRECISION, &quot;Exponentialterme mit höherer Genauigkeit prüfen&quot;));</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>StructurePlan.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">StructurePlan.java</span></div><h1>StructurePlan.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Allocate a fraction of graph time and generation work to a first pass over
+ * shared coordinates. Unused time and work return to ordinary enumeration.
+ * A share of 100 selects only the structural pass, zero disables it.
+ */
+public record StructurePlan(SubtermPrior prior, int percent, Optional&lt;PairPrior&gt; depth, boolean linked,
+                            boolean scalarIndex) {
+    public StructurePlan(SubtermPrior prior, int percent, Optional&lt;PairPrior&gt; depth, boolean linked) {
+<span class="fc" id="L14">        this(prior, percent, depth, linked, false);</span>
+<span class="fc" id="L15">    }</span>
+
+    /**
+     * Index short expressions at a single training coordinate before allocating
+     * their full vectors. A hit is only a proposal and must pass forward replay.
+     */
+    public StructurePlan withScalarIndex(PairPrior pairs) {
+<span class="fc" id="L22">        return new StructurePlan(prior, percent, Optional.of(pairs), false, true);</span>
+    }
+
+    public StructurePlan(SubtermPrior prior, int percent, Optional&lt;PairPrior&gt; depth) {
+<span class="fc" id="L26">        this(prior, percent, depth, false);</span>
+<span class="fc" id="L27">    }</span>
+
+    /**
+     * Check both children of a prospective binary root together. Materialize
+     * only matches. The time guard is chosen separately in GraphContinuation.
+     */
+    public StructurePlan withLinkedBranches(PairPrior pairs) {
+<span class="fc" id="L34">        return new StructurePlan(prior, percent, Optional.of(pairs), true);</span>
+    }
+
+    public StructurePlan(SubtermPrior prior, int percent) {
+<span class="fc" id="L38">        this(prior, percent, Optional.empty());</span>
+<span class="fc" id="L39">    }</span>
+
+    /** Activate reserved depth rounds. An untrained pair prior gives neutral pair scores. */
+    public StructurePlan withDepth(PairPrior pairs) {
+<span class="fc" id="L43">        return new StructurePlan(prior, percent, Optional.of(pairs));</span>
+    }
+
+<span class="fc" id="L46">    public StructurePlan {</span>
+<span class="fc" id="L47">        Objects.requireNonNull(prior);</span>
+<span class="fc" id="L48">        Objects.requireNonNull(depth);</span>
+<span class="fc bfc" id="L49" title="All 4 branches covered.">        if (linked &amp;&amp; scalarIndex) throw new IllegalArgumentException(&quot;choose a single branch strategy&quot;);</span>
+<span class="fc bfc" id="L50" title="All 6 branches covered.">        if ((linked || scalarIndex) &amp;&amp; depth.isEmpty()) throw new IllegalArgumentException(&quot;missing pair prior&quot;);</span>
+<span class="fc bfc" id="L51" title="All 4 branches covered.">        if (percent &lt; 0 || percent &gt; 100) throw new IllegalArgumentException(&quot;structure percent&quot;);</span>
+<span class="fc" id="L52">    }</span>
+
+<span class="fc" id="L54">    public static StructurePlan disabled() { return new StructurePlan(SubtermPrior.empty(), 0); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

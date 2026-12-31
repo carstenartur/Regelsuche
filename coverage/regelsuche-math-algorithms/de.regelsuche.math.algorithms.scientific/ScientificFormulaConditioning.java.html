@@ -210,7 +210,7 @@ public final class ScientificFormulaConditioning {
 
     private static boolean supported(NativeScalarNode.Operation operation) {
 <span class="fc bfc" id="L212" title="All 2 branches covered.">        return switch (operation) {</span>
-            case ADD, SUBTRACT, MULTIPLY, DIVIDE, SIN, COS, TANH, ATAN, EXP, LOG,
+            case ADD, SUBTRACT, MULTIPLY, DIVIDE, SIN, COS, TAN, TANH, ATAN, EXP, LOG,
 <span class="fc" id="L214">                    ABS, SQRT, CBRT, LOG1P, NEGATE -&gt; true;</span>
 <span class="fc" id="L215">            default -&gt; false;</span>
         };
@@ -218,7 +218,7 @@ public final class ScientificFormulaConditioning {
 
     /** log |a * derivative(operation, a) / value|, avoiding squared or product intermediates. */
     private static double logRelativeDerivative(NativeScalarNode.Operation operation, double a, double value) {
-<span class="pc bpc" id="L221" title="1 of 12 branches missed.">        return switch (operation) {</span>
+<span class="pc bpc" id="L221" title="2 of 13 branches missed.">        return switch (operation) {</span>
 <span class="fc" id="L222">            case ADD, SUBTRACT -&gt; logAbs(a) - logAbs(value);</span>
 <span class="fc" id="L223">            case MULTIPLY, DIVIDE, ABS, NEGATE -&gt; 0;</span>
 <span class="fc" id="L224">            case SQRT -&gt; -Math.log(2);</span>
@@ -228,23 +228,24 @@ public final class ScientificFormulaConditioning {
 <span class="fc" id="L228">            case LOG1P -&gt; logAbs(a) - Math.log1p(a) - logAbs(value);</span>
 <span class="fc" id="L229">            case SIN -&gt; logAbs(a) + logAbs(Math.cos(a)) - logAbs(value);</span>
 <span class="fc" id="L230">            case COS -&gt; logAbs(a) + logAbs(Math.sin(a)) - logAbs(value);</span>
-<span class="fc" id="L231">            case ATAN -&gt; logAbs(a) - 2 * Math.log(Math.hypot(1, a)) - logAbs(value);</span>
-<span class="fc" id="L232">            case TANH -&gt; logAbs(a) + Math.log(4) - 2 * Math.abs(a)</span>
-<span class="fc" id="L233">                    - 2 * Math.log1p(Math.exp(-2 * Math.abs(a))) - logAbs(value);</span>
-<span class="nc" id="L234">            default -&gt; throw new IllegalArgumentException(&quot;unsupported local derivative&quot;);</span>
+<span class="nc" id="L231">            case TAN -&gt; logAbs(a) - 2 * logAbs(Math.cos(a)) - logAbs(value);</span>
+<span class="fc" id="L232">            case ATAN -&gt; logAbs(a) - 2 * Math.log(Math.hypot(1, a)) - logAbs(value);</span>
+<span class="fc" id="L233">            case TANH -&gt; logAbs(a) + Math.log(4) - 2 * Math.abs(a)</span>
+<span class="fc" id="L234">                    - 2 * Math.log1p(Math.exp(-2 * Math.abs(a))) - logAbs(value);</span>
+<span class="nc" id="L235">            default -&gt; throw new IllegalArgumentException(&quot;unsupported local derivative&quot;);</span>
         };
     }
 
-<span class="fc" id="L238">    private static double logAbs(double value) { return Math.log(Math.abs(value)); }</span>
+<span class="fc" id="L239">    private static double logAbs(double value) { return Math.log(Math.abs(value)); }</span>
 
     private static double logAdd(double a, double b) {
-<span class="fc" id="L241">        double maximum = Math.max(a, b);</span>
-<span class="pc bpc" id="L242" title="1 of 2 branches missed.">        if (maximum == Double.NEGATIVE_INFINITY) return maximum;</span>
-<span class="fc" id="L243">        return maximum + Math.log1p(Math.exp(Math.min(a, b) - maximum));</span>
+<span class="fc" id="L242">        double maximum = Math.max(a, b);</span>
+<span class="pc bpc" id="L243" title="1 of 2 branches missed.">        if (maximum == Double.NEGATIVE_INFINITY) return maximum;</span>
+<span class="fc" id="L244">        return maximum + Math.log1p(Math.exp(Math.min(a, b) - maximum));</span>
     }
 
     private static Result unknown(Reason reason, String path, int completed, long work) {
-<span class="fc" id="L247">        return new Result(Status.UNKNOWN, reason, OptionalDouble.empty(), path, completed, work);</span>
+<span class="fc" id="L248">        return new Result(Status.UNKNOWN, reason, OptionalDouble.empty(), path, completed, work);</span>
     }
 
     private static final class Unknown extends RuntimeException {
@@ -253,10 +254,10 @@ public final class ScientificFormulaConditioning {
         private final String path;
 
         private Unknown(Reason reason, String path) {
-<span class="fc" id="L256">            super(reason.name(), null, false, false);</span>
-<span class="fc" id="L257">            this.reason = reason;</span>
-<span class="fc" id="L258">            this.path = path;</span>
-<span class="fc" id="L259">        }</span>
+<span class="fc" id="L257">            super(reason.name(), null, false, false);</span>
+<span class="fc" id="L258">            this.reason = reason;</span>
+<span class="fc" id="L259">            this.path = path;</span>
+<span class="fc" id="L260">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

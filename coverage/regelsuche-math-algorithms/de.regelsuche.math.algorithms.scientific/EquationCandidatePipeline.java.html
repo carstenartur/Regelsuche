@@ -106,7 +106,7 @@ final class EquationCandidatePipeline {
 <span class="fc" id="L106">                else fitProvider(provider, work);</span>
 <span class="fc" id="L107">            }</span>
 <span class="fc" id="L108">            appendFits();</span>
-<span class="pc bpc" id="L109" title="3 of 4 branches missed.">            if (recursive &amp;&amp; !work.stopped()) evolve(work);</span>
+<span class="pc bpc" id="L109" title="1 of 4 branches missed.">            if (recursive &amp;&amp; !work.stopped()) evolve(work);</span>
 <span class="fc bfc" id="L110" title="All 2 branches covered.">            if (work.termination() != EquationSearchDiagnostics.Termination.COMPLETED) termination = work.termination();</span>
 <span class="fc" id="L111">            return new Result(direct, termination);</span>
         }
@@ -241,82 +241,83 @@ final class EquationCandidatePipeline {
 <span class="fc bfc" id="L241" title="All 2 branches covered.">                if (!share.candidate()) break;</span>
 <span class="fc" id="L242">                stage.proposed();</span>
 <span class="fc" id="L243">                var proposal = proposals.get(i);</span>
-<span class="fc bfc" id="L244" title="All 2 branches covered.">                if (!FormulaTreeOps.withinBounds(proposal, x[0].length, budget)) {</span>
-<span class="pc bpc" id="L245" title="1 of 2 branches missed.">                    if (provider.callback instanceof AdaptivePortfolio portfolio) portfolio.skipped(i,&quot;INVALID_TREE&quot;);</span>
-<span class="fc" id="L246">                    stage.invalidFormula();</span>
-<span class="fc" id="L247">                    continue;</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">                if (!FormulaTreeOps.withinBounds(proposal, x[0].length, budget)</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">                        || !SearchGrammar.current().allows(proposal)) {</span>
+<span class="pc bpc" id="L246" title="1 of 2 branches missed.">                    if (provider.callback instanceof AdaptivePortfolio portfolio) portfolio.skipped(i,&quot;INVALID_TREE&quot;);</span>
+<span class="fc" id="L247">                    stage.invalidFormula();</span>
+<span class="fc" id="L248">                    continue;</span>
                 }
-<span class="fc bfc" id="L249" title="All 2 branches covered.">                if (!seen.add(proposal.tree())) { stage.duplicate(); continue; }</span>
-<span class="fc" id="L250">                fitProposal(provider, proposal, share, stage, procedure);</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">                if (!seen.add(proposal.tree())) { stage.duplicate(); continue; }</span>
+<span class="fc" id="L251">                fitProposal(provider, proposal, share, stage, procedure);</span>
             }
-<span class="fc" id="L252">            stage.finish();</span>
-<span class="fc" id="L253">        }</span>
+<span class="fc" id="L253">            stage.finish();</span>
+<span class="fc" id="L254">        }</span>
 
         private void fitProposal(Provider provider, ScientificFormula proposal, FormulaSearchWork share,
                                  SearchDiagnostics.Recorder stage, String procedure) {
-<span class="fc" id="L257">            stage.refit();</span>
-<span class="fc" id="L258">            var result = ScientificFormulaFit.fit(&quot;provider_&quot; + provider.id, proposal, x, y, budget, share);</span>
-<span class="fc" id="L259">            stage.evaluations(result.evaluations());</span>
-<span class="pc bpc" id="L260" title="1 of 4 branches missed.">            if (result.model().isPresent() &amp;&amp; Double.isFinite(result.fittingNmse())) {</span>
-<span class="fc" id="L261">                stage.accepted();</span>
-<span class="fc" id="L262">                fitted.add(new Fitted(result.model().orElseThrow(), result.fittingNmse(), procedure));</span>
-<span class="fc bfc" id="L263" title="All 4 branches covered.">                if (!validateAll &amp;&amp; fitted.size() &gt; 2 * budget.maxPopulation()) trimFits();</span>
-<span class="pc bpc" id="L264" title="1 of 2 branches missed.">            } else if (result.status() == ScientificFormulaFit.Status.NONFINITE_DOMAIN) stage.nonfiniteRejected();</span>
-<span class="fc" id="L265">            else stage.fitFailed();</span>
-<span class="fc bfc" id="L266" title="All 2 branches covered.">            if (provider.callback instanceof AdaptivePortfolio portfolio) {</span>
-<span class="fc" id="L267">                portfolio.observe(new EquationCandidateFeedback(proposal,result));</span>
-<span class="fc" id="L268">                long prior=share.evaluations();</span>
-<span class="fc" id="L269">                portfolio.original(proposal,x,y,budget,share).ifPresent(model -&gt; {</span>
-<span class="nc" id="L270">                    SearchCosts.emitted(procedure, List.of(model));</span>
-<span class="nc" id="L271">                    direct.add(model);</span>
-<span class="nc" id="L272">                });</span>
-<span class="fc" id="L273">                stage.evaluations(share.evaluations()-prior);</span>
-<span class="fc bfc" id="L274" title="All 2 branches covered.">            } else if (!share.deadline().stopRequested()) observe(provider, proposal, result, stage, share.deadline());</span>
-<span class="fc" id="L275">        }</span>
+<span class="fc" id="L258">            stage.refit();</span>
+<span class="fc" id="L259">            var result = ScientificFormulaFit.fit(&quot;provider_&quot; + provider.id, proposal, x, y, budget, share);</span>
+<span class="fc" id="L260">            stage.evaluations(result.evaluations());</span>
+<span class="pc bpc" id="L261" title="1 of 4 branches missed.">            if (result.model().filter(SearchGrammar::accepts).isPresent() &amp;&amp; Double.isFinite(result.fittingNmse())) {</span>
+<span class="fc" id="L262">                stage.accepted();</span>
+<span class="fc" id="L263">                fitted.add(new Fitted(result.model().orElseThrow(), result.fittingNmse(), procedure));</span>
+<span class="fc bfc" id="L264" title="All 4 branches covered.">                if (!validateAll &amp;&amp; fitted.size() &gt; 2 * budget.maxPopulation()) trimFits();</span>
+<span class="pc bpc" id="L265" title="1 of 2 branches missed.">            } else if (result.status() == ScientificFormulaFit.Status.NONFINITE_DOMAIN) stage.nonfiniteRejected();</span>
+<span class="fc" id="L266">            else stage.fitFailed();</span>
+<span class="fc bfc" id="L267" title="All 2 branches covered.">            if (provider.callback instanceof AdaptivePortfolio portfolio) {</span>
+<span class="fc" id="L268">                portfolio.observe(new EquationCandidateFeedback(proposal,result));</span>
+<span class="fc" id="L269">                long prior=share.evaluations();</span>
+<span class="fc" id="L270">                portfolio.original(proposal,x,y,budget,share).filter(SearchGrammar::accepts).ifPresent(model -&gt; {</span>
+<span class="nc" id="L271">                    SearchCosts.emitted(procedure, List.of(model));</span>
+<span class="nc" id="L272">                    direct.add(model);</span>
+<span class="nc" id="L273">                });</span>
+<span class="fc" id="L274">                stage.evaluations(share.evaluations()-prior);</span>
+<span class="fc bfc" id="L275" title="All 2 branches covered.">            } else if (!share.deadline().stopRequested()) observe(provider, proposal, result, stage, share.deadline());</span>
+<span class="fc" id="L276">        }</span>
 
         private static void observe(Provider provider, ScientificFormula proposal, ScientificFormulaFit.Result result,
                 SearchDiagnostics.Recorder stage, EquationSearchDeadline deadline) {
             try {
-<span class="fc" id="L280">                provider.callback.observe(new EquationCandidateFeedback(proposal, result), deadline);</span>
-<span class="fc" id="L281">            } catch (RuntimeException ex) {</span>
-<span class="fc" id="L282">                stage.providerFailed();</span>
-<span class="fc" id="L283">            }</span>
-<span class="fc" id="L284">        }</span>
+<span class="fc" id="L281">                provider.callback.observe(new EquationCandidateFeedback(proposal, result), deadline);</span>
+<span class="fc" id="L282">            } catch (RuntimeException ex) {</span>
+<span class="fc" id="L283">                stage.providerFailed();</span>
+<span class="fc" id="L284">            }</span>
+<span class="fc" id="L285">        }</span>
 
         private void appendFits() {
-<span class="fc" id="L287">            trimFits();</span>
-<span class="fc" id="L288">            var known = new HashSet&lt;Expr&gt;();</span>
-<span class="fc" id="L289">            seeds.forEach(formula -&gt; known.add(formula.tree()));</span>
-<span class="fc bfc" id="L290" title="All 2 branches covered.">            for (var entry : fitted) {</span>
-<span class="fc" id="L291">                SearchCosts.associate(entry.procedure, entry.model);</span>
-<span class="fc" id="L292">                direct.add(entry.model);</span>
-<span class="fc" id="L293">                var formula = entry.model.formula().orElseThrow();</span>
-<span class="pc bpc" id="L294" title="1 of 4 branches missed.">                if (seeds.size() &lt; 256 &amp;&amp; known.add(formula.tree())) seeds.add(formula);</span>
-<span class="fc" id="L295">            }</span>
-<span class="fc" id="L296">        }</span>
+<span class="fc" id="L288">            trimFits();</span>
+<span class="fc" id="L289">            var known = new HashSet&lt;Expr&gt;();</span>
+<span class="fc" id="L290">            seeds.forEach(formula -&gt; known.add(formula.tree()));</span>
+<span class="fc bfc" id="L291" title="All 2 branches covered.">            for (var entry : fitted) {</span>
+<span class="fc" id="L292">                SearchCosts.associate(entry.procedure, entry.model);</span>
+<span class="fc" id="L293">                direct.add(entry.model);</span>
+<span class="fc" id="L294">                var formula = entry.model.formula().orElseThrow();</span>
+<span class="pc bpc" id="L295" title="1 of 4 branches missed.">                if (seeds.size() &lt; 256 &amp;&amp; known.add(formula.tree())) seeds.add(formula);</span>
+<span class="fc" id="L296">            }</span>
+<span class="fc" id="L297">        }</span>
     }
 
-<span class="fc" id="L299">    static void validateProviders(List&lt;EquationCandidateProvider&gt; callbacks) { providers(callbacks); }</span>
+<span class="fc" id="L300">    static void validateProviders(List&lt;EquationCandidateProvider&gt; callbacks) { providers(callbacks); }</span>
 
     private static List&lt;Provider&gt; providers(List&lt;EquationCandidateProvider&gt; callbacks) {
-<span class="fc" id="L302">        Objects.requireNonNull(callbacks, &quot;providers&quot;);</span>
-<span class="pc bpc" id="L303" title="1 of 2 branches missed.">        if (callbacks.size() &gt; MAX_PROVIDERS) throw new IllegalArgumentException(&quot;at most sixteen candidate providers&quot;);</span>
-<span class="fc" id="L304">        var result = new ArrayList&lt;Provider&gt;();</span>
-<span class="fc" id="L305">        var names = new HashSet&lt;String&gt;();</span>
-<span class="fc bfc" id="L306" title="All 2 branches covered.">        for (var callback : callbacks) {</span>
-<span class="fc" id="L307">            Objects.requireNonNull(callback, &quot;provider&quot;);</span>
-<span class="fc" id="L308">            String id = Objects.requireNonNull(callback.id(), &quot;provider id&quot;);</span>
-<span class="pc bpc" id="L309" title="2 of 4 branches missed.">            if (!id.matches(&quot;[A-Za-z0-9][A-Za-z0-9_.-]{0,63}&quot;) || !names.add(id)) {</span>
-<span class="nc" id="L310">                throw new IllegalArgumentException(&quot;provider IDs must be unique short identifiers&quot;);</span>
+<span class="fc" id="L303">        Objects.requireNonNull(callbacks, &quot;providers&quot;);</span>
+<span class="pc bpc" id="L304" title="1 of 2 branches missed.">        if (callbacks.size() &gt; MAX_PROVIDERS) throw new IllegalArgumentException(&quot;at most sixteen candidate providers&quot;);</span>
+<span class="fc" id="L305">        var result = new ArrayList&lt;Provider&gt;();</span>
+<span class="fc" id="L306">        var names = new HashSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L307" title="All 2 branches covered.">        for (var callback : callbacks) {</span>
+<span class="fc" id="L308">            Objects.requireNonNull(callback, &quot;provider&quot;);</span>
+<span class="fc" id="L309">            String id = Objects.requireNonNull(callback.id(), &quot;provider id&quot;);</span>
+<span class="pc bpc" id="L310" title="2 of 4 branches missed.">            if (!id.matches(&quot;[A-Za-z0-9][A-Za-z0-9_.-]{0,63}&quot;) || !names.add(id)) {</span>
+<span class="nc" id="L311">                throw new IllegalArgumentException(&quot;provider IDs must be unique short identifiers&quot;);</span>
             }
-<span class="fc" id="L312">            result.add(new Provider(id, callback));</span>
-<span class="fc" id="L313">        }</span>
-<span class="fc" id="L314">        return result;</span>
+<span class="fc" id="L313">            result.add(new Provider(id, callback));</span>
+<span class="fc" id="L314">        }</span>
+<span class="fc" id="L315">        return result;</span>
     }
 
     private static void trim(List&lt;Fitted&gt; fitted, int keep) {
-<span class="fc" id="L318">        fitted.sort(ORDER);</span>
-<span class="fc bfc" id="L319" title="All 2 branches covered.">        if (fitted.size() &gt; keep) fitted.subList(keep, fitted.size()).clear();</span>
-<span class="fc" id="L320">    }</span>
+<span class="fc" id="L319">        fitted.sort(ORDER);</span>
+<span class="fc bfc" id="L320" title="All 2 branches covered.">        if (fitted.size() &gt; keep) fitted.subList(keep, fitted.size()).clear();</span>
+<span class="fc" id="L321">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

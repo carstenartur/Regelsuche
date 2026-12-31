@@ -109,8 +109,8 @@ final class CompositeConstants {
 <span class="pc bpc" id="L109" title="2 of 6 branches missed.">                || original.portableTree().isEmpty() || original.depth() &gt; 48 || original.operationCount() &gt; 300)</span>
 <span class="fc" id="L110">            return Optional.empty();</span>
 <span class="fc" id="L111">        var replacements = new LinkedHashMap&lt;Double, ScientificFormula&gt;();</span>
-<span class="pc bpc" id="L112" title="3 of 6 branches missed.">        if (!collect(original.tree(), replacements, deadline) || replacements.isEmpty() || deadline.stopRequested())</span>
-<span class="nc" id="L113">            return Optional.empty();</span>
+<span class="pc bpc" id="L112" title="2 of 6 branches missed.">        if (!collect(original.tree(), replacements, deadline) || replacements.isEmpty() || deadline.stopRequested())</span>
+<span class="fc" id="L113">            return Optional.empty();</span>
 <span class="fc" id="L114">        var candidate = rewrite(original.tree(), replacements, null);</span>
 <span class="pc bpc" id="L115" title="2 of 4 branches missed.">        if (candidate.depth() &gt; 64 || FormulaTreeOps.nodes(candidate.tree()) &gt; 1024</span>
 <span class="fc bfc" id="L116" title="All 2 branches covered.">                || !improves(original, candidate, x, y, deadline)) return Optional.empty();</span>
@@ -129,7 +129,7 @@ final class CompositeConstants {
 <span class="fc bfc" id="L129" title="All 2 branches covered.">        if (!(node instanceof FunctionExpr function)) return true;</span>
 <span class="fc bfc" id="L130" title="All 2 branches covered.">        if (isLiteral(function)) {</span>
 <span class="fc" id="L131">            double value = literalValue(function);</span>
-<span class="pc bpc" id="L132" title="1 of 2 branches missed.">            if (value != Math.rint(value)) {</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">            if (value != Math.rint(value)) {</span>
 <span class="pc bpc" id="L133" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return false;</span>
 <span class="fc" id="L134">                replacements.computeIfAbsent(value, CompositeConstants::match);</span>
             }

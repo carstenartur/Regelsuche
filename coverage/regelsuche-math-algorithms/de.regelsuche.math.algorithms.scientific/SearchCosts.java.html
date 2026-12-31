@@ -172,11 +172,11 @@ public final class SearchCosts implements AutoCloseable {
 <span class="fc bfc" id="L172" title="All 2 branches covered.">        if (scope == null) return;</span>
 <span class="fc bfc" id="L173" title="All 2 branches covered.">        for (var model : candidates) {</span>
 <span class="fc" id="L174">            var origin = scope.origins.get(model);</span>
-<span class="pc bpc" id="L175" title="1 of 2 branches missed.">            if (origin != null) origin.admitted++;</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">            if (origin != null) origin.admitted++;</span>
 <span class="fc" id="L176">        }</span>
 <span class="fc bfc" id="L177" title="All 2 branches covered.">        for (var entry : ranked) {</span>
 <span class="fc" id="L178">            var origin = scope.origins.get(entry.model());</span>
-<span class="pc bpc" id="L179" title="1 of 2 branches missed.">            if (origin != null) origin.validated++;</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">            if (origin != null) origin.validated++;</span>
 <span class="fc" id="L180">        }</span>
 <span class="fc" id="L181">    }</span>
 
@@ -192,7 +192,7 @@ public final class SearchCosts implements AutoCloseable {
 <span class="nc" id="L192">    }</span>
 
     static void additions(SearchCapability capability, List&lt;RankedEquation&gt; before, List&lt;RankedEquation&gt; after) {
-<span class="pc bpc" id="L195" title="3 of 4 branches missed.">        if (CURRENT.get() == null || before == after) return;</span>
+<span class="pc bpc" id="L195" title="1 of 4 branches missed.">        if (CURRENT.get() == null || before == after) return;</span>
 <span class="nc" id="L196">        var seen = new IdentityHashMap&lt;RankedEquation, Boolean&gt;();</span>
 <span class="nc bnc" id="L197" title="All 2 branches missed.">        for (var entry : before) seen.put(entry, Boolean.TRUE);</span>
 <span class="nc bnc" id="L198" title="All 2 branches missed.">        for (var entry : after) {</span>
@@ -204,7 +204,7 @@ public final class SearchCosts implements AutoCloseable {
 <span class="fc" id="L204">        var scope = CURRENT.get();</span>
 <span class="pc bpc" id="L205" title="1 of 2 branches missed.">        if (scope == null) return;</span>
 <span class="fc" id="L206">        var origin = scope.origins.get(entry.model());</span>
-<span class="pc bpc" id="L207" title="1 of 2 branches missed.">        if (origin != null) origin.winner = true;</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        if (origin != null) origin.winner = true;</span>
 <span class="fc" id="L208">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

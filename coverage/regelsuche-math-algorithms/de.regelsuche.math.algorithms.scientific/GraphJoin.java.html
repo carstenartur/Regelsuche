@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>GraphJoin.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">GraphJoin.java</span></div><h1>GraphJoin.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.scientific.ScientificFormula.Op;
+
+/**
+ * Joins two existing DAG nodes against a target vector without materialising all
+ * pairs. The index is a proposal filter. A hit always replays the original
+ * forward operation on every screen row, including zero and domain checks.
+ * The caller must then validate the selected expression on the full sample.
+ */
+final class GraphJoin {
+    private final double[][] vectors;
+    private final double[] target;
+    private final double[] tolerance;
+    private final int anchor;
+    private final Index sums;
+    private final Index products;
+    private final boolean add, subtract, multiply, divide;
+    private int size;
+<span class="fc" id="L20">    private long allowance = Long.MAX_VALUE;</span>
+    private long checked;
+    private final EquationSearchDeadline deadline;
+
+    GraphJoin(int capacity, double[] target, FormulaLanguage language) {
+<span class="fc" id="L25">        this(capacity, target, language, EquationSearchDeadline.unlimited());</span>
+<span class="fc" id="L26">    }</span>
+
+<span class="fc" id="L28">    GraphJoin(int capacity, double[] target, FormulaLanguage language, EquationSearchDeadline deadline) {</span>
+<span class="fc" id="L29">        this.deadline = deadline;</span>
+<span class="pc bpc" id="L30" title="2 of 4 branches missed.">        if (capacity &lt;= 0 || target.length == 0) throw new IllegalArgumentException(&quot;empty join&quot;);</span>
+<span class="fc" id="L31">        this.target = target.clone();</span>
+<span class="fc" id="L32">        tolerance = new double[target.length];</span>
+<span class="fc" id="L33">        int pivot = 0;</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        for (int i = 0; i &lt; target.length; i++) {</span>
+<span class="fc" id="L35">            double v = Math.abs(target[i]);</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            if (!Double.isFinite(v)) throw new IllegalArgumentException(&quot;nonfinite target&quot;);</span>
+<span class="fc" id="L37">            tolerance[i] = 1e-10 * v + 32 * Math.ulp(v);</span>
+            // Prefer a small normal nonzero value to separate additive residuals.
+<span class="pc bpc" id="L39" title="1 of 6 branches missed.">            if (v &gt;= 0x1p-990 &amp;&amp; (Math.abs(target[pivot]) &lt; 0x1p-990 || v &lt; Math.abs(target[pivot]))) pivot = i;</span>
+        }
+<span class="fc" id="L41">        anchor = pivot;</span>
+<span class="fc" id="L42">        vectors = new double[capacity][];</span>
+<span class="fc" id="L43">        add = language.allows(FormulaOperator.ADD);</span>
+<span class="fc" id="L44">        subtract = language.allows(FormulaOperator.SUBTRACT);</span>
+<span class="fc" id="L45">        multiply = language.allows(FormulaOperator.MULTIPLY);</span>
+<span class="fc" id="L46">        divide = language.allows(FormulaOperator.DIVIDE);</span>
+<span class="pc bpc" id="L47" title="1 of 4 branches missed.">        sums = add || subtract ? new Index(capacity, Math.abs(target[anchor])) : null;</span>
+<span class="pc bpc" id="L48" title="1 of 4 branches missed.">        products = multiply || divide ? new Index(capacity, 0) : null;</span>
+<span class="fc" id="L49">    }</span>
+
+    /** Values remain owned by the caller and must stay unchanged after insertion. */
+    void add(int id, double[] values) {
+<span class="pc bpc" id="L53" title="1 of 6 branches missed.">        if (id != size || id &gt;= vectors.length || values.length != target.length) {</span>
+<span class="fc" id="L54">            throw new IllegalArgumentException(&quot;unexpected node or screen length&quot;);</span>
+        }
+<span class="fc" id="L56">        size++;</span>
+<span class="fc bfc" id="L57" title="All 4 branches covered.">        for (double v : values) if (!Double.isFinite(v)) return;</span>
+<span class="fc" id="L58">        vectors[id] = values;</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (sums != null) sums.insert(id, values[anchor]);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (products != null) products.insert(id, values[anchor]);</span>
+<span class="fc" id="L61">    }</span>
+
+    /** Find b such that node[id] op node[b] agrees with the target. */
+    int mate(int id, Op op) {
+<span class="fc" id="L65">        return find(id, op, false);</span>
+    }
+
+    /** Find b such that node[b] op node[id] agrees with the target. */
+    int reverseMate(int id, Op op) {
+<span class="fc" id="L70">        return find(id, op, true);</span>
+    }
+
+    /** Bound even unsuccessful bucket scans. Count a full vector per probe. */
+    int boundedMate(int id, Op op, boolean reverse, long available) {
+<span class="fc" id="L75">        allowance = available;</span>
+<span class="fc" id="L76">        checked = 0;</span>
+<span class="fc" id="L77">        return find(id, op, reverse);</span>
+    }
+
+<span class="fc" id="L80">    long checkedWork() { return checked; }</span>
+
+    private int find(int id, Op op, boolean reverse) {
+<span class="fc" id="L83">        double[] a = vectors[id];</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        if (a == null) return -1;</span>
+<span class="fc" id="L85">        double v = a[anchor], t = target[anchor];</span>
+        Index index;
+        double residual;
+<span class="fc bfc" id="L88" title="All 5 branches covered.">        switch (op) {</span>
+            case ADD -&gt; {
+<span class="fc bfc" id="L90" title="All 2 branches covered.">                if (!add) return -1;</span>
+<span class="fc" id="L91">                index = sums;</span>
+<span class="fc" id="L92">                residual = t - v;</span>
+<span class="fc" id="L93">            }</span>
+            case SUBTRACT -&gt; {
+<span class="fc bfc" id="L95" title="All 2 branches covered.">                if (!subtract) return -1;</span>
+<span class="fc" id="L96">                index = sums;</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">                residual = reverse ? t + v : v - t;</span>
+<span class="fc" id="L98">            }</span>
+            case MULTIPLY -&gt; {
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">                if (!multiply) return -1;</span>
+<span class="fc" id="L101">                index = products;</span>
+<span class="fc" id="L102">                residual = t / v;</span>
+<span class="fc" id="L103">            }</span>
+            case DIVIDE -&gt; {
+<span class="pc bpc" id="L105" title="1 of 6 branches missed.">                if (!divide || reverse &amp;&amp; v == 0) return -1;</span>
+<span class="fc" id="L106">                index = products;</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">                residual = reverse ? t * v : v / t;</span>
+<span class="fc" id="L108">            }</span>
+<span class="fc" id="L109">            default -&gt; { return -1; }</span>
+        }
+        // Zero targets can leave a denominator or multiplicand unconstrained.
+<span class="fc bfc" id="L112" title="All 4 branches covered.">        if (index == products &amp;&amp; Math.abs(t) &lt; 0x1p-990) {</span>
+<span class="fc" id="L113">            return scanAll(a, op, reverse);</span>
+        }
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        if (!Double.isFinite(residual)) return -1;</span>
+<span class="fc" id="L116">        return scanBuckets(a, op, reverse, index, index.key(residual));</span>
+    }
+
+    private int scanAll(double[] a, Op op, boolean reverse) {
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int j = 0; j &lt; size; j++) {</span>
+<span class="pc bpc" id="L121" title="3 of 4 branches missed.">            if ((j &amp; 63) == 63 &amp;&amp; deadline.stopRequested()) return -1;</span>
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">            if (allowance - checked &lt; target.length) return -1;</span>
+<span class="fc" id="L123">            checked += target.length;</span>
+<span class="pc bpc" id="L124" title="1 of 4 branches missed.">            if (vectors[j] != null &amp;&amp; matches(a, vectors[j], op, reverse)) return j;</span>
+        }
+<span class="fc" id="L126">        return -1;</span>
+    }
+
+    private int scanBuckets(double[] a, Op op, boolean reverse, Index index, int key) {
+        // Many candidates can hit the same bin, especially near zero. Poll
+        // inside long chains so the next deadline check is never a full scan away.
+<span class="fc" id="L132">        int probes = 0;</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        for (int delta = 0; delta &lt; 3; delta++) {</span>
+<span class="fc bfc" id="L134" title="All 4 branches covered.">            int bin = index.bucket(key + (delta == 0 ? 0 : delta == 1 ? -1 : 1));</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">            for (int link = index.head[bin]; link != 0; link = index.next[link - 1]) {</span>
+<span class="fc bfc" id="L136" title="All 4 branches covered.">                if ((++probes &amp; 63) == 0 &amp;&amp; deadline.stopRequested()) return -1;</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">                if (allowance - checked &lt; target.length) return -1;</span>
+<span class="fc" id="L138">                checked += target.length;</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">                if (matches(a, vectors[link - 1], op, reverse)) return link - 1;</span>
+            }
+        }
+<span class="fc" id="L142">        return -1;</span>
+    }
+
+    private boolean matches(double[] a, double[] b, Op op, boolean reverse) {
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        double[] left = reverse ? b : a;</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">        double[] right = reverse ? a : b;</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">        for (int i = 0; i &lt; target.length; i++) {</span>
+<span class="fc" id="L149">            double value = op.evaluate(left[i], right[i]);</span>
+<span class="fc bfc" id="L150" title="All 4 branches covered.">            if (!Double.isFinite(value) || Math.abs(value - target[i]) &gt; tolerance[i]) return false;</span>
+        }
+<span class="fc" id="L152">        return true;</span>
+    }
+
+    /**
+     * Signed keys retain the exponent and 20 fraction bits. For additive joins,
+     * use uniform bins below the target's binade so a small residual lost to
+     * cancellation can still be found. Adjacent bins cover rounding at edges.
+     */
+    private static final class Index {
+        final int[] head, next;
+        final int shift;
+        final double threshold, scale;
+        final int offset;
+
+<span class="fc" id="L166">        Index(int capacity, double floor) {</span>
+<span class="fc" id="L167">            int length = Integer.highestOneBit(capacity) &lt;&lt; 1;</span>
+<span class="fc" id="L168">            head = new int[length];</span>
+<span class="fc" id="L169">            next = new int[capacity];</span>
+<span class="fc" id="L170">            shift = 32 - Integer.numberOfTrailingZeros(length);</span>
+<span class="fc" id="L171">            int exponent = Math.max(-990, Math.getExponent(floor));</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">            threshold = floor == 0 ? 0 : Math.scalb(1.0, exponent);</span>
+<span class="fc" id="L173">            scale = Math.scalb(1.0, 20 - exponent);</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">            offset = floor == 0 ? 0 : (exponent + 1022) &lt;&lt; 20;</span>
+<span class="fc" id="L175">        }</span>
+
+        int key(double value) {
+<span class="fc" id="L178">            double v = Math.abs(value);</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">            int magnitude = v &lt; threshold ? (int) (v * scale)</span>
+<span class="fc" id="L180">                    : (int) (Double.doubleToRawLongBits(v) &gt;&gt;&gt; 32) - offset;</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">            return value &lt; 0 ? -magnitude : magnitude;</span>
+        }
+
+        int bucket(int key) {
+<span class="fc" id="L185">            return (key * 0x9e3779b9) &gt;&gt;&gt; shift;</span>
+        }
+
+        void insert(int id, double value) {
+<span class="fc" id="L189">            int bin = bucket(key(value));</span>
+<span class="fc" id="L190">            next[id] = head[bin];</span>
+<span class="fc" id="L191">            head[bin] = id + 1;</span>
+<span class="fc" id="L192">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

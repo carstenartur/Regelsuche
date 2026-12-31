@@ -172,6 +172,17 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Qualified main before the graph search changes (2026-12-30)
+
+[CI 52627438201](https://github.com/carstenartur/Regelsuche/actions/runs/52627438201)
+passed the product, archive and checkout-local checks on main at
+`d2e7e2784235da02e46ff94cbdaa2443fee76cf0`. Product artifact 18197079226
+records 1,343,410 estimated context units, concept radius 176 and normalized
+context debt 13.06. The graph search changes are measured against this
+independent snapshot. The [checksums and receipt](../ai-knowledge/baseline-history/2026-12-30-main-d2e7e278/provenance.json)
+identify the original artifact, the accepted reports and the previous baseline.
+All method limits and trend thresholds remain unchanged.
+
 ### Qualified predecessor from merged PR 1832 (2026-12-29)
 
 [CI 52534805204](https://github.com/carstenartur/Regelsuche/actions/runs/52534805204) passed the product, archive and

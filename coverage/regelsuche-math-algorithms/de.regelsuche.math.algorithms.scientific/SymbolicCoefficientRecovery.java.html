@@ -34,7 +34,7 @@ final class SymbolicCoefficientRecovery {
 <span class="fc" id="L34">                unrestricted.put(variant, raw);</span>
             }
 <span class="fc" id="L36">        }</span>
-<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        if (proposals.isEmpty()) return new Recovery(ranked, choice, Optional.empty());</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (proposals.isEmpty()) return new Recovery(ranked, choice, Optional.empty());</span>
 <span class="fc" id="L38">        var additions = ModelValidation.rank(proposals, x, y, folds[1], folds[2]);</span>
 <span class="fc" id="L39">        var combined = new ArrayList&lt;&gt;(ranked);</span>
 <span class="fc" id="L40">        combined.addAll(additions);</span>

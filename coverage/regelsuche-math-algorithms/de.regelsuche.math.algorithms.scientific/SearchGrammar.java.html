@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SearchGrammar.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SearchGrammar.java</span></div><h1>SearchGrammar.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.Supplier;
+
+/** Synchronous search scope. Nested requests shadow their caller, including unconfigured requests. */
+final class SearchGrammar {
+<span class="fc" id="L10">    private static final ScopedValue&lt;FormulaLanguage&gt; ACTIVE = ScopedValue.newInstance();</span>
+
+    private SearchGrammar() {}
+
+    static &lt;T&gt; T within(FormulaLanguage language, Supplier&lt;T&gt; action) {
+<span class="fc" id="L15">        return ScopedValue.where(ACTIVE, language).call(action::get);</span>
+    }
+
+<span class="fc" id="L18">    static FormulaLanguage current() { return ACTIVE.orElse(FormulaLanguage.unrestricted()); }</span>
+
+    static boolean accepts(EquationModel model) {
+<span class="fc" id="L21">        var language = current();</span>
+<span class="fc bfc" id="L22" title="All 4 branches covered.">        return !language.restricted() || model.archiveFormula().filter(language::allows).isPresent();</span>
+    }
+
+    static void filter(List&lt;EquationModel&gt; models) {
+<span class="fc bfc" id="L26" title="All 4 branches covered.">        if (current().restricted()) models.removeIf(model -&gt; !accepts(model));</span>
+<span class="fc" id="L27">    }</span>
+
+    static ScientificFormula.Op[] ordered(ScientificFormula.Op[] source, boolean unary) {
+<span class="fc" id="L30">        var language = current();</span>
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        if (language.equals(FormulaLanguage.unrestricted())) return source;</span>
+<span class="nc" id="L32">        var ops = new ArrayList&lt;&gt;(List.of(source));</span>
+<span class="nc bnc" id="L33" title="All 6 branches missed.">        if (unary &amp;&amp; (language.prefers(FormulaOperator.TAN) || language.restricted())) ops.add(ScientificFormula.Op.TAN);</span>
+<span class="nc bnc" id="L34" title="All 2 branches missed.">        ops.removeIf(op -&gt; !language.allows(FormulaOperator.valueOf(op.name())));</span>
+<span class="nc bnc" id="L35" title="All 2 branches missed.">        ops.sort(Comparator.comparing(op -&gt; !language.prefers(FormulaOperator.valueOf(op.name()))));</span>
+<span class="nc" id="L36">        return ops.toArray(ScientificFormula.Op[]::new);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

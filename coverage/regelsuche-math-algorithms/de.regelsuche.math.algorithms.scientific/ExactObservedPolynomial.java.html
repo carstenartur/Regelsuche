@@ -121,31 +121,33 @@ final class ExactObservedPolynomial {
 <span class="fc" id="L121">        return formula(numerators, denominators, col);</span>
     }
 
-    /** Both interpolation paths emit the same sparse Horner tree from reduced, representable coefficients. */
+    /** Both interpolation paths emit the same Horner tree from reduced, representable coefficients. */
     static ScientificFormula formula(long[] numerators, long[] denominators, int col) {
 <span class="fc" id="L126">        var input = ScientificFormula.input(col);</span>
 <span class="fc" id="L127">        int degree = numerators.length - 1;</span>
 <span class="fc" id="L128">        var value = fraction(numerators[degree], denominators[degree]);</span>
 <span class="fc bfc" id="L129" title="All 4 branches covered.">        boolean monic = numerators[degree] == 1 &amp;&amp; denominators[degree] == 1;</span>
-<span class="fc" id="L130">        int previous = degree;</span>
-<span class="fc bfc" id="L131" title="All 2 branches covered.">        for (int i = degree - 1; i &gt;= 0; i--) {</span>
-<span class="fc bfc" id="L132" title="All 4 branches covered.">            if (i &gt; 0 &amp;&amp; numerators[i] == 0) continue;</span>
-<span class="fc" id="L133">            int gap = previous - i;</span>
-<span class="fc bfc" id="L134" title="All 2 branches covered.">            var power = gap == 1 ? input : input.pow(ScientificFormula.literal(gap));</span>
-<span class="fc bfc" id="L135" title="All 4 branches covered.">            value = previous == degree &amp;&amp; monic ? power : value.multiply(power);</span>
-<span class="fc bfc" id="L136" title="All 2 branches covered.">            if (numerators[i] != 0) value = value.add(fraction(numerators[i], denominators[i]));</span>
-<span class="fc" id="L137">            previous = i;</span>
+        // With no power operator use dense Horner, including missing degrees, before validation.
+<span class="fc" id="L131">        boolean sparse = SearchGrammar.current().allows(FormulaOperator.POWER);</span>
+<span class="fc" id="L132">        int previous = degree;</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        for (int i = degree - 1; i &gt;= 0; i--) {</span>
+<span class="fc bfc" id="L134" title="All 6 branches covered.">            if (sparse &amp;&amp; i &gt; 0 &amp;&amp; numerators[i] == 0) continue;</span>
+<span class="fc" id="L135">            int gap = previous - i;</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">            var power = gap == 1 ? input : input.pow(ScientificFormula.literal(gap));</span>
+<span class="fc bfc" id="L137" title="All 4 branches covered.">            value = previous == degree &amp;&amp; monic ? power : value.multiply(power);</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">            if (numerators[i] != 0) value = value.add(fraction(numerators[i], denominators[i]));</span>
+<span class="fc" id="L139">            previous = i;</span>
         }
-<span class="fc" id="L139">        return value;</span>
+<span class="fc" id="L141">        return value;</span>
     }
 
     private static ScientificFormula fraction(long n, long d) {
-<span class="fc" id="L143">        var numerator = ScientificFormula.literal(n);</span>
-<span class="fc bfc" id="L144" title="All 2 branches covered.">        return d == 1 ? numerator : numerator.divide(ScientificFormula.literal(d));</span>
+<span class="fc" id="L145">        var numerator = ScientificFormula.literal(n);</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        return d == 1 ? numerator : numerator.divide(ScientificFormula.literal(d));</span>
     }
 
     static ScientificFormula fraction(ExactRational coefficient) {
-<span class="fc" id="L148">        return fraction(coefficient.numerator().longValueExact(), coefficient.denominator().longValueExact());</span>
+<span class="fc" id="L150">        return fraction(coefficient.numerator().longValueExact(), coefficient.denominator().longValueExact());</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CompositionBeam.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">CompositionBeam.java</span></div><h1>CompositionBeam.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+
+/** Choose candidates for further composition. This does not change validation or the final ranking. */
+final class CompositionBeam {
+<span class="fc" id="L13">    record Entry(ScientificFormula formula, double loss) {}</span>
+
+    private CompositionBeam() {}
+
+    /** Stable ties retain the generation order. Keep the best member of each shape, then fill by loss. */
+    static List&lt;Entry&gt; select(List&lt;Entry&gt; candidates, int limit, boolean diverse) {
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        if (limit &lt; 0) throw new IllegalArgumentException(&quot;negative beam width&quot;);</span>
+<span class="fc bfc" id="L20" title="All 4 branches covered.">        if (limit == 0 || candidates.isEmpty()) return List.of();</span>
+<span class="fc" id="L21">        var ranked = new ArrayList&lt;&gt;(candidates);</span>
+<span class="fc" id="L22">        ranked.sort(Comparator.comparingDouble(Entry::loss));</span>
+<span class="fc" id="L23">        int width = Math.min(limit, ranked.size());</span>
+<span class="fc bfc" id="L24" title="All 6 branches covered.">        if (!diverse || width == 1 || width == ranked.size()) return List.copyOf(ranked.subList(0, width));</span>
+
+<span class="fc" id="L26">        var shapes = new HashSet&lt;String&gt;();</span>
+<span class="fc" id="L27">        var chosen = new boolean[ranked.size()];</span>
+<span class="fc" id="L28">        var key = new StringBuilder();</span>
+<span class="fc" id="L29">        int remaining = width;</span>
+<span class="fc bfc" id="L30" title="All 4 branches covered.">        for (int i = 0; i &lt; ranked.size() &amp;&amp; remaining &gt; 0; i++) {</span>
+<span class="fc" id="L31">            var formula = ranked.get(i).formula();</span>
+            // Bound recursion and expansion of shared subtrees during selection.
+            // Treat opaque and unusually large programs as distinct without expanding them.
+<span class="fc" id="L34">            boolean fresh = true;</span>
+<span class="pc bpc" id="L35" title="2 of 6 branches missed.">            if (formula.depth() &lt;= 64 &amp;&amp; formula.operationCount() &lt;= 1024 &amp;&amp; formula.portableTree().isPresent()) {</span>
+<span class="fc" id="L36">                key.setLength(0);</span>
+<span class="fc" id="L37">                appendShape(core(formula.tree()), key);</span>
+<span class="fc" id="L38">                fresh = shapes.add(key.toString());</span>
+            }
+<span class="fc bfc" id="L40" title="All 2 branches covered.">            if (fresh) {</span>
+<span class="fc" id="L41">                chosen[i] = true;</span>
+<span class="fc" id="L42">                remaining--;</span>
+            }
+        }
+<span class="fc" id="L45">        var result = new ArrayList&lt;Entry&gt;(width);</span>
+<span class="fc bfc" id="L46" title="All 4 branches covered.">        for (int i = 0; i &lt; ranked.size() &amp;&amp; result.size() &lt; width; i++) {</span>
+<span class="fc bfc" id="L47" title="All 4 branches covered.">            if (!chosen[i] &amp;&amp; remaining == 0) continue;</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            if (!chosen[i]) remaining--;</span>
+<span class="fc" id="L49">            result.add(ranked.get(i));</span>
+        }
+<span class="fc" id="L51">        return List.copyOf(result);</span>
+    }
+
+    /** Ignore outer affine calibration for grouping only. A reciprocal is not a scaling. */
+    private static Expr core(Expr node) {
+<span class="fc bfc" id="L56" title="All 4 branches covered.">        while (node instanceof FunctionExpr fn &amp;&amp; fn.arguments().size() == 2) {</span>
+<span class="fc" id="L57">            var left = fn.argument();</span>
+<span class="fc" id="L58">            var right = fn.arguments().get(1);</span>
+<span class="fc bfc" id="L59" title="All 3 branches covered.">            switch (ScientificFormula.operation(fn)) {</span>
+                case ADD, SUBTRACT, MULTIPLY -&gt; {
+<span class="fc bfc" id="L61" title="All 2 branches covered.">                    if (constant(left)) node = right;</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">                    else if (constant(right)) node = left;</span>
+<span class="fc" id="L63">                    else return node;</span>
+                }
+                case DIVIDE -&gt; {
+<span class="fc bfc" id="L66" title="All 2 branches covered.">                    if (!constant(right)) return node;</span>
+<span class="fc" id="L67">                    node = left;</span>
+<span class="fc" id="L68">                }</span>
+<span class="fc" id="L69">                default -&gt; { return node; }</span>
+            }
+<span class="fc" id="L71">        }</span>
+<span class="fc" id="L72">        return node;</span>
+    }
+
+    private static boolean constant(Expr node) {
+<span class="fc bfc" id="L76" title="All 4 branches covered.">        return node instanceof FunctionExpr fn &amp;&amp; ScientificFormula.isLiteral(fn);</span>
+    }
+
+    /** Prefix encoding with fixed operator arities, exact axis names and one token for all numbers. */
+    private static void appendShape(Expr node, StringBuilder key) {
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (node instanceof VariableExpr variable) {</span>
+<span class="fc" id="L82">            key.append(variable.name()).append(';');</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        } else if (constant(node)) {</span>
+<span class="fc" id="L84">            key.append('#');</span>
+        } else {
+<span class="fc" id="L86">            var fn = (FunctionExpr) node;</span>
+<span class="fc" id="L87">            key.append((char) ('A' + ScientificFormula.operation(fn).ordinal()));</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            for (var child : fn.arguments()) appendShape(child, key);</span>
+        }
+<span class="fc" id="L90">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

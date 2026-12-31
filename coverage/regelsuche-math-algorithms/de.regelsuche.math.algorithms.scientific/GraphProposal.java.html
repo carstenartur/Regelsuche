@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>GraphProposal.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">GraphProposal.java</span></div><h1>GraphProposal.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Objects;
+import java.util.Optional;
+
+/** One proposal fixed before confirmation, with invocation-local graph diagnostics. */
+public record GraphProposal(Optional&lt;ScientificFormula&gt; formula, int nodes, int duplicates,
+                            int promoted, int joins, int sharedNodes, long generationWork,
+                            boolean expired, int passes) {
+<span class="fc" id="L10">    public GraphProposal {</span>
+<span class="fc" id="L11">        Objects.requireNonNull(formula);</span>
+<span class="pc bpc" id="L12" title="8 of 18 branches missed.">        if (nodes &lt; 0 || duplicates &lt; 0 || promoted &lt; 0 || joins &lt; 0 || sharedNodes &lt; 0</span>
+<span class="pc bpc" id="L13" title="1 of 2 branches missed.">                || passes &lt; 0 || passes &gt; 3 || generationWork &lt; 0 || (expired &amp;&amp; formula.isPresent())) {</span>
+<span class="nc" id="L14">            throw new IllegalArgumentException(&quot;inconsistent graph proposal&quot;);</span>
+        }
+<span class="fc" id="L16">    }</span>
+
+    static GraphProposal empty(boolean expired) {
+<span class="fc" id="L19">        return new GraphProposal(Optional.empty(), 0, 0, 0, 0, 0, 0, expired, 0);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

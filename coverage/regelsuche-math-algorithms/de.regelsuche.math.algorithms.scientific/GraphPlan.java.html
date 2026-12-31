@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>GraphPlan.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">GraphPlan.java</span></div><h1>GraphPlan.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Objects;
+
+/**
+ * Opt-in bounded search over acyclic expression graphs. Each node may refer to
+ * any earlier node, including an intermediate used elsewhere in the result.
+ * The prior is immutable and shared across calls. No training occurs in discovery.
+ */
+public record GraphPlan(int capacity, int featureWidth, GraphPrior prior, boolean neutralStart,
+                        StructurePlan structure) {
+    public GraphPlan(int capacity, int featureWidth, GraphPrior prior, boolean neutralStart) {
+<span class="fc" id="L13">        this(capacity, featureWidth, prior, neutralStart, StructurePlan.disabled());</span>
+<span class="fc" id="L14">    }</span>
+
+    /** Give structure discovery an early, bounded share of the graph budget. */
+    public GraphPlan withStructure(StructurePlan value) {
+<span class="fc" id="L18">        return new GraphPlan(capacity, featureWidth, prior, neutralStart, value);</span>
+    }
+
+    public GraphPlan(int capacity, int featureWidth, GraphPrior prior) {
+<span class="fc" id="L22">        this(capacity, featureWidth, prior, false);</span>
+<span class="fc" id="L23">    }</span>
+
+    /**
+     * Search once in a fixed order. Only if that produces no fitting proposal
+     * may a trained order spend the remainder of the same work and time budgets.
+     * Capacity bounds each node table, while work is cumulative across passes.
+     */
+<span class="fc" id="L30">    public GraphPlan withNeutralStart() { return new GraphPlan(capacity, featureWidth, prior, true, structure); }</span>
+
+<span class="fc" id="L32">    public GraphPlan {</span>
+<span class="pc bpc" id="L33" title="1 of 4 branches missed.">        if (capacity &lt; 0 || capacity &gt; 32_768) throw new IllegalArgumentException(&quot;graph capacity&quot;);</span>
+<span class="pc bpc" id="L34" title="1 of 4 branches missed.">        if (featureWidth &lt; 0 || featureWidth &gt; 128) throw new IllegalArgumentException(&quot;feature width&quot;);</span>
+<span class="fc" id="L35">        Objects.requireNonNull(prior);</span>
+<span class="fc" id="L36">        Objects.requireNonNull(structure);</span>
+<span class="fc" id="L37">    }</span>
+
+    /** Zero capacity leaves existing discovery unchanged. */
+<span class="fc" id="L40">    public static GraphPlan disabled() { return new GraphPlan(0, 0, GraphPrior.empty()); }</span>
+
+<span class="fc" id="L42">    public static GraphPlan standard(GraphPrior prior) { return new GraphPlan(24_576, 24, prior); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

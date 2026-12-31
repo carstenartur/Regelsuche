@@ -14,189 +14,281 @@ import java.util.function.Supplier;
 /** Immutable configuration for one or more independent searches or stored-formula replays. */
 public final class ScientificSearch {
     private final Map&lt;SearchCapability, ActivationMode&gt; modes;
+    private final FormulaLanguage language;
+    private final CompositionPlan composition;
+    private final GraphPlan graph;
     private final boolean positive;
     private final EquationSearchOptions template;
     private final SearchBudget budget;
     private final List&lt;Supplier&lt;? extends EquationCandidateProvider&gt;&gt; providers;
     private final List&lt;RecoveryAlternatives.TinyTerm&gt; terms;
 
-<span class="fc" id="L23">    private ScientificSearch(Builder b) {</span>
-<span class="fc" id="L24">        modes = Collections.unmodifiableMap(new EnumMap&lt;&gt;(b.modes));</span>
-<span class="fc" id="L25">        positive = b.positive;</span>
-<span class="fc" id="L26">        template = b.template;</span>
-<span class="fc" id="L27">        budget = new SearchBudget(Optional.ofNullable(b.cpu), b.scope, Optional.ofNullable(b.wall), b.work);</span>
-<span class="fc" id="L28">        providers = List.copyOf(b.providers);</span>
-<span class="fc" id="L29">        terms = List.copyOf(b.terms);</span>
-<span class="fc" id="L30">    }</span>
+<span class="fc" id="L26">    private ScientificSearch(Builder b) {</span>
+<span class="fc" id="L27">        composition = b.composition;</span>
+<span class="fc" id="L28">        graph = b.graph;</span>
+<span class="fc" id="L29">        modes = Collections.unmodifiableMap(new EnumMap&lt;&gt;(b.modes));</span>
+<span class="fc" id="L30">        language = new FormulaLanguage(b.allowed, b.preferred, b.constants);</span>
+<span class="fc" id="L31">        positive = b.positive;</span>
+<span class="fc" id="L32">        template = b.template;</span>
+<span class="fc" id="L33">        budget = new SearchBudget(Optional.ofNullable(b.cpu), b.scope, Optional.ofNullable(b.wall), b.work);</span>
+<span class="fc" id="L34">        providers = List.copyOf(b.providers);</span>
+<span class="fc" id="L35">        terms = List.copyOf(b.terms);</span>
+<span class="fc" id="L36">    }</span>
 
-<span class="fc" id="L32">    public static Builder builder() { return new Builder(); }</span>
-<span class="fc" id="L33">    public Map&lt;SearchCapability, ActivationMode&gt; modes() { return modes; }</span>
-<span class="fc" id="L34">    public SearchBudget budget() { return budget; }</span>
+<span class="fc" id="L38">    private ScientificSearch(ScientificSearch source, EquationCandidateWorkBudget work, GraphPlan plan) {</span>
+<span class="fc" id="L39">        composition = source.composition;</span>
+<span class="fc" id="L40">        graph = plan;</span>
+<span class="fc" id="L41">        modes = source.modes;</span>
+<span class="fc" id="L42">        language = source.language;</span>
+<span class="fc" id="L43">        positive = source.positive;</span>
+<span class="fc" id="L44">        template = source.template;</span>
+<span class="fc" id="L45">        var time = source.budget;</span>
+<span class="fc" id="L46">        budget = new SearchBudget(time.cpu(), time.scope(), time.wall(), work);</span>
+<span class="fc" id="L47">        providers = source.providers;</span>
+<span class="fc" id="L48">        terms = source.terms;</span>
+<span class="fc" id="L49">    }</span>
+
+    ScientificSearch withWork(EquationCandidateWorkBudget work) {
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        return budget.work().equals(work) ? this : new ScientificSearch(this, work, graph);</span>
+    }
+
+    ScientificSearch withGraphCapacity(int capacity) {
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (capacity &gt;= graph.capacity()) return this;</span>
+<span class="fc" id="L57">        return new ScientificSearch(this, budget.work(), new GraphPlan(capacity, graph.featureWidth(),</span>
+<span class="fc" id="L58">                graph.prior(), graph.neutralStart(), graph.structure()));</span>
+    }
+
+<span class="fc" id="L61">    public static Builder builder() { return new Builder(); }</span>
+<span class="fc" id="L62">    public Map&lt;SearchCapability, ActivationMode&gt; modes() { return modes; }</span>
+<span class="fc" id="L63">    public GraphPlan graph() { return graph; }</span>
+<span class="fc" id="L64">    public CompositionPlan composition() { return composition; }</span>
+<span class="fc" id="L65">    public FormulaLanguage language() { return language; }</span>
+<span class="fc" id="L66">    public SearchBudget budget() { return budget; }</span>
 
     public static final class Builder {
-<span class="fc" id="L37">        private EnumMap&lt;SearchCapability, ActivationMode&gt; modes = new EnumMap&lt;&gt;(SearchProfile.STANDARD.modes());</span>
-<span class="fc" id="L38">        private EquationSearchOptions template = EquationSearchOptions.standard();</span>
+<span class="fc" id="L69">        private EnumMap&lt;SearchCapability, ActivationMode&gt; modes = new EnumMap&lt;&gt;(SearchProfile.STANDARD.modes());</span>
+<span class="fc" id="L70">        private EquationSearchOptions template = EquationSearchOptions.standard();</span>
+<span class="fc" id="L71">        private Set&lt;FormulaOperator&gt; allowed = FormulaLanguage.unrestricted().allowedOperators();</span>
+<span class="fc" id="L72">        private Set&lt;FormulaOperator&gt; preferred = Set.of();</span>
+<span class="fc" id="L73">        private Set&lt;FormulaConstant&gt; constants = FormulaLanguage.unrestricted().allowedConstants();</span>
+<span class="fc" id="L74">        private GraphPlan graph = GraphPlan.disabled();</span>
+<span class="fc" id="L75">        private CompositionPlan composition = CompositionPlan.disabled();</span>
         private boolean positive;
         private Duration cpu;
         private Duration wall;
-<span class="fc" id="L42">        private SearchBudget.CpuScope scope = SearchBudget.CpuScope.CALLING_THREAD;</span>
-<span class="fc" id="L43">        private EquationCandidateWorkBudget work = EquationCandidateWorkBudget.from(EquationCandidateBudget.standard());</span>
-<span class="fc" id="L44">        private final List&lt;Supplier&lt;? extends EquationCandidateProvider&gt;&gt; providers = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L45">        private List&lt;RecoveryAlternatives.TinyTerm&gt; terms = List.of();</span>
+<span class="fc" id="L79">        private SearchBudget.CpuScope scope = SearchBudget.CpuScope.CALLING_THREAD;</span>
+<span class="fc" id="L80">        private EquationCandidateWorkBudget work = EquationCandidateWorkBudget.from(EquationCandidateBudget.standard());</span>
+<span class="fc" id="L81">        private final List&lt;Supplier&lt;? extends EquationCandidateProvider&gt;&gt; providers = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L82">        private List&lt;RecoveryAlternatives.TinyTerm&gt; terms = List.of();</span>
 
-<span class="fc" id="L47">        private Builder() {}</span>
+<span class="fc" id="L84">        private Builder() {}</span>
 
         /** Reset the capability selection and legacy options. Explicit budgets and providers remain. */
         public Builder profile(SearchProfile profile) {
-<span class="fc" id="L51">            modes = new EnumMap&lt;&gt;(profile.modes());</span>
-<span class="fc" id="L52">            template = EquationSearchOptions.standard();</span>
-<span class="fc" id="L53">            return this;</span>
+<span class="fc" id="L88">            modes = new EnumMap&lt;&gt;(profile.modes());</span>
+<span class="fc" id="L89">            template = EquationSearchOptions.standard();</span>
+<span class="fc" id="L90">            return this;</span>
         }
 
         /** Import legacy settings, including transfer inputs and non-default forward and recursive budgets. */
         public Builder options(EquationSearchOptions options) {
-<span class="fc" id="L58">            template = Objects.requireNonNull(options);</span>
-<span class="fc" id="L59">            modes = SearchRegistry.from(options);</span>
-<span class="fc" id="L60">            options.recursiveSearch().ifPresent(b -&gt; work = EquationCandidateWorkBudget.from(b));</span>
-<span class="fc" id="L61">            return this;</span>
+<span class="fc" id="L95">            template = Objects.requireNonNull(options);</span>
+<span class="fc" id="L96">            modes = SearchRegistry.from(options);</span>
+<span class="fc" id="L97">            options.recursiveSearch().ifPresent(b -&gt; work = EquationCandidateWorkBudget.from(b));</span>
+<span class="fc" id="L98">            return this;</span>
         }
 
         /** Replace the current family selection. Mandatory validation and the fitting mean always remain. */
         public Builder capabilities(Set&lt;SearchCapability&gt; selected) {
-<span class="fc" id="L66">            template = EquationSearchOptions.standard();</span>
-<span class="fc" id="L67">            modes.replaceAll((key, mode) -&gt; ActivationMode.DISABLED);</span>
-<span class="fc" id="L68">            return enable(selected.toArray(SearchCapability[]::new));</span>
+<span class="fc" id="L103">            template = EquationSearchOptions.standard();</span>
+<span class="fc" id="L104">            modes.replaceAll((key, mode) -&gt; ActivationMode.DISABLED);</span>
+<span class="fc" id="L105">            return enable(selected.toArray(SearchCapability[]::new));</span>
         }
 
         /** Apply a complete batch atomically. Explicit modes take precedence over implied prerequisites. */
         public Builder overrides(Map&lt;SearchCapability, ActivationMode&gt; values) {
-<span class="fc" id="L73">            var batch = new EnumMap&lt;SearchCapability, ActivationMode&gt;(SearchCapability.class);</span>
-<span class="fc" id="L74">            values.forEach((key, mode) -&gt; batch.put(key, Objects.requireNonNull(mode)));</span>
-<span class="fc" id="L75">            batch.forEach((key, mode) -&gt; set(mode, new SearchCapability[]{key}));</span>
-<span class="fc" id="L76">            modes.putAll(batch);</span>
-<span class="fc" id="L77">            return this;</span>
+<span class="fc" id="L110">            var batch = new EnumMap&lt;SearchCapability, ActivationMode&gt;(SearchCapability.class);</span>
+<span class="fc" id="L111">            values.forEach((key, mode) -&gt; batch.put(key, Objects.requireNonNull(mode)));</span>
+<span class="fc" id="L112">            batch.forEach((key, mode) -&gt; set(mode, new SearchCapability[]{key}));</span>
+<span class="fc" id="L113">            modes.putAll(batch);</span>
+<span class="fc" id="L114">            return this;</span>
         }
 
-<span class="fc" id="L80">        public Builder enable(SearchCapability... values) { return set(ActivationMode.ENABLED, values); }</span>
-<span class="fc" id="L81">        public Builder auto(SearchCapability... values) { return set(ActivationMode.AUTO, values); }</span>
-<span class="fc" id="L82">        public Builder disable(SearchCapability... values) { return set(ActivationMode.DISABLED, values); }</span>
+<span class="fc" id="L117">        public Builder enable(SearchCapability... values) { return set(ActivationMode.ENABLED, values); }</span>
+<span class="fc" id="L118">        public Builder auto(SearchCapability... values) { return set(ActivationMode.AUTO, values); }</span>
+<span class="fc" id="L119">        public Builder disable(SearchCapability... values) { return set(ActivationMode.DISABLED, values); }</span>
 
         private Builder set(ActivationMode mode, SearchCapability[] values) {
-<span class="fc bfc" id="L85" title="All 2 branches covered.">            for (var c : values) {</span>
-<span class="fc bfc" id="L86" title="All 2 branches covered.">                if (mode != ActivationMode.DISABLED) {</span>
-<span class="fc bfc" id="L87" title="All 2 branches covered.">                    for (var dep : SearchRegistry.requires(c)) {</span>
-<span class="pc bpc" id="L88" title="1 of 4 branches missed.">                        if (modes.get(dep) == ActivationMode.DISABLED || mode == ActivationMode.ENABLED) modes.put(dep, mode);</span>
-<span class="fc" id="L89">                    }</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            for (var c : values) {</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">                if (mode != ActivationMode.DISABLED) {</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">                    for (var dep : SearchRegistry.requires(c)) {</span>
+<span class="pc bpc" id="L125" title="1 of 4 branches missed.">                        if (modes.get(dep) == ActivationMode.DISABLED || mode == ActivationMode.ENABLED) modes.put(dep, mode);</span>
+<span class="fc" id="L126">                    }</span>
                 }
-<span class="fc" id="L91">                modes.put(c, mode);</span>
+<span class="fc" id="L128">                modes.put(c, mode);</span>
             }
-<span class="fc" id="L93">            return this;</span>
+<span class="fc" id="L130">            return this;</span>
         }
 
+        /** Hard syntax restriction. An empty set allows only inputs and numeric leaves. */
+<span class="fc" id="L134">        public Builder allowedOperators(Set&lt;FormulaOperator&gt; values) { allowed = Set.copyOf(values); return this; }</span>
+<span class="fc" id="L135">        public Builder allowedOperators(FormulaOperator... values) { return allowedOperators(Set.of(values)); }</span>
+        /** Prioritize a bounded pass over this vocabulary without excluding other allowed operators. */
+<span class="fc" id="L137">        public Builder preferredOperators(Set&lt;FormulaOperator&gt; values) { preferred = Set.copyOf(values); return this; }</span>
+<span class="fc" id="L138">        public Builder preferredOperators(FormulaOperator... values) { return preferredOperators(Set.of(values)); }</span>
+        /** Controls named dictionary substitutions, never the numerical fitting of coefficients. */
+<span class="fc" id="L140">        public Builder allowedConstants(Set&lt;FormulaConstant&gt; values) { constants = Set.copyOf(values); return this; }</span>
+<span class="fc" id="L141">        public Builder allowedConstants(FormulaConstant... values) { return allowedConstants(Set.of(values)); }</span>
+
         /** Caller guarantee for the full input domain, never inferred from fitting samples. */
-<span class="fc" id="L97">        public Builder positiveRealReciprocals(boolean value) { positive = value; return this; }</span>
-<span class="fc" id="L98">        public Builder cpuBudget(Duration value) { cpu = Objects.requireNonNull(value); return this; }</span>
-<span class="nc" id="L99">        public Builder cpuScope(SearchBudget.CpuScope value) { scope = Objects.requireNonNull(value); return this; }</span>
-<span class="fc" id="L100">        public Builder wallBudget(Duration value) { wall = Objects.requireNonNull(value); return this; }</span>
-<span class="nc" id="L101">        public Builder workBudget(EquationCandidateWorkBudget value) { work = Objects.requireNonNull(value); return this; }</span>
+<span class="fc" id="L144">        public Builder positiveRealReciprocals(boolean value) { positive = value; return this; }</span>
+        /** Optional DAG pass using this search's language, work limits and deadline. */
+<span class="fc" id="L146">        public Builder graph(GraphPlan value) { graph = Objects.requireNonNull(value); return this; }</span>
+        /** Enable bounded composition in discover and recover. Existing refine calls stay local. */
+<span class="fc" id="L148">        public Builder composition(CompositionPlan value) { composition = Objects.requireNonNull(value); return this; }</span>
+<span class="fc" id="L149">        public Builder cpuBudget(Duration value) { cpu = Objects.requireNonNull(value); return this; }</span>
+<span class="nc" id="L150">        public Builder cpuScope(SearchBudget.CpuScope value) { scope = Objects.requireNonNull(value); return this; }</span>
+<span class="fc" id="L151">        public Builder wallBudget(Duration value) { wall = Objects.requireNonNull(value); return this; }</span>
+<span class="fc" id="L152">        public Builder workBudget(EquationCandidateWorkBudget value) { work = Objects.requireNonNull(value); return this; }</span>
         /** Supply an existing provider only if it can be reused or the configuration is single-use. */
         public Builder provider(EquationCandidateProvider value) {
-<span class="fc" id="L104">            Objects.requireNonNull(value);</span>
-<span class="fc" id="L105">            return providerFactory(() -&gt; value);</span>
+<span class="fc" id="L155">            Objects.requireNonNull(value);</span>
+<span class="fc" id="L156">            return providerFactory(() -&gt; value);</span>
         }
 
         public Builder providerFactory(Supplier&lt;? extends EquationCandidateProvider&gt; factory) {
-<span class="fc" id="L109">            providers.add(Objects.requireNonNull(factory));</span>
-<span class="fc" id="L110">            return this;</span>
+<span class="fc" id="L160">            providers.add(Objects.requireNonNull(factory));</span>
+<span class="fc" id="L161">            return this;</span>
         }
-<span class="nc" id="L112">        public Builder exponentialTerms(List&lt;RecoveryAlternatives.TinyTerm&gt; values) { terms = List.copyOf(values); return this; }</span>
-<span class="fc" id="L113">        public ScientificSearch build() { return new ScientificSearch(this); }</span>
+<span class="nc" id="L163">        public Builder exponentialTerms(List&lt;RecoveryAlternatives.TinyTerm&gt; values) { terms = List.copyOf(values); return this; }</span>
+<span class="fc" id="L164">        public ScientificSearch build() { return new ScientificSearch(this); }</span>
     }
 
     /** The ranked predictor remains accessible even if its implementation has no portable formula. */
     public record Result(EquationSearchRun run, SearchPlan plan, Optional&lt;FormulaRefinement.Result&gt; refinement,
                          Optional&lt;ScientificFormula&gt; bestFormula, String selectionReason,
                          List&lt;FormulaRefinement.Result&gt; archive, List&lt;SearchCosts.Entry&gt; costs) {
-<span class="fc" id="L120">        public Result {</span>
-<span class="fc" id="L121">            archive = List.copyOf(archive);</span>
-<span class="fc" id="L122">            costs = List.copyOf(costs);</span>
-<span class="fc" id="L123">        }</span>
+<span class="fc" id="L171">        public Result {</span>
+<span class="fc" id="L172">            archive = List.copyOf(archive);</span>
+<span class="fc" id="L173">            costs = List.copyOf(costs);</span>
+<span class="fc" id="L174">        }</span>
 
         public Result(EquationSearchRun run, SearchPlan plan, Optional&lt;FormulaRefinement.Result&gt; refinement,
                       Optional&lt;ScientificFormula&gt; bestFormula, String selectionReason,
                       List&lt;FormulaRefinement.Result&gt; archive) {
-<span class="fc" id="L128">            this(run, plan, refinement, bestFormula, selectionReason, archive, List.of());</span>
-<span class="fc" id="L129">        }</span>
+<span class="fc" id="L179">            this(run, plan, refinement, bestFormula, selectionReason, archive, List.of());</span>
+<span class="fc" id="L180">        }</span>
     }
 
-<span class="fc" id="L132">    public Result discover(double[][] x, double[] y) { return discover(x, y, null); }</span>
+<span class="fc" id="L183">    public Result discover(double[][] x, double[] y) { return discover(x, y, null); }</span>
 
     public Result discover(double[][] x, double[] y, long[] groups) {
-<span class="fc" id="L135">        var deadline = budget.start();</span>
-<span class="fc" id="L136">        try (var costs = SearchCosts.open()) {</span>
-<span class="fc" id="L137">            List&lt;EquationCandidateProvider&gt; supplied = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L138" title="All 2 branches covered.">            for (var factory : providers) supplied.add(Objects.requireNonNull(factory.get()));</span>
-<span class="fc" id="L139">            var result = ScientificEquationSearch.discoverPlanned(x, y, groups, this, supplied, deadline);</span>
-<span class="fc" id="L140">            return new Result(result.run(), result.plan(), result.refinement(), result.bestFormula(),</span>
-<span class="fc" id="L141">                    result.selectionReason(), result.archive(), costs.entries());</span>
+<span class="fc" id="L186">        var deadline = budget.start();</span>
+<span class="fc" id="L187">        try (var costs = SearchCosts.open()) {</span>
+<span class="fc" id="L188">            List&lt;EquationCandidateProvider&gt; supplied = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">            for (var factory : providers) supplied.add(Objects.requireNonNull(factory.get()));</span>
+<span class="fc" id="L190">            var result = SearchGrammar.within(language, () -&gt;</span>
+<span class="fc" id="L191">                    ScientificEquationSearch.discoverPlanned(x, y, groups, this, supplied, deadline));</span>
+<span class="fc" id="L192">            return new Result(result.run(), result.plan(), result.refinement(), result.bestFormula(),</span>
+<span class="fc" id="L193">                    result.selectionReason(), result.archive(), costs.entries());</span>
         }
+    }
+
+    /**
+     * Run just the optional graph stage within this invocation's budget. Use
+     * only fitting data to choose a single formula, then confirm on both held-out
+     * folds. An empty proposal leaves an existing portfolio answer unchanged.
+     */
+    public GraphProposal graphProposal(double[][] x, double[] y) {
+<span class="fc" id="L203">        var deadline = budget.start();</span>
+<span class="fc" id="L204">        return GraphSearch.propose(this, x, y, deadline);</span>
     }
 
     /** Postprocess a stored formula without running a discovery algorithm or reading evaluation labels. */
     public FormulaRefinement.Result refine(ScientificFormula original, double[][] x, double[] y) {
-<span class="fc" id="L147">        var deadline = budget.start();</span>
-<span class="pc bpc" id="L148" title="4 of 8 branches missed.">        if (x.length == 0 || x.length != y.length || x[0] == null || x[0].length == 0)</span>
-<span class="nc" id="L149">            throw new IllegalArgumentException(&quot;nonempty aligned observations required&quot;);</span>
-<span class="fc bfc" id="L150" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) ScientificEquationSearch.validateRow(x[i], y[i], x[0].length, i);</span>
-<span class="fc" id="L151">        try (var costs = SearchCosts.open()) {</span>
-<span class="pc bpc" id="L152" title="1 of 2 branches missed.">            var active = SearchRegistry.refinements(modes, x.length, x[0].length, positive, !terms.isEmpty());</span>
-<span class="fc" id="L153">            var result = refineWithinBudget(original, x, y, active, deadline);</span>
-<span class="fc" id="L154">            result.selection().ifPresent(c -&gt; SearchCosts.winner(c.reason()));</span>
-<span class="fc" id="L155">            return result.measured(costs.entries());</span>
+<span class="fc" id="L209">        return refine(original, x, y, budget.start());</span>
+    }
+
+    /**
+     * Replay an existing model and search for a different composition under one deadline.
+     * Reserve every fifth observation for confirmation. Never expose a confirmation score
+     * to the proposal ordering. Without a composition plan this delegates to refinement.
+     */
+    public CompositionResult recover(ScientificFormula original, double[][] x, double[] y) {
+<span class="fc" id="L218">        var deadline = budget.start();</span>
+<span class="pc bpc" id="L219" title="1 of 4 branches missed.">        if (composition.trials() == 0 || y.length &lt; 10) {</span>
+<span class="fc" id="L220">            var refined = refine(original, x, y, deadline);</span>
+<span class="fc" id="L221">            return new CompositionResult(refined.selected(), refined, 0, deadline.stopRequested());</span>
+        }
+<span class="fc" id="L223">        EquationCandidateContext.checkObservations(x, y);</span>
+<span class="fc" id="L224">        int count = y.length - y.length / 5;</span>
+<span class="fc" id="L225">        double[][] fitX = new double[count][];</span>
+<span class="fc" id="L226">        double[] fitY = new double[count];</span>
+<span class="fc bfc" id="L227" title="All 2 branches covered.">        for (int i = 0, j = 0; i &lt; y.length; i++) {</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">            if (i % 5 == 4) continue;</span>
+<span class="fc" id="L229">            fitX[j] = x[i];</span>
+<span class="fc" id="L230">            fitY[j++] = y[i];</span>
+        }
+<span class="fc" id="L232">        var refined = refine(original, fitX, fitY, deadline);</span>
+<span class="fc" id="L233">        return CompositionSearch.recover(this, refined, fitX, fitY, x, y, deadline);</span>
+    }
+
+    private FormulaRefinement.Result refine(ScientificFormula original, double[][] x, double[] y,
+                                             EquationSearchDeadline deadline) {
+<span class="fc bfc" id="L238" title="All 2 branches covered.">        if (!language.allows(Objects.requireNonNull(original)))</span>
+<span class="fc" id="L239">            throw new IllegalArgumentException(&quot;stored formula outside requested language&quot;);</span>
+<span class="pc bpc" id="L240" title="4 of 8 branches missed.">        if (x.length == 0 || x.length != y.length || x[0] == null || x[0].length == 0)</span>
+<span class="nc" id="L241">            throw new IllegalArgumentException(&quot;nonempty aligned observations required&quot;);</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) ScientificEquationSearch.validateRow(x[i], y[i], x[0].length, i);</span>
+<span class="fc" id="L243">        try (var costs = SearchCosts.open()) {</span>
+<span class="pc bpc" id="L244" title="1 of 2 branches missed.">            var active = SearchRegistry.refinements(modes, x.length, x[0].length, positive, !terms.isEmpty());</span>
+<span class="fc" id="L245">            var result = SearchGrammar.within(language, () -&gt; refineWithinBudget(original, x, y, active, deadline));</span>
+<span class="fc" id="L246">            result.selection().ifPresent(c -&gt; SearchCosts.winner(c.reason()));</span>
+<span class="fc" id="L247">            return result.measured(costs.entries());</span>
         }
     }
 
     FormulaRefinement.Result refineWithinBudget(ScientificFormula model, double[][] x, double[] y,
                                                 Set&lt;SearchCapability&gt; active, EquationSearchDeadline deadline) {
-<span class="fc" id="L161">        var schedule = SearchCosts.measure(&quot;REFINEMENT_PLAN&quot;,</span>
-<span class="fc" id="L162">                () -&gt; RefinementPlan.create(model, x, y, active, modes, deadline));</span>
-<span class="fc" id="L163">        return FormulaRefinement.apply(model, x, y, schedule.enabled(), positive, terms, deadline, modes)</span>
-<span class="fc" id="L164">                .routed(schedule.skipped());</span>
+<span class="fc" id="L253">        var schedule = SearchCosts.measure(&quot;REFINEMENT_PLAN&quot;,</span>
+<span class="fc" id="L254">                () -&gt; RefinementPlan.create(model, x, y, active, modes, deadline));</span>
+<span class="fc" id="L255">        return FormulaRefinement.apply(model, x, y, schedule.enabled(), positive, terms, deadline, modes)</span>
+<span class="fc" id="L256">                .routed(schedule.skipped());</span>
     }
 
     SearchPlan plan(double[][] x, double[] y, boolean grouped, boolean experiment, boolean replay) {
-<span class="pc bpc" id="L168" title="1 of 4 branches missed.">        return SearchRegistry.resolve(modes, x, y, grouped, experiment, positive, !terms.isEmpty(), replay, replay ? 0 : providers.size());</span>
+<span class="pc bpc" id="L260" title="1 of 4 branches missed.">        return SearchRegistry.resolve(modes, x, y, grouped, experiment, positive, !terms.isEmpty(), replay, replay ? 0 : providers.size());</span>
     }
 
     EquationSearchOptions options(Set&lt;SearchCapability&gt; enabled) {
-<span class="fc" id="L172">        return SearchRegistry.options(enabled, template, budget.work());</span>
+<span class="fc" id="L264">        return SearchRegistry.options(enabled, template, budget.work());</span>
     }
 
     Result finish(EquationSearchRun run, SearchPlan plan, RefinementArchive archive,
                   double[][] x, double[] y, int[][] folds, EquationSearchDeadline deadline) {
-<span class="fc" id="L177">        var original = run.result().best().flatMap(e -&gt; e.model().archiveFormula());</span>
-<span class="fc" id="L178">        var entries = archive.snapshot();</span>
-<span class="fc" id="L179">        var prepared = original.flatMap(archive::lookup);</span>
-<span class="pc bpc" id="L180" title="1 of 4 branches missed.">        if (prepared.isEmpty() || deadline.stopRequested()) {</span>
-<span class="fc" id="L181">            return new Result(run, plan, prepared, original, &quot;ranked predictor&quot;, entries);</span>
+<span class="fc" id="L269">        var original = run.result().best().flatMap(e -&gt; e.model().archiveFormula());</span>
+<span class="fc" id="L270">        var entries = archive.snapshot();</span>
+<span class="fc" id="L271">        var prepared = original.flatMap(archive::lookup);</span>
+<span class="pc bpc" id="L272" title="1 of 4 branches missed.">        if (prepared.isEmpty() || deadline.stopRequested()) {</span>
+<span class="fc" id="L273">            return new Result(run, plan, prepared, original, &quot;ranked predictor&quot;, entries);</span>
         }
-<span class="fc" id="L183">        var report = prepared.orElseThrow();</span>
-<span class="fc" id="L184">        var proposed = report.selected();</span>
-<span class="pc bpc" id="L185" title="3 of 4 branches missed.">        if (report.selection().isEmpty() || deadline.stopRequested()) {</span>
-<span class="fc" id="L186">            return new Result(run, plan, Optional.of(report), original, &quot;retained original&quot;, entries);</span>
+<span class="fc" id="L275">        var report = prepared.orElseThrow();</span>
+<span class="fc" id="L276">        var proposed = report.selected();</span>
+<span class="pc bpc" id="L277" title="3 of 4 branches missed.">        if (report.selection().isEmpty() || deadline.stopRequested()) {</span>
+<span class="fc" id="L278">            return new Result(run, plan, Optional.of(report), original, &quot;retained original&quot;, entries);</span>
         }
-<span class="nc bnc" id="L188" title="All 2 branches missed.">        var policy = report.selection().orElseThrow().reason() == SearchCapability.SYMBOLIC_CONSTANTS</span>
-<span class="nc" id="L189">                ? RecoveryDiagnostics.Check.DICTIONARY : RecoveryDiagnostics.Check.EQUIVALENT;</span>
-<span class="nc bnc" id="L190" title="All 2 branches missed.">        for (int fold = 1; fold &lt;= 2; fold++) {</span>
-<span class="nc bnc" id="L191" title="All 2 branches missed.">            for (int i : folds[fold]) {</span>
-<span class="nc bnc" id="L192" title="All 4 branches missed.">                if (deadline.stopRequested() || !RecoveryDiagnostics.acceptable(</span>
-<span class="nc" id="L193">                        original.get().applyAsDouble(x[i]), proposed.applyAsDouble(x[i]), y[i], policy)) {</span>
-<span class="nc" id="L194">                    return new Result(run, plan, Optional.of(report), original, &quot;holdout or budget rejected refinement&quot;, entries);</span>
+<span class="nc bnc" id="L280" title="All 2 branches missed.">        var policy = report.selection().orElseThrow().reason() == SearchCapability.SYMBOLIC_CONSTANTS</span>
+<span class="nc" id="L281">                ? RecoveryDiagnostics.Check.DICTIONARY : RecoveryDiagnostics.Check.EQUIVALENT;</span>
+<span class="nc bnc" id="L282" title="All 2 branches missed.">        for (int fold = 1; fold &lt;= 2; fold++) {</span>
+<span class="nc bnc" id="L283" title="All 2 branches missed.">            for (int i : folds[fold]) {</span>
+<span class="nc bnc" id="L284" title="All 4 branches missed.">                if (deadline.stopRequested() || !RecoveryDiagnostics.acceptable(</span>
+<span class="nc" id="L285">                        original.get().applyAsDouble(x[i]), proposed.applyAsDouble(x[i]), y[i], policy)) {</span>
+<span class="nc" id="L286">                    return new Result(run, plan, Optional.of(report), original, &quot;holdout or budget rejected refinement&quot;, entries);</span>
                 }
             }
         }
-<span class="nc" id="L198">        SearchCosts.winner(report.selection().orElseThrow().reason());</span>
-<span class="nc" id="L199">        return new Result(run, plan, Optional.of(report), Optional.of(proposed), &quot;confirmed on both holdouts&quot;, entries);</span>
+<span class="nc" id="L290">        SearchCosts.winner(report.selection().orElseThrow().reason());</span>
+<span class="nc" id="L291">        return new Result(run, plan, Optional.of(report), Optional.of(proposed), &quot;confirmed on both holdouts&quot;, entries);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

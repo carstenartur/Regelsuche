@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BackwardChain.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">BackwardChain.java</span></div><h1>BackwardChain.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.Op.*;
+
+import de.regelsuche.math.algorithms.scientific.ScientificFormula.Op;
+import java.util.ArrayList;
+
+/**
+ * Meet an existing graph term by undoing two operations at one observation.
+ * Inverses and quantization only generate proposals. Every observation must
+ * pass a forward replay before the caller can extend the graph. The fitting
+ * and independent confirmation checks remain the caller's responsibility.
+ */
+final class BackwardChain {
+    interface Builder {
+        boolean spend(int rows);
+        int extend(Op op, int left, int right);
+    }
+
+    private static final int MAX_OPERANDS = 20;
+    private static final int MAX_PROBES = 16;
+
+    private BackwardChain() {}
+
+    /**
+     * A unary operation has no operand. A square reuses the unknown term.
+     * For binary operations reverse means that the known operand is on the left.
+     * Periodic alternatives apply to the anchor only. Other rows can cross
+     * branches freely because they are checked in the forward direction.
+     */
+<span class="fc" id="L31">    private record Step(Op op, int operand, boolean reverse, double shift) {</span>
+        double inverse(double wanted, ExpressionGraph graph, int anchor) {
+<span class="fc bfc" id="L33" title="All 2 branches covered.">            double b = operand &lt; 0 ? 0 : graph.get(operand).values[anchor];</span>
+<span class="pc bpc" id="L34" title="1 of 11 branches missed.">            return switch (op) {</span>
+<span class="fc" id="L35">                case ADD -&gt; wanted - b;</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">                case SUBTRACT -&gt; reverse ? b - wanted : wanted + b;</span>
+<span class="fc bfc" id="L37" title="All 4 branches covered.">                case MULTIPLY -&gt; operand &gt;= 0 ? wanted / b : (reverse ? -1 : 1) * Math.sqrt(wanted);</span>
+<span class="pc bpc" id="L38" title="1 of 4 branches missed.">                case DIVIDE -&gt; reverse ? b / wanted : b == 0 ? Double.NaN : wanted * b;</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">                case SIN -&gt; shift + (reverse ? -1 : 1) * Math.asin(wanted);</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">                case COS -&gt; shift + (reverse ? -1 : 1) * Math.acos(wanted);</span>
+<span class="fc" id="L41">                case TAN -&gt; shift + Math.atan(wanted);</span>
+<span class="fc" id="L42">                case EXP -&gt; Math.log(wanted);</span>
+<span class="fc" id="L43">                case LOG -&gt; Math.exp(wanted);</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">                case SQRT -&gt; wanted &lt; 0 ? Double.NaN : wanted * wanted;</span>
+<span class="nc" id="L45">                default -&gt; throw new IllegalStateException(&quot;unknown inverse&quot;);</span>
+            };
+        }
+
+        double forward(double a, ExpressionGraph graph, int i) {
+<span class="fc bfc" id="L50" title="All 2 branches covered.">            if (operand &lt; 0) return op.evaluate(a, a);</span>
+<span class="fc" id="L51">            double b = graph.get(operand).values[i];</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">            return reverse ? op.evaluate(b, a) : op.evaluate(a, b);</span>
+        }
+
+        int build(int child, Builder builder) {
+<span class="fc bfc" id="L56" title="All 4 branches covered.">            if (operand &lt; 0) return builder.extend(op, child, op == MULTIPLY ? child : -1);</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            return reverse ? builder.extend(op, operand, child) : builder.extend(op, child, operand);</span>
+        }
+    }
+
+    private static Step[] steps(FormulaLanguage language, int[] operands) {
+<span class="fc" id="L62">        var list = new ArrayList&lt;Step&gt;();</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (Op op : new Op[]{EXP, LOG, SQRT, SIN, COS, TAN, MULTIPLY}) {</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            if (!language.allows(GraphSearch.operator(op))) continue;</span>
+<span class="fc" id="L65">            list.add(new Step(op, -1, false, 0));</span>
+<span class="fc bfc" id="L66" title="All 4 branches covered.">            if (op == COS || op == MULTIPLY) list.add(new Step(op, -1, true, 0));</span>
+<span class="fc bfc" id="L67" title="All 4 branches covered.">            if (op == SIN || op == TAN) {</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">                list.add(new Step(op, -1, op == SIN, Math.PI));</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                list.add(new Step(op, -1, op == SIN, -Math.PI));</span>
+            }
+        }
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        for (int i = 0; i &lt; Math.min(MAX_OPERANDS, operands.length); i++) {</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">            for (Op op : new Op[]{ADD, SUBTRACT, MULTIPLY, DIVIDE}) {</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">                if (!language.allows(GraphSearch.operator(op))) continue;</span>
+<span class="fc" id="L75">                list.add(new Step(op, operands[i], false, 0));</span>
+<span class="fc bfc" id="L76" title="All 4 branches covered.">                if (op == SUBTRACT || op == DIVIDE) list.add(new Step(op, operands[i], true, 0));</span>
+            }
+        }
+<span class="fc" id="L79">        return list.toArray(Step[]::new);</span>
+    }
+
+    // Keep the sign, exponent and 20 fraction bits. Merge very small residuals
+    // around zero so a rounded cancellation can still produce a proposal.
+    private static int key(double value) {
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        return Math.abs(value) &lt; 1e-12 ? 0 : (int) (Double.doubleToRawLongBits(value) &gt;&gt;&gt; 32);</span>
+    }
+
+    private static boolean matches(ExpressionGraph graph, double[] target, double[] values, Step outer, Step inner) {
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        for (int i = 0; i &lt; target.length; i++) {</span>
+<span class="fc" id="L90">            double intermediate = inner.forward(values[i], graph, i);</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">            if (!Double.isFinite(intermediate)) return false;</span>
+<span class="fc" id="L92">            double actual = outer.forward(intermediate, graph, i);</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">            if (!Double.isFinite(actual)</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">                    || Math.abs(target[i] - actual) &gt; 1e-11 * Math.abs(target[i]) + 32 * Math.ulp(target[i])) {</span>
+<span class="fc" id="L95">                return false;</span>
+            }
+        }
+<span class="fc" id="L98">        return true;</span>
+    }
+
+    static int search(ExpressionGraph graph, double[] target, FormulaLanguage language,
+                      int[] operands, int[] pool, Builder builder) {
+<span class="fc" id="L103">        int n = target.length;</span>
+<span class="pc bpc" id="L104" title="1 of 6 branches missed.">        if (n == 0 || pool.length == 0 || !builder.spend(n)) return 0;</span>
+<span class="fc" id="L105">        Step[] choices = steps(language, operands);</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        if (choices.length == 0) return 0;</span>
+<span class="fc" id="L107">        int anchor = 0;</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        for (int i = 1; i &lt; n; i++) {</span>
+<span class="pc bpc" id="L109" title="1 of 4 branches missed.">            if (target[i] != 0 &amp;&amp; (target[anchor] == 0</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">                    || Math.abs(Math.getExponent(target[i])) &lt; Math.abs(Math.getExponent(target[anchor])))) anchor = i;</span>
+        }
+<span class="fc" id="L112">        int[] head = new int[Integer.highestOneBit(pool.length) &lt;&lt; 1];</span>
+<span class="fc" id="L113">        int shift = 32 - Integer.numberOfTrailingZeros(head.length);</span>
+<span class="fc" id="L114">        int[] next = new int[pool.length];</span>
+        // Earlier pool entries win ties in crowded buckets.
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        for (int i = pool.length - 1; i &gt;= 0; i--) {</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            if (!builder.spend(n)) return 0;</span>
+<span class="fc" id="L118">            int bin = (key(graph.get(pool[i]).values[anchor]) * 0x9e3779b9) &gt;&gt;&gt; shift;</span>
+<span class="fc" id="L119">            next[i] = head[bin];</span>
+<span class="fc" id="L120">            head[bin] = i + 1;</span>
+        }
+<span class="fc" id="L122">        var matches = new Matches(graph, target, pool, anchor, builder);</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        for (Step outer : choices) {</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">            if (!builder.spend(n)) return matches.found;</span>
+<span class="fc" id="L125">            double middle = outer.inverse(target[anchor], graph, anchor);</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            if (!Double.isFinite(middle)) continue;</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">            for (Step inner : choices) {</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">                if (!builder.spend(n)) return matches.found;</span>
+<span class="fc" id="L129">                double wanted = inner.inverse(middle, graph, anchor);</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                if (!Double.isFinite(wanted)) continue;</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">                if (!matches.visit(key(wanted), outer, inner, head, next, shift)) return matches.found;</span>
+            }
+        }
+<span class="fc" id="L134">        return matches.found;</span>
+    }
+
+    private static final class Matches {
+        private final ExpressionGraph graph;
+        private final double[] target;
+        private final int[] pool;
+        private final int anchor;
+        private final Builder builder;
+        private int found;
+
+<span class="fc" id="L145">        Matches(ExpressionGraph graph, double[] target, int[] pool, int anchor, Builder builder) {</span>
+<span class="fc" id="L146">            this.graph = graph;</span>
+<span class="fc" id="L147">            this.target = target;</span>
+<span class="fc" id="L148">            this.pool = pool;</span>
+<span class="fc" id="L149">            this.anchor = anchor;</span>
+<span class="fc" id="L150">            this.builder = builder;</span>
+<span class="fc" id="L151">        }</span>
+
+        // On exhaustion retain any matches already built in this bucket.
+        boolean visit(int key, Step outer, Step inner, int[] head, int[] next, int shift) {
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            for (int delta = 0; delta &lt; 3; delta++) {</span>
+<span class="fc bfc" id="L156" title="All 4 branches covered.">                int neighbour = key + (delta == 0 ? 0 : delta == 1 ? -1 : 1);</span>
+<span class="fc" id="L157">                int bin = (neighbour * 0x9e3779b9) &gt;&gt;&gt; shift;</span>
+<span class="fc" id="L158">                int probes = 0;</span>
+<span class="fc bfc" id="L159" title="All 4 branches covered.">                for (int j = head[bin]; j != 0 &amp;&amp; probes++ &lt; MAX_PROBES; j = next[j - 1]) {</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">                    if (!builder.spend(target.length)) return false;</span>
+<span class="fc" id="L161">                    Probe result = probe(graph, target, pool[j - 1], anchor, neighbour, outer, inner, builder);</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">                    if (result == Probe.EXHAUSTED) return false;</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">                    if (result == Probe.MATCH) found++;</span>
+                }
+            }
+<span class="fc" id="L166">            return true;</span>
+        }
+    }
+
+<span class="fc" id="L170">    private enum Probe { MISS, MATCH, EXHAUSTED }</span>
+
+    private static Probe probe(ExpressionGraph graph, double[] target, int id, int anchor, int neighbour,
+                               Step outer, Step inner, Builder builder) {
+<span class="fc" id="L174">        double[] values = graph.get(id).values;</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">        if (key(values[anchor]) != neighbour) return Probe.MISS;</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        if (!builder.spend(2 * target.length)) return Probe.EXHAUSTED;</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">        if (!matches(graph, target, values, outer, inner)) return Probe.MISS;</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        if (!builder.spend(target.length)) return Probe.EXHAUSTED;</span>
+<span class="fc" id="L179">        int child = inner.build(id, builder);</span>
+<span class="pc bpc" id="L180" title="1 of 2 branches missed.">        if (child &lt; 0) return Probe.MISS;</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        if (!builder.spend(target.length)) return Probe.EXHAUSTED;</span>
+<span class="pc bpc" id="L182" title="1 of 2 branches missed.">        return outer.build(child, builder) &gt;= 0 ? Probe.MATCH : Probe.MISS;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RankProjection.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RankProjection.java</span></div><h1>RankProjection.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+/** Propose omitting one column by the lowest distance correlation of midranks. */
+final class RankProjection {
+    private static final int LIMIT = 40;
+
+    private RankProjection() {}
+
+    // Conservative fixed charge for ranking, double centering, comparisons and copying.
+    static long cost(int rows, int dimensions) {
+<span class="fc" id="L11">        int n = Math.min(LIMIT, rows);</span>
+<span class="fc" id="L12">        return (dimensions + 1L) * (n * n * 12L + rows + 4);</span>
+    }
+
+    private static double[] distances(double[][] x, double[] y, int field, int n) {
+<span class="fc" id="L16">        double[] rank = new double[n];</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">            double a = field &lt; 0 ? y[i] : x[i][field];</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">            for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">                double b = field &lt; 0 ? y[j] : x[j][field];</span>
+<span class="fc bfc" id="L21" title="All 4 branches covered.">                rank[i] += b &lt; a ? 1 : b == a ? .5 : 0;</span>
+            }
+        }
+<span class="fc" id="L24">        double[] row = new double[n];</span>
+<span class="fc" id="L25">        double mean = 0;</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">            for (int j = 0; j &lt; n; j++) row[i] += Math.abs(rank[i] - rank[j]);</span>
+<span class="fc" id="L28">            row[i] /= n;</span>
+<span class="fc" id="L29">            mean += row[i];</span>
+        }
+<span class="fc" id="L31">        mean /= n;</span>
+<span class="fc" id="L32">        double[] out = new double[n * n];</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            for (int j = 0; j &lt; n; j++) out[i * n + j] = Math.abs(rank[i] - rank[j]) - row[i] - row[j] + mean;</span>
+        }
+<span class="fc" id="L36">        return out;</span>
+    }
+
+    /** Use only fitting data. The normalization of the response is common to all columns. */
+    static int omit(double[][] x, double[] y) {
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">        if (x[0].length &lt;= 1) return -1;</span>
+<span class="fc" id="L42">        int n = Math.min(LIMIT, y.length);</span>
+<span class="fc" id="L43">        double[] outcomes = distances(x, y, -1, n);</span>
+<span class="fc" id="L44">        int drop = 0;</span>
+<span class="fc" id="L45">        double lowest = Double.POSITIVE_INFINITY;</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (int column = 0; column &lt; x[0].length; column++) {</span>
+<span class="fc" id="L47">            double[] v = distances(x, y, column, n);</span>
+<span class="fc" id="L48">            double dot = 0, norm = 0;</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            for (int i = 0; i &lt; v.length; i++) {</span>
+<span class="fc" id="L50">                dot += outcomes[i] * v[i];</span>
+<span class="fc" id="L51">                norm += v[i] * v[i];</span>
+            }
+<span class="fc bfc" id="L53" title="All 2 branches covered.">            double score = norm == 0 ? 0 : dot / Math.sqrt(norm);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            if (score &lt; lowest) {</span>
+<span class="fc" id="L55">                drop = column;</span>
+<span class="fc" id="L56">                lowest = score;</span>
+            }
+        }
+<span class="fc" id="L59">        return drop;</span>
+    }
+
+    static double[][] project(double[][] x, int drop) {
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        if (drop &lt; 0) return x;</span>
+<span class="fc" id="L64">        int k = x[0].length - 1;</span>
+<span class="fc" id="L65">        double[][] reduced = new double[x.length][k];</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L67">            System.arraycopy(x[i], 0, reduced[i], 0, drop);</span>
+<span class="fc" id="L68">            System.arraycopy(x[i], drop + 1, reduced[i], drop, k - drop);</span>
+        }
+<span class="fc" id="L70">        return reduced;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

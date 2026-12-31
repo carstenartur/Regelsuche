@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScalarJoin.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ScalarJoin.java</span></div><h1>ScalarJoin.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.Op.*;
+import de.regelsuche.math.algorithms.scientific.ScientificFormula.Op;
+import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicReferenceArray;
+
+/**
+ * Index short expressions at a single training coordinate. A table hit
+ * must survive all screening rows before it can create graph nodes.
+ */
+final class ScalarJoin {
+    private static final int LIMIT = 1 &lt;&lt; 17;
+<span class="fc" id="L14">    private static final class Table {</span>
+<span class="fc" id="L15">        final double[] value = new double[LIMIT];</span>
+<span class="fc" id="L16">        final int[] heads = new int[LIMIT * 2];</span>
+<span class="fc" id="L17">        final int[] link = new int[LIMIT];</span>
+<span class="fc" id="L18">        final int[] left = new int[LIMIT];</span>
+<span class="fc" id="L19">        final int[] right = new int[LIMIT];</span>
+<span class="fc" id="L20">        final Op[] operator = new Op[LIMIT];</span>
+        // A nonzero generation separates calls without a full-table clear.
+        private static final int LOW = (LIMIT &lt;&lt; 1) - 1;
+        private int generation;
+
+        void clear() {
+<span class="fc" id="L26">            generation += LIMIT &lt;&lt; 1;</span>
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">            if (generation == 0) {</span>
+<span class="nc" id="L28">                Arrays.fill(heads, 0);</span>
+<span class="nc" id="L29">                generation = LIMIT &lt;&lt; 1;</span>
+            }
+<span class="fc" id="L31">        }</span>
+
+        int head(int bucket) {
+<span class="fc" id="L34">            int v = heads[bucket];</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">            return (v &amp; ~LOW) == generation ? v &amp; LOW : 0;</span>
+        }
+    }
+
+    // Do not pin a large buffer to every thread in a caller's executor.
+    // Tables contain primitives and enum references only, never training arrays.
+<span class="fc" id="L41">    private static final AtomicReferenceArray&lt;Table&gt; FREE = new AtomicReferenceArray&lt;&gt;(4);</span>
+
+    private static Table acquire() {
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        for (int i = 0; i &lt; FREE.length(); i++) {</span>
+<span class="fc" id="L45">            var table = FREE.getAndSet(i, null);</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">            if (table != null) return table;</span>
+        }
+<span class="fc" id="L48">        return new Table();</span>
+    }
+
+    private static void release(Table table) {
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        for (int i = 0; i &lt; FREE.length(); i++) {</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">            if (FREE.compareAndSet(i, null, table)) return;</span>
+        }
+<span class="fc" id="L55">    }</span>
+
+<span class="fc" id="L57">    private final Table t = acquire();</span>
+    private final ExpressionGraph graph;
+    private final double[] target;
+    private final Op[] roots;
+    private final BackwardChain.Builder builder;
+    private final int anchor;
+    private final int base;
+    private int size;
+    private boolean stop;
+    private int pending;
+    private int bound;
+
+<span class="fc" id="L69">    private ScalarJoin(ExpressionGraph graph, double[] target, Op[] roots, BackwardChain.Builder builder) {</span>
+<span class="fc" id="L70">        this.graph = graph;</span>
+<span class="fc" id="L71">        this.target = target;</span>
+<span class="fc" id="L72">        this.roots = roots;</span>
+<span class="fc" id="L73">        this.builder = builder;</span>
+<span class="fc" id="L74">        base = size = graph.size();</span>
+<span class="fc" id="L75">        t.clear();</span>
+<span class="fc" id="L76">        int a = 0;</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        for (int i = 1; i &lt; target.length; i++) {</span>
+<span class="fc" id="L78">            double q = Math.abs(target[i]);</span>
+<span class="pc bpc" id="L79" title="2 of 6 branches missed.">            if (q &gt; 0 &amp;&amp; (target[a] == 0 || Math.abs(Math.getExponent(q)) &lt; Math.abs(Math.getExponent(target[a])))) a = i;</span>
+        }
+<span class="fc" id="L81">        anchor = a;</span>
+<span class="fc" id="L82">    }</span>
+
+    static void search(ExpressionGraph graph, double[] target, Op[] roots, Op[] unary, int d,
+                       BackwardChain.Builder builder, StructureTrace trace) {
+<span class="pc bpc" id="L86" title="3 of 6 branches missed.">        if (target.length == 0 || roots.length == 0 || !builder.spend(target.length + graph.size())) return;</span>
+<span class="fc" id="L87">        var index = new ScalarJoin(graph, target, roots, builder);</span>
+        try {
+<span class="fc" id="L89">            index.enumerate(d, unary);</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">            if (trace != null) trace.virtualNodes += index.size - index.base;</span>
+        } finally {
+<span class="fc" id="L92">            release(index.t);</span>
+        }
+<span class="fc" id="L94">    }</span>
+
+    // Pay in advance for blocks, including every inspected collision.
+    private boolean work(int charge) {
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        if (stop) return false;</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        if (pending &lt; charge) {</span>
+<span class="fc" id="L100">            int n = Math.max(256, charge);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">            if (!builder.spend(n)) {</span>
+<span class="fc" id="L102">                n = charge - pending;</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">                if (!builder.spend(n)) {</span>
+<span class="fc" id="L104">                    stop = true;</span>
+<span class="fc" id="L105">                    return false;</span>
+                }
+            }
+<span class="fc" id="L108">            pending += n;</span>
+        }
+<span class="fc" id="L110">        pending -= charge;</span>
+<span class="fc" id="L111">        return true;</span>
+    }
+
+    private int indexAxes(int d, int[] axes) {
+<span class="fc" id="L115">        int k = 0;</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        for (int i = 0; i &lt; base; i++) {</span>
+<span class="fc" id="L117">            var v = graph.get(i);</span>
+<span class="fc" id="L118">            t.value[i] = v.values[anchor];</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            if (v.variables != 0) insert(i);</span>
+<span class="fc bfc" id="L120" title="All 6 branches covered.">            if (i &lt; d || v.op != null &amp;&amp; v.right &lt; 0) axes[k++] = i;</span>
+        }
+<span class="fc" id="L122">        return k;</span>
+    }
+
+    private void enumerate(int d, Op[] unary) {
+<span class="fc" id="L126">        int[] axes = new int[base];</span>
+<span class="fc" id="L127">        int k = indexAxes(d, axes);</span>
+<span class="fc" id="L128">        bound = Math.min(LIMIT, 24576);</span>
+<span class="fc bfc" id="L129" title="All 4 branches covered.">        for (int i = d + 4; i &lt; base &amp;&amp; !stop; i++) {</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">            for (Op op : unary) offer(op, i, -1);</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">            for (int j = 0; j &lt; d; j++) pair(i, j);</span>
+        }
+<span class="fc" id="L133">        int stems = size;</span>
+<span class="fc bfc" id="L134" title="All 4 branches covered.">        for (int i = d; i &lt; k &amp;&amp; !stop; i++) {</span>
+<span class="pc bpc" id="L135" title="1 of 4 branches missed.">            for (int j = d; j &lt;= i &amp;&amp; !stop; j++) pair(axes[i], axes[j]);</span>
+        }
+<span class="fc" id="L137">        int layer = size;</span>
+<span class="fc" id="L138">        bound = LIMIT;</span>
+<span class="fc bfc" id="L139" title="All 4 branches covered.">        for (int i = base; i &lt; stems &amp;&amp; !stop; i++) {</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">            for (Op op : unary) offer(op, i, -1);</span>
+        }
+<span class="fc" id="L142">        combineStems(axes, k, stems);</span>
+<span class="fc bfc" id="L143" title="All 4 branches covered.">        for (int i = stems; i &lt; layer &amp;&amp; !stop; i++) {</span>
+<span class="pc bpc" id="L144" title="1 of 4 branches missed.">            for (int j = 0; j &lt; k &amp;&amp; !stop; j++) pair(axes[j], i);</span>
+        }
+<span class="fc" id="L146">    }</span>
+
+    private void combineStems(int[] axes, int k, int stems) {
+        // Alternate directions by operator across all pivots rather than
+        // consuming the whole frontier for the highest ranked coordinate.
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        for (Op op : roots) {</span>
+<span class="fc bfc" id="L152" title="All 4 branches covered.">            for (int start = base; start &lt; stems &amp;&amp; !stop; start += 32) {</span>
+<span class="pc bpc" id="L153" title="1 of 4 branches missed.">                for (int j = 0; j &lt; k &amp;&amp; !stop; j++) {</span>
+<span class="fc" id="L154">                    int a = axes[j];</span>
+<span class="pc bpc" id="L155" title="1 of 4 branches missed.">                    for (int i = start; i &lt; Math.min(stems, start + 32) &amp;&amp; !stop; i++) {</span>
+<span class="fc" id="L156">                        offer(op, a, i);</span>
+<span class="pc bpc" id="L157" title="2 of 4 branches missed.">                        if (op == SUBTRACT || op == DIVIDE) offer(op, i, a);</span>
+                    }
+                }
+            }
+        }
+<span class="fc" id="L162">    }</span>
+
+    private void pair(int a, int b) {
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        for (Op op : roots) {</span>
+<span class="fc" id="L166">            offer(op, a, b);</span>
+<span class="fc bfc" id="L167" title="All 6 branches covered.">            if ((op == DIVIDE || op == SUBTRACT) &amp;&amp; a != b) offer(op, b, a);</span>
+        }
+<span class="fc" id="L169">    }</span>
+
+    private static int hash(double a) {
+<span class="fc" id="L172">        return ((int) (Double.doubleToLongBits(a) &gt;&gt;&gt; 33) * 0x9e3779b9) &gt;&gt;&gt; 14;</span>
+    }
+
+    private void insert(int i) {
+<span class="fc" id="L176">        int h = hash(t.value[i]);</span>
+<span class="fc" id="L177">        t.link[i] = t.head(h);</span>
+<span class="fc" id="L178">        t.heads[h] = t.generation | (i + 1);</span>
+<span class="fc" id="L179">    }</span>
+
+    private void offer(Op op, int a, int b) {
+<span class="pc bpc" id="L182" title="1 of 4 branches missed.">        if (size &gt;= bound || !work(7)) return;</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        double v = op.evaluate(t.value[a], b &lt; 0 ? 0 : t.value[b]);</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        if (!Double.isFinite(v)) return;</span>
+<span class="fc" id="L185">        int i = size++;</span>
+<span class="fc" id="L186">        t.value[i] = v;</span>
+<span class="fc" id="L187">        t.left[i] = a;</span>
+<span class="fc" id="L188">        t.right[i] = b;</span>
+<span class="fc" id="L189">        t.operator[i] = op;</span>
+<span class="fc" id="L190">        insert(i);</span>
+<span class="fc" id="L191">        double y = target[anchor];</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        for (Op root : roots) {</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">            if (stop) return;</span>
+<span class="pc bpc" id="L194" title="1 of 5 branches missed.">            switch (root) {</span>
+<span class="fc" id="L195">                case ADD -&gt; find(i, root, false, y - v);</span>
+<span class="fc" id="L196">                case MULTIPLY -&gt; find(i, root, false, y / v);</span>
+                case SUBTRACT -&gt; {
+<span class="fc" id="L198">                    find(i, root, false, v - y);</span>
+<span class="fc" id="L199">                    find(i, root, true, y + v);</span>
+<span class="fc" id="L200">                }</span>
+                case DIVIDE -&gt; {
+<span class="fc" id="L202">                    find(i, root, false, v / y);</span>
+<span class="fc" id="L203">                    find(i, root, true, y * v);</span>
+<span class="fc" id="L204">                }</span>
+<span class="nc" id="L205">                default -&gt; throw new IllegalArgumentException();</span>
+            }
+        }
+<span class="pc bpc" id="L208" title="1 of 2 branches missed.">        if (size == LIMIT) stop = true;</span>
+<span class="fc" id="L209">    }</span>
+
+    private void find(int a, Op root, boolean reverse, double wanted) {
+<span class="fc bfc" id="L212" title="All 2 branches covered.">        if (!Double.isFinite(wanted)) return;</span>
+<span class="fc" id="L213">        int id = t.head(hash(wanted)) - 1;</span>
+<span class="fc bfc" id="L214" title="All 4 branches covered.">        for (int j = 0; id &gt;= 0 &amp;&amp; j &lt; 5; j++, id = t.link[id] - 1) {</span>
+<span class="pc bpc" id="L215" title="1 of 2 branches missed.">            if (!work(1)) return;</span>
+<span class="fc bfc" id="L216" title="All 4 branches covered.">            int x = reverse ? id : a, y = reverse ? a : id;</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">            if (!close(root.evaluate(t.value[x], t.value[y]), target[anchor])) continue;</span>
+<span class="pc bpc" id="L218" title="1 of 2 branches missed.">            if (!work(7 * target.length)) return;</span>
+<span class="pc bpc" id="L219" title="1 of 2 branches missed.">            if (!valid(x, y, root)) continue;</span>
+<span class="fc" id="L220">            int left = commit(x), right = commit(y);</span>
+<span class="pc bpc" id="L221" title="2 of 6 branches missed.">            if (left &lt; 0 || right &lt; 0 || !work(target.length)) return;</span>
+<span class="fc" id="L222">            builder.extend(root, left, right);</span>
+            // A screening match can still fail the grammar, size bound
+            // or fitting rows. The caller alone knows if a fit survived.
+<span class="fc bfc" id="L225" title="All 2 branches covered.">            if (!builder.spend(0)) stop = true;</span>
+<span class="fc bfc" id="L226" title="All 2 branches covered.">            if (stop) return;</span>
+        }
+<span class="fc" id="L228">    }</span>
+
+    private int commit(int id) {
+<span class="fc bfc" id="L231" title="All 2 branches covered.">        if (id &lt; base) return id;</span>
+<span class="fc" id="L232">        int a = commit(t.left[id]);</span>
+<span class="pc bpc" id="L233" title="1 of 2 branches missed.">        int b = t.right[id] &lt; 0 ? -1 : commit(t.right[id]);</span>
+<span class="pc bpc" id="L234" title="5 of 8 branches missed.">        if (a &lt; 0 || (b &lt; 0 &amp;&amp; t.right[id] &gt;= 0) || !work(target.length)) return -1;</span>
+<span class="fc" id="L235">        return builder.extend(t.operator[id], a, b);</span>
+    }
+
+    private double eval(int i, int row) {
+<span class="fc bfc" id="L239" title="All 2 branches covered.">        if (i &lt; base) return graph.get(i).values[row];</span>
+<span class="pc bpc" id="L240" title="1 of 2 branches missed.">        return t.operator[i].evaluate(eval(t.left[i], row), t.right[i] &lt; 0 ? 0 : eval(t.right[i], row));</span>
+    }
+
+    private boolean valid(int a, int b, Op root) {
+<span class="fc bfc" id="L244" title="All 2 branches covered.">        for (int i = 0; i &lt; target.length; i++) {</span>
+<span class="pc bpc" id="L245" title="1 of 2 branches missed.">            if (!close(root.evaluate(eval(a, i), eval(b, i)), target[i])) return false;</span>
+        }
+<span class="fc" id="L247">        return true;</span>
+    }
+
+    private static boolean close(double a, double b) {
+<span class="fc bfc" id="L251" title="All 4 branches covered.">        return Double.isFinite(a) &amp;&amp; Math.abs(a - b) &lt;= 1e-11 * Math.abs(b) + 32 * Math.ulp(b);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

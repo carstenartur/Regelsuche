@@ -51,7 +51,7 @@ public final class RecoveryWindow {
 <span class="fc bfc" id="L51" title="All 4 branches covered.">        if (loss &gt; 1e-24*total &amp;&amp; clock.getAsLong() &lt; end) {</span>
             // Reserve a small part of the window for final confirmation.
 <span class="fc" id="L53">            var result = BudgetedReconstruction.search(x,y,clock,end-Math.min(100_000,allowance/10),omitted);</span>
-<span class="pc bpc" id="L54" title="1 of 2 branches missed.">            if (result.isPresent()) {</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            if (result.isPresent()) {</span>
 <span class="fc" id="L55">                var p = result.get();</span>
 <span class="fc" id="L56">                double error = 0;</span>
 <span class="fc bfc" id="L57" title="All 2 branches covered.">                for (int i = 0; i &lt; x.length; i++) {</span>

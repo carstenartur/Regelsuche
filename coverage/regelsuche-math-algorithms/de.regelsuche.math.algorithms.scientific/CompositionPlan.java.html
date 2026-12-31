@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CompositionPlan.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">CompositionPlan.java</span></div><h1>CompositionPlan.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.EnumSet;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Opt-in fitting stage. A trial is one vector proposal, inverse probe or explicit
+ * check of a reconstructed expression. All branches draw from the same limit.
+ * The calling search deadline applies in addition to this deterministic bound.
+ */
+public record CompositionPlan(Set&lt;Strategy&gt; strategies, CompositionPrior prior, int trials, int width,
+                              boolean simpleStart) {
+<span class="fc" id="L14">    public enum Strategy {</span>
+<span class="fc" id="L15">        SHARED_TERMS, DIVERSE_BEAM, RECURSIVE_SPLIT, LEARNED_ORDER, ADAPTIVE_ALLOCATION</span>
+    }
+
+    public CompositionPlan(Set&lt;Strategy&gt; strategies, CompositionPrior prior, int trials, int width) {
+<span class="fc" id="L19">        this(strategies, prior, trials, width, false);</span>
+<span class="fc" id="L20">    }</span>
+
+    /** Reserve thirds for simple terms, unbiased composition, and the configured full strategy. */
+    public CompositionPlan withSimpleStart() {
+<span class="fc" id="L24">        return new CompositionPlan(strategies, prior, trials, width, true);</span>
+    }
+
+<span class="fc" id="L27">    public CompositionPlan {</span>
+<span class="fc" id="L28">        strategies = Set.copyOf(strategies);</span>
+<span class="fc" id="L29">        Objects.requireNonNull(prior);</span>
+<span class="pc bpc" id="L30" title="2 of 4 branches missed.">        if (trials &lt; 0 || trials &gt; 1_000_000) throw new IllegalArgumentException(&quot;invalid trial limit&quot;);</span>
+<span class="pc bpc" id="L31" title="2 of 4 branches missed.">        if (width &lt; 1 || width &gt; 128) throw new IllegalArgumentException(&quot;invalid beam width&quot;);</span>
+<span class="fc" id="L32">    }</span>
+
+    public static CompositionPlan disabled() {
+<span class="fc" id="L35">        return new CompositionPlan(Set.of(), CompositionPrior.empty(), 0, 1);</span>
+    }
+
+    public static CompositionPlan standard(CompositionPrior prior) {
+<span class="fc" id="L39">        return new CompositionPlan(EnumSet.allOf(Strategy.class), prior, 12_288, 24);</span>
+    }
+
+    public CompositionPlan without(Strategy... removed) {
+<span class="fc" id="L43">        var selected = EnumSet.noneOf(Strategy.class);</span>
+<span class="fc" id="L44">        selected.addAll(strategies);</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (var option : removed) selected.remove(Objects.requireNonNull(option));</span>
+<span class="fc" id="L46">        return new CompositionPlan(selected, prior, trials, width, simpleStart);</span>
+    }
+
+<span class="fc" id="L49">    boolean uses(Strategy option) { return strategies.contains(option); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
