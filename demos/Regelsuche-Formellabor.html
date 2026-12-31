@@ -188,6 +188,41 @@ header{flex-wrap:wrap}
 }
 
 #locale{width:auto;min-width:6.25rem;padding-right:2rem}
+
+/* One-input calibration shares the source editor with the other workspaces. */
+[data-calibrating] :is(#second,#extras,#language){display:none}
+.tabs{flex-wrap:wrap;row-gap:0}
+#calibration{overflow-wrap:anywhere;min-width:0}
+#calibration input[type=text]{font:400 1rem/1.5 system-ui,sans-serif;width:100%;margin-top:5px;border:1px solid #90aba5;min-height:44px;border-radius:7px;padding:8px}
+#calForm .check{align-self:center}
+#calibration details{margin-block:14px}
+#calibration details[open] summary{margin-bottom:10px}
+#calibration figure{margin:14px 0}
+#calPlot svg{display:block;width:100%;height:auto}
+#calibration figcaption,#calibration .calHint{font-size:.9rem;color:var(--muted)}
+#calibration .calWarning{background:#fff3dc;color:#753500;border-left:4px solid #d87b27;padding:10px}
+#calibration .summary{margin-bottom:14px}
+#calScore{font-size:1.55rem;font-weight:650;font-variant-numeric:tabular-nums}
+#calFormula{display:block;white-space:pre-wrap;background:#f0f7f5;border-left:3px solid var(--green);padding:12px;margin:12px 0}
+#calibration .toolrow button{width:auto;max-width:100%;font-size:.89rem}
+#calibration .calScroll{overflow-x:auto;margin-block:8px}
+#calRank{table-layout:auto;font-variant-numeric:tabular-nums;min-width:510px;margin:0}
+#calRank td,#calRank th{font-size:.84rem;padding:8px 5px}
+#calRank tbody th{text-align:left;font-weight:500;max-width:14rem}
+#calRank .calCurrent>*{background:#dcf2ea;color:#06473f;font-weight:650}
+#calRank td{white-space:nowrap}
+#calibration output{display:block;margin:8px 0;font-weight:600}
+#calDownloads{margin-bottom:10px}
+#chamberSource{display:block}
+@media(max-width:470px){
+  #calibration .pair{grid-template-columns:minmax(0,1fr)}
+  .tabs{gap:0 10px}
+  .tabs button{padding:9px 1px;font-size:.81rem}
+  #calibration .summary{flex-wrap:wrap}
+}
+#calibration h2+.calHint,#calStatus,#calTest,#calQuant{margin-block:8px 14px}
+#calibration .calScroll:focus-visible{outline:2px solid #195f96}
+#calibration .summary{border-top:1px solid var(--line);padding-top:12px}
 </style>
 <header><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 23 C12 22 17 20 26 6" fill="none" stroke="white" stroke-width="2"/><g fill="#ffd191"><circle cx="7" cy="21" r="2"/><circle cx="14" cy="23" r="2"/><circle cx="19" cy="14" r="2"/><circle cx="25" cy="9" r="2"/></g></svg>Regelsuche</div><div class="toolrow"><span class="local" data-en="Local processing">Lokal auf deinem Gerät</span>
 <button id="projectOpen" class="outline" type="button" data-en="Open project">Projekt öffnen</button>
@@ -197,6 +232,7 @@ header{flex-wrap:wrap}
 <p class="lead" data-en="Find a formula for your measurements, test predictions and use the result in a spreadsheet, LaTeX or code.">Finde eine Formel für deine Messwerte, prüfe ihre Vorhersagen und übernimm sie in Excel, LaTeX oder Code.</p>
 <nav class="library" aria-label="Beispiele" data-en-aria-label="Examples">
 <span data-en="Try an example">Ausprobieren</span>
+<button type="button" data-sample="chamber" data-en="Calibrate a sensor">Sensor kalibrieren</button>
 <button type="button" data-sample="cooling" data-en="Cooling">Abkühlung</button>
 <button type="button" data-sample="norris" data-en="NIST calibration">NIST-Kalibrierung</button>
 <button type="button" data-sample="oscillation" data-en="Oscillation">Schwingung</button>
@@ -211,10 +247,12 @@ header{flex-wrap:wrap}
 <select id="example" aria-label="Messreihe auswählen">
 <option value="custom">Eigene Daten</option>
 <optgroup label="Anwendungen">
+<option value="chamber" data-en="Sensor · DS18B20">Sensor · DS18B20</option>
 <option value="cooling" data-en="Cooling">Abkühlung</option><option value="norris" data-en="NIST calibration">NIST-Kalibrierung</option>
 <option value="oscillation" data-en="Oscillation">Schwingung</option><option value="repeats" data-en="Repeat readings">Wiederholungen</option><option value="sensor">Kalibrierung</option><option value="power">Leistung</option></optgroup>
 <optgroup label="Kurven"><option value="poly" selected>Parabel</option><option value="line">Gerade</option><option value="cube">Kubische Kurve</option><option value="wave">Sinus</option><option value="root">Wurzel</option><option value="log">Logarithmus</option></optgroup></select></div>
-<div class="sample"><p id="sampleNote"></p><a id="sampleSource" hidden href="https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Norris.dat" target="_blank" rel="noopener noreferrer">NIST StRD · Norris</a></div>
+<div class="sample"><p id="sampleNote"></p><a id="sampleSource" hidden href="https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Norris.dat" target="_blank" rel="noopener noreferrer">NIST StRD · Norris</a>
+<small id="chamberSource" hidden><a href="https://github.com/JTorvela/nested_chamber_calibrate/tree/5d4454c31f01f53b00e375eccb74f92336bc7df6" target="_blank" rel="noopener noreferrer">Janne Erik Torvela, University of Oulu · g0.ID0</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></small></div>
 <div><label for="xy" class="row"><span id="source">Beispieldaten</span><span id="size"></span></label>
 <textarea spellcheck="false" autocorrect="off" autocomplete="off" id="xy" aria-describedby="hint" placeholder="Zeit;Strecke&#10;0;0,2&#10;1;2,3&#10;2;4,2&#10;…"></textarea>
 <small id="hint">XLSX oder CSV öffnen oder Tabelle einfügen. Bei Dezimalkommas mit Semikolon oder Tabulator trennen.</small></div>
@@ -251,8 +289,61 @@ header{flex-wrap:wrap}
 <section class="pane work">
 <div class="tabs" role="group" aria-label="Arbeitsbereich">
 <button id="localtab" type="button" aria-pressed="true" aria-controls="comparison">Modellvergleich</button>
+<button id="calTab" type="button" aria-pressed="false" aria-controls="calibration" data-en="Calibration">Kalibrierung</button>
 <button id="apitab" type="button" aria-pressed="false" aria-controls="api">API-Export</button>
 </div>
+<section id="calibration" aria-labelledby="calTab" hidden>
+<h2 data-en="Calibrate a sensor">Sensor kalibrieren</h2>
+<p class="calHint" data-en="Select raw input x and reference y. Use one pair per row. Put test points inside the measured range at the end of the table and reserve the last 20% to check the outcome.">Wähle Rohwert x und Referenz y. Trage je Zeile ein Paar ein. Für einen Abschlusstest setze Prüfpunkte aus dem Inneren des Messbereichs ans Ende und reserviere die letzten 20 %.</p>
+<form id="calForm" novalidate>
+<div class="pair">
+<label><span data-en="Absolute tolerance in y units">Absolute Toleranz in y-Einheiten</span><input id="calAbsolute" type="text" inputmode="decimal" value="0"></label>
+<label><span data-en="Relative tolerance in %">Relative Toleranz in %</span><input id="calRelative" type="text" inputmode="decimal" value="0"></label>
+</div>
+<small data-en="Allowed error = absolute + relative × |reference|. Two zeros switch off the tolerance check.">Erlaubter Fehler = absolut + relativ × |Referenz|. Zwei Nullen schalten die Toleranzprüfung aus.</small>
+<div class="pair">
+<label><span data-en="Direction">Verlauf</span><select id="calDirection"><option value="auto" data-en="From training data">Aus Anpassungsdaten</option><option value="none" data-en="Unrestricted">Ohne Vorgabe</option><option value="up" data-en="Nondecreasing">Monoton steigend</option><option value="down" data-en="Nonincreasing">Monoton fallend</option></select></label>
+<label class="check"><input type="checkbox" id="calPositive"><span data-en="Only nonnegative outputs">Nur nichtnegative Ausgaben</span></label>
+</div>
+<details><summary data-en="Physical output limits">Physikalische Ausgabegrenzen</summary>
+<div class="pair"><label>Minimum y<input id="calMin" inputmode="decimal" type="text"></label><label>Maximum y<input id="calMax" inputmode="decimal" type="text"></label></div>
+<small data-en="Leave blank for no limit. Limits apply within the fitted range.">Leere Felder lassen die Grenze offen. Die Vorgaben gelten im Anpassungsbereich.</small></details>
+<button id="calRun" type="submit" data-en="Compare formulas and tables">Formeln und Tabellen vergleichen</button>
+</form>
+<p id="calStatus" role="status"></p>
+<article id="calResult" hidden>
+<div class="summary"><div><div class="caption" data-en="Automatic choice">Automatische Wahl</div><h2 id="calBest"></h2></div>
+<div><div class="caption" id="calBasis"></div><div id="calScore"></div></div></div>
+<label><span data-en="Inspect and export">Ansehen und exportieren</span><select id="calChoice"></select></label>
+<code id="calFormula"></code>
+<div class="toolrow"><button id="calReveal" type="button" class="outline" data-en="Open final test">Abschlusstest öffnen</button>
+<button id="calReport" type="button" class="textbtn" data-en="Report · HTML / print">Bericht · HTML / Druck</button>
+<button id="calCSV" type="button" class="textbtn" data-en="Residuals · CSV">Residuen · CSV</button></div>
+<p id="calTest" aria-live="polite"></p>
+<figure><div id="calPlot"></div><figcaption id="calCaption"></figcaption></figure>
+<details open><summary data-en="Compare accuracy and cost">Genauigkeit und Aufwand vergleichen</summary>
+<small id="calRankHelp"></small><div class="calScroll" tabindex="0"><table id="calRank"></table></div>
+<small data-en="Bytes count numerical model parameters. Operation counts estimate arithmetic, comparisons and special functions per call. Measure speed on your board.">Bytes zählen die numerischen Modellparameter. Die Schätzung pro Aufruf zählt Rechenoperationen, Vergleiche und Sonderfunktionen. Miss die Laufzeit auf deiner Platine.</small>
+</details>
+<details><summary data-en="Try a raw reading and plan measurements">Rohwert prüfen und Messungen planen</summary>
+<label><span id="calXName"></span><input id="calX" type="text" inputmode="decimal"></label>
+<output id="calY"></output>
+<h3 data-en="Suggested next raw values">Vorschläge für weitere Rohwerte</h3>
+<small data-en="Test gaps where eligible curves disagree. Spread is the range of their predictions.">Prüfe Lücken, in denen sich die zulässigen Kennlinien unterscheiden. Die Streuung ist die Spannweite ihrer Vorhersagen.</small>
+<ol id="calNext"></ol></details>
+<h3 data-en="Use the curve on a microcontroller">Kennlinie auf einem Mikrocontroller nutzen</h3>
+<div class="pair">
+<label><span data-en="Platform">Plattform</span><select id="calTarget"><option value="arduino">Arduino</option><option value="esp32">ESP32</option><option value="stm32">STM32</option></select></label>
+<label><span data-en="Arithmetic">Zahlenformat</span><select id="calMode"><option value="float">Float32</option><option value="fixed" data-en="Fixed point · int32">Festkomma · int32</option></select></label></div>
+<p id="calQuant" aria-live="polite"></p>
+<div class="toolrow" id="calDownloads">
+<button type="button" class="outline" id="calHeader">calibration.h</button>
+<button type="button" class="outline" id="calAdapter">calibration_adapter.h</button>
+<button type="button" class="outline" id="calTests">calibration_test.c</button>
+</div>
+<small data-en="Use the ADC adapter only with matching raw ADC counts and resolution. For a digital sensor such as the DS18B20, pass readings in the training units to calibration_eval, encoded for the selected format. Test on your hardware before deployment.">Der ADC-Adapter setzt passende ADC-Rohwerte und dieselbe Auflösung voraus. Bei digitalen Sensoren wie dem DS18B20 die Messung in der Einheit der Anpassungsdaten für das gewählte Zahlenformat kodieren und an calibration_eval übergeben. Vor dem Einsatz auf der Zielhardware testen.</small>
+</article>
+</section>
 <section id="comparison" aria-label="Modellvergleich">
 <p id="idle">Der Java-Kern wird im Browser gestartet …</p>
 <article id="result" hidden>
@@ -3430,6 +3521,9 @@ function values(indices,local){
   if(!local&&(inputRows.length<8||inputRows.length>1024||indices.length>17))
     throw Error('Die API benötigt 8 bis 1.024 Zeilen außerhalb des Abschlusstests und 1 bis 16 Eingabespalten.');
 
+  return numericRows(inputRows,indices,local);
+}
+function numericRows(inputRows,indices,local){
   return inputRows.map(({data,line})=>{
     const row=indices.map(i=>{
       const n=numberValue(data[i]);
@@ -3542,6 +3636,7 @@ function render(data,response){
 }
 let active;
 function reset(){
+  SensorLab.reset();
   invalidateJava();
   if(active)active();
   $('run').disabled=false;
@@ -4212,7 +4307,35 @@ examples.norris='x;y\n'+[
   [11.1,10.2],[118.3,117.6],[229.2,228.9],[669.1,668.4],[448.9,449.2],[0.5,0.2]
 ].map(r=>r.join(';')).join('\n');
 
+// Derived from Torvela, University of Oulu, CC BY 4.0. See calibration-study/data.
+// Reserve four interior plateaus at the end so neither endpoint is lost.
+examples.chamber='DS18B20 [°C];TMP1 [°C]\n'+[
+  [-39.5854250000,-40.0872911950],
+  [-30.5827000000,-30.9736916675],
+  [-24.7586000000,-25.0839054575],
+  [-15.1044750000,-15.3287225675],
+  [-10.2727000000,-10.4217568750],
+  [-7.3528000000,-7.4794566600],
+  [-5.4225250000,-5.5248903150],
+  [-1.0083000000,-1.0615872275],
+  [-0.2173500000,-0.2748316650],
+  [0.7847250000,0.7480553000],
+  [2.9434000000,2.9275092550],
+  [7.4055000000,7.4008715150],
+  [10.3643500000,10.3785359225],
+  [15.3583250000,15.4034581575],
+  [21.3427250000,21.4386184925],
+  [31.2660000000,31.3682621775],
+  [41.2196500000,41.3483502075],
+  [-19.9347750000,-20.2268428125],
+  [-3.4700500000,-3.5652635725],
+  [4.9461000000,4.9318293750],
+  [26.3147500000,26.4237357150]
+].map(r=>r.join(';')).join('\n');
+
 const gallery={
+  chamber:['DS18B20 · 21 Mittelwerte aus der Klimakammer. Vier innere Temperaturstufen stehen am Ende für den Test bereit.',
+    'DS18B20 · 21 chamber averages. Four interior temperatures are placed last for testing.'],
   cooling:['Simulation · Vergleiche die kubische Näherung im Schnellvergleich mit der freien Suche. Welche Kurve nähert sich langfristig 20 °C?',
     'Simulation · Compare the quick cubic fit with discovery. Which curve tends to 20 °C over time?'],
   oscillation:['Simulation · Schätze Frequenz und Phase. Prüfe, wie gut die Formel die letzten Schwingungen vorhersagt.',
@@ -4227,6 +4350,7 @@ const gallery={
 function sampleNote(){
   const code=$('example').value;
   $('sampleNote').textContent=gallery[code]?.[lang==='en'?1:0]||'';
+  $('chamberSource').hidden=code!=='chamber';
   $('sampleSource').hidden=code!=='norris';
   for(const button of document.querySelectorAll('[data-sample]'))button.setAttribute('aria-pressed',String(button.dataset.sample===code));
 }
@@ -4236,7 +4360,7 @@ function selectExample(){
   sampleNote();
   const controls=['engine','blind','block','tolerance','uncertainty'].map($);
   const property=el=>el.type==='checkbox'?'checked':'value';
-  if(!['cooling','oscillation','repeats','norris'].includes(code)){
+  if(!['cooling','oscillation','repeats','norris','chamber'].includes(code)){
     if(gallerySettings){
       controls.forEach((el,i)=>el[property(el)]=gallerySettings[i]);
       gallerySettings=null;
@@ -4263,6 +4387,7 @@ function toggleLanguage(code){
   if($('example').value!=='custom')$('source').textContent=tr('Beispieldaten','Sample data');
   methodCounts();
   filterMethods();exportSummary();
+  SensorLab.redraw();
   if(current){
     const comparison=$('compareWith').value;
     const queries=[...$('predict').querySelectorAll('input')].map(e=>e.value);
@@ -4286,7 +4411,7 @@ function installGallery(){
   }
   const route=location.hash.slice(1).split('/');
   if(route[0]==='en')toggleLanguage('en');
-  const code=route.at(-1);
+  const code=route.at(-1)==='calibration'?'chamber':route.at(-1);
   if(Object.hasOwn(gallery,code))$('example').value=code;
   choose();
 }
@@ -4633,6 +4758,1237 @@ function installProjects() {
   action('report',ctx=>save('Formellabor-'+tr('Bericht','Report')+'.html',report(ctx),'text/html'));
 }
 
+// One-input calibration. Only training data enter the fitted coefficients,
+// table knots, physical range and direction estimate. Never pass final rows.
+const LabCalibration = (() => {
+  'use strict';
+  const ids = Object.freeze(['affine','quadratic','weightedAffine','weightedQuadratic',
+    'linear','log','adaptive','adaptiveLog','isotonic']);
+  const number = x => Number.isFinite(x) && Math.abs(x) <= 1e100;
+  const limit = (o,y) => o.absolute + o.relative*Math.abs(y);
+
+  function settings(options) {
+    const {absolute=0,relative=0,monotone='auto',positive=false,minY=null,maxY=null,
+      cpuMillis=1500,allowed=ids} = options;
+    if (![absolute,relative].every(x=>number(x)&&x>=0) ||
+        !['none','auto','up','down'].includes(monotone) || typeof positive!=='boolean' ||
+        minY!==null && !number(minY) || maxY!==null && !number(maxY) ||
+        !Array.isArray(allowed) || !allowed.every(id=>ids.includes(id)) ||
+        !Number.isInteger(cpuMillis) || cpuMillis<1 || cpuMillis>2000)
+      throw new RangeError('Invalid calibration settings');
+    const lower = Math.max(positive?0:-Infinity,minY??-Infinity), upper = maxY??Infinity;
+    if(lower>upper) throw new RangeError('Inconsistent output limits');
+    return {absolute,relative,monotone,lower,upper,cpuMillis,allowed};
+  }
+
+  function checkRows(rows) {
+    if(!Array.isArray(rows) || rows.length>1024 ||
+        !rows.every(r=>Array.isArray(r)&&r.length===2&&number(r[0])&&number(r[1])))
+      throw new RangeError('Expected up to 1024 finite pairs');
+  }
+
+  function between(x,a,b,u,v,log) {
+    const t=(x-a)/(b-a);
+    const value=log && u>0 && v>0 ? Math.exp(Math.log(u)+t*(Math.log(v)-Math.log(u))) : u+t*(v-u);
+    // exp(log(y)) can differ from y even on a constant interval.
+    return Math.max(Math.min(u,v),Math.min(Math.max(u,v),value));
+  }
+
+  // The validity flag describes the selected constraints. Evaluating rejected
+  // models inside their range remains possible for independent comparisons.
+  function evaluate(m,x) {
+    if(!Number.isFinite(x) || !(m.min<=x && x<=m.max)) return NaN;
+    if(m.kind==='poly') {
+      const z=(x-m.center)/m.scale;
+      let y=m.coeff.at(-1);
+      for(let j=m.coeff.length-2;j>=0;j--) y=y*z+m.coeff[j];
+      return y;
+    }
+    const {xs,ys}=m;
+    let lo=0,hi=xs.length-1;
+    while(hi-lo>1) {
+      const j=(lo+hi)>>1;
+      if(x<xs[j]) hi=j;
+      else lo=j;
+    }
+    if(x===xs[lo]) return ys[lo];
+    if(x===xs[hi]) return ys[hi];
+    return between(x,xs[lo],xs[hi],ys[lo],ys[hi],m.kind==='log');
+  }
+
+  function score(model,rows,o) {
+    if(!rows.length) return null;
+    const scaled=o.absolute>0||o.relative>0;
+    let n=0,total=0,max=0,norm=0,violations=0,zeroMisses=0,worst=0,relativeNorm=0;
+    for(const [x,y] of rows) {
+      const e=Math.abs(evaluate(model,x)-y);
+      if(!Number.isFinite(e)) continue;
+      n++;
+      total+=e;
+      max=Math.max(max,e);
+      norm=Math.hypot(norm,e);
+      if(scaled) {
+        const band=limit(o,y);
+        if(e>band) violations++;
+        if(!band && e>0) zeroMisses++;
+        const ratio=band?e/band:0;
+        worst=Math.max(worst,ratio);
+        relativeNorm=Math.hypot(relativeNorm,ratio);
+      }
+    }
+    const ratios=scaled && n>0 && !zeroMisses && Number.isFinite(relativeNorm);
+    return {n,missing:rows.length-n,rmse:n?norm/Math.sqrt(n):null,
+      mae:n?total/n:null,max:n?max:null,violations:scaled?violations:null,zeroMisses,
+      worst:ratios?worst:null,normalized:ratios?relativeNorm/Math.sqrt(n):null};
+  }
+
+  function metrics(model,rows,options={}) {
+    checkRows(rows);
+    return score(model,rows,settings(options));
+  }
+
+  // Compensated sum for the centred moments used by the least-squares fit.
+  function sum(values) {
+    let s=0,c=0;
+    for(const v of values) {
+      const d=v-c, r=s+d;
+      c=(r-s)-d;
+      s=r;
+    }
+    return s;
+  }
+
+  // Orthogonal basis 1, u, u² - E[u²] - k u with u = z - E[z].
+  // Translate y before computing moments to preserve small sensor signals.
+  function polynomials(rows,min,max,o,weighted) {
+    const center=min+(max-min)/2,scale=Math.max(max-center,center-min);
+    const z=rows.map(([x])=>(x-center)/scale);
+    const bands=rows.map(([,y])=>weighted?limit(o,y):1);
+    const smallest=Math.min(...bands.filter(b=>b>0));
+    if(!Number.isFinite(smallest)) return [];
+    // A pure relative band may vanish. Cap the weight in the fit only.
+    const floor=bands.includes(0)?Math.max(Number.MIN_VALUE,smallest/1000):smallest;
+    const weights=bands.map(b=>(floor/(b||floor))**2);
+    const mass=sum(weights);
+    const average=f=>sum(weights.map((w,i)=>w*f(i)))/mass;
+    const mz=average(i=>z[i]),u=z.map(v=>v-mz);
+    const ref=rows[weights.indexOf(Math.max(...weights))][1];
+    const my=average(i=>rows[i][1]-ref);
+    const dy=rows.map(([,y])=>(y-ref)-my);
+    const m2=average(i=>u[i]**2);
+    if(!(m2>0)) return [];
+    const slope=average(i=>u[i]*dy[i])/m2;
+    const result=[];
+    function add(id,coeff) {
+      if(coeff.every(Number.isFinite))
+        result.push({id,kind:'poly',min,max,center,scale,coeff,complexity:coeff.length});
+    }
+    add(weighted?'weightedAffine':'affine',[ref+(my-slope*mz),slope]);
+    const k=average(i=>u[i]**3)/m2;
+    const q=u.map(v=>v*v-m2-k*v);
+    const qq=average(i=>q[i]**2);
+    if(qq>1e-26*m2 && new Set(z).size>=3) {
+      const c=average(i=>q[i]*(dy[i]-slope*u[i]))/qq;
+      const b=slope-(2*mz+k)*c;
+      add(weighted?'weightedQuadratic':'quadratic',[ref+(my-b*mz-c*(m2+mz*mz)),b,c]);
+    }
+    return result;
+  }
+
+  function table(id,kind,xs,ys) {
+    return {id,kind,xs,ys,min:xs[0],max:xs.at(-1),complexity:2*xs.length+(kind==='log'?1:0)};
+  }
+
+  // Weighted pool-adjacent-violators projection. Preserve duplicate counts
+  // even though each input has a single response in the exported table.
+  function isotonic(ys,counts,sign,o) {
+    const blocks=[];
+    for(let i=0;i<ys.length;i++) {
+      let value=ys[i],weight=counts[i];
+      while(blocks.length && sign*(blocks.at(-1).value-value)>0) {
+        const left=blocks.pop();
+        weight+=left.weight;
+        value+=(left.value-value)*(left.weight/weight);
+      }
+      blocks.push({value,weight,end:i+1});
+    }
+    const projected=[];
+    for(const {value,end} of blocks)
+      while(projected.length<end) projected.push(Math.max(o.lower,Math.min(o.upper,value)));
+    return projected;
+  }
+
+  // Split each interval at its largest out-of-band residual. The retained
+  // endpoints are shared, so the resulting sections meet at identical knots.
+  function adaptive(xs,ys,log,o,expired) {
+    const kept=new Set([0,xs.length-1]), pending=[[0,xs.length-1]];
+    while(pending.length) {
+      if(expired()) return null;
+      const [a,b]=pending.pop();
+      let pivot=-1,worst=0;
+      for(let j=a+1;j<b;j++) {
+        const y=between(xs[j],xs[a],xs[b],ys[a],ys[b],log);
+        const excess=Math.abs(y-ys[j])-limit(o,ys[j]);
+        if(excess>worst) {worst=excess;pivot=j}
+      }
+      if(pivot>=0) {
+        kept.add(pivot);
+        pending.push([a,pivot],[pivot,b]);
+      }
+    }
+    const indices=Array.from(kept).sort((a,b)=>a-b);
+    return table(log?'adaptiveLog':'adaptive',log?'log':'linear',
+      indices.map(i=>xs[i]),indices.map(i=>ys[i]));
+  }
+
+  // On each table interval the endpoints suffice. For a quadratic also
+  // inspect its vertex and both extreme derivatives, without a sampling grid.
+  function rejection(m,monotone,o) {
+    if(!o.allowed.includes(m.id)) return 'disabled';
+    let values=m.ys, changes;
+    if(m.kind==='poly') {
+      const [,b,c=0]=m.coeff;
+      const left=(m.min-m.center)/m.scale,right=(m.max-m.center)/m.scale;
+      values=[evaluate(m,m.min),evaluate(m,m.max)];
+      if(c) {
+        const vertex=-b/(2*c);
+        if(vertex>left && vertex<right) values.push((c*vertex+b)*vertex+m.coeff[0]);
+      }
+      changes=[b+2*c*left,b+2*c*right];
+    } else changes=values.slice(1).map((v,i)=>v-values[i]);
+    if(!values.every(Number.isFinite)||!changes.every(Number.isFinite)) return 'numeric';
+    if(values.some(y=>y<o.lower || y>o.upper)) return 'bounds';
+    if(monotone==='up' && changes.some(d=>d<0) || monotone==='down' && changes.some(d=>d>0))
+      return 'monotone';
+    return null;
+  }
+
+  function suggestions(ordered,points,span,o) {
+    if(!ordered.length) return [];
+    const candidates=[],range=points.at(-1)-points[0];
+    for(let i=1;i<points.length;i++) {
+      const a=points[i-1],b=points[i],gap=b-a,x=a+gap/2;
+      if(!(a<x && x<b)) continue;
+      const estimates=ordered.map(m=>evaluate(m,x));
+      const spread=Math.max(...estimates)-Math.min(...estimates);
+      const scale=limit(o,estimates[0]) || span;
+      const conflict=spread?spread/(spread+scale):0;
+      candidates.push({x,spread,gap,score:Math.sqrt(gap/range)*(1+conflict)});
+    }
+    return candidates.sort((a,b)=>b.score-a.score || a.x-b.x).slice(0,3);
+  }
+
+  function train(fit,selection=[],options={}) {
+    const o=settings(options);
+    const finish=performance.now()+o.cpuMillis;
+    const expired=()=>performance.now()>=finish;
+    checkRows(fit);
+    checkRows(selection);
+    const groups=new Map();
+    for(const [x,y] of fit) {
+      if(!groups.has(x)) groups.set(x,[]);
+      groups.get(x).push(y);
+    }
+    if(groups.size<2) throw new RangeError('Expected at least two distinct calibration inputs');
+    const xs=Array.from(groups.keys()).sort((a,b)=>a-b);
+    const counts=xs.map(x=>groups.get(x).length);
+    const ys=xs.map(x=>{
+      const g=groups.get(x);
+      return g[0]+sum(g.map(v=>v-g[0]))/g.length;
+    });
+    const min=xs[0],max=xs.at(-1),span=Math.max(...ys)-Math.min(...ys);
+    const monotone=o.monotone!=='auto'?o.monotone:
+      ys.every((v,i)=>!i||v>=ys[i-1])?'up':ys.every((v,i)=>!i||v<=ys[i-1])?'down':'none';
+    const warnings=[];
+    if(groups.size<fit.length) warnings.push('repetitions');
+    if(selection.some(([x])=>groups.has(x))) warnings.push('shared-inputs');
+    if(selection.some(([x])=>x<min||x>max)) warnings.push('outside-selection');
+    const useValidation=selection.some(([x])=>x>=min&&x<=max);
+    if(!useValidation) warnings.push('no-validation');
+
+    const models=[];
+    function offer(m) {
+      if(!m) return;
+      m.reason=rejection(m,monotone,o);
+      m.fit=score(m,fit,o);
+      m.selection=score(m,selection,o);
+      if(m.fit.missing) m.reason='numeric';
+      m.valid=m.reason===null;
+      models.push(m);
+    }
+    polynomials(fit,min,max,o,false).forEach(offer);
+    offer(table('linear','linear',xs,ys));
+    offer(table('log','log',xs,ys));
+    if(!expired() && o.relative>0) polynomials(fit,min,max,o,true).forEach(offer);
+    if(!expired()) offer(adaptive(xs,ys,false,o,expired));
+    if(!expired()) offer(adaptive(xs,ys,true,o,expired));
+    if(!expired()) {
+      let projected=isotonic(ys,counts,monotone==='down'?-1:1,o);
+      if(monotone==='none') {
+        const down=isotonic(ys,counts,-1,o);
+        const loss=values=>Math.hypot(...values.map((y,i)=>(y-ys[i])*Math.sqrt(counts[i])));
+        if(loss(down)<loss(projected)) projected=down;
+      }
+      offer(table('isotonic','linear',xs,projected));
+    }
+
+    const key=useValidation?'selection':'fit';
+    const valid=models.filter(m=>m.valid);
+    const compare=(a,b)=>{
+      const x=a[key],y=b[key];
+      return x.missing-y.missing || x.zeroMisses-y.zeroMisses ||
+        (x.violations??0)-(y.violations??0) ||
+        (x.normalized??x.rmse)-(y.normalized??y.rmse) || x.max-y.max;
+    };
+    valid.sort(compare);
+    // Compare each tied candidate with the same minimum, avoiding a
+    // non-transitive comparator. Prefer a shorter model only at a numeric tie.
+    if(valid.length) {
+      const best=valid[0][key];
+      const maxBand=Math.max(...ys.map(y=>limit(o,y)));
+      const band=best.normalized===null?1e-12*span:
+        1e-12*Math.min(1,span/(maxBand||1));
+      const tied=valid.filter(m=>{
+        const s=m[key];
+        return s.missing===best.missing && s.zeroMisses===best.zeroMisses &&
+          s.violations===best.violations &&
+          (s.normalized??s.rmse)<=(best.normalized??best.rmse)+band;
+      });
+      tied.sort((a,b)=>a.complexity-b.complexity || compare(a,b));
+      valid.splice(0,tied.length,...tied);
+    }
+    const selected=models.indexOf(valid[0]);
+    const measured=new Set(xs);
+    for(const [x] of selection) if(x>min&&x<max) measured.add(x);
+    const next=suggestions(valid,Array.from(measured).sort((a,b)=>a-b),span,o);
+    const timedOut=expired();
+    if(timedOut) warnings.push('timeout');
+    return {models,selected,next,monotone,warnings,timedOut};
+  }
+  return Object.freeze({ids,train,evaluate,metrics});
+})();
+if(typeof module!=='undefined'&&module.exports) module.exports=LabCalibration;
+
+// Firmware export works entirely on numeric parameters. Never splice column names,
+// user expressions or arbitrary target strings into executable source.
+const LabFirmware = (() => {
+  'use strict';
+  const f = Math.fround, abs = Math.abs, finite = Number.isFinite;
+  const fail = (de,en) => { throw new RangeError(de+' / '+en); };
+  const requireModel = ok => {
+    if (!ok) fail('Kennlinie oder Einstellungen ungültig','Invalid curve or settings');
+  };
+  const requireRange = ok => {
+    if (!ok) fail('Wertebereich oder Auflösung ungeeignet','Range or precision not representable');
+  };
+  const maximum = a => a.reduce((v,n) => Math.max(v,abs(n)),0);
+  const increasing = a => a.every((v,i) => !i || v>a[i-1]);
+  const numbers = a => Array.isArray(a) && a.length<=2048 && Array.from(a).every(finite);
+  const round = x => Math.sign(x)*Math.round(abs(x));
+  // Leave two sign/headroom bits. Differences of two encoded knots fit
+  // comfortably in int32, their product in int64. Ties round away from zero.
+  function shift(maxAbs) {
+    if (!maxAbs) return 0;
+    requireRange(finite(maxAbs));
+    const s = 29-Math.ceil(Math.log2(maxAbs));
+    requireRange(s>=-95 && s<=95);
+    return s;
+  }
+  function encoded(x,s) {
+    const n=round(x*2**s);
+    requireRange(abs(n)<=2**29);
+    return n;
+  }
+  function binary32(n) {
+    const value=f(n);
+    requireRange(finite(value) && (!n || abs(value)>=2**-126));
+    return value;
+  }
+  // Compute the exact rounded quotient, even when the product has >53 bits.
+  function mulDiv(a,b,d) {
+    const n=BigInt(abs(a))*BigInt(abs(b)), divisor=BigInt(d);
+    return Math.sign(a)*Math.sign(b)*Number((n+divisor/2n)/divisor);
+  }
+  function bracket(xs,x) {
+    let i=0, j=xs.length-1;
+    while (j-i>1) {
+      const k=(i+j)>>>1;
+      if (x<xs[k]) j=k; else i=k;
+    }
+    return i;
+  }
+  function clamp(v,a,b) {
+    return finite(v) ? Math.min(Math.max(a,b),Math.max(Math.min(a,b),v)) : NaN;
+  }
+  function reference(m,x) {
+    if (m.kind==='poly') {
+      const z=(x-m.center)/m.scale;
+      return m.coeff.reduceRight((s,c)=>s*z+c);
+    }
+    const i=bracket(m.xs,x),a=m.ys[i],b=m.ys[i+1];
+    if (x===m.xs[i]) return a;
+    if (x===m.xs[i+1]) return b;
+    const t=(x-m.xs[i])/(m.xs[i+1]-m.xs[i]);
+    return clamp(m.kind==='log' && a>0 && b>0 ?
+      Math.exp(Math.log(a)+t*(Math.log(b)-Math.log(a))) : a+t*(b-a),a,b);
+  }
+
+  // A fixed-point target needs neither a logarithm nor an exponential. Add
+  // samples where log(y) changes most, retaining every original knot.
+  function logSegments(m,sx) {
+    const xs=[],ys=[],extra=[];
+    let total=0;
+    for (let i=1;i<m.xs.length;i++) {
+      const a=m.ys[i-1],b=m.ys[i];
+      const count=a>0&&b>0 ? Math.floor(abs(Math.log(b)-Math.log(a))*64) : 0;
+      total+=count;
+      extra.push(count);
+    }
+    const factor=Math.min(1,(2048-m.xs.length)/(total||1));
+    for (let i=0;i<extra.length;i++) {
+      const lo=encoded(m.xs[i],sx),hi=encoded(m.xs[i+1],sx);
+      requireRange(hi>lo);
+      xs.push(lo);ys.push(m.ys[i]);
+      const n=Math.min(hi-lo,1+Math.floor(extra[i]*factor));
+      for (let k=1;k<n;k++) {
+        const q=lo+round((hi-lo)*k/n);
+        xs.push(q);ys.push(reference(m,q*2**-sx));
+      }
+    }
+    xs.push(encoded(m.max,sx));ys.push(m.ys.at(-1));
+    return {xs,ys};
+  }
+  function compile(m,opt={}) {
+    const {mode='float',target='arduino',absolute=0,relative=0}=opt;
+    requireModel(['float','fixed'].includes(mode) && ['arduino','esp32','stm32'].includes(target)
+      && [absolute,relative].every(v=>finite(v)&&v>=0) && m && m.valid!==false
+      && finite(m.min) && finite(m.max) && m.min<m.max && finite(m.max-m.min));
+    const poly=m.kind==='poly',fixed=mode==='fixed';
+    if (poly) {
+      requireModel(finite(m.center) && finite(m.scale) && m.scale>0 &&
+        numbers(m.coeff) && m.coeff.length>=2 && m.coeff.length<=9);
+    } else {
+      requireModel(['linear','log'].includes(m.kind) && numbers(m.xs) && numbers(m.ys) &&
+        m.xs.length===m.ys.length && increasing(m.xs) && m.xs[0]===m.min && m.xs.at(-1)===m.max);
+    }
+    const sx=fixed ? shift(maximum(poly?[m.min,m.max,m.center,m.scale]:[m.min,m.max])) : 0;
+    const input=x=>fixed ? encoded(x,sx) : binary32(x);
+    const min=input(m.min),max=input(m.max);
+    requireRange(min<max && (fixed || finite(f(max-min))));
+    const p={mode,target,fixed,poly,min,max,sx,sy:0,relative,absolute,log:!fixed && m.kind==='log'};
+    if (poly) {
+      p.center=input(m.center);p.scale=input(m.scale);
+      requireRange(p.scale>0);
+      if (fixed) {
+        const maxZ=Math.max(abs(min-p.center),abs(max-p.center))/p.scale;
+        p.unit=2**Math.max(0,Math.min(29,shift(maxZ)));
+        const z=mulDiv(Math.max(abs(min-p.center),abs(max-p.center)),p.unit,p.scale);
+        requireRange(z<=2147483647);
+        const bound=m.coeff.reduceRight((s,c)=>s*Math.max(1,z/p.unit)+abs(c),0);
+        p.sy=shift(bound);
+      }
+      p.coeff=m.coeff.map(y=>fixed ? encoded(y,p.sy) : binary32(y));
+    } else {
+      const table=fixed && m.kind==='log' ? logSegments(m,sx) : {xs:m.xs.map(input),ys:m.ys};
+      if (fixed) p.sy=shift(maximum(table.ys));
+      p.xs=table.xs;
+      p.ys=table.ys.map(y=>fixed ? encoded(y,p.sy) : binary32(y));
+      requireRange(increasing(p.xs));
+    }
+    return p;
+  }
+  // Mirror the emitted evaluation order, including narrowing at each operation.
+  function raw(p,x) {
+    if (p.poly) {
+      const z=p.fixed ? mulDiv(x-p.center,p.unit,p.scale) : f(f(x-p.center)/p.scale);
+      let value=p.coeff.at(-1);
+      for (let i=p.coeff.length-2;i>=0;i--) {
+        value=p.fixed ? mulDiv(value,z,p.unit)+p.coeff[i] : f(f(value*z)+p.coeff[i]);
+        if (!finite(value) || (p.fixed && (value< -2147483648 || value>2147483647))) return NaN;
+      }
+      return value;
+    }
+    const i=bracket(p.xs,x),a=p.ys[i],b=p.ys[i+1];
+    if (x===p.xs[i]) return a;
+    if (x===p.xs[i+1]) return b;
+    const dx=x-p.xs[i],width=p.xs[i+1]-p.xs[i];
+    if (p.fixed) return a+mulDiv(dx,b-a,width);
+    const w=f(f(dx)/f(width));
+    if (p.log && a>0 && b>0) {
+      const l=f(Math.log(a)),r=f(Math.log(b));
+      return clamp(f(Math.exp(f(l+f(w*f(r-l))))),a,b);
+    }
+    return clamp(f(a+f(w*f(b-a))),a,b);
+  }
+  function apply(m,p,x) {
+    if (!finite(x) || x<m.min || x>m.max) return NaN;
+    const out=raw(p,p.fixed ? encoded(x,p.sx) : f(x));
+    return finite(out) ? out*2**-p.sy : NaN;
+  }
+
+  function analyze(m,rows,opt) {
+    const p=compile(m,opt);
+    let maxError=0,maxDrift=0,n=0,missing=0,violations=0,norm=0,probeFailures=0;
+    const probes=new Set([m.min,m.max]);
+    for (let j=1;j<256;j++) probes.add(m.min+(m.max-m.min)*(j/256));
+    if (!p.poly) {
+      for (let i=0;i<m.xs.length;i++) {
+        probes.add(m.xs[i]);
+        if (i) probes.add(m.xs[i-1]+(m.xs[i]-m.xs[i-1])/2);
+      }
+      if (p.fixed && m.kind==='log') {
+        for (let i=1;i<p.xs.length;i++) {
+          const x=(p.xs[i-1]+p.xs[i])*(2**-p.sx/2);
+          if (x>=m.min && x<=m.max) probes.add(x);
+        }
+      }
+    }
+    for (const [x,y] of rows) {
+      const result=apply(m,p,x);
+      if (!finite(result) || !finite(y)) {missing++;continue}
+      probes.add(x);
+      const error=abs(result-y);
+      n++;
+      norm=Math.hypot(norm,error);
+      maxError=Math.max(maxError,error);
+      if (error>p.absolute+p.relative*abs(y)) violations++;
+    }
+    for (const x of probes) {
+      const drift=abs(apply(m,p,x)-reference(m,x));
+      if (!finite(drift)) probeFailures++;
+      else maxDrift=Math.max(maxDrift,drift);
+    }
+    const knots=p.poly?0:p.xs.length;
+    return {
+      mode:p.mode,target:p.target,
+      xStep:p.fixed?2**-p.sx:null, yStep:p.fixed?2**-p.sy:null,
+      maxDrift:probeFailures ? null : maxDrift,probes:probes.size,probeFailures,
+      n,missing,violations:p.absolute||p.relative?violations:null,maxError:n?maxError:null,rmse:n?norm/Math.sqrt(n):null,
+      knots,bytes:4*(p.poly?4+p.coeff.length:2+2*knots),
+      operations:p.poly ? (p.fixed?3:2)+2*(p.coeff.length-1)+(p.fixed?p.coeff.length-1:0) : 6,
+      comparisons:p.poly?0:Math.ceil(Math.log2(knots-1)),transcendentals:p.log?3:0
+    };
+  }
+
+  // Emit typed literals for both 16-bit-int and 32-bit-int toolchains.
+  function literal(p,x) {
+    requireRange(finite(x));
+    return p.fixed ? `(${x}L)` : `(${x.toExponential(8)}f)`;
+  }
+  function declaration(p,key,values) {
+    const lines=[];
+    for (let i=0;i<values.length;i+=6) lines.push('    '+values.slice(i,i+6).map(x=>literal(p,x)).join(', '));
+    return `static const calibration_value_t ${key}[] CAL_STORAGE = {
+${lines.join(',\n')}
+};`;
+  }
+  const intMath=`/* d is positive. The largest product is 2^62. */
+static inline int64_t cal_div(int64_t n, int64_t d) {
+    return n >= 0 ? (n + d / 2) / d : -((-n + d / 2) / d);
+}`;
+  const floatMath=`/* Keep the product separate from the addition even on FMA-capable targets. */
+static inline float cal_product(float a, float b) {
+    volatile float result = a * b;
+    return result;
+}`;
+  function polynomial(p) {
+    const start=p.coeff.length-1, center=literal(p,p.center), scale=literal(p,p.scale);
+    if (p.fixed) return `
+    const int64_t z = cal_div(((int64_t)x - ${center}) * ${p.unit}L, ${scale});
+    if (z < INT32_MIN || z > INT32_MAX) return CAL_NUMERIC;
+    int64_t v = cal_get(cal_c, ${start});
+    for (int i = ${start-1}; i >= 0; --i) {
+        v = cal_div(v * z, ${p.unit}L) + cal_get(cal_c, (uint16_t)i);
+        if (v < INT32_MIN || v > INT32_MAX) return CAL_NUMERIC;
+    }`;
+    return `
+    const float z = (x - ${center}) / ${scale};
+    float v = cal_get(cal_c, ${start});
+    for (int i = ${start-1}; i >= 0; --i) {
+        v = cal_product(v, z) + cal_get(cal_c, (uint16_t)i);
+    }
+    if (!isfinite(v)) return CAL_NUMERIC;`;
+  }
+  function table(p) {
+    const blend=p.fixed ? `
+    const int64_t v = a + cal_div(((int64_t)x - left) * ((int64_t)b - a), (int64_t)right - left);
+    if (v < INT32_MIN || v > INT32_MAX) return CAL_NUMERIC;` : `
+    const float w = (x - left) / (right - left);${p.log ? `
+    float v;
+    if (a > 0.0f && b > 0.0f) {
+        const float u = logf(a);
+        v = expf(u + cal_product(w, logf(b) - u));
+    } else {
+        v = a + cal_product(w, b - a);
+    }` : `
+    float v = a + cal_product(w, b - a);`}
+    if (!isfinite(v)) return CAL_NUMERIC;
+    if (v < (a < b ? a : b)) v = a < b ? a : b;
+    if (v > (a > b ? a : b)) v = a > b ? a : b;`;
+    return `
+    uint16_t lo = 0, hi = ${p.xs.length-1};
+    while (hi - lo > 1) {
+        const uint16_t mid = (uint16_t)((hi + lo) / 2);
+        if (x < cal_get(cal_x, mid)) hi = mid;
+        else lo = mid;
+    }
+    const calibration_value_t left = cal_get(cal_x, lo), right = cal_get(cal_x, hi);
+    const calibration_value_t a = cal_get(cal_y, lo), b = cal_get(cal_y, hi);
+    if (x == left) { *out = a; return CAL_OK; }
+    if (x == right) { *out = b; return CAL_OK; }${blend}`;
+  }
+  function header(p) {
+    const values=p.poly ? declaration(p,'cal_c',p.coeff) :
+      declaration(p,'cal_x',p.xs)+'\n'+declaration(p,'cal_y',p.ys);
+    return `/* Regelsuche Formellabor. Include once per translation unit.
+ * Reject out-of-range readings before encoding. Do not use fast-math.
+ * ${p.fixed?'Raw input and output equal physical value times 2^SHIFT, nearest, ties away from zero.':'Input and output are binary32 in the units of the fit.'}
+ */
+#ifndef REGELSUCHE_CALIBRATION_H
+#define REGELSUCHE_CALIBRATION_H
+#include <stdint.h>
+${p.fixed ? `#define CAL_INPUT_SHIFT (${p.sx})
+#define CAL_OUTPUT_SHIFT (${p.sy})` : `#include <math.h>
+#include <float.h>
+#if FLT_RADIX != 2 || FLT_MANT_DIG != 24 || FLT_MAX_EXP != 128
+#error Expected binary32 float
+#endif`}
+typedef ${p.fixed?'int32_t':'float'} calibration_value_t;
+enum { CAL_OK = 0, CAL_RANGE = 1, CAL_NUMERIC = 2, CAL_NULL = 3, CAL_IO = 4 };
+#define CAL_MIN ${literal(p,p.min)}
+#define CAL_MAX ${literal(p,p.max)}
+
+#ifdef __AVR__
+#include <avr/pgmspace.h>
+#define CAL_STORAGE PROGMEM
+static inline calibration_value_t cal_get(const calibration_value_t *data, uint16_t i) {
+    calibration_value_t value;
+    memcpy_P(&value, data + i, sizeof(value));
+    return value;
+}
+#else
+#define CAL_STORAGE
+static inline calibration_value_t cal_get(const calibration_value_t *data, uint16_t i) {
+    return data[i];
+}
+#endif
+
+${values}
+#undef CAL_STORAGE
+${p.fixed?intMath:floatMath}
+
+/* On error the caller's output is left unchanged. */
+static inline int calibration_eval(calibration_value_t x, calibration_value_t *out) {
+    if (!out) return CAL_NULL;
+    if (!(x >= CAL_MIN && x <= CAL_MAX)) return CAL_RANGE;${p.poly ? polynomial(p) : table(p)}
+    *out = (calibration_value_t)v;
+    return CAL_OK;
+}
+#endif
+`;
+  }
+  function adapter(m,p) {
+    // Limit the raw count BEFORE conversion, including on a rounded endpoint.
+    const bottom=Math.max(0,Math.ceil(m.min)),top=Math.min(4294967295,Math.floor(m.max));
+    let convert;
+    if (bottom>top) convert='    (void)raw; (void)out; return CAL_RANGE;';
+    else {
+      const guards=[];
+      if (bottom>0) guards.push('raw < '+bottom+'UL');
+      if (top<4294967295) guards.push('raw > '+top+'UL');
+      const check=guards.length?'    if ('+guards.join(' || ')+') return CAL_RANGE;\n':'';
+      let code='(float)raw';
+      if (p.fixed) {
+        if (p.sx>29) code='0'; // The only nonnegative integer in this domain is zero.
+        else if (p.sx>=0) code=`(int32_t)((uint64_t)raw << ${p.sx})`;
+        else if (p.sx< -32) code='0';
+        else code=`(int32_t)cal_div((int64_t)raw, INT64_C(1) << ${-p.sx})`;
+      }
+      convert=check+(code==='0'&&!guards.length?'    (void)raw;\n':'')+
+        `    return calibration_eval(${code}, out);`;
+    }
+    const api={
+      arduino:`#include <Arduino.h>
+static inline int calibration_read(uint8_t pin, calibration_value_t *out) {
+    const int raw = analogRead(pin);
+    return raw < 0 ? CAL_IO : calibration_adc((uint32_t)raw, out);
+}`,
+      esp32:`/* ESP-IDF 5. Configure the unit, channel and attenuation before calling. */
+#include "esp_adc/adc_oneshot.h"
+static inline int calibration_read(adc_oneshot_unit_handle_t unit, adc_channel_t channel,
+                                   calibration_value_t *out) {
+    int raw;
+    if (adc_oneshot_read(unit, channel, &raw) != ESP_OK || raw < 0) return CAL_IO;
+    return calibration_adc((uint32_t)raw, out);
+}`,
+      stm32:`/* STM32Cube HAL, single conversion, one configured channel. */
+#include "main.h"
+static inline int calibration_read(ADC_HandleTypeDef *adc, uint32_t timeout_ms,
+                                   calibration_value_t *out) {
+    if (HAL_ADC_Start(adc) != HAL_OK) return CAL_IO;
+    if (HAL_ADC_PollForConversion(adc, timeout_ms) != HAL_OK) {
+        (void)HAL_ADC_Stop(adc);
+        return CAL_IO;
+    }
+    const uint32_t raw = HAL_ADC_GetValue(adc);
+    if (HAL_ADC_Stop(adc) != HAL_OK) return CAL_IO;
+    return calibration_adc(raw, out);
+}`
+    };
+    return `/* For calibration on raw ADC COUNTS ONLY. Use the same reference and resolution. */
+#ifndef REGELSUCHE_CALIBRATION_ADAPTER_H
+#define REGELSUCHE_CALIBRATION_ADAPTER_H
+#include "calibration.h"
+static inline int calibration_adc(uint32_t raw, calibration_value_t *out) {
+${convert}
+}
+${api[p.target]}
+#endif
+`;
+  }
+  function tests(p) {
+    const inputs=new Set([p.min,p.max]);
+    for (let i=1;i<17;i++) {
+      const x=p.min+(p.max-p.min)*(i/17);
+      inputs.add(p.fixed?round(x):f(x));
+    }
+    if (p.xs) {
+      for (let i=0;i<p.xs.length;i+=Math.max(1,Math.ceil(p.xs.length/12))) inputs.add(p.xs[i]);
+    }
+    const checks=Array.from(inputs,x=> {
+      const y=raw(p,x);
+      requireRange(finite(y));
+      return `    if (!matches(${literal(p,x)}, ${literal(p,y)})) return 1;`;
+    });
+    const outside=(p.fixed?['INT32_MIN','INT32_MAX']:['NAN','-INFINITY','INFINITY']).map(x=>
+      `    if (calibration_eval(${x}, &v) != CAL_RANGE || v != 1) return 1;`);
+    return `/* Arithmetic regression vectors against the Formellabor emulator.
+ * cc -std=c11 -O2 -ffp-contract=off calibration_test.c -lm -o check && ./check
+ */
+#include "calibration.h"
+
+static int matches(calibration_value_t x, calibration_value_t expected) {
+    calibration_value_t v;
+    if (calibration_eval(x, &v) != CAL_OK) return 0;
+    return ${p.fixed?'v == expected':`fabsf(v - expected) <= ${p.log?'0.00005f':'0.000001f'} * fabsf(expected) + FLT_MIN`};
+}
+int calibration_test(void) {
+    calibration_value_t v = 1;
+    if (calibration_eval(CAL_MIN, 0) != CAL_NULL) return 1;
+${outside.join('\n')}
+${checks.join('\n')}
+    return 0;
+}
+#ifndef CAL_NO_MAIN
+int main(void) { return calibration_test(); }
+#endif
+`;
+  }
+  function generate(model,opt) {
+    const p=compile(model,opt);
+    return {header:header(p),adapter:adapter(model,p),tests:tests(p)};
+  }
+  return Object.freeze({generate,analyze,evaluate:(m,x,opt)=>apply(m,compile(m,opt),x)});
+})();
+if (typeof module!=='undefined' && module.exports) module.exports=LabFirmware;
+
+// Build an inert, printable document. Every numeric view, including the
+// firmware simulation, uses the same explicit list of disclosed groups.
+const CalibrationReport = (() => {
+  'use strict';
+  const styles=`
+    *{box-sizing:border-box}
+    body{margin:0 auto;max-width:60rem;padding:2rem;color:#153538;background:#fff;
+         font:1rem/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+    header{border-top:5px solid #006c61;padding-top:.7rem}
+    h1,h2{line-height:1.18;letter-spacing:-.02em;break-after:avoid}
+    h1{font-size:2rem;margin:.5rem 0}h2{font-size:1.27rem;margin:1.6rem 0 .45rem}
+    small{color:#006c61;font-weight:650;letter-spacing:.04em}
+    p{margin:.5rem 0;overflow-wrap:anywhere}code{display:block;color:#154564;overflow-wrap:anywhere}
+    .note,figcaption{font-size:.88em;color:#3e5759}
+    a{color:#154564;text-underline-offset:.14em}
+    .highlight{border-left:4px solid #007465;padding:.35rem 1rem;margin:1rem 0;background:#f0f7f5}
+    .warning{border-left:4px solid #b65b14;padding:.2rem .7rem;color:#774212}
+    .table{overflow-x:auto}table{border-collapse:collapse;font-size:.86em;width:100%}
+    th,td{padding:.44rem .5rem;text-align:right;border-bottom:1px solid #cfdddb;vertical-align:top}
+    th{background:#edf4f3;font-weight:650}th:first-child,td:first-child{text-align:left}
+    td{white-space:nowrap}td:first-child{white-space:normal}
+    .chosen{color:#005c53;font-weight:700;border-left:3px solid #007465}
+    figure{margin:1rem 0}svg{width:100%;height:auto;display:block}
+    tr,figure,.highlight{break-inside:avoid}
+    @media(max-width:620px){body{padding:1rem;font-size:.95rem}th,td{padding:.3rem}}
+    @page{size:A4;margin:14mm}
+    @media print{
+      body{padding:0;font:10pt/1.36 system-ui,sans-serif;margin:0}
+      .table{overflow:visible}table{font-size:8.5pt;table-layout:fixed}th,td{padding:3pt;overflow-wrap:anywhere}
+      td{white-space:normal}th:first-child{width:22%}thead{display:table-header-group}
+      h1{font-size:21pt}h2{font-size:14pt;margin:12pt 0 5pt}
+      .appendix{break-before:page;margin-top:0}
+    }`;
+
+  function graph(doc,model,groups,tr,fmt) {
+    const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 876 420');
+    svg.setAttribute('role','img');
+    svg.setAttribute('font-size','15');
+    svg.setAttribute('fill','#233f47');
+    function draw(tag,attrs,text) {
+      const el=doc.createElementNS(svg.namespaceURI,tag);
+      for(const [key,value] of Object.entries(attrs)) el.setAttribute(key,String(value));
+      if(text!==undefined) el.textContent=text;
+      svg.append(el);
+    }
+    draw('title',{},tr('Kennlinie und Residuen','Calibration curve and residuals'));
+    const {min,max}=model;
+    const points=groups.flatMap((g,i)=>g.rows.map(([x,y])=>({x,y,i,e:y-LabCalibration.evaluate(model,x)})))
+      .filter(p=>Number.isFinite(p.e));
+    const grid=new Set([min,max,...(model.xs||[]),...points.map(p=>p.x)]);
+    for(let i=1;i<257;i++) grid.add(min+(max-min)*i/257);
+    const line=Array.from(grid).sort((a,b)=>a-b).map(x=>[x,LabCalibration.evaluate(model,x)])
+      .filter(([,y])=>Number.isFinite(y));
+    const values=[...points.map(p=>p.y),...line.map(p=>p[1])];
+    const lo=Math.min(...values),hi=Math.max(...values);
+    const X=x=>115+692*((x-min)/(max-min));
+    const Y=y=>hi===lo?117:196-158*((y-lo)/(hi-lo));
+    const limit=Math.max(0,...points.map(p=>Math.abs(p.e)));
+    const R=e=>305-(limit?48*(e/limit):0);
+    function ticks(a,b,f,horizontal) {
+      // For a large offset, label the difference from the first value.
+      const offset=a!==b && Math.abs(b-a)<Math.abs(a)*.001?a:0;
+      for(let j=0;j<=(a===b?0:4);j++) {
+        const d=(b-a)*j/4,v=f(a)+(f(b)-f(a))*j/4;
+        if(!horizontal) draw('line',{x1:110,x2:813,y1:v,y2:v,stroke:'#d6e0e0'});
+        draw('text',horizontal?{x:v,y:380,'text-anchor':'middle'}:
+          {x:102,y:v+5,'text-anchor':'end'},fmt(offset?d:a+d,5));
+      }
+      return offset?' − ('+fmt(offset,17)+')':'';
+    }
+    draw('text',{x:110,y:19,'font-weight':650},'y'+ticks(lo,hi,Y,false));
+    draw('text',{x:110,y:239,'font-weight':650},tr('Residuum','Residual'));
+    ticks(-limit,limit,R,false);
+    draw('line',{x1:110,x2:813,y1:305,y2:305,stroke:'#637b82'});
+    draw('text',{x:461,y:409,'text-anchor':'middle'},'x'+ticks(min,max,X,true));
+    draw('polyline',{points:line.map(([x,y])=>X(x).toFixed(2)+','+Y(y).toFixed(2)).join(' '),
+      fill:'none',stroke:'#214975','stroke-width':2.4});
+    for(const {x,y,e,i} of points) {
+      const px=X(x);
+      for(const py of [Y(y),R(e)]) {
+        if(i===0) draw('circle',{cx:px,cy:py,r:3.5,fill:'#007465'});
+        if(i===1) draw('rect',{x:px-3.5,y:py-3.5,width:7,height:7,fill:'#bd5207'});
+        if(i===2) draw('path',{d:'M'+px+' '+(py-5)+'l5 9h-10z',fill:'#784391'});
+      }
+    }
+    return svg;
+  }
+
+  function html(ctx) {
+    const {names,fit,selection,options,model,job,firmware,reserved}=ctx;
+    const lang=ctx.lang==='en'?'en':'de',tr=(de,en)=>lang==='en'?en:de;
+    const title=tr('Kalibrierbericht','Calibration report');
+    const doc=document.implementation.createHTMLDocument(title);
+    doc.documentElement.lang=lang;
+    function add(parent,tag,text,cls) {
+      const el=doc.createElement(tag);
+      if(text!==undefined) el.textContent=text;
+      if(cls) el.className=cls;
+      parent.append(el);
+      return el;
+    }
+    add(doc.head,'meta').setAttribute('charset','utf-8');
+    const csp=add(doc.head,'meta');
+    csp.httpEquiv='Content-Security-Policy';
+    csp.content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
+    const viewport=add(doc.head,'meta');
+    viewport.name='viewport';viewport.content='width=device-width, initial-scale=1';
+    add(doc.head,'style',styles);
+    const page=add(doc.body,'main');
+    const p=(s,cls)=>add(page,'p',s,cls);
+    const h=s=>add(page,'h2',s);
+    const fmt=(n,digits=7)=>Number.isFinite(n)?
+      String(+n.toPrecision(digits)).replace('.',lang==='de'?',':'.'):'–';
+    const raw=n=>String(n).replace('.',lang==='de'?',':'.');
+    function table(headers) {
+      const t=add(add(page,'div',undefined,'table'),'table');
+      const head=add(add(t,'thead'),'tr');
+      for(const s of headers) add(head,'th',s).scope='col';
+      const body=add(t,'tbody');
+      return (values,highlight=false)=>{
+        const row=add(body,'tr',undefined,highlight?'chosen':'');
+        for(const v of values) add(row,'td',v);
+      };
+    }
+    const modelName=m=>({
+      affine:tr('Gerade','Affine'),quadratic:tr('Parabel','Quadratic'),
+      weightedAffine:tr('Gewichtete Gerade','Weighted affine'),
+      weightedQuadratic:tr('Gewichtete Parabel','Weighted quadratic'),
+      linear:tr('Lineare Tabelle','Linear table'),log:tr('Logarithmische Tabelle','Log table'),
+      adaptive:tr('Linear in Teilbereichen','Adaptive linear'),adaptiveLog:tr('Logarithmisch in Teilbereichen','Adaptive log'),
+      isotonic:tr('Isotone Tabelle','Isotonic table')
+    })[m.id]||m.id;
+    const {absolute=0,relative=0,minY,maxY,positive}=options;
+    const bands=absolute>0||relative>0;
+    const groups=[{name:tr('Anpassung','Fit'),rows:fit},{name:tr('Auswahl','Selection'),rows:selection}];
+    const disclosed=ctx.revealed===true && ctx.test?.length>0;
+    if(disclosed) groups.push({name:tr('Abschlusstest','Final test'),rows:ctx.test});
+    const header=add(page,'header');
+    add(header,'small','REGELSUCHE · FORMELLABOR · '+new Date().toISOString().slice(0,10)+' UTC');
+    add(header,'h1',title);
+    add(header,'p','x = '+names[0]+'   →   y = '+names[1]);
+    const box=add(page,'section',undefined,'highlight');
+    add(box,'b',modelName(model)+' · '+raw(model.min)+' ≤ x ≤ '+raw(model.max));
+    add(box,'p',bands?tr('Zulässiger absoluter Fehler','Allowed absolute error')+' ≤ '+
+      raw(absolute)+' + '+raw(relative)+' × |y|':tr('Kein Toleranzband vorgegeben.','No tolerance specified.'));
+    if(!disclosed) add(box,'p',reserved?
+      tr('Abschlusstest verdeckt. Ausgeschlossene Zeilen','Final test concealed. Excluded rows')+' · '+reserved:
+      tr('Kein unabhängiger Abschlusstest reserviert.','No independent final test reserved.'));
+    else if(ctx.shared) add(box,'p',tr('Rohwerte aus dem Abschlusstest kommen auch in den Entwicklungsdaten vor. Dieser Vergleich ist explorativ.',
+      'Test inputs overlap with development data. This comparison is exploratory.'),'warning');
+    else if(ctx.exploratory) add(box,'p',tr('Der Abschlusstest wurde bereits geöffnet. Dieser Vergleich ist explorativ.',
+      'The final test was previously disclosed. This comparison is exploratory.'),'warning');
+    else add(box,'p',tr('Abschlusstest für das bei Öffnung gewählte Modell.','Final test for the model selected at disclosure.'));
+    h(tr('Fehler in der Einheit von y','Errors in units of y'));
+    const labels=[tr('Gruppe','Group'),tr('Gültig','Valid'),tr('Fehlend','Missing'),'RMSE','MAE',
+      'Maximum',tr('Außerhalb Toleranz','Over limit')];
+    const groupRow=table(labels);
+    for(const g of groups) {
+      const v=LabCalibration.metrics(model,g.rows,options);
+      groupRow([g.name,v?.n??0,v?.missing??0,fmt(v?.rmse),fmt(v?.mae),fmt(v?.max),v?.violations??'–']);
+    }
+    p(tr('RMSE ist der quadratische Mittelwert der Fehler. MAE und Maximum beziehen sich auf die absoluten Fehler. Fehlende Vorhersagen bleiben aus der Wertung.',
+      'RMSE is the root mean square error. MAE and maximum use absolute errors. Missing predictions are excluded from the statistics.'),'note');
+    const fig=add(page,'figure');
+    fig.append(graph(doc,model,groups,tr,fmt));
+    add(fig,'figcaption',groups.map((g,i)=>['● ','■ ','▲ '][i]+g.name).join('   ·   ')+
+      tr('   ·   Linie für die gewählte Kennlinie. Gezeigt werden Messwerte mit gültiger Vorhersage.',
+        '   ·   Line for the selected curve. Only observations with valid predictions are shown.'));
+    p(tr('Ein positives Residuum bedeutet, dass der Messwert über der Vorhersage liegt. Längere Folgen mit gleichem Vorzeichen können auf eine systematische Abweichung hinweisen.',
+      'A positive residual means that the observation exceeds the prediction. Long runs of the same sign can indicate systematic error.'));
+    p(tr('Dieser Bericht ist kein Kalibrierschein.','This report is not a calibration certificate.'),'note');
+    if(ctx.chamber===true) {
+      const source=p(tr('Daten von ','Data by ')+'Janne Erik Torvela, University of Oulu · ','note');
+      add(source,'a','nested_chamber_calibrate').href=
+        'https://github.com/JTorvela/nested_chamber_calibrate/tree/5d4454c31f01f53b00e375eccb74f92336bc7df6';
+      source.append(' · g0.ID0 '+tr('(gemittelt und umsortiert)','(averaged and reordered)')+' · ');
+      add(source,'a','CC BY 4.0').href='https://creativecommons.org/licenses/by/4.0/';
+    }
+    h(tr('Modellwahl','Model selection')).className='appendix';
+    const automatic=job.models[job.selected];
+    if(automatic) p(tr('Automatische Wahl','Automatic choice')+' · '+modelName(automatic));
+    const comparison=table([tr('Modell','Model'),tr('Größe','Size'),tr('Anpassung','Fit')+' RMSE',
+      tr('Auswahl','Selection')+' RMSE',tr('Auswahl über Grenze','Selection over limit'),tr('Status','Status')]);
+    const reasons={disabled:tr('Deaktiviert','Disabled'),bounds:tr('Wertebereich','Bounds'),
+      monotone:tr('Monotonie','Monotonicity'),numeric:tr('Numerik','Arithmetic')};
+    for(const m of job.models) {
+      const active=m.id===model.id;
+      comparison([modelName(m),m.complexity,fmt(m.fit?.rmse),fmt(m.selection?.rmse),m.selection?.violations??'–',
+        active?tr('Gewählt','Selected'):m.valid?tr('Zulässig','Eligible'):reasons[m.reason]||'–'],active);
+    }
+    p(tr('Größe zählt Koeffizienten oder zwei Zahlen pro Stützstelle plus eins bei logarithmischer Interpolation. Die Zulassung bezieht sich auf Modell- und Bereichsvorgaben.',
+      'Size counts coefficients or two numbers per knot plus one for log interpolation. Eligibility reflects model and range constraints.'),'note');
+    const direction={up:tr('nicht fallend','nondecreasing'),down:tr('nicht steigend','nonincreasing'),
+      none:tr('frei','unconstrained')};
+    const lower=Math.max(positive?0:-Infinity,minY??-Infinity);
+    p([tr('Richtung','Direction')+' · '+direction[job.monotone]+
+        (options.monotone==='auto'?tr(' (automatisch)',' (automatic)'):''),
+      (Number.isFinite(lower)?raw(lower):'−∞')+' ≤ y ≤ '+(Number.isFinite(maxY)?raw(maxY):'∞'),
+      tr('Zeitgrenze','Time limit')+' '+(options.cpuMillis??1500)+' ms'].join('   ·   '));
+    const notices={
+      'no-validation':tr('Die Modellwahl beruht allein auf der Anpassung.','Selection used fitting errors alone.'),
+      'outside-selection':tr('Auswahlwerte außerhalb des Bereichs fehlen in der Wertung.','Out-of-range selection rows were excluded.'),
+      'shared-inputs':tr('Einige Eingaben liegen in beiden Entwicklungsgruppen vor.','The development groups share some inputs.'),
+      repetitions:tr('Die Anpassung enthält Wiederholungen.','The fit includes repeated inputs.'),
+      timeout:tr('Die Suche erreichte die Zeitgrenze.','The search reached its time limit.')
+    };
+    for(const key of job.warnings) if(notices[key]) p(notices[key],'warning');
+
+    h(tr('Übertragung in die Firmware','Firmware assessment'));
+    const {target,mode}=firmware||{};
+    const targetName={arduino:'Arduino',esp32:'ESP32',stm32:'STM32'}[target]||'Arduino';
+    p(targetName+' · '+(mode==='fixed'?tr('Festkomma','Fixed point'):tr('Gleitkomma','Floating point')+' · binary32'));
+    try {
+      const runs=groups.map(g=>LabFirmware.analyze(model,g.rows,{target,mode,absolute,relative}));
+      const ref=runs[0];
+      p([tr('Parameter','Parameters')+' ≈ '+ref.bytes+' B',
+        tr('Rechenoperationen','Arithmetic operations')+' ≈ '+ref.operations,
+        tr('Suchvergleiche','Search comparisons')+' ≤ '+ref.comparisons,
+        tr('Transzendente Funktionen','Transcendental calls')+' ≤ '+ref.transcendentals].join(' · '));
+      if(ref.xStep!==null) p(tr('Schrittweiten','Step sizes')+' · x = '+raw(ref.xStep)+' · y = '+raw(ref.yStep));
+      const fwRow=table([labels[0],labels[1],labels[2],'RMSE',tr('Max. Differenz','Max. deviation'),
+        tr('Prüfpunkte','Probes'),labels[6]]);
+      runs.forEach((v,i)=>fwRow([groups[i].name,v.n,v.missing,fmt(v.rmse),fmt(v.maxDrift),
+        (v.probes-v.probeFailures)+' / '+v.probes,v.violations??'–']));
+      if(runs.some(v=>v.probeFailures)) p(tr('Einige numerische Prüfpunkte sind fehlgeschlagen.',
+        'Some arithmetic probes failed.'),'warning');
+    } catch {
+      p(tr('Für diese Darstellung ist keine Firmwareanalyse verfügbar.',
+        'Firmware analysis is unavailable for this representation.'),'warning');
+    }
+    p(tr('Die maximale Differenz bezieht sich auf den Vergleich der simulierten Zielarithmetik mit der Kennlinie an einzelnen Prüfpunkten. Die Prüfung des kompilierten Codes und der Hardware bleibt erforderlich.',
+      'Maximum deviation compares simulated target arithmetic with the curve at discrete probes. The compiled code and hardware still require testing.'),'note');
+    if(job.next.length) {
+      h(tr('Vorschläge für weitere Messungen','Suggested measurements'));
+      const nextRow=table(['x',tr('Breite der Lücke','Gap width'),tr('Spannweite der Prognosen','Prediction spread'),tr('Priorität','Priority')]);
+      for(const v of job.next) nextRow([raw(v.x),fmt(v.gap),fmt(v.spread),fmt(v.score)]);
+      p(tr('Die Vorschläge verwenden Anpassung und Auswahl. Vorab die Erreichbarkeit am Prüfstand klären.',
+        'Suggestions use fit and selection data. Confirm feasibility on the test stand.'),'note');
+    }
+
+    h(tr('Rechenvorschrift','Calculation')).className='appendix';
+    p(tr('Die folgenden Werte gelten innerhalb der angegebenen x-Grenzen.',
+      'Use these parameters only within the stated x range.'));
+    if(model.kind==='poly') {
+      add(page,'code','z = (x − ('+raw(model.center)+')) / '+raw(model.scale));
+      add(page,'code','ŷ = '+model.coeff.map((c,i)=>'('+raw(c)+')'+['',' × z',' × z²'][i]).join(' + '));
+    } else {
+      p(model.kind==='log'?tr('Zwischen positiven Stützstellen wird ln(ŷ) linear interpoliert und anschließend zurückgerechnet. Sonst wird ŷ linear interpoliert.',
+        'Interpolate ln(ŷ) linearly between positive knots and exponentiate. Otherwise interpolate ŷ linearly.'):
+        tr('Zwischen den Stützstellen wird ŷ linear interpoliert.','Interpolate ŷ linearly between adjacent knots.'));
+      const knot=table(['#','x','ŷ']);
+      model.xs.forEach((v,i)=>knot([i+1,raw(v),raw(model.ys[i])]));
+    }
+    h(tr('Messwerte und Residuen','Measurements and residuals'));
+    p(tr('Residuum = Messwert − Vorhersage. Nummerierung je Gruppe. Die Grenzprüfung erfolgt vor der Rundung für die Anzeige.',
+      'Residual = observation − prediction. Rows are numbered within each group. Limits are checked before display rounding.'),'note');
+    const detail=table([labels[0],'#','x','y','ŷ',tr('Residuum','Residual'),tr('Grenze','Limit'),tr('Im Band','Within')]);
+    for(const g of groups) g.rows.forEach(([x,y],i)=>{
+      const estimate=LabCalibration.evaluate(model,x),error=y-estimate,band=absolute+relative*Math.abs(y);
+      const verdict=!bands||!Number.isFinite(error)?'–':Math.abs(error)<=band?tr('Ja','Yes'):tr('Nein','No');
+      detail([g.name,i+1,raw(x),raw(y),fmt(estimate,10),fmt(error),bands?fmt(band):'–',verdict]);
+    });
+    return '<!doctype html>\n'+doc.documentElement.outerHTML;
+  }
+  return Object.freeze({html,graph});
+})();
+
+// An independent one-input experiment. Never pass the final rows to train().
+const SensorLab=(()=>{
+  'use strict';
+  let experiment=null;
+  const C=LabCalibration;
+  const fmt=(n,d=6)=>Number.isFinite(n)?String(+n.toPrecision(d)).replace('.',tr(',','.')):'–';
+  const name=m=>({
+    affine:tr('Gerade','Affine'),quadratic:tr('Parabel','Quadratic'),
+    weightedAffine:tr('Gewichtete Gerade','Weighted affine'),
+    weightedQuadratic:tr('Gewichtete Parabel','Weighted quadratic'),
+    linear:tr('Lineare Tabelle','Linear table'),log:tr('Logarithmische Tabelle','Log table'),
+    adaptive:tr('Linear in Teilbereichen','Adaptive linear'),
+    adaptiveLog:tr('Logarithmisch in Teilbereichen','Adaptive log'),
+    isotonic:tr('Isotone Tabelle','Isotonic table')
+  })[m.id]||m.id;
+  const firmware=()=>({target:$('calTarget').value,mode:$('calMode').value});
+  const groups=()=>[experiment.fit,experiment.selection,...(experiment.revealed?[experiment.test]:[])];
+  function status(msg,error=false){
+    $('calStatus').className=error?'error':'calHint';
+    $('calStatus').textContent=msg;
+  }
+  function reset(){
+    experiment=null;
+    $('calResult').hidden=true;
+    $('calChoice').replaceChildren();
+    $('calPlot').replaceChildren();
+    for(const id of ['calHeader','calAdapter','calTests'])$(id).onclick=null;
+    $('calX').value='';
+    $('calTest').textContent='';
+    status('');
+  }
+  function option(key,optional=false){
+    const value=$(key).value.trim();
+    if(optional&&!value)return null;
+    const n=numberValue(value);
+    if(!Number.isFinite(n)||Math.abs(n)>1e100||(!optional&&n<0)){
+      $(key).focus();
+      throw Error(tr('Zahl prüfen. Toleranzen müssen mindestens null sein.',
+        'Check the number. Tolerances must be nonnegative.'));
+    }
+    return n;
+  }
+  function run(){
+    reset();
+    try{
+      if(pending||!src)throw Error(tr('Prüfe zuerst die Messwerte.','Check your readings first.'));
+      const indices=[+$('xcol').value,+$('ycol').value];
+      if(indices[0]===indices[1])throw Error(tr('Wähle verschiedene Spalten für x und y.','Choose different columns for x and y.'));
+      const options={absolute:option('calAbsolute'),relative:option('calRelative')/100,
+        positive:$('calPositive').checked,monotone:$('calDirection').value,
+        minY:option('calMin',true),maxY:option('calMax',true),cpuMillis:1500};
+      if(Math.max(options.minY??-Infinity,options.positive?0:-Infinity)>(options.maxY??Infinity))
+        throw Error(tr('Die Ausgabegrenzen widersprechen sich.','Output limits conflict.'));
+      const count=trainingCount();
+      const rows=numericRows(src.rows.slice(0,count),indices,true);
+      const xs=Array.from(new Set(rows.map(r=>r[0]))).sort((a,b)=>a-b);
+      if(xs.length<2)throw Error(tr('Mindestens zwei verschiedene Rohwerte außerhalb des Tests nötig.',
+        'Provide at least two distinct raw inputs outside the test.'));
+      // Keep boundaries for interpolation. Use every fourth interior group for selection.
+      const check=new Set(xs.slice(0,-1).filter((_,i)=>i%4===3));
+      const fit=[],selection=[];
+      for(const row of rows)(check.has(row[0])?selection:fit).push(row);
+      const job=C.train(fit,selection,options);
+      if(job.selected<0)throw Error(tr('Keine zulässige Kennlinie. Prüfe Richtung und Grenzen.',
+        'No eligible curve. Check direction and limits.'));
+      experiment={fit,selection,options,job,indices,names:indices.map(i=>src.names[i]),
+        reserved:src.rows.length-count,test:[],revealed:false,exploratory:false,
+        model:job.models[job.selected],chamber:$('example').value==='chamber'};
+      redraw();
+    }catch(error){reset();status(LabLocale.error(error.message,lang),true)}
+  }
+  function reveal(){
+    try{
+      const ctx=experiment;
+      const test=numericRows(src.rows.slice(-ctx.reserved),ctx.indices,true);
+      const key=JSON.stringify(test);
+      const development=new Set([...ctx.fit,...ctx.selection].map(r=>r[0]));
+      ctx.shared=test.some(r=>development.has(r[0]));
+      ctx.exploratory=seenTests.has(key)||ctx.shared;
+      if(seenTests.size>=16)seenTests.delete(seenTests.values().next().value);
+      seenTests.add(key);
+      ctx.revealed=true;
+      ctx.test=test;
+      redraw();
+    }catch(error){status(LabLocale.error(error.message,lang),true)}
+  }
+  function score(s){
+    return 'n = '+s.n+' · RMSE '+fmt(s.rmse)+(s.mae===undefined?'':' · MAE '+fmt(s.mae))+' · Max '+fmt(s.max)+
+      (s.violations==null?'':tr(' · über Toleranz ',' · over tolerance ')+s.violations)+
+      (s.missing?tr(' · außerhalb des Bereichs ',' · outside range ')+s.missing:'');
+  }
+  function predict(){
+    const {model,names}=experiment;
+    const y=C.evaluate(model,numberValue($('calX').value));
+    $('calY').textContent=!$('calX').value.trim()?'':Number.isFinite(y)?names[1]+' = '+fmt(y,10):
+      tr('Gib einen Wert innerhalb des Messbereichs ein.','Enter a value within the measured range.');
+  }
+  function ranking(){
+    const {job,model,selection,fit,options}=experiment;
+    const basis=selection.length?'selection':'fit';
+    const rows=selection.length?selection:fit;
+    const table=$('calRank');
+    table.replaceChildren();
+    const head=table.createTHead().insertRow();
+    for(const text of [tr('Kennlinie','Curve'),'RMSE','Max',tr('Über Limit','Over limit'),'Bytes',tr('Aufwand','Cost')]){
+      const cell=node('th',text);cell.scope='col';head.append(cell);
+    }
+    const body=table.createTBody();
+    for(const m of job.models){
+      const row=body.insertRow(),s=m[basis];
+      if(m===model)row.className='calCurrent';
+      const label=node('th',name(m)+(m.xs?' · '+(m.xs.length-1):''));label.scope='row';row.append(label);
+      if(!m.valid){
+        const reason={bounds:tr('Ausgabegrenze','Output limit'),monotone:tr('Verlauf','Direction'),
+          numeric:tr('Zahlenbereich','Numeric range')};
+        const cell=row.insertCell();cell.colSpan=5;
+        cell.textContent=tr('Ausgeschlossen','Excluded')+' · '+(reason[m.reason]||m.reason);
+        continue;
+      }
+      let bytes='–',cost='–';
+      try{
+        const a=LabFirmware.analyze(m,rows,{...options,...firmware()});
+        bytes=a.bytes;cost=[a.operations,a.comparisons,a.transcendentals].join(' / ');
+      }catch{ /* The curve remains usable in double precision. */ }
+      for(const v of [fmt(s.rmse,4),fmt(s.max,4),s.violations??'–',bytes,cost])row.insertCell().textContent=v;
+    }
+    $('calRankHelp').textContent=(selection.length?
+      tr('Auswahlwerte','Selection rows'):tr('Nur Anpassungswerte','Fit rows only'))+
+      tr(' · Fehler vor Rundung, Anzahl der Segmente beim Tabellennamen. Aufwand und Speicher für ',
+        ' · Errors before rounding, segment count next to each table. Cost and storage for ')+
+      $('calMode').selectedOptions[0].textContent+'.';
+  }
+  function deployment(){
+    const {model,options}=experiment;
+    const settings={...options,...firmware()};
+    $('calDownloads').hidden=true;
+    for(const id of ['calHeader','calAdapter','calTests'])$(id).onclick=null;
+    const box=$('calQuant');
+    box.className='calHint';
+    try{
+      const a=LabFirmware.analyze(model,groups().flat(),settings);
+      if(a.probeFailures)throw Error(tr('Nicht darstellbare Werte im Messbereich.','Values not representable within range.'));
+      const code=LabFirmware.generate(model,settings);
+      box.textContent=tr('Sichtbare Messwerte nach Rundung','Visible observations after rounding')+
+        ' · '+score({...a,max:a.maxError})+
+        tr('. Größte Abweichung zur ungerundeten Kennlinie an ','. Largest difference from the original over ')+
+        a.probes+tr(' Prüfpunkten',' probes')+' · '+fmt(a.maxDrift)+
+        (a.mode==='fixed'?tr('. Schrittweite x / y ','. Step x / y ')+fmt(a.xStep)+' / '+fmt(a.yStep):'')+
+        tr('. Grenzen und Verlauf nach Rundung auf der Platine nachprüfen.',
+          '. Recheck limits and direction on the board after rounding.');
+      if(a.violations||a.missing)box.className='calWarning';
+      $('calDownloads').hidden=false;
+      for(const [id,file,content] of [['calHeader','calibration.h',code.header],
+        ['calAdapter','calibration_adapter.h',code.adapter],['calTests','calibration_test.c',code.tests]]){
+        $(id).onclick=()=>save(file,content,'text/plain');
+      }
+    }catch(error){box.className='error';box.textContent=error.message}
+  }
+  function redraw(){
+    if(!experiment)return;
+    const {fit,selection,model,names,job,options,test,reserved,exploratory,revealed,shared}=experiment;
+    $('calResult').hidden=false;
+    const best=job.models[job.selected],dir={none:tr('frei','unrestricted'),up:tr('steigend','nondecreasing'),down:tr('fallend','nonincreasing')};
+    const messages=[fit.length+tr(' Anpassung',' fit'),selection.length+tr(' Auswahl',' selection'),
+      reserved+tr(' Abschlusstest',' final test'),dir[job.monotone]];
+    if(!selection.length)messages.push(tr('Weniger als fünf verschiedene Rohwerte. Auswahl nach Anpassungsfehler.',
+      'Fewer than five distinct inputs. Choice based on fit errors.'));
+    if(job.timedOut)messages.push(tr('Zeitlimit erreicht. Vergleich unvollständig.','Timeout. Comparison incomplete.'));
+    status(messages.join(' · '));
+    $('calBest').textContent=name(best);
+    $('calBasis').textContent=selection.length?tr('Auswahl · RMSE','Selection · RMSE'):tr('Anpassung · RMSE','Fit · RMSE');
+    $('calScore').textContent=fmt((best.selection||best.fit).rmse);
+    const select=$('calChoice');select.replaceChildren();
+    job.models.forEach((m,i)=>{if(m.valid)select.add(new Option(name(m)+(m===best?' · Auto':''),i,false,m===model))});
+    $('calFormula').textContent=(model.kind==='poly'?
+      'z = (x − ('+model.center+')) / '+model.scale+'\ny = '+model.coeff.map((v,i)=>'('+v+')'+['',' z',' z²'][i]).join(' + '):
+      name(model)+' · '+model.xs.length+tr(' Stützstellen im Bericht',' knots in report'))+
+      '\n'+fmt(model.min,12)+' ≤ x ≤ '+fmt(model.max,12);
+    $('calReveal').hidden=!reserved||revealed;
+    const note=$('calTest');
+    note.className=exploratory?'calWarning':'calHint';
+    note.textContent=revealed?tr('Abschlusstest','Final test')+' · '+score(C.metrics(model,test,options))+
+      (shared?tr('. Rohwerte kommen auch in den Entwicklungsdaten vor.','. Some raw inputs also appear in development.'):'')+
+      (exploratory?tr(' Explorativ. Für eine unabhängige Prüfung neue Messwerte verwenden.',
+        ' Exploratory. Use fresh readings for independent verification.'):''):
+      reserved?tr('Testwerte bleiben bis zum Öffnen aus Diagramm und Exporten ausgeschlossen.',
+        'Test rows are excluded from the chart and exports until opened.'):
+      tr('Kein Abschlusstest reserviert.','No final test reserved.');
+    $('calPlot').replaceChildren(CalibrationReport.graph(document,model,groups().map(rows=>({rows})),tr,fmt));
+    $('calCaption').textContent='x = '+names[0]+' · y = '+names[1]+tr(' · ● Anpassung · ■ Auswahl',' · ● Fit · ■ Selection')+
+      (revealed?tr(' · ▲ Abschlusstest',' · ▲ Final test'):'')+tr(' · Residuum = Messwert − Vorhersage',' · Residual = reading − prediction');
+    $('calXName').textContent=names[0];
+    predict();
+    $('calNext').replaceChildren(...job.next.map(v=>node('li','x = '+fmt(v.x,12)+tr(' · Lücke ',' · gap ')+fmt(v.gap)+
+      tr(' · Streuung ',' · spread ')+fmt(v.spread))));
+    ranking();deployment();
+  }
+  function example(){
+    $('calForm').reset();
+    $('calAbsolute').value=tr('0,05','0.05');
+    $('calDirection').value='none';
+    run();
+  }
+  function csv(){
+    const rows=['partition,x,y,prediction,residual'];
+    groups().forEach((group,i)=>{
+      for(const [x,y] of group){
+        const v=C.evaluate(experiment.model,x);
+        rows.push([['fit','selection','test'][i],x,y,Number.isFinite(v)?v:'',Number.isFinite(v)?y-v:''].join(','));
+      }
+    });
+    save('calibration.csv',rows.join('\r\n')+'\r\n','text/csv');
+  }
+  $('calForm').oninput=reset;
+  $('calForm').onsubmit=e=>{e.preventDefault();run()};
+  $('calReveal').onclick=reveal;
+  $('calChoice').onchange=()=>{
+    if(experiment.revealed)experiment.exploratory=true;
+    experiment.model=experiment.job.models[+$('calChoice').value];
+    redraw();
+  };
+  $('calCSV').onclick=csv;
+  $('calX').oninput=predict;
+  $('calReport').onclick=()=>save('calibration-report.html',
+    CalibrationReport.html({...experiment,lang,firmware:firmware()}),'text/html');
+  $('calTarget').onchange=$('calMode').onchange=()=>{ranking();deployment()};
+  return Object.freeze({run,reset,redraw,example});
+})();
+
 let javaResult=null, javaRequest=null;
 let personal='',rememberHead='auto',pending=false;
 function onSourceChange(reuse=false){
@@ -4653,6 +6009,12 @@ function choose(){
   $('xy').value=code==='custom'?personal:examples[code];
   selectExample();
   configure();
+  if(code==='chamber'){
+    swap('calibration');
+    SensorLab.example();
+    return;
+  }
+  if(code!=='custom'&&!$('calibration').hidden)swap('local');
   if(code==='power'){
     $('zcol').value='1';
     extras();
@@ -4662,11 +6024,15 @@ function choose(){
   if(!$('comparison').hidden)execute();
 }
 function swap(key){
-  const api=key==='api';
-  $('api').hidden=!api;$('comparison').hidden=api;$('localrun').hidden=api;
-  $('localtab').setAttribute('aria-pressed',String(!api));
+  const api=key==='api', cal=key==='calibration', local=key==='local';
+  $('api').hidden=!api;$('comparison').hidden=!local;$('localrun').hidden=!local;
+  $('calibration').hidden=!cal;
+  $('data').toggleAttribute('data-calibrating',cal);
+  $('localtab').setAttribute('aria-pressed',String(local));
   $('apitab').setAttribute('aria-pressed',String(api));
-  if(!api&&current)draw(residuals);
+  $('calTab').setAttribute('aria-pressed',String(cal));
+  if(local&&current)draw(residuals);
+  if(cal&&src&&!pending)$('state').textContent='';
   if(api&&src&&!pending){$('state').textContent='';exportSummary()}
 }
 function extras(){
@@ -4723,7 +6089,8 @@ for(const key of ['xcol','ycol','zcol'])$(key).onchange=()=>{
   updateFamilies();
 };
 $('blind').onchange=()=>{$('domain').checked=false;reset();mapping()};
-$('data').onsubmit=e=>{e.preventDefault();if(!pending&&!$('comparison').hidden)execute()};
+$('data').onsubmit=e=>{e.preventDefault();if(!pending&&!$('comparison').hidden)execute();else if(!$('calibration').hidden)SensorLab.run()};
+$('calTab').onclick=()=>swap('calibration');
 $('localtab').onclick=()=>swap('local');$('apitab').onclick=()=>swap('api');
 $('download').onclick=localCSV;$('toggle').onclick=()=>draw(!residuals);
 $('saveapi').onclick=()=>apiExport(true);$('savecsv').onclick=()=>apiExport(false);
