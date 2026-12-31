@@ -94,6 +94,20 @@ class EquationSearchRequestTest {
         assertTrue(decision.reason().contains("SIGNAL_DIAGNOSTICS"));
     }
 
+    @Test void restrictedReportUsesTheExecutableTreeForAQuadraticModel() {
+        var request = EquationSearchRequest.parse("standard", Map.of(), 2000, 5000, false)
+                .withLanguage(Map.of("allowedOperators", List.of("ADD", "MULTIPLY")));
+        var data = IntStream.range(-12, 12).mapToObj(i -> i + "," + (i * i + 2))
+                .collect(Collectors.joining("\n"));
+        var result = request.fit(data, 24, 1);
+        var formula = result.bestFormula().orElseThrow();
+        var report = new JsonReader(request.reportJson(result)).readObject();
+        assertTrue(request.language().allows(formula));
+        assertEquals(formula.expression(), report.get("formula"));
+        assertEquals(27.0, formula.applyAsDouble(new double[]{5}), 1e-10);
+        assertEquals(171.0, formula.applyAsDouble(new double[]{-13}), 1e-10);
+    }
+
     @Test void reportIncludesMeasuredCountsAndCpuByProcedure() {
         var request = EquationSearchRequest.parse("standard", Map.of(), 2000, 5000, false);
         var result = request.fit(sample(), 24, 1);

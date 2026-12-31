@@ -31,6 +31,8 @@ Ein erster Prototyp teilte die Zeilen nach der Projektion erneut auf. Dadurch ko
 
 ## Paarweiser Vergleich
 
+Die folgenden Werte stammen aus dem früheren Versuch. Der [Vergleich vom 31. Dezember 2026](chain-20261231.md) zeigt die Messung der vier aufeinanderfolgenden Suchstufen nach der Aufteilung der Suchphasen.
+
 Die [Messwerte](projection.csv) zeigen drei Wiederholungen A, B und C mit je drei gespeicherten Reihen aus jeweils 10.000 öffentlichen und 1.152 internen Aufgaben. Jede Wiederholung baut auf ihrer zugehörigen begrenzten Präzisionssuche auf. Der identische bisherige Verlauf und seine CPU-Kosten werden übernommen. Pro Aufgabe gilt dasselbe Zeitlimit. Frühere Stufen wurden nicht vollständig neu ausgeführt.
 
 Die Projektion bekommt nur nach einem erfolglosen, rechtzeitigen oder intern abgebrochenen Präzisionsversuch mit unverändertem Modell und mindestens 10 ms Restzeit eine Chance. Sie erhält höchstens ein Viertel der verbleibenden CPU-Zeit für die innere Suche. Der äußere Aufrufer prüft die vollständige Vorhersage auf den Trainingsdaten und akzeptiert keine verspätete Antwort. Der unveränderte Originalauswerter bewertet geänderte Formeln. PAIRED zählt die letzte rechtzeitige Antwort. STRICT verwirft bei einer Überschreitung die gesamte Aufgabe.

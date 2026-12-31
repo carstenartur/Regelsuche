@@ -69,6 +69,8 @@ Ein Aufrufer kann mit dem Restbudget eines bereits abgeschlossenen Suchlaufs ein
 
 ### Paarvergleich
 
+Die folgenden Werte stammen aus dem früheren Versuch. Der [Vergleich vom 31. Dezember 2026](scalar-index/chain-20261231.md) zeigt die Messung der vier aufeinanderfolgenden Suchstufen nach der Aufteilung der Suchphasen.
+
 Die [Messwerte](branch-continuation.csv) zählen pro Reihe 10.000 öffentliche Aufgaben und 1.152 interne Kontrollaufgaben. Alle Varianten übernehmen die gespeicherten Vorstufen von reserve7 mit den tatsächlich gemessenen Kosten. Beide Verfahren in jedem Vergleich erhielten dieselben 2.160 Zeitfenster, denselben Vorprüfaufwand und dieselben Größenlimits. Kein verspäteter Vorschlag wurde übernommen. Die Urteile für geänderte Formeln stammen aus dem Originalauswerter. PAIRED zählt die letzte rechtzeitige Antwort. STRICT wertet jede Zeitüberschreitung als Fehlschlag.
 
 | Stand | Zusätzliche öffentliche Treffer mit Tiefensuche | Mit Zweigsuche |

@@ -3484,7 +3484,9 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 
 **Befund.** Die Präferenz brachte zwei stabile zusätzliche symbolische Treffer auf 10.000 ERBench-Aufgaben und einzelne Verluste unter dem CPU-Limit. In der ersten Stichprobe gewann die harte Begrenzung einen Treffer und verlor sechs. Das Sperren von `POWER` deaktivierte auch Familien mit zulässigen Darstellungen. Alle sechs Kontrollformeln ließen sich mit erlaubten Operatoren auf den geprüften Daten wiedergeben.
 
-**Folgerung.** Der Kern erzeugt jetzt zusätzliche prüfbare Produkte und logarithmische Darstellungen. Die Auswahl bleibt optional. Der gepaarte Nachtest mit den Grenzen vom 22. Dezember steht aus. [Versuchsaufbau und Ergebnisse](operator-selection-20261230/README.md).
+Der [gepaarte Nachtest auf 512 öffentlichen Aufgaben](operator-selection-20261230/README.md) bestätigte ohne Vorgabe alle 512 Formeltexte vom 22. Dezember. Die Präferenz gewann einen numerischen Treffer ohne Verlust. Die korrigierte harte Auswahl gewann acht und verlor sieben symbolische Treffer. Numerisch gewann sie fünf und verlor 65.
+
+**Folgerung.** Die Operatorwahl bleibt optional. Eine harte Grenze eignet sich für Anwendungen mit verbindlicher Formelsprache. Für die allgemeine Suche bleibt der bisherige Standard erhalten.
 
 - [`FormulaOperator.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaOperator.java#L4) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaOperator.java | public enum FormulaOperator { -->
 - [`LanguageCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LanguageCandidates.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LanguageCandidates.java | final class LanguageCandidates { -->
@@ -3548,7 +3550,7 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 
 **Umsetzungsstand.** Die optionale Zweigsuche prüft mögliche Anschlüsse an einer Zeile, anschließend auf allen Prüfwerten der Erzeugung und danach mit der üblichen unabhängigen Bestätigung. Der Aufrufer kann die [kurze Fortsetzung](depth-search.md#kurze-fortsetzung) getrennt von der Zweigsuche aktivieren. Vorhandene Pläne und die Standardauswahl bleiben bestehen.
 
-**Befund.** In den drei lokalen Reihen brachte die kurze Fortsetzung mit bisheriger Tiefensuche 3, 2 und 3 weitere symbolische Treffer gegenüber der Sechs-Millisekunden-Stufe. Mit der neuen Zweigsuche waren es 1, 1 und 2. Die [paarweisen Summen](branch-continuation.csv) enthalten beide Zeitwertungen und den Vorversuch mit umgekehrter Rangfolge.
+**Befund.** In den drei lokalen Reihen brachte die kurze Fortsetzung mit bisheriger Tiefensuche 3, 2 und 3 weitere symbolische Treffer gegenüber der Sechs-Millisekunden-Stufe. Mit der neuen Zweigsuche waren es 1, 1 und 2. Die [paarweisen Summen](branch-continuation.csv) enthalten beide Zeitwertungen und den Vorversuch mit umgekehrter Rangfolge. Im [Vergleich vom 31. Dezember](scalar-index/chain-20261231.md) gewann die kurze Tiefensuche nach Aufteilung der Suchphasen 4, 3 und 2 Treffer.
 
 **Folgerung.** Die geschützte kurze Fortsetzung ist in beiden Konfigurationen nützlich. Der Vorteil einer bestimmten Zweigauswahl ist bei diesen kurzen Fenstern nicht stabil. Keine automatische Umschaltung.
 
@@ -3558,7 +3560,7 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 
 **Umsetzungsstand.** Die optionale Methode `withScalarIndex` erzeugt kurze Terme auf einer Anpassungszeile. Erst passende Paare gelangen nach weiterer Prüfung in den Graphen. Die Methode `proposeCompact` kann zusätzlich die Anzahl der nicht ganzzahligen Koeffizienten eines vorhandenen Modells berücksichtigen.
 
-**Befund.** In einem [Vergleich mit identischen Restzeiten](scalar-index/README.md) gewann die neue Ergänzung gegenüber der erneuten Tiefensuche 7, 7 und 5 symbolische Treffer. Beide Zeitwertungen zeigten keinen verlorenen Treffer. In 400 konstruierten Fällen stieg die Zahl numerisch bestätigter Lösungen von 72 auf 207. Bei den 100 tiefsten Formeln scheiterten beide Verfahren vollständig.
+**Befund.** In einem [Vergleich mit identischen Restzeiten](scalar-index/README.md) gewann die neue Ergänzung gegenüber der erneuten Tiefensuche 7, 7 und 5 symbolische Treffer. Beide Zeitwertungen zeigten keinen verlorenen Treffer. In 400 konstruierten Fällen stieg die Zahl numerisch bestätigter Lösungen von 72 auf 207. Bei den 100 tiefsten Formeln scheiterten beide Verfahren vollständig. Die [erneute Messung](scalar-index/chain-20261231.md) ergab nach der kurzen Tiefensuche 8, 4 und 1 zusätzliche symbolische Treffer.
 
 **Folgerung.** Zuerst bisherige Treffer sichern und den Index im Restfenster einsetzen. Der Versuch, zwei frühere Stufen zu ersetzen, kostete 58 öffentliche Treffer. Die Standardstrategie bleibt unverändert.
 
@@ -3568,7 +3570,7 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 
 **Umsetzungsstand.** Die optionale Methode `warrantsPrecisionCheck` prüft das Restbudget und die Zahl der nicht ganzzahligen Koeffizienten vor der Auswertung des vorhandenen Modells. `proposePrecise` verwendet für solche Modelle engere Fehlertoleranzen. Die bisherige Suche bleibt unverändert.
 
-**Befund.** In den [drei lokalen Vergleichen](scalar-index/precision.md) gewann der zusätzliche Durchlauf mit mindestens 10 ms Restzeit gegenüber dem bisherigen Index 26, 27 und 26 symbolische Treffer. Beide Zeitwertungen zeigten keine verlorenen Treffer. Die Blindaufgaben blieben unverändert. Eine alternative Tiefensuche im selben Fenster fand auch einzelne andere Lösungen.
+**Befund.** In den [drei lokalen Vergleichen](scalar-index/precision.md) gewann der zusätzliche Durchlauf mit mindestens 10 ms Restzeit gegenüber dem bisherigen Index 26, 27 und 26 symbolische Treffer. Beide Zeitwertungen zeigten keine verlorenen Treffer. Die Blindaufgaben blieben unverändert. Eine alternative Tiefensuche im selben Fenster fand auch einzelne andere Lösungen. Bei der [erneuten Messung mit zusätzlicher Arbeitsgrenze](scalar-index/chain-20261231.md) kamen gegenüber dem Index je Wiederholung 74, 77 und 76 symbolische Treffer aus je 30.000 Wertungen hinzu.
 
 **Folgerung.** Nur für hochgenaue Daten als Zusatzversuch einsetzen. Ein kürzeres Restfenster brachte weitere symbolische Lösungen, kostete bei strenger Fristwertung aber numerische Treffer.
 
@@ -3620,3 +3622,17 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 - [`GraphContinuationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphContinuationTest.java#L68) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphContinuationTest.java | @Test void conservativePrecisionWindowStartsAtTenMilliseconds() { -->
 - [`GraphContinuationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphContinuationTest.java#L42) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphContinuationTest.java | @Test void preciseContinuationChallengesOnlyTheMoreComplexApproximation() { -->
 - [`GraphPriorTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphPriorTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphPriorTest.java | class GraphPriorTest { -->
+
+## Nach einem Fehlschlag eine Eingabespalte auslassen
+
+**Hypothese.** Eine schwach abhängige Messgröße kann viele unnötige Teilausdrücke erzeugen. Lässt man diese Spalte probeweise aus, kann die Graphsuche mit dem verbleibenden Budget eine passende Formel finden.
+
+**Umsetzungsstand.** `ProjectedGraphSearch.propose` bestimmt die schwächste Spalte anhand der Rangabstände auf den Anpassungszeilen. Die [optionale Projektion](scalar-index/projection.md) behält die ursprüngliche Zeilenteilung und prüft das Ergebnis mit den ursprünglichen Eingabeindizes. Der Aufrufer behält die frühere Antwort bis zur Bestätigung.
+
+**Befund.** Im [Vergleich vom 31. Dezember 2026](scalar-index/chain-20261231.md) gewann die Projektion nach der begrenzten Präzisionsprüfung 11, 12 und 11 öffentliche symbolische Treffer aus je 30.000 Wertungen. Beide Fristwertungen zeigten keine symbolischen oder numerischen Verluste. Die internen Aufgaben blieben unverändert. Acht Kombinationen aus Aufgabe und Messreihe gewannen in allen Wiederholungen. Bei vier davon blieb der Auswerter jeweils innerhalb seiner Zeitgrenze.
+
+**Folgerung.** Nur nach einem erfolglosen Versuch ergänzen. Eine schwache Einzelabhängigkeit kann eine wichtige Wechselwirkung verdecken. Beim direkten Ersatz gingen auf 400 konstruierten Formeln 36 bisherige numerische Treffer verloren. Ein unabhängiger Vergleich mit neuen Formelfamilien und bekannter Variablenbelegung kann diese Grenze prüfen.
+
+- [`ProjectedGraphSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedGraphSearch.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedGraphSearch.java | public static GraphProposal propose(ScientificSearch search, double[][] x, double[] y) { -->
+- [`RankProjection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RankProjection.java#L4) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RankProjection.java | final class RankProjection { -->
+- [`ProjectedGraphSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedGraphSearchTest.java#L56) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedGraphSearchTest.java | @Test void onlyOriginalFitRowsChooseTheAxisAndBuildTheCandidate() { -->

@@ -26,6 +26,8 @@ Die engere Prüfung schützt Modelle, wenn die euklidische Fehlernorm höchstens
 
 ## Vergleich mit demselben Budget pro Aufgabe
 
+Die folgenden Werte stammen aus dem früheren Versuch. Der [Vergleich vom 31. Dezember 2026](chain-20261231.md) zeigt die Messung der vier aufeinanderfolgenden Suchstufen nach der Aufteilung der Suchphasen.
+
 Drei Messreihen mit jeweils 10.000 öffentlichen und 1.152 internen Aufgaben verwenden die gespeicherten Ergebnisse und CPU-Kosten der identischen Vorstufen. Von 2.413 Zeitfenstern mit mindestens 10 ms Rest erreichten 1.246 die nächste Suche. Die erneute Tiefensuche und der zusätzliche Index erhielten genau dieselben Aufträge und Zeitgrenzen. Nur eine rechtzeitige, auf sämtlichen Trainingszeilen geprüfte Formel durfte die bisherige Antwort ersetzen. Der Originalauswerter bewertete die Änderungen anschließend getrennt. Dies ist ein lokaler Vergleich auf wiederverwendeten Daten.
 
 | Öffentliche Reihe | Bisheriger Index | Zusätzliche Tiefensuche | Zusätzlicher Index | Gewinn zum bisherigen Index | Verlust |

@@ -14,7 +14,31 @@ Bei der isolierten Prüfung der geometrischen Folge und eines separaten internen
 
 Für die [historische Revision](https://github.com/carstenartur/Regelsuche/commit/455386c9da0db84268e89383b0c830bec52d0c3d) liegen auf dem öffentlichen Vergleichssatz 30 symbolische und 141 numerische Treffer bei 512 Aufgaben vor. Die historischen Grenzen waren 30 Sekunden Wandzeit pro Suche, 768 Kandidaten und je 20 Millionen Auswertungen für Erzeugung und Anpassung. Das Archiv enthält keine individuellen CPU-Zeiten. Das Zeitlimit der unten dokumentierten 10.000er-Reihe weicht davon ab.
 
-Der direkte Vergleich mit der korrigierten Version ist offen. Für die Wiederholung gelten folgende Bedingungen.
+Am 31. Dezember lieferte die [korrigierte Suche](https://github.com/carstenartur/Regelsuche/commit/7d3676fd6e82b540d587b2329007ffda6cb4f924) ohne Operatorvorgabe für alle 512 Aufgaben exakt denselben Formeltext wie das Archiv. Die Präferenz für die neun Operatoren behielt alle symbolischen und numerischen Treffer und gewann einen numerischen Treffer hinzu. Bei der harten Auswahl gingen sieben bisherige symbolische und 65 numerische Treffer verloren. Sie ist sinnvoll, wenn eine Anwendung die Formelsprache zwingend begrenzen muss.
+
+| Auswahl | Geänderte Antworten | Symbolische Treffer | Gewinne / Verluste | Numerische Treffer | Gewinne / Verluste |
+|---|---:|---:|---:|---:|---:|
+| Ohne Vorgabe | 0 | 30 | 0 / 0 | 141 | 0 / 0 |
+| Neun Operatoren bevorzugt | 11 | 30 | 0 / 0 | 142 | 1 / 0 |
+| Nur diese neun erlaubt | 364 | 31 | 8 / 7 | 81 | 5 / 65 |
+
+Für alle drei Varianten galten die Grenzen vom 22. Dezember. Die Auswahl der Operatoren erfolgte über `FormulaLanguage` im bisherigen Suchlauf mit den ursprünglichen Prioren. Bevorzugt oder allein erlaubt waren Addition, Subtraktion, Multiplikation, Division, Sinus, Kosinus, Tangens, Logarithmus und Exponentialfunktion. Die Messung bezieht sich auf den historischen Treiber und die öffentliche Stichprobe. Die [optionalen Graphverfahren](../scalar-index/chain-20261231.md) waren ausgeschaltet.
+
+| Auswahl | CPU-Sekunden | Summierte Wandzeit in Sekunden | Auswertungen zur Erzeugung | Auswertungen zur Anpassung |
+|---|---:|---:|---:|---:|
+| Ohne Vorgabe | 69,971 | 81,270 | 5.477.927.118 | 236.324.552 |
+| Bevorzugt | 78,652 | 96,978 | 5.477.024.543 | 233.941.883 |
+| Hart begrenzt | 65,615 | 76,071 | 5.485.515.447 | 124.977.857 |
+
+Zeit und Arbeit sind über die Aufgaben summiert. Die CPU-Zeit misst den Java-Suchthread einschließlich der Modellauswahl. In jedem Lauf endeten 511 Suchen regulär, keine überschritt die Frist. Die neundimensionale Aufgabe behielt wie im Archiv die Medianantwort. Insgesamt nutzte jede Variante zweimal den Median.
+
+**Auswertung.** Nach dem Festschreiben der Antworten bewertete der unveränderte Originalauswerter 367 unterschiedliche geänderte Paare aus Aufgabe und Formel. Nach einem Prozessabbruch blieben die ersten 194 vollständigen Urteile erhalten. Die restlichen 173 wurden mit drei statt acht Prozessen ausgewertet. Für alle Paare liegt ein Urteil vor. Zwei weitere Prüfungen von je 35 maßgeblichen Antworten bestätigten alle 70 symbolischen und numerischen Urteile.
+
+Bei 249 Aufgaben ohne Vorgabe, 249 mit Präferenz und 139 mit harter Grenze erreichte mindestens ein Teilprozess des Auswerters sein Zeitlimit. Lässt man jedes Paar mit einer solchen Überschreitung auf einer der beiden Seiten weg, stehen bei der harten Grenze sechs symbolische Gewinne sieben Verlusten gegenüber. Der zusätzliche numerische Treffer der Präferenz entfällt in dieser Teilmenge. Keine der beiden Einstellungen erfüllt das vorab festgelegte Kriterium für einen verlustfreien symbolischen Gewinn.
+
+**Kontrolle des Exports.** Der alte Treiber verwendet die Modellanzeige. Diese schrieb bei 115 Antworten der harten Auswahl Produkte als Potenzen. Der SDK-Bericht verwendet vorrangig den ausführbaren Formelbaum. Bei identischen Kandidatenlisten, Trainingsvorhersagen und Arbeitszählern hielten alle 3.842 geprüften Kandidaten und 512 Endausgaben des Baumexports die Sprachgrenze ein. 128 Endausgaben hatten einen anderen Text als beim historischen Export. Alle 512 symbolischen und numerischen Urteile blieben gleich. Für den Hauptvergleich gilt durchgehend der historische Export.
+
+#### Vorab festgelegte Bedingungen
 
 1. Dieselben 512 Trainingsmatrizen, Prioren und Einstellungen für alle Varianten verwenden. Die historisch nicht unterstützte neundimensionale Aufgabe mit ihrer Medianantwort im Nenner belassen. Keine nachträgliche Auswahl günstiger Aufgaben.
 2. Neben den archivierten Antworten des damaligen Profils die heutige Suche einmal unverändert, einmal mit `preferredOperators` und einmal mit `allowedOperators` ausführen. Für jeden Lauf dieselben Limits und die ursprüngliche Auswahl und Exportprüfung anwenden. Keine Vereinigung von Antworten aus mehreren Läufen. Wandzeit, CPU-Verbrauch, Arbeit und Abbrüche getrennt protokollieren.

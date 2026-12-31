@@ -121,7 +121,7 @@ Auf der Startseite **Formelsuche für Messwerte** öffnen oder direkt `/static/s
 
 Das [Formellabor](../browser/formellabor/README.md) kann eine Anfrage offline als JSON vorbereiten. In der Workbench übernimmt **Formellabor-JSON laden** die Daten und Einstellungen zur Kontrolle. Erst **Formel suchen** sendet die Anfrage.
 
-**ERBench bevorzugen** gibt den neun Grundoperatoren des Leitfadens Vorrang, soweit sie erlaubt sind. Bereits gesperrte Operatoren bleiben gesperrt. Die zusätzliche Option **Nur bevorzugte erlauben** schließt alle übrigen Operatoren aus. Die Kombination beider Optionen sperrt zum Beispiel den Wurzeloperator `SQRT`.
+**ERBench bevorzugen** gibt den neun Grundoperatoren des Leitfadens Vorrang, soweit sie erlaubt sind. Bereits gesperrte Operatoren bleiben gesperrt. Die zusätzliche Option **Nur bevorzugte erlauben** schließt alle übrigen Operatoren aus. Die Kombination beider Optionen sperrt zum Beispiel den Wurzeloperator `SQRT`. Wenn es auf die Trefferzahl ankommt, empfiehlt sich zunächst die Suche ohne Einschränkung. Im [Vergleich auf 512 Aufgaben](research/operator-selection-20261230/README.md) sank die Zahl numerisch richtiger Antworten bei harter Begrenzung von 141 auf 81.
 
 Der GET-Aufruf von `/api/scientific-search` liefert denselben Katalog wie `domains scientific list`. Der POST-Aufruf nimmt JSON entgegen. Es gelten die gemeinsame Autorisierung des Servers, dessen Eingabelimit und zusätzliche Grenzen von 512 KiB, 1.024 Zeilen, 16 Eingabespalten, 2.000 ms CPU-Budget und 5.000 ms Laufzeit. Pro Serverinstanz ist eine gleichzeitige Ausführung vorgesehen. Ein bereits laufender Schritt kann bei kooperativer Begrenzung länger dauern.
 

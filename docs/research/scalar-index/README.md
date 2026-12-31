@@ -22,6 +22,8 @@ Der Aufrufer verwendet nur Trainingsdaten und übergibt die noch verfügbaren Bu
 
 ## Messung mit identischen Zeitfenstern
 
+Die folgenden Werte stammen aus dem früheren Versuch. Der [Vergleich vom 31. Dezember 2026](chain-20261231.md) zeigt die Messung der vier aufeinanderfolgenden Suchstufen nach der Aufteilung der Suchphasen.
+
 Die [paarweise Auswertung](comparison.csv) enthält drei Reihen mit jeweils 10.000 öffentlichen und 1.152 internen Aufgaben. Der letzte Stand der kurzen Tiefensuche aus dem Vorgänger dient als Ausgangspunkt. Die Vorstufen, ihre Antworten und ihr gemessener CPU-Verbrauch bleiben fest. Nach der Vorprüfung von 11.098 Restfenstern wurden für beide Alternativen dieselben 3.911 Suchaufträge mit exakt gleichen CPU-Obergrenzen verwendet. Die Vorprüfung und die Prüfung vor dem Export sind angerechnet. Vortraining, Aufwärmen, Einlesen und externe Auswertung sind separat. Der tatsächliche Verbrauch schwankt.
 
 | Öffentliche Reihe | Vorstufen | Erneute Tiefensuche | Zusätzlicher Index | Gewinn | Verlust |
