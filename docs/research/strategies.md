@@ -3648,6 +3648,6 @@ Der [gepaarte Nachtest auf 512 öffentlichen Aufgaben](operator-selection-202612
 ## Sensorkalibrierung im Formellabor
 
 - **Hypothese.** Der direkte Vergleich einer Formel mit einer Stützstellentabelle kann bei begrenztem Rechenbudget die Vorhersage zwischen bekannten Stufen verbessern.
-- **Umsetzungsstand.** Das [Versuchsprotokoll](../../browser/formellabor/calibration-study/README.md) trennt 16 Anpassungspaare, vier Auswahlpaare und eine vollständige Teststufe je Durchlauf.
-- **Befund.** Die [Datenprüfung](../../browser/formellabor/calibration-study/data/README.md) ergibt 30 verschiedene Fühler mit je 21 stationären Stufen und je 400 zeitgleichen Beobachtungen.
-- **Folgerung.** Zuerst gegen einfache Kennlinien, beide bisherigen Suchwege und Tabellen vergleichen. Aus der gemeinsamen Kammermessung lässt sich keine Aussage über andere Sensortypen ableiten.
+- **Umsetzungsstand.** Der [Kalibrierkern](../../browser/formellabor/calibration.md) prüft Grenzen, Monotonie und Fehlerband. Der [Firmware-Export](../../browser/formellabor/firmware.md) vergleicht Float und Festkomma.
+- **Befund.** Die generierten Testvektoren und Vorhersagen für 570 verdeckte Stufen je Zahlenformat bestehen den Vergleich mit kompiliertem Code auf dem Entwicklungsrechner.
+- **Folgerung.** Die statistische Auswertung folgt dem [festgelegten Versuchsprotokoll](../../browser/formellabor/calibration-study/README.md). Für Laufzeit und Genauigkeit auf einer konkreten Platine sind eigene Messungen nötig.
