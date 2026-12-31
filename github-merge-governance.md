@@ -104,3 +104,19 @@ jobs. [Testing](testing.md) describes the current commands and boundaries.
 The retained workflow filename `gradle.yml` and required check name do not imply
 a Gradle invocation. GitHub Actions provisions and connects these checkout-owned
 decisions; it does not supply a second definition of success.
+
+## Compare a failed Dependabot run
+
+From a trusted checkout, use Bash, jq and an authenticated GitHub CLI with read
+access to Actions and pull requests. Copy the numeric run ID from the failed
+Actions URL in `carstenartur/Regelsuche` and replace `RUN_ID` below.
+
+```bash
+bash scripts/compare-dependabot-run.sh RUN_ID
+```
+
+The command compares failed job and step names with the same workflow on the
+recorded base commit and branch. It lists failures shared by both runs and
+those seen on just one side. Inspect the logs to establish the cause.
+A missing base run or incomplete failure details leave the comparison
+inconclusive. The command only reads metadata and has no effect on merge checks.
