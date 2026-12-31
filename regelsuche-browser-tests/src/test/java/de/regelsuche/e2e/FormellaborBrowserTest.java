@@ -17,7 +17,8 @@ class FormellaborBrowserTest {
         try (Playwright playwright = Playwright.create();
                 Browser browser = playwright.chromium().launch()) {
             Page page = browser.newPage();
-            for (String file : List.of("formula.js", "discovery.js", "models.js", "diagnostics.js")) {
+            for (String file : List.of("formula.js", "discovery.js", "models.js", "diagnostics.js",
+                    "calibration.js", "firmware.js")) {
                 page.addScriptTag(new Page.AddScriptTagOptions().setPath(lab.resolve(file)));
             }
             assertEquals(Boolean.TRUE, page.evaluate("""
@@ -37,6 +38,24 @@ class FormellaborBrowserTest {
                     return fit.length===40 && hidden.n===0 && final.n===12 && final.rmse<1e-10
                         && formats.length===18 && formats.every(key => formatted(key).length>0)
                         && Math.abs(LabFormula.evaluate(copy,[120])-(20+60*Math.exp(-4)))<1e-10;
+                }
+                """));
+            assertEquals(Boolean.TRUE, page.evaluate("""
+                () => {
+                    const options = {monotone:'up', absolute:0.1};
+                    const fit = [[0,1],[1,3],[3,7]], check = [[2,5]];
+                    const run = LabCalibration.train(fit,check,options);
+                    const m = run.models[run.selected];
+                    return m.selection.violations===0 && run.next.length>0
+                        && Number.isNaN(LabCalibration.evaluate(m,4))
+                        && LabCalibration.train(fit,check,{...options,maxY:0,allowed:['affine']}).selected===-1
+                        && ['float','fixed'].every(mode => {
+                            const spec = {...options,mode,target:'stm32'};
+                            const result = LabFirmware.analyze(m,check,spec);
+                            const code = LabFirmware.generate(m,spec);
+                            return result.violations===0 && result.probeFailures===0
+                                && code.header.includes('calibration_eval') && code.tests.includes('main(');
+                        });
                 }
                 """));
         }
