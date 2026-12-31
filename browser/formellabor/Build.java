@@ -110,7 +110,9 @@ final class Build {
                 + "\n" + Files.readString(Path.of("diagnostics.js")) + "\n" + Files.readString(Path.of("xlsx.js"))
                 + "\n" + Files.readString(Path.of("data.js")) + "\n" + Files.readString(Path.of("compare.js"))
                 + "\n" + Files.readString(Path.of("catalog.js")) + "\n" + Files.readString(Path.of("workbench.js"))
-                + "\n" + Files.readString(Path.of("events.js"));
+                + "\n" + Files.readString(Path.of("locale.js")) + "\n" + Files.readString(Path.of("gallery.js"))
+                + "\n" + Files.readString(Path.of("projects.js")) + "\n" + Files.readString(Path.of("events.js"))
+                + "\n" + Files.readString(Path.of("pwa.js"));
         if (script.toLowerCase(Locale.ROOT).contains("</script")) throw new IOException("Unexpected script end");
         String page = Files.readString(Path.of("index.template.html")).replace("__TEAVM__", version)
                 .replace("__DISCOVERY__", discovery).replace("__STYLE__", Files.readString(Path.of("style.css"))).replace("__SCRIPT__", script)

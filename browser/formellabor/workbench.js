@@ -50,6 +50,24 @@ function showCode(){
     $('syntaxHint').textContent=tr('Ausdruck für dieses Format zu groß.','Expression too large for this format.');
   }
 }
+// Round the headline only. Downloads, diagnostics and the detailed expression
+// retain full precision. Preserve grouping even for powers and right operands.
+function displayFormula(tree, parent=0){
+  const {op,args}=tree;
+  if(op==='var')return tree.index===0?'x':tree.index===1?'z':'x'+tree.index;
+  if(op==='num'){
+    if(tree.constant)return {pi:'π',sqrt2:'√2',e:'e'}[tree.constant];
+    const value=String(+tree.value.toPrecision(6)).replace('-', '−');
+    return tree.value<0&&parent>=3?'('+value+')':value;
+  }
+  if(args.length===1)return op+'('+displayFormula(args[0])+')';
+  const power=op==='^',level=power?3:op==='*'||op==='/'?2:1;
+  const left=displayFormula(args[0],level+(power?1:0));
+  const symbol={'+':' + ','-':' − ','*':' · ','/':' / ','^':'^'}[op];
+  const right=displayFormula(args[1],level+1);
+  const text=left+symbol+right;
+  return level<parent?'('+text+')':text;
+}
 function showModel(m){
   if(active)active();
   $('compute').disabled=false;
@@ -58,9 +76,7 @@ function showModel(m){
   $('name').textContent=selectedName(m);
   $('rmse').textContent=showNum(m.hold);
   $('full').textContent=m.expr;
-  const concise=LabFormula.format(m.tree,'text').replace(/\b\d+\.\d+(?:[Ee][-+]?\d+)?/g,
-    v=>String(+Number(v).toPrecision(6))).replace(/\bx(\d+)\b/g,(_,i)=>i==='0'?'x':i==='1'?'z':'x'+i);
-  $('formula').textContent='y ≈ '+concise;
+  $('formula').textContent='y ≈ '+displayFormula(m.tree);
   const fit=mask.split('0').length-1,hold=mask.split('1').length-1,test=mask.length-fit-hold;
   $('fitcount').textContent=tr('Anpassung','Fit')+' ('+fit+')';
   $('holdcount').textContent=tr('Auswahl','Selection')+' ('+hold+')';

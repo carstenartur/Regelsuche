@@ -2,13 +2,24 @@
 <html lang="de" data-engine="offline">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob: 'self'; manifest-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#00675e">
+<meta name="description" content="Find formulas from CSV or Excel measurements on your device. Compare predictions, inspect residuals and export equations for spreadsheets, LaTeX or code.">
 <title>Regelsuche · Formellabor</title>
 <style>__STYLE__</style>
-<header><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 23 C12 22 17 20 26 6" fill="none" stroke="white" stroke-width="2"/><g fill="#ffd191"><circle cx="7" cy="21" r="2"/><circle cx="14" cy="23" r="2"/><circle cx="19" cy="14" r="2"/><circle cx="25" cy="9" r="2"/></g></svg>Regelsuche</div><div class="local">Lokal im Browser</div></header>
+<header><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 23 C12 22 17 20 26 6" fill="none" stroke="white" stroke-width="2"/><g fill="#ffd191"><circle cx="7" cy="21" r="2"/><circle cx="14" cy="23" r="2"/><circle cx="19" cy="14" r="2"/><circle cx="25" cy="9" r="2"/></g></svg>Regelsuche</div><div class="toolrow"><span class="local" data-en="Local processing">Lokal auf deinem Gerät</span>
+<button id="projectOpen" class="outline" type="button" data-en="Open project">Projekt öffnen</button>
+<select aria-label="Sprache / Language" id="locale"><option value="de">Deutsch</option><option value="en">English</option></select></div></header>
 <main>
 <h1>Formellabor</h1>
-<p class="lead">Finde ein Modell für deine Messreihe und prüfe seine Vorhersagen. Die Berechnung läuft auf deinem Gerät.</p>
+<p class="lead" data-en="Find a formula for your measurements, test predictions and use the result in a spreadsheet, LaTeX or code.">Finde eine Formel für deine Messwerte, prüfe ihre Vorhersagen und übernimm sie in Excel, LaTeX oder Code.</p>
+<nav class="library" aria-label="Beispiele" data-en-aria-label="Examples">
+<span data-en="Try an example">Ausprobieren</span>
+<button type="button" data-sample="cooling" data-en="Cooling">Abkühlung</button>
+<button type="button" data-sample="norris" data-en="NIST calibration">NIST-Kalibrierung</button>
+<button type="button" data-sample="oscillation" data-en="Oscillation">Schwingung</button>
+<button type="button" data-sample="repeats" data-en="Repeat readings">Wiederholungen</button>
+</nav>
 <div class="grid">
 <form novalidate id="data" class="pane">
 <div class="row"><h2>Messwerte</h2><button class="textbtn" type="button" id="clear">Leeren</button></div>
@@ -17,8 +28,11 @@
 <input id="file" type="file" accept=".xlsx,.csv,.tsv,.txt,text/plain,text/csv,text/tab-separated-values" hidden>
 <select id="example" aria-label="Messreihe auswählen">
 <option value="custom">Eigene Daten</option>
-<optgroup label="Anwendungen"><option value="sensor">Kalibrierung</option><option value="power">Leistung</option></optgroup>
+<optgroup label="Anwendungen">
+<option value="cooling" data-en="Cooling">Abkühlung</option><option value="norris" data-en="NIST calibration">NIST-Kalibrierung</option>
+<option value="oscillation" data-en="Oscillation">Schwingung</option><option value="repeats" data-en="Repeat readings">Wiederholungen</option><option value="sensor">Kalibrierung</option><option value="power">Leistung</option></optgroup>
 <optgroup label="Kurven"><option value="poly" selected>Parabel</option><option value="line">Gerade</option><option value="cube">Kubische Kurve</option><option value="wave">Sinus</option><option value="root">Wurzel</option><option value="log">Logarithmus</option></optgroup></select></div>
+<div class="sample"><p id="sampleNote"></p><a id="sampleSource" hidden href="https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Norris.dat" target="_blank" rel="noopener noreferrer">NIST StRD · Norris</a></div>
 <div><label for="xy" class="row"><span id="source">Beispieldaten</span><span id="size"></span></label>
 <textarea spellcheck="false" autocorrect="off" autocomplete="off" id="xy" aria-describedby="hint" placeholder="Zeit;Strecke&#10;0;0,2&#10;1;2,3&#10;2;4,2&#10;…"></textarea>
 <small id="hint">XLSX oder CSV öffnen oder Tabelle einfügen. Bei Dezimalkommas mit Semikolon oder Tabulator trennen.</small></div>
@@ -66,6 +80,12 @@
 <small id="variables"></small>
 <button class="outline" type="button" id="reveal" hidden>Abschlusstest öffnen</button>
 <p id="testscore" hidden></p>
+<div class="toolrow output">
+<button id="projectSave" class="textbtn" type="button" data-en="Save project">Projekt speichern</button>
+<button id="report" class="textbtn" type="button" data-en="Report · HTML / print">Bericht · HTML / Druck</button>
+<button id="saveSvg" class="textbtn" type="button" data-en="Chart · SVG">Diagramm · SVG</button>
+</div>
+<small class="privacy" data-en="Projects include all columns and test rows. Reports include visible points. Print the report to PDF in your browser.">Projekte enthalten alle Spalten und Testzeilen. Berichte enthalten sichtbare Messpunkte. PDF über die Druckfunktion des Berichts erstellen.</small>
 <details id="forecast"><summary>Neuen Wert vorhersagen</summary>
 <form id="predict"><div class="pair">
 <label><span id="xlabel">x</span><input id="qx" type="text" inputmode="decimal" required></label>
@@ -130,7 +150,7 @@
 <label class="check"><input type="checkbox" id="domain">Ich sichere für die Regel ln(1/z) = −ln(z) zu, dass z und 1/z im gesamten Definitionsbereich positiv, reell und endlich sind.</label>
 </section>
 </section></div></main>
-<footer><p>Regelsuche mit TeaVM __TEAVM__. Wenn du deine Auswahl anhand des Abschlusstests änderst, brauchst du für eine unabhängige Prüfung neue Messungen. Für die vollständige symbolische Suche gibt es die JVM-Workbench.</p>
+<footer><div id="lab-offline" hidden></div><p>Regelsuche mit TeaVM __TEAVM__. Wenn du deine Auswahl anhand des Abschlusstests änderst, brauchst du für eine unabhängige Prüfung neue Messungen. Für die vollständige symbolische Suche gibt es die JVM-Workbench.</p>
 <details><summary>Technik und Lizenzen</summary><p>Die Java-Methode ScientificFormulaFit.fit läuft als JavaScript in einem separaten Web Worker. Das Labor verwendet denselben Java-Quelltext für die Anpassung wie die JVM. Die Java-App verarbeitet Suchaufträge auf demselben Gerät.</p>
 <p>Generative KI hat zur Entwicklung und zu den Tests beigetragen. <a href="https://github.com/carstenartur/Regelsuche/blob/main/docs/ai-use.md" target="_blank" rel="noopener noreferrer">KI-Einsatz im Projekt</a></p>
 <pre>__LICENSES__</pre></details></footer>

@@ -1,5 +1,10 @@
 # Getting Started
 
+[Formellabor öffnen](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html) und eine Tabelle einfügen oder die
+[Abkühlung](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html#cooling) untersuchen. Modelle vergleichen, zwölf zurückgehaltene
+Messungen prüfen und die Formel exportieren. Die [Anleitung](../browser/formellabor/README.md)
+erklärt auch die lokale Java-App.
+
 Ohne Installation: [aufgezeichnete Browserdemo](https://carstenartur.github.io/Regelsuche/demos/recorded-discovery.html).
 Externe Java-Integration: [veröffentlichtes SDK 0.5.5 mit Maven-Beispiel](java-sdk-quickstart.md).
 English overview: [Start here](start-here.md).

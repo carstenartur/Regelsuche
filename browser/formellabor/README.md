@@ -1,15 +1,42 @@
-# Regelsuche im Browser
+# Formellabor · Aus Messwerten eine Formel finden
+
+[Deutsch](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html) · [English](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html#en) · [Lokale Java-App](#vollständige-suche-auf-dem-eigenen-gerät)
 
 Das Formellabor vergleicht Modelle für eigene Messreihen und berechnet Vorhersagen. Die einzelne HTML-Datei läuft offline. Der Browser verarbeitet die Daten lokal in einem Web Worker. Auch beim Export wird keine Anfrage verschickt.
 
 ## Eine Messreihe auswerten
 
-1. **Datei öffnen** liest UTF-8-Text bis 1 MiB. Alternativ eine Tabelle einfügen. Unterstützt werden 2 bis 128 Spalten mit Tabulator, Semikolon oder Komma. Bei Dezimalkommas Tabulator oder Semikolon verwenden. Doppelte Anführungszeichen schützen Trennzeichen in einem Feld. Zeilenumbrüche innerhalb eines Feldes werden nicht unterstützt. Die automatisch erkannte Kopfzeile lässt sich übersteuern.
+1. **Datei öffnen** liest XLSX (erste Tabelle, maximal 4 MiB) oder UTF-8-Text bis 1 MiB. Alternativ eine Tabelle einfügen. Unterstützt werden 2 bis 128 Spalten mit Tabulator, Semikolon oder Komma. Bei Dezimalkommas Tabulator oder Semikolon verwenden. Doppelte Anführungszeichen schützen Trennzeichen in einem Feld. Zeilenumbrüche innerhalb eines Feldes werden nicht unterstützt. Die automatisch erkannte Kopfzeile lässt sich übersteuern.
 2. **Eingabe x** und **Ziel y** auswählen. Für eine zweite Eingabe **z** wählen. Nur die ausgewählten Spalten müssen numerisch sein. Der Browser vergleicht 10 bis 1.024 Messungen, bei wiederholten Eingaben startet die freie Suche. Für den optionalen Abschlusstest sind mindestens 12 Zeilen nötig.
 3. Unter **Verfahren** den Schnellvergleich oder die symbolische Suche wählen. **Formeln vergleichen** zeigt die gewählte Formel, die Vorhersagen und die Fehler je Modell. **Neuen Wert vorhersagen** wertet dasselbe Modell an weiteren Eingabewerten aus. Der Hinweis zum Anpassungsbereich bezieht sich auf Minimum und Maximum jeder einzelnen Eingabe.
 4. **Residuen anzeigen** zeigt Messwert minus Vorhersage. **Vorhersagen als CSV** speichert Quellzeile, Eingaben, Zielwert, Vorhersage, Residuum, Verwendung und Modell. Bei einer undefinierten Vorhersage im Abschlusstest bleiben Vorhersage und Residuum leer.
 
 Das Beispiel **Kalibrierung** simuliert die Temperatur als Funktion einer Sensorspannung. **Leistung** kombiniert Spannung und Stromstärke zu einer Leistung. Beide Beispiele dienen zum Ausprobieren.
+
+## Vier Experimente zum Einstieg
+
+| Beispiel | Was lässt sich prüfen? |
+| --- | --- |
+| [Abkühlung](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html#cooling) | Vergleiche die kubische Näherung mit dem Exponentialmodell. Die simulierten Daten folgen $T(t)=20+60\exp(-t/30)$. 40 Zeilen dienen der Anpassung, neun der Auswahl, zwölf dem Abschlusstest. |
+| [NIST-Kalibrierung](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html#norris) | Vergleiche eine Gerade mit flexibleren Modellen an 36 Beobachtungen. Die [Originaldaten von J. Norris bei NIST](https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Norris.dat) stehen hier in der Spaltenfolge x, y. NIST nutzt für die Referenzgerade alle Zeilen. Das Labor hält Zeilen zur Prüfung zurück. |
+| [Schwingung](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html#oscillation) | Ermittle Frequenz und Phase einer simulierten Spannung. Öffne den Abschlusstest erst nach der Modellwahl. |
+| [Wiederholungen](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html#repeats) | Vergleiche die Streuung dreier simulierter Messungen je Spannung mit einer Toleranz von 0,05 V. |
+
+Die Web-App bietet je nach Browser die Installation oder das Hinzufügen zum Home-Bildschirm an.
+Nach der ersten erfolgreichen Zwischenspeicherung lässt sie sich offline starten.
+Der Offline-Speicher enthält nur die App und ihre Symbole. Eigene Daten vor dem Schließen als Projekt sichern.
+
+## Speichern und Weitergeben
+
+**Projekt speichern** schreibt eine editierbare JSON-Datei mit den Formeln, Einstellungen und
+**allen** Tabellenspalten einschließlich verdeckter Testwerte. Diese Datei ist unverschlüsselt.
+**Projekt öffnen** prüft die Struktur und berechnet die Vorhersagen neu. Die Herkunft der
+Daten und die ursprüngliche Modellwahl bleiben ungeprüft.
+
+**Bericht · HTML / Druck** erzeugt ein eigenständiges Dokument mit sichtbaren Messpunkten,
+Kennzahlen, Formeln, Diagrammen und LaTeX. Für eine PDF-Datei den Bericht öffnen und im
+Druckdialog als PDF speichern. **Diagramm · SVG** exportiert die gewählte Ansicht als Vektorgrafik.
+Wer ausschließlich die Formel teilen will, wählt im Formelexport etwa LaTeX oder JSON.
 
 ## Vom Messwert zur verwendbaren Formel
 
@@ -79,13 +106,13 @@ Das HTML enthält die [MIT-Lizenz](../../LICENSE) des Projekts sowie [Hinweise](
 
 ## Vollständige Suche auf dem eigenen Gerät
 
-Der obige Build erzeugt außerdem eine eigenständige Java-App. Mit JDK 25 starten und die im Terminal ausgegebene lokale Adresse im Browser öffnen.
+Die [Java-App vom letzten veröffentlichten Hauptzweig](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.jar) kann einzeln heruntergeladen werden. Der obige Build erzeugt sie auch lokal. Mit JDK 25 starten und die im Terminal ausgegebene lokale Adresse im Browser öffnen.
 
 ```sh
 java -jar browser/formellabor/target/Regelsuche-Formellabor.jar
 ```
 
-Unter **API-Export** die Eingaben, das Profil und die Verfahren einstellen. **Vollständige Java-Suche starten** führt den SDK-Auftrag direkt aus. Bei der direkten Suche bleiben im Unterschied zum exportierten SDK-Auftrag auch die Auswahlzeilen im Browser. Mindestens acht Zeilen müssen zur Anpassung verbleiben. Die Java-App zeigt den Gewinner und speichert auf Wunsch den JSON-Bericht mit ausgeführten Suchstufen und Kosten. Der Abschlusstest bleibt im Browser. Die Adresse gilt für diese Sitzung und bindet ausschließlich an 127.0.0.1. Die Anwendung mit Strg+C beenden. Die separat geöffnete HTML-Datei bleibt netzwerkfrei.
+Bei einer heruntergeladenen Datei den Pfad im Befehl entsprechend anpassen. Unter **API-Export** die Eingaben, das Profil und die Verfahren einstellen. **Vollständige Java-Suche starten** führt den SDK-Auftrag direkt aus. Bei der direkten Suche bleiben im Unterschied zum exportierten SDK-Auftrag auch die Auswahlzeilen im Browser. Mindestens acht Zeilen müssen zur Anpassung verbleiben. Die Java-App zeigt den Gewinner und speichert auf Wunsch den JSON-Bericht mit ausgeführten Suchstufen und Kosten. Der Abschlusstest bleibt im Browser. Die Adresse gilt für diese Sitzung und bindet ausschließlich an 127.0.0.1. Die Anwendung mit Strg+C beenden. Die separat geöffnete HTML-Datei bleibt netzwerkfrei.
 
 
 ## Zusätzliche Prüfungen
@@ -98,6 +125,8 @@ node discovery_test.js
 node diagnostics_test.js
 python3 model_test.py
 python3 xlsx_test.py
+python3 projects_test.py
+python3 pwa_test.py
 ```
 
 Der lokale XLSX-Import liest die erste Tabelle mit bis zu 1.024 Datenzeilen und 128 Spalten. Für komprimierte Arbeitsmappen wird ein Browser mit `DecompressionStream('deflate-raw')` benötigt. Es gelten 4 MiB Dateigröße und 1 MiB für die extrahierte Tabelle. Datumszellen sind numerische Serienwerte. Formelzellen zuerst durch Werte ersetzen.

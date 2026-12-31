@@ -37,13 +37,13 @@ function tableOf(text,head=$('head').value) {
   if(header)all.shift();
   if(!all.length)throw Error('Unter der Kopfzeile fehlen Werte.');
   if(all.length>1024)throw Error('Maximal 1.024 Messzeilen möglich.');
-  const names=first.map((s,i)=>header&&s?s.substring(0,100):'Spalte '+(i+1));
+  const names=first.map((s,i)=>header&&s?s.substring(0,100):tr('Spalte ','Column ')+(i+1));
   return {names,rows:all,header};
 }
-function fail(msg){$('state').className='error';$('state').textContent=msg}
+function fail(msg){$('state').className='error';$('state').textContent=LabLocale.error(msg,lang)}
 function secondInput(previous){
   const z = $('zcol');
-  z.replaceChildren(new Option('Keine',''));
+  z.replaceChildren(new Option(tr('Keine','None'),''));
   $('second').hidden = !src || src.names.length < 3;
   if (!src) return;
   src.names.forEach((name,i)=>{
@@ -72,8 +72,8 @@ function configure(reuse=false){
       src.names.forEach((value,i)=>el.add(new Option((src.header?(i+1)+' · ':'')+value,String(i))));
       el.value=same?orig[k]:String(k===0?0:src.names.length-1);el.disabled=false;
     }
-    $('size').textContent=src.rows.length+' × '+src.names.length+(src.header?' · mit Kopf':'');
-    if($('head').value==='auto')$('head').options[0].textContent=src.header?'Automatisch · ja':'Automatisch · nein';
+    $('size').textContent=src.rows.length+' × '+src.names.length+(src.header?tr(' · mit Kopf',' · header'):'');
+    if($('head').value==='auto')$('head').options[0].textContent=src.header?tr('Automatisch · ja','Automatic · yes'):tr('Automatisch · nein','Automatic · no');
     secondInput(same?z:undefined);updateFamilies();extras();
     if(same){for(const box of $('extras').querySelectorAll('input'))box.checked=additional.includes(box.value); mapping()}
 
@@ -129,11 +129,11 @@ function draw(flag){
   if(!current)return;
   residuals=flag;
   $('toggle').setAttribute('aria-pressed',String(flag));
-  $('toggle').textContent=flag?'Kurve anzeigen':'Residuen anzeigen';
+  $('toggle').textContent=flag?tr('Kurve anzeigen','Show curve'):tr('Residuen anzeigen','Show residuals');
   const columns=session.names;
-  $('axes').textContent=(flag?'Residuen (Messwert − Vorhersage)':'y · '+columns.at(-1))+
+  $('axes').textContent=(flag?tr('Residuen (Messwert − Vorhersage)','Residuals (observation − prediction)'):'y · '+columns.at(-1))+
     (columns.length===2?'   /   x · '+columns[0]:tr('   /   Messzeile','   /   Row'));
   $('graph').setAttribute('aria-label',$('axes').textContent);
-  $('legend').textContent=flag?'Nulllinie':'Vorhersage';
+  $('legend').textContent=flag?tr('Nulllinie','Zero line'):tr('Vorhersage','Prediction');
   chart(...current);
 }

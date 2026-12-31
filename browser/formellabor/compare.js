@@ -2,7 +2,7 @@ examples.sensor='Spannung [V];Temperatur [°C]\n'+Array.from({length:24},(_,i)=>
 examples.power='Spannung [V];Strom [A];Leistung [W]\n'+Array.from({length:24},(_,i)=>[3+i%6,1+Math.floor(i/6),(3+i%6)*(1+Math.floor(i/6))].join(';')).join('\n');
 const labels=['Gerade','Parabel','Kubische Kurve','Sinus','Wurzel','Logarithmus','Kosinus',
   'Exponentialfunktion','Tangens','Lineare Ebene','Differenz','Produkt','Quotient'];
-const showNum=n=>n===0?'0':Math.abs(n)<.0001||Math.abs(n)>=100000?n.toExponential(2).replace('.',','):n.toLocaleString('de-DE',{maximumSignificantDigits:5});
+const showNum=n=>n===0?'0':Math.abs(n)<.0001||Math.abs(n)>=100000?n.toExponential(2).replace('.',tr(',','.')):n.toLocaleString(tr('de-DE','en-US'),{maximumSignificantDigits:5});
 let current=null;
 function chart(data,model){
   const view=$('graph'),w=Math.max(270,view.clientWidth),h=view.clientHeight,l=65,r=w-12,t=14,b=h-31;
@@ -49,7 +49,7 @@ function chart(data,model){
     const dot=p.group==='2'?paint('rect',{x:X(p.x)-4,y:Y(p.y)-4,width:8,height:8,fill:'#824796',
       transform:'rotate(45 '+X(p.x)+' '+Y(p.y)+')'}):p.group==='1'?paint('rect',{x:X(p.x)-4,y:Y(p.y)-4,width:8,height:8,stroke:'#b75412',fill:'white','stroke-width':2.1}):paint('circle',{cx:X(p.x),cy:Y(p.y),r:3.8,stroke:'white',fill:'#00675e','stroke-width':1});
     const label=document.createElementNS(dot.namespaceURI,'title');
-    label.textContent=(pair?'Zeile ':'x = ')+showNum(p.x)+(residuals?' · Rest = '+showNum(p.y):' · y = '+showNum(p.y)+' · Modell = '+showNum(p.v));
+    label.textContent=(pair?tr('Zeile ','Row '):'x = ')+showNum(p.x)+(residuals?tr(' · Rest = ',' · residual = ')+showNum(p.y):' · y = '+showNum(p.y)+tr(' · Modell = ',' · model = ')+showNum(p.v));
     dot.append(label);
   }
 }
@@ -75,7 +75,7 @@ function reset(){
   $('idle').hidden=false;
   $('state').textContent='';
   $('state').className='';
-  $('idle').textContent='Wähle die Spalten und starte den Vergleich.';
+  $('idle').textContent=tr('Wähle die Spalten und starte den Vergleich.','Choose your columns and run the comparison.');
 }
 function workerRequest(data,models,query,success,error){
   if(active)active();
@@ -119,13 +119,13 @@ function execute(){
     }
     if(data.length-reserved(data.length)<10)throw Error('Mit Abschlusstest sind mindestens 12 Zeilen nötig.');
     if(!selectedMask())throw Error('Wähle mindestens eine Modellfamilie.');
-    $('state').textContent='Berechnung läuft …';
+    $('state').textContent=tr('Berechnung läuft …','Computing …');
     $('run').disabled=true;
-    $('idle').textContent='Der Java-Kern prüft die gewählten Modelle …';
+    $('idle').textContent=tr('Der Java-Kern prüft die gewählten Modelle …','Checking the selected models …');
     workerRequest(data,selectedMask(),null,response=>{
       $('run').disabled=false;
       render(data,response);
-      $('state').textContent=data.length+' Messungen ausgewertet.';
+      $('state').textContent=data.length+tr(' Messungen ausgewertet.',' observations evaluated.');
     },error);
   }catch(ex){error(ex.message)}
 }
@@ -139,16 +139,16 @@ $('predict').onsubmit=event=>{
     $('compute').disabled=false;
     $('prediction').textContent=message;
   };
-  if(!query.every(Number.isFinite))return show('Bitte gültige Zahlen eingeben.');
+  if(!query.every(Number.isFinite))return show(tr('Bitte gültige Zahlen eingeben.','Enter valid numbers.'));
   const outside=query.some((value,j)=>{
     const col=data.filter((_,i)=>best.mask[i]==='0').map(row=>row[j]);
     return value<Math.min(...col)||value>Math.max(...col);
   });
   $('compute').disabled=true;
-  $('prediction').textContent='Berechnung läuft …';
+  $('prediction').textContent=tr('Berechnung läuft …','Computing …');
   const display=result=>show(Number.isFinite(result)?
-    'y ≈ '+showNum(result)+(outside?' · Außerhalb des Anpassungsbereichs.':''):
-    'Für diese Eingabe ist das Modell nicht definiert.');
+    'y ≈ '+showNum(result)+(outside?tr(' · Außerhalb des Anpassungsbereichs.',' · Outside the fitting range.'):''):
+    tr('Für diese Eingabe ist das Modell nicht definiert.','Model undefined at this input.'));
   if(session.quick&&!session.imported)workerRequest(data,best.id,query,display,show);
   else display(LabFormula.evaluate(best.tree,query));
 };

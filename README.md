@@ -18,6 +18,17 @@ Java computation plans.** Regelsuche is a Java 25 research workbench and SDK.
 It exposes the alternatives, assumptions and checks behind a result so that you
 can inspect how it was obtained and where its claim ends.
 
+### Formellabor · From measurements to a formula
+
+[**Formellabor auf Deutsch**](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html) · [**Find a formula in English**](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html#en)
+· [**Try a cooling curve**](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html#en/cooling)
+· [**Open a NIST calibration**](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html#en/norris)
+
+Open CSV or XLSX, or paste your table. Compare formulas by prediction error and complexity,
+inspect residuals and reveal the reserved rows when you have chosen a model.
+Export to LaTeX, a spreadsheet or code. Keep the whole project on your device.
+The [standalone Java app](browser/formellabor/README.md#vollständige-suche-auf-dem-eigenen-gerät) adds the full SDK search.
+
 [**Fit your data in the browser**](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html)
 · [**Open the recorded demo**](https://carstenartur.github.io/Regelsuche/demos/recorded-discovery.html)
 · [**Research notes / Forschungsnotizen**](https://carstenartur.github.io/Regelsuche/forschungsnotizen/)
@@ -36,12 +47,11 @@ can inspect how it was obtained and where its claim ends.
 | Java optimization | [Reed–Solomon encoder study](research/benchmarks/backblaze-packed-parity/OVERVIEW.md) | Check construction costs, memory use and the number of calls needed to recover the initial cost. |
 | Research and submissions | [Current research status](docs/discovery-status.md) · [Published manuscripts](https://carstenartur.github.io/Regelsuche/forschungsnotizen/) | Read the dated result, its evidence and its review status. A passing build alone does not qualify a mathematical claim. |
 
-For a first experiment, open the [published Formellabor demo](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html) (German)
-and choose a sample or paste your measurements.
-The [local build from this checkout](browser/formellabor/README.md#offline-datei-erzeugen)
-accepts CSV files with 10–1,024 measurements for browser fitting. Compare nine models
-with one input or up to 13 with two inputs. You can reserve the last 20% for a final
-test or export a Java search request with up to 16 inputs.
+[Formellabor](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html) runs locally in the browser. The quick comparison fits up to 13 model
+families. Offline symbolic discovery accepts up to 16 inputs and 1,024 measurements.
+[Usage, example data and offline builds](browser/formellabor/README.md#offline-datei-erzeugen)
+are documented alongside the [search limits](browser/formellabor/discovery.md)
+and [diagnostic assumptions](browser/formellabor/diagnostics.md).
 
 The recorded demo uses retained historical evidence, including SDK 0.5.2,
 with [explicit provenance](docs/demos/README.md).

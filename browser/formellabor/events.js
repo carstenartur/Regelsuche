@@ -3,6 +3,7 @@ let personal='',rememberHead='auto',pending=false;
 function onSourceChange(reuse=false){
   if(pending){serial++;pending=false}
   $('example').value='custom';
+  selectExample();
   personal=$('xy').value;rememberHead=$('head').value;
   configure(reuse);
 }
@@ -10,8 +11,9 @@ function choose(){
   serial++;pending=false;
   const code=$('example').value;
   $('head').value=code==='custom'?rememberHead:'auto';
-  $('source').textContent=code==='custom'?'Eigene Tabelle':'Beispieldaten';
+  $('source').textContent=code==='custom'?tr('Eigene Tabelle','My table'):tr('Beispieldaten','Sample data');
   $('xy').value=code==='custom'?personal:examples[code];
+  selectExample();
   configure();
   if(code==='power'){
     $('zcol').value='1';
@@ -45,12 +47,13 @@ function extras(){
 function columns(){
   return [...localColumns().slice(0,-1),...Array.from($('extras').querySelectorAll('input:checked'),el=>+el.value),+$('ycol').value];
 }
-function mapping(){
-  invalidateJava();
+function mapping(){invalidateJava();exportSummary()}
+function exportSummary(){
   $('apistate').textContent='';
   if(!src)return;
   const total=src.rows.length, count=trainingCount();
-  $('exportRows').textContent=count+' von '+total+' Messungen für die Suche in JSON und CSV. '+
+  $('exportRows').textContent=lang==='en'?count+' of '+total+' rows in the JSON and CSV exports. '+
+    (count===total?'All rows released for training.':(total-count)+' reserved test rows excluded.'):count+' von '+total+' Messungen für die Suche in JSON und CSV. '+
     (count===total?'Alle Messungen werden zum Training freigegeben.':
       'Die letzten '+(total-count)+' Zeilen bleiben für den Abschlusstest reserviert und werden nicht exportiert.');
   $('mapping').textContent=columns().map((c,k,a)=>(k===a.length-1?'y':'x'+k)+' = '+src.names[c]).join('   ·   ');
@@ -60,7 +63,7 @@ $('file').onchange=async()=>{
   const file=$('file').files[0];if(!file)return;
   $('file').value='';
   const tick=++serial;
-  reset();pending=true;$('state').textContent='Datei wird gelesen …';
+  reset();pending=true;$('state').textContent=tr('Datei wird gelesen …','Reading file …');
   try{
     const workbook=/\.xlsx$/i.test(file.name);
     if(!workbook&&file.size>1048576)throw Error('Die Datei ist größer als 1 MiB.');
@@ -73,7 +76,7 @@ $('file').onchange=async()=>{
 };
 $('example').onchange=choose;
 $('clear').onclick=()=>{personal='';rememberHead='auto';$('example').value='custom';choose()};
-$('xy').oninput=()=>{$('source').textContent='Eigene Tabelle';onSourceChange(true)};
+$('xy').oninput=()=>{$('source').textContent=tr('Eigene Tabelle','My table');onSourceChange(true)};
 $('head').onchange=()=>{rememberHead=$('head').value;configure(true)};
 for(const key of ['xcol','ycol','zcol'])$(key).onchange=()=>{
   if(key!=='zcol')secondInput($('zcol').value);
@@ -97,7 +100,7 @@ function selectedMask(){return selectedIds().reduce((n,i)=>n|(1<<i),0)}
 function updateFamilies(mask){
   if(mask!==undefined)for(const box of $('familylist').querySelectorAll('input'))box.checked=Boolean(mask&(1<<box.value));
   $('familylist').querySelectorAll('label').forEach((el,i)=>el.hidden=i>=familyCount());
-  $('amount').textContent='('+selectedIds().length+' von '+familyCount()+' markiert)';
+  $('amount').textContent='('+selectedIds().length+tr(' von ',' of ')+familyCount()+tr(' markiert)',' selected)');
   reset();
 }
 labels.forEach((name,id)=>{
@@ -124,7 +127,7 @@ if(document.documentElement.dataset.engine==='jvm'){
     const request=new AbortController();
     javaRequest=request;
     $('javaRun').disabled=true;
-    $('javaStatus').textContent='Suche läuft …';
+    $('javaStatus').textContent=tr('Suche läuft …','Searching …');
     try{
       if(pending)throw Error('Die Datei wird noch eingelesen.');
       const split=symbolRows();
@@ -136,8 +139,8 @@ if(document.documentElement.dataset.engine==='jvm'){
       const result=await response.json();
       if(javaRequest!==request)return;
       javaResult=result;
-      $('javaStatus').textContent=result.termination+' · '+result.ranked+' Kandidaten';
-      $('javaFormula').textContent=result.formula||'Kein Ergebnis';
+      $('javaStatus').textContent=result.termination+' · '+result.ranked+tr(' Kandidaten',' candidates');
+      $('javaFormula').textContent=result.formula||tr('Kein Ergebnis','No result');
       $('javaSave').hidden=false;
       if(result.formula){
         $('javaCompare').hidden=false;
@@ -151,10 +154,10 @@ if(document.documentElement.dataset.engine==='jvm'){
         };
       }
     }catch(error){
-      if(javaRequest===request)$('javaStatus').textContent=error.message;
+      if(javaRequest===request)$('javaStatus').textContent=LabLocale.error(error.message,lang);
     }finally{
       if(javaRequest===request)$('javaRun').disabled=false;
     }
   };
 }
-toolSetup();install();installVocabulary();choose();
+toolSetup();install();installVocabulary();installProjects();installGallery();
