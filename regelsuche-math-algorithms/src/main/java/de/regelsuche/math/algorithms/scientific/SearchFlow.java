@@ -18,7 +18,9 @@ import java.util.Set;
  * candidates is mandatory. REFIT removes shrinkage from active adaptive bases.
  * COMBINE fits across them. EXPAND searches a polynomial basis, also mixed with
  * adaptive terms when present. PARTITION grows piecewise constant models.
- * The operation limit applies to explicit offers and PARTITION. Other sources
+ * SHARE, MERGE and LOCAL cumulatively simplify the current winner on the given rows.
+ * They may change values between observations. The operation limit applies to
+ * explicit offers, PARTITION and compression proposals. Other sources
  * retain their individual size gates. Never use these scores as forecasts.
  */
 public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage language, List<Binding> bindings,
@@ -42,7 +44,9 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
         return new SearchFlow(milliseconds, steps, new FormulaLanguage(operators, Set.of(), Set.of()), bindings, operationLimit);
     }
 
-    public enum Operation { ADAPTIVE, STRUCTURE, LEARNED, SYMBOLIC, REFIT, COMBINE, EXPAND, POLYNOMIAL, PARTITION }
+    public enum Operation { ADAPTIVE, STRUCTURE, LEARNED, SYMBOLIC, REFIT, COMBINE, EXPAND, POLYNOMIAL, PARTITION, SHARE, MERGE, LOCAL;
+        boolean compression() { return this == SHARE || this == MERGE || this == LOCAL; }
+    }
     public record Step(Operation operation, long milliseconds) {
         public Step {
             java.util.Objects.requireNonNull(operation);
@@ -80,12 +84,16 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
     /** Preserve any earlier source of terms, including the optional mixed dictionary for EXPAND. */
     public SearchFlow only(Operation operation) {
         Step adaptive = null;
+        Step partition = null;
         for (Step step : steps) {
             if (step.operation == operation) {
+                if (operation.compression() && partition != null)
+                    return new SearchFlow(milliseconds, List.of(partition, step), language, bindings, operationLimit);
                 boolean usesTerms = needsBasis(operation) || operation == Operation.EXPAND;
                 return new SearchFlow(milliseconds, usesTerms && adaptive != null
                         ? List.of(adaptive, step) : List.of(step), language, bindings, operationLimit);
             }
+            if (step.operation == Operation.PARTITION) partition = step;
             if (step.operation == Operation.ADAPTIVE) adaptive = step;
         }
         throw new IllegalArgumentException("Absent operation");
@@ -123,7 +131,8 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
             else admit(book.offer(stage, f, Double.NaN));
         }
         var terms = new TermSearch(data, (name, f) -> admit(book.offer(name, f, Double.NaN)));
-        for (var step : steps) execute(step, data, total, book, terms);
+        var compression = new RegionCompression(data, language, operationLimit);
+        for (var step : steps) execute(step, data, total, book, terms, compression);
         var leaders = book.snapshot();
         if (SearchTrace.active()) explain(leaders);
         return leaders;
@@ -134,7 +143,7 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
     }
 
     private void execute(Step step, Sample data, EquationSearchDeadline total,
-                                FormulaLeaders.Book book, TermSearch terms) {
+                                FormulaLeaders.Book book, TermSearch terms, RegionCompression compression) {
         String stage = "flow/" + step.operation;
         if (total.stopRequested()) {
             SearchTrace.record(stage, "SKIPPED", null, Double.NaN);
@@ -153,6 +162,8 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
             case REFIT -> terms.refit(slice);
             case COMBINE -> terms.combine(slice);
             case EXPAND -> terms.expand(slice);
+            case SHARE, MERGE, LOCAL -> compression.run(step.operation, slice, book.snapshot().bestKnown().orElseThrow(),
+                    (name, f) -> admit(book.offer(name, f, Double.NaN)));
             case PARTITION -> PartitionPlan.run(data, slice, language, operationLimit,
                     (name, f) -> admit(book.offer(name, f, Double.NaN)));
             case POLYNOMIAL -> PolynomialPlan.run(data, slice, (name, f) -> admit(book.offer(name, f, Double.NaN)));

@@ -44,6 +44,9 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     }
 
     private static final String LITERAL = "binary64_";
+    // Retain the source partition before lowering it to arithmetic. No parser of display strings.
+    record Split(ScientificFormula input, ScientificFormula boundary, ScientificFormula low, ScientificFormula high) {}
+    final Split split;
     private final Expr tree;
     private final ToDoubleFunction<double[]> evaluate;
     private final int operations;
@@ -62,6 +65,12 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
 
     private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth,
             int directOperations, boolean treeEvaluator, Optional<ScientificNativeProgram> nativeDescription) {
+        this(tree, evaluate, operations, depth, directOperations, treeEvaluator, nativeDescription, null);
+    }
+
+    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth,
+            int directOperations, boolean treeEvaluator, Optional<ScientificNativeProgram> nativeDescription, Split split) {
+        this.split = split;
         this.tree = tree;
         this.evaluate = evaluate;
         this.operations = operations;
@@ -183,7 +192,9 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
                                           ScientificFormula low, ScientificFormula high) {
         var half = literal(0.5);
         var side = value.subtract(threshold).sign().subtract(half).sign().multiply(half);
-        return half.subtract(side).multiply(low).add(half.add(side).multiply(high));
+        var f = half.subtract(side).multiply(low).add(half.add(side).multiply(high));
+        return new ScientificFormula(f.tree, f.evaluate, f.operations, f.depth, f.directOperations,
+                f.treeEvaluator, f.nativeDescription, new Split(value, threshold, low, high));
     }
 
     public ScientificFormula sin() { return unary(Op.SIN); }
@@ -264,7 +275,7 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     public ScientificFormula shared() {
         var program = SharedFormula.compile(this);
         if (program.operations() >= directOperations) return this;
-        return new ScientificFormula(tree, program::evaluate, operations, depth, program.operations(), true);
+        return new ScientificFormula(tree, program::evaluate, operations, depth, program.operations(), true, Optional.empty(), split);
     }
 
     /** Scalar operations executed by the current predictor, including explicit local reuse. */
