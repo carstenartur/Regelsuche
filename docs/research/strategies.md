@@ -3741,3 +3741,26 @@ gleiche Komfortziele an unabhängigen Gebäudemodellen.
 
 - [`EnergyStudy.java`](../../research/benchmarks/energy-control/EnergyStudy.java#L14) <!-- strategy-code: research/benchmarks/energy-control/EnergyStudy.java | final class EnergyStudy { -->
 - [`PlantTest.java`](../../research/benchmarks/energy-control/PlantTest.java#L5) <!-- strategy-code: research/benchmarks/energy-control/PlantTest.java | final class PlantTest { -->
+
+## Gruppenweise Auswahl und Neuanpassung von Formeln
+
+**Hypothese.** Zwei wiederholte Dreifachteilungen nach Versuchseinheit und
+gemeinsam transformierte Eingänge können die Auswahl einer Formel für neue
+Werkzeuge oder Rezepturen stabilisieren.
+
+**Umsetzungsstand.** `GroupedFormulaSearch.fit` bewertet vorgegebene
+Modellfamilien auf jeweils vollständig zurückgehaltenen Gruppen. Nur Achsen
+mit positiver Untergrenze werden logarithmiert. Das gewählte Verfahren passt
+alle freien linearen Koeffizienten mit QR auf sämtlichen Trainingszeilen an.
+Jede Formel muss die Intervallprüfung im vorgegebenen Betriebsbereich bestehen.
+Die bisherige `ScientificSearch` bleibt unverändert.
+
+**Befund.** Sechs Tests prüfen unter anderem Gruppenisolation, eine gemeinsame
+logarithmische Wechselwirkung und die Neuanpassung auf 1.301 Zeilen.
+Reproduktion über `mvn -pl regelsuche-math-algorithms -am -Dtest=GroupedFormulaSearchTest -Dsurefire.failIfNoSpecifiedTests=false test`.
+
+**Folgerung.** Die interne Rangfolge belegt keine Überlegenheit auf unabhängigen
+Daten. Bei Zeitreihen bleiben chronologisch spätere Prüfperioden erforderlich.
+
+- [`GroupedFormulaSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearch.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearch.java | public final class GroupedFormulaSearch { -->
+- [`GroupedFormulaSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearchTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearchTest.java | class GroupedFormulaSearchTest { -->
