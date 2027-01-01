@@ -4,14 +4,14 @@ import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Domain;
 import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Sample;
 import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Study;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Locale;
+import java.util.Set;
+
 
 /**
- * Descriptive fitting on all supplied labels. The header is "fit all CPU_MS".
+ * Descriptive fitting on all supplied labels. See SearchProgram for syntax.
  * Each subsequent line names one operation and its process CPU slice in ms.
  * Operations run in written order, at most once each. The overall limit includes
  * refits and scoring. Deadlines stop generation. Finalizing previously scored
@@ -19,8 +19,23 @@ import java.util.Locale;
  * COMBINE fits across them. EXPAND searches a polynomial basis, also mixed with
  * adaptive terms when present. Never use these scores as forecasts.
  */
-public record SearchFlow(long milliseconds, List<Step> steps) {
-    public enum Operation { ADAPTIVE, STRUCTURE, LEARNED, SYMBOLIC, REFIT, COMBINE, EXPAND }
+public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage language, List<Binding> bindings) {
+    public record Binding(String name, ScientificFormula formula, boolean watch) {
+        public Binding {
+            java.util.Objects.requireNonNull(name);
+            formula = formula.shared();
+        }
+    }
+
+    public SearchFlow(long milliseconds, List<Step> steps) {
+        this(milliseconds, steps, FormulaLanguage.unrestricted(), List.of());
+    }
+
+    public SearchFlow withOperators(Set<FormulaOperator> operators) {
+        return new SearchFlow(milliseconds, steps, new FormulaLanguage(operators, Set.of(), Set.of()), bindings);
+    }
+
+    public enum Operation { ADAPTIVE, STRUCTURE, LEARNED, SYMBOLIC, REFIT, COMBINE, EXPAND, POLYNOMIAL }
     public record Step(Operation operation, long milliseconds) {
         public Step {
             java.util.Objects.requireNonNull(operation);
@@ -35,7 +50,9 @@ public record SearchFlow(long milliseconds, List<Step> steps) {
     public SearchFlow {
         checkTime(milliseconds);
         steps = List.copyOf(steps);
-        if (steps.isEmpty()) throw new IllegalArgumentException("Missing operation");
+        bindings = List.copyOf(bindings);
+        java.util.Objects.requireNonNull(language);
+        if (steps.isEmpty() && bindings.stream().allMatch(Binding::watch)) throw new IllegalArgumentException("Missing operation");
         var seen = EnumSet.noneOf(Operation.class);
         for (Step step : steps) {
             if (needsBasis(step.operation) && !seen.contains(Operation.ADAPTIVE))
@@ -49,18 +66,7 @@ public record SearchFlow(long milliseconds, List<Step> steps) {
     }
 
     public static SearchFlow parse(String source) {
-        var lines = source.strip().lines().map(String::strip).iterator();
-        if (!lines.hasNext()) throw new IllegalArgumentException("Missing plan");
-        var header = lines.next().split("\\s+");
-        if (header.length != 3 || !header[0].equals("fit") || !header[1].equals("all"))
-            throw new IllegalArgumentException("Expected fit all CPU_MS");
-        var steps = new ArrayList<Step>();
-        while (lines.hasNext()) {
-            var fields = lines.next().split("\\s+");
-            if (fields.length != 2) throw new IllegalArgumentException("Expected OPERATION CPU_MS");
-            steps.add(new Step(Operation.valueOf(fields[0].toUpperCase(Locale.ROOT)), Long.parseLong(fields[1])));
-        }
-        return new SearchFlow(Long.parseLong(header[2]), steps);
+        return SearchProgram.parse(source);
     }
 
     /** Preserve any earlier source of terms, including the optional mixed dictionary for EXPAND. */
@@ -70,16 +76,17 @@ public record SearchFlow(long milliseconds, List<Step> steps) {
             if (step.operation == operation) {
                 boolean usesTerms = needsBasis(operation) || operation == Operation.EXPAND;
                 return new SearchFlow(milliseconds, usesTerms && adaptive != null
-                        ? List.of(adaptive, step) : List.of(step));
+                        ? List.of(adaptive, step) : List.of(step), language, bindings);
             }
             if (step.operation == Operation.ADAPTIVE) adaptive = step;
         }
         throw new IllegalArgumentException("Absent operation");
     }
 
-    private static ScientificSearch search(long ms) {
+    private ScientificSearch search(long ms) {
         return ScientificSearch.builder().profile(SearchProfile.SYMBOLIC_REGRESSION)
-                .cpuBudget(Duration.ofMillis(ms)).cpuScope(SearchBudget.CpuScope.PROCESS).build();
+                .allowedOperators(language.allowedOperators()).preferredOperators(language.preferredOperators())
+                .allowedConstants(language.allowedConstants()).cpuBudget(Duration.ofMillis(ms)).cpuScope(SearchBudget.CpuScope.PROCESS).build();
     }
 
     public FormulaLeaders fit(double[][] x, double[] y) {
@@ -95,8 +102,18 @@ public record SearchFlow(long milliseconds, List<Step> steps) {
         }
         var box = ExactReplay.bounds(x);
         var data = new Sample(x, y, new Domain(box.lo(), box.hi()));
-        var book = new FormulaLeaders.Book(x, y, data.domain(), v -> v);
+        var book = new FormulaLeaders.Book(x, y, data.domain(), v -> v, language);
         admit(book.offer("mean", ScientificFormula.literal(Arrays.stream(y).average().orElseThrow()), Double.NaN));
+        for (var binding : bindings) {
+            var f = binding.formula();
+            String stage = (binding.watch() ? "watch/" : "offer/") + binding.name();
+            if (SharedFormula.compile(f).width() > x[0].length) throw new IllegalArgumentException("Unknown column");
+            if (binding.watch()) SearchTrace.record(stage, "WATCH", f, Double.NaN);
+            else if (total.stopRequested()) SearchTrace.record(stage, "SKIPPED", f, Double.NaN);
+            else if (f.directOperationCount() > 1024) SearchTrace.record(stage, "OPERATION_LIMIT", f, f.directOperationCount());
+            else if (!data.domain().accepts(f)) SearchTrace.record(stage, "DOMAIN", f, Double.NaN);
+            else admit(book.offer(stage, f, Double.NaN));
+        }
         var terms = new TermSearch(data, (name, f) -> admit(book.offer(name, f, Double.NaN)));
         for (var step : steps) execute(step, data, total, book, terms);
         var leaders = book.snapshot();
@@ -108,7 +125,7 @@ public record SearchFlow(long milliseconds, List<Step> steps) {
         if (e != null) SearchTrace.record("flow/" + e.stage(), "ADMITTED", e.formula(), e.knownRmse());
     }
 
-    private static void execute(Step step, Sample data, EquationSearchDeadline total,
+    private void execute(Step step, Sample data, EquationSearchDeadline total,
                                 FormulaLeaders.Book book, TermSearch terms) {
         String stage = "flow/" + step.operation;
         if (total.stopRequested()) {
@@ -128,6 +145,7 @@ public record SearchFlow(long milliseconds, List<Step> steps) {
             case REFIT -> terms.refit(slice);
             case COMBINE -> terms.combine(slice);
             case EXPAND -> terms.expand(slice);
+            case POLYNOMIAL -> PolynomialPlan.run(data, slice, (name, f) -> admit(book.offer(name, f, Double.NaN)));
             case STRUCTURE -> ApproximateStructure.fit(data, slice, f -> admit(book.offer("structure", f, Double.NaN)));
             case LEARNED -> {
                 var report = LearnedStructureSearch.discover(new Study(data, slice), 20270101L,
@@ -146,7 +164,7 @@ public record SearchFlow(long milliseconds, List<Step> steps) {
         var best = leaders.bestKnown().orElseThrow();
         for (var e : leaders.entries()) {
             String reason = e == best ? "SELECTED" : e.knownRmse() > best.knownRmse() ? "HIGHER_RMSE" : "TIE_BREAK";
-            SearchTrace.record("flow/" + e.stage(), reason, e.formula(), e.knownRmse());
+            SearchTrace.record("flow/" + e.stage(), reason, e.formula(), e.knownRmse(), best.formula());
         }
     }
 }

@@ -3908,7 +3908,7 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 **Folgerung.** Der Verlust an der Übergabe ist behoben. Die Messung belegt weder eine allgemeine Verringerung der Gesamtkomplexität noch eine höhere Trefferquote. Nie erzeugte Lösungen bleiben außerhalb der Verlustbilanz.
 
 - [Aufbau, Grenzen und Messwerte](../../research/benchmarks/architecture-flow/README.md)
-- [`SearchFlow.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchFlow.java#L22) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchFlow.java | public record SearchFlow(long milliseconds, List<Step> steps) { -->
+- [`SearchFlow.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchFlow.java#L22) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchFlow.java | public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage language, List<Binding> bindings) { -->
 - [`SearchFlowTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchFlowTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchFlowTest.java | class SearchFlowTest { -->
 
 ## Koeffizienten und Termvorrat im beschreibenden Suchplan
@@ -3924,3 +3924,17 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 - [Messprotokoll, Einzelergebnisse und Grenzen](../../research/benchmarks/architecture-flow/series59/README.md)
 - [`TermSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TermSearch.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TermSearch.java | final class TermSearch { -->
 - [`TermSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TermSearchTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TermSearchTest.java | class TermSearchTest { -->
+
+## Gemeinsame Suchsprache und vollständige Polynomräume
+
+**Hypothese.** Vollständige Polynome mit wiederverwendeten Koordinaten können die drei verbleibenden Rückstände auf explizite Vergleichsformeln schließen.
+
+**Umsetzungsstand.** SearchFlow verarbeitet typisierte Regeln, lokale Terme, Beobachtungen, Operatorvorgaben und Operationen. Die optionale Polynomstufe löst bis Grad fünf und erzeugt eine geschachtelte Hornerform. Abschlussentscheidungen verweisen auf den Sieger.
+
+**Befund.** Auf 59 bekannten Reihen unter je 45 CPU-Sekunden erzielt der Plan gegen vier explizite Verfahren 31 Siege und 28 Gleichstände. Bei 1.024 Baumknoten bleiben zwei Niederlagen, bei 1.024 geteilten Knoten eine. Erst bei 1.024 geteilten Operationen entfallen alle drei. Bei höchstens bisheriger Siegergröße gibt es keine Verbesserung.
+
+**Folgerung.** Gegen die besten elf Verfahren bleiben 25 Niederlagen. Die unabhängige numerische Projektion bestätigt in allen 25 Fällen die Grenze des Polynomraums. Weitere Ansätze müssen bei festem Größenbudget andere Funktionen erschließen.
+
+- [Protokoll und Messdaten](../../research/benchmarks/architecture-flow/shared59/README.md)
+- [`PolynomialPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialPlan.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialPlan.java | final class PolynomialPlan { -->
+- [`SearchProgramTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchProgramTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchProgramTest.java | class SearchProgramTest { -->

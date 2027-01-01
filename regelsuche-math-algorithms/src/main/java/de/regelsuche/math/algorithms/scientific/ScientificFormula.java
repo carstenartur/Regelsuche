@@ -248,6 +248,16 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
         return new ScientificFormula(tree, evaluator, operations, depth, calls, false);
     }
 
+    /** Export a bounded portable expression as a replayable search with bit-exact literals. */
+    public String searchSource() { return SharedFormula.compile(this).source(); }
+
+    /** Execute each distinct portable subtree once per row. The original tree remains inspectable. */
+    public ScientificFormula shared() {
+        var program = SharedFormula.compile(this);
+        if (program.operations() >= directOperations) return this;
+        return new ScientificFormula(tree, program::evaluate, operations, depth, program.operations(), true);
+    }
+
     /** Scalar operations executed by the current predictor, including explicit local reuse. */
     public int directOperationCount() { return directOperations; }
 

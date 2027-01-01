@@ -83,9 +83,16 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
         private final double[][] x;
         private final double[] y;
         private final DoubleUnaryOperator units;
+        private final FormulaLanguage language;
         private double minimum = Double.POSITIVE_INFINITY;
 
         Book(double[][] x, double[] y, GroupedFormulaSearch.Domain domain, DoubleUnaryOperator units) {
+            this(x, y, domain, units, FormulaLanguage.unrestricted());
+        }
+
+        Book(double[][] x, double[] y, GroupedFormulaSearch.Domain domain, DoubleUnaryOperator units,
+             FormulaLanguage language) {
+            this.language = language;
             this.x = x;
             this.y = java.util.Arrays.stream(y).map(units).toArray();
             this.units = units;
@@ -136,6 +143,10 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
         }
 
         private Entry record(String stage, ScientificFormula f, double validation, double loss) {
+            if (!language.allows(f)) {
+                SearchTrace.record(stage, "GRAMMAR", f, loss);
+                return null;
+            }
             SearchTrace.record(stage, Double.isFinite(loss) ? "ARCHIVED" : "NONFINITE", f, loss);
             if (!Double.isFinite(loss)) return null;
             minimum = Math.min(minimum, loss);

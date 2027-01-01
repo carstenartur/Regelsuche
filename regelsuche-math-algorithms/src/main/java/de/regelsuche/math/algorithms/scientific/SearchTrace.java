@@ -80,6 +80,71 @@ public final class SearchTrace {
                 reason == null ? "ACCEPTABLE" : reason, id == null ? List.of() : history(id));
     }
 
+    /** One disposition per admission, including duplicates. Winner links are local to each fit. */
+    public record Decision(Event admission, Event disposition, int winner, double excessRmse, int excessOperations) {}
+
+    public List<Decision> decisions() {
+        var queue = new java.util.ArrayDeque<Event>();
+        var result = new ArrayList<Decision>();
+        var batch = new ArrayList<Event>();
+        for (var event : events) {
+            if (!event.stage.startsWith("flow/")) continue;
+            switch (event.reason) {
+                case "ADMITTED" -> queue.add(event);
+                case "SELECTED", "TIE_BREAK", "HIGHER_RMSE" -> {
+                    batch.add(event);
+                    if (batch.size() == queue.size()) {
+                        finish(queue, batch, result);
+                        batch.clear();
+                    }
+                }
+                default -> { }
+            }
+        }
+        if (!queue.isEmpty() || !batch.isEmpty()) throw new IllegalStateException("Incomplete flow");
+        return List.copyOf(result);
+    }
+
+    private void finish(java.util.Queue<Event> queue, List<Event> batch, List<Decision> result) {
+        var winner = batch.stream().filter(e -> e.reason.equals("SELECTED")).findFirst().orElseThrow();
+        int cost = formula(winner.id).operationCount();
+        for (var e : batch) {
+            var a = queue.remove();
+            int difference = formula(e.id).operationCount() - cost;
+            double gap = e.score - winner.score;
+            String reason = e == winner ? "SELECTED" : gap > 0 ? "HIGHER_RMSE" : "TIE_BREAK";
+            if (a.id != e.id || a.score != e.score || !a.stage.equals(e.stage) || e.parent != winner.id
+                    || !reason.equals(e.reason) || gap < 0 || (gap == 0 && difference < 0))
+                throw new IllegalStateException("Inconsistent choice at step " + e.step);
+            result.add(new Decision(a, e, winner.id, gap, difference));
+        }
+    }
+
+    /** Compare against a supplied candidate without adding it. A gate is counterfactual,
+     * whereas the event list only reports observed decisions for this exact structure. */
+    public record Diagnosis(Witness witness, String sharedGate, double excessRmse, List<Event> observations) {
+        public Diagnosis { observations = List.copyOf(observations); }
+    }
+
+    public Diagnosis diagnose(ScientificFormula f, FormulaLanguage language, FormulaLeaders archive,
+                              double[][] x, double[] y) {
+        var witness = examine(f, x, y);
+        var best = archive.bestOn(x, y, v -> v).orElseThrow();
+        String gate;
+        if (!language.allows(f)) gate = "GRAMMAR";
+        else if (f.portableTree().isEmpty()) gate = "OPAQUE";
+        else if (f.depth() > 128 || f.operationCount() > 8192) gate = "REPRESENTATION_LIMIT";
+        else {
+            var shared = f.shared();
+            var box = ExactReplay.bounds(x);
+            if (shared.directOperationCount() > 1024) gate = "OPERATION_LIMIT";
+            else gate = new GroupedFormulaSearch.Domain(box.lo(), box.hi()).accepts(shared) ? "ACCEPTABLE" : "DOMAIN";
+        }
+        int id = ids.getOrDefault(f.portableTree().isPresent() ? f.tree() : f, 0);
+        var observations = witness.history.stream().filter(e -> e.id == id && !e.reason.equals("WATCH")).toList();
+        return new Diagnosis(witness, gate, witness.rmse - best.rmse(), observations);
+    }
+
     static boolean active() { return ACTIVE.isBound(); }
 
     static void record(String stage, String reason, ScientificFormula f, double score) {

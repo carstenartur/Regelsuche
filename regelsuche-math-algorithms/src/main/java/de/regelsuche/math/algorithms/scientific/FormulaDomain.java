@@ -37,7 +37,8 @@ final class FormulaDomain {
 
     static boolean finiteOn(ScientificFormula formula, double[] lower, double[] upper,
                             double minResponse, double maxResponse) {
-        if (formula.portableTree().isEmpty() || formula.depth() > 128 || formula.operationCount() > 1024) return false;
+        if (formula.portableTree().isEmpty() || formula.depth() > 128 || formula.operationCount() > 8192
+                || formula.directOperationCount() > 1024) return false;
         if (lower.length != upper.length || !ordered(minResponse, maxResponse)) return false;
         for (int i = 0; i < lower.length; i++) if (!ordered(lower[i], upper[i])) return false;
         var range = new FormulaDomain(lower, upper).evaluate(formula.tree());
