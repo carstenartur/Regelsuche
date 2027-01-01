@@ -80,12 +80,14 @@ public final class ForecastSelection {
     /** Frozen on 29 calibration splits from seven separate data sets. */
     public static final Policy STANDARD = new Policy(1, 0.5, 1, 0);
 
-    record Scores(double validation, double known, int operations) {}
+    record Scores(double validation, double known, int operations, ScientificFormula formula) {
+        Scores(double validation, double known, int operations) { this(validation, known, operations, null); }
+    }
 
     static List<Assessment> assess(List<FormulaLeaders.Entry> entries, double[][] x, double[] y,
                                    DoubleUnaryOperator units, EquationSearchDeadline deadline) {
         var metrics = entries.stream().map(e -> new Scores(e.validationRmse(), e.knownRmse(),
-                e.formula().operationCount())).toList();
+                e.formula().operationCount(), e.formula())).toList();
         return assess(metrics, y, i -> {
             var f = entries.get(i).formula();
             var z = new double[y.length];
@@ -97,12 +99,13 @@ public final class ForecastSelection {
     /** Interleave the rankings so a dense cluster cannot occupy every shortlist slot. */
     static List<Assessment> assess(List<Scores> metrics, double[] y, IntFunction<double[]> predictions,
                                    EquationSearchDeadline deadline) {
-        if (y.length == 0 || metrics.isEmpty() || deadline.stopRequested()) return List.of();
+        var seen = new boolean[metrics.size()];
+        if (y.length == 0) return finish(List.of(), metrics, seen, "NO_VALIDATION");
+        if (metrics.isEmpty() || deadline.stopRequested()) return finish(List.of(), metrics, seen, "DEADLINE");
         var indices = java.util.stream.IntStream.range(0, metrics.size()).boxed()
                 .filter(i -> Double.isFinite(metrics.get(i).validation)).toList();
         var validation = indices.stream().sorted(Comparator.comparingDouble(i -> metrics.get(i).validation)).toList();
         var known = indices.stream().sorted(Comparator.comparingDouble(i -> metrics.get(i).known)).toList();
-        var seen = new boolean[metrics.size()];
         var retained = new ArrayList<double[]>();
         var results = new ArrayList<Assessment>();
         double mean = Arrays.stream(y).average().orElseThrow();
@@ -112,14 +115,36 @@ public final class ForecastSelection {
         for (int k = 0; k < Math.min(indices.size(), 96); k++) {
             for (int index : new int[]{validation.get(k), known.get(k)}) {
                 if (seen[index]) continue;
-                if (results.size() == 32 || deadline.stopRequested()) return List.copyOf(results);
+                if (results.size() == 32) return finish(results, metrics, seen, "SHORTLIST_LIMIT");
+                if (deadline.stopRequested()) return finish(results, metrics, seen, "DEADLINE");
                 seen[index] = true;
                 var z = predictions.apply(index);
-                if (retained.stream().anyMatch(p -> near(p, z, tolerance))) continue;
-                var a = refit(index, metrics.get(index), z, y);
-                if (!Double.isFinite(a.crossValidation + a.instability)) continue;
+                var m = metrics.get(index);
+                if (retained.stream().anyMatch(p -> near(p, z, tolerance))) {
+                    SearchTrace.record("forecast", "NEAR_PREDICTIONS", m.formula, m.validation);
+                    continue;
+                }
+                var a = refit(index, m, z, y);
+                if (!Double.isFinite(a.crossValidation + a.instability)) {
+                    SearchTrace.record("forecast", "NONFINITE_REFIT", m.formula, a.crossValidation + a.instability);
+                    continue;
+                }
                 retained.add(z);
                 results.add(a);
+                if (SearchTrace.active()) SearchTrace.record("forecast", "ASSESSED", m.formula, STANDARD.score(a));
+            }
+        }
+        return finish(results, metrics, seen, "RANK_LIMIT");
+    }
+
+    private static List<Assessment> finish(List<Assessment> results, List<Scores> metrics,
+            boolean[] seen, String limit) {
+        if (SearchTrace.active()) {
+            for (int i = 0; i < seen.length; i++) {
+                if (seen[i]) continue;
+                var m = metrics.get(i);
+                SearchTrace.record("forecast", Double.isFinite(m.validation) ? limit : "NONFINITE_VALIDATION",
+                        m.formula, m.validation);
             }
         }
         return List.copyOf(results);

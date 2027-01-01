@@ -33,9 +33,16 @@ final class ApproximateStructure {
             var exp = root.exp();
             for (var f : List.of(root, sin, root.cos(), root.tanh(), exp, root.abs(), root.sqrt(),
                     root.log(), root.multiply(sin), root.multiply(exp), sin.multiply(exp))) {
-                if (deadline.stopRequested()) return null;
-                if (!data.domain().accepts(f)) continue;
+                if (deadline.stopRequested()) {
+                    SearchTrace.record("term", "BUDGET", f, Double.NaN);
+                    return null;
+                }
+                if (!data.domain().accepts(f)) {
+                    SearchTrace.record("term", "DOMAIN", f, Double.NaN);
+                    continue;
+                }
                 double error = residual(data, f);
+                SearchTrace.record("term", Double.isFinite(error) ? "RANKED_SSE" : "DEGENERATE", f, error);
                 if (Double.isFinite(error)) candidates.add(new Candidate(f, error));
             }
         }
@@ -48,9 +55,10 @@ final class ApproximateStructure {
                 var fit = SymbolicFit.fit(data.x(), data.y(), List.of(candidate.term()), 0);
                 var formula = data.domain().certify(fit);
                 if (first == null) first = fit;
+                SearchTrace.record("term", "REFIT", formula, candidate.loss(), candidate.term());
                 retain.accept(formula);
             } catch (ArithmeticException invalidFit) {
-                // Retain the best feasible alternative in the original stable order.
+                SearchTrace.record("term", "REFIT_REJECTED", candidate.term(), candidate.loss());
             }
         }
         return first;

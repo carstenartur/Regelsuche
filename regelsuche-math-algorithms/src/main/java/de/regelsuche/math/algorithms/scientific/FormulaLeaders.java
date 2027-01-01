@@ -130,6 +130,7 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
 
         private Entry record(String stage, ScientificFormula f, double validation, FormulaError error) {
             double loss = error.rmse();
+            SearchTrace.record(stage, Double.isFinite(loss) ? "ARCHIVED" : "NONFINITE", f, loss);
             if (!Double.isFinite(loss)) return null;
             minimum = Math.min(minimum, loss);
             var entry = new Entry(stage, f, loss, validation, stress(f), minimum);
@@ -137,6 +138,7 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
             return entry;
         }
 
+        boolean isEmpty() { return history.isEmpty(); }
         FormulaLeaders snapshot() { return new FormulaLeaders(history); }
     }
 }

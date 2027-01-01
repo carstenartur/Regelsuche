@@ -30,12 +30,14 @@ final class FormulaHistory {
     }
 
     void model(String stage, EquationModel model) {
-        model.archiveFormula().ifPresent(f -> record(stage, f));
+        model.archiveFormula().ifPresentOrElse(f -> record(stage, f),
+                () -> SearchTrace.record(stage, "NO_ARCHIVE_FORMULA", null, Double.NaN));
     }
 
     void record(String stage, ScientificFormula f) {
-        if (!SearchGrammar.current().allows(f) || !seen.add(f.tree())) return;
-        book.offer(stage, f, FormulaError.measure(f, validation, observed, v -> v).rmse());
+        if (!SearchGrammar.current().allows(f)) SearchTrace.record(stage, "GRAMMAR", f, Double.NaN);
+        else if (!seen.add(f.tree())) SearchTrace.record(stage, "DUPLICATE", f, Double.NaN);
+        else book.offer(stage, f, FormulaError.measure(f, validation, observed, v -> v).rmse());
     }
 
     FormulaLeaders snapshot(EquationSearchDeadline deadline) {

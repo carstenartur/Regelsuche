@@ -9,6 +9,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 
@@ -163,8 +165,11 @@ public final class GroupedFormulaSearch {
                     }
                 }
             } catch (ArithmeticException rejected) {
-                return; // A single invalid fold disqualifies this recipe everywhere.
+                SearchTrace.record(recipe.name, "FOLD_REJECTED", null, Double.NaN);
+                return;
             }
+            SearchTrace.record(recipe.name, Double.isFinite(loss) ? "RANKED" : "NONFINITE",
+                    null, Math.sqrt(loss / predictions.length));
             if (Double.isFinite(loss)) {
                 trials.add(new Trial(frozen, new Score(recipe.name, Math.sqrt(loss / predictions.length)), predictions));
             }
@@ -174,27 +179,34 @@ public final class GroupedFormulaSearch {
             return trials.stream().sorted(Comparator.comparingDouble(t -> t.score.validationRmse)).toList();
         }
 
+        /** Refit every ranked recipe on the identical sample, certify once and send it to the caller's archive. */
+        void refits(List<Trial> ranked, BooleanSupplier stop, BiConsumer<Score, ScientificFormula> retain) {
+            for (Trial trial : ranked) {
+                if (stop.getAsBoolean()) {
+                    SearchTrace.record(trial.recipe.name, "REFIT_BUDGET", null, trial.score.validationRmse);
+                    break;
+                }
+                ScientificFormula formula;
+                try {
+                    formula = data.domain.certify(trial.recipe.fit.apply(data));
+                } catch (ArithmeticException rejected) {
+                    SearchTrace.record(trial.recipe.name, "REFIT_REJECTED", null, trial.score.validationRmse);
+                    continue;
+                }
+                retain.accept(trial.score, formula);
+            }
+        }
+
         Result finish() {
             List<Trial> ranked = ranked();
             var book = new FormulaLeaders.Book(data.x, data.y, data.domain, v -> v);
-            ScientificFormula first = null;
-            Score selected = null;
-            for (Trial trial : ranked) {
-                try {
-                    var formula = data.domain.certify(trial.recipe.fit.apply(data));
-                    book.offer(trial.recipe.name, formula, trial.score.validationRmse);
-                    if (first == null) {
-                        first = formula;
-                        selected = trial.score;
-                    }
-                    if (stopped()) break;
-                } catch (ArithmeticException rejected) {
-                    // A change of basis at full refit may invalidate a previously feasible range.
-                }
-            }
-            if (first != null) return new Result(first, data.domain, selected,
-                    ranked.stream().map(Trial::score).toList(), data.y.length, book.snapshot());
-            throw new ArithmeticException("No certified full-data model");
+            refits(ranked, () -> !book.isEmpty() && stopped(),
+                    (score, formula) -> book.offer(score.family, formula, score.validationRmse));
+            if (book.isEmpty()) throw new ArithmeticException("No certified full-data model");
+            var archive = book.snapshot();
+            var first = archive.entries().getFirst();
+            return new Result(first.formula(), data.domain, new Score(first.stage(), first.validationRmse()),
+                    ranked.stream().map(Trial::score).toList(), data.y.length, archive);
         }
     }
 

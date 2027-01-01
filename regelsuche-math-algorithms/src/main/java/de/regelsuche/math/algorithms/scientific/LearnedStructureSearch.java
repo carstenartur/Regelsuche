@@ -117,9 +117,14 @@ public final class LearnedStructureSearch {
                 try {
                     node = edge.fit(study);
                 } catch (ArithmeticException rejected) {
+                    SearchTrace.record("layer/" + layer, "FIT_REJECTED", null, Double.NaN);
                     continue;
                 }
-                if (node == null || study.stopped()) continue;
+                if (node == null || study.stopped()) {
+                    SearchTrace.record("layer/" + layer, study.stopped() ? "BUDGET" : "NONFINITE",
+                            node == null ? null : node.proposal().formula(), Double.NaN);
+                    continue;
+                }
                 accepted++;
                 retain.accept("layer/" + layer, node.proposal().formula());
                 book.offer("layer/" + layer, node.proposal().formula(), node.loss);
@@ -129,6 +134,13 @@ public final class LearnedStructureSearch {
             if (routing == Routing.RANDOM) Collections.shuffle(next, random);
             else next.sort(Comparator.comparingDouble(Node::loss));
             parents = next.subList(0, Math.min(WIDTH, next.size()));
+            if (SearchTrace.active() && layer + 1 < LAYERS) {
+                for (int i = 0; i < next.size(); i++) {
+                    var node = next.get(i);
+                    SearchTrace.record("layer/" + layer, i < WIDTH ? "PARENT" : "WIDTH_PRUNED",
+                            node.proposal().formula(), node.loss);
+                }
+            }
         }
         return new Report(Optional.ofNullable(best).map(Node::proposal), tried, accepted, study.stopped(), book.snapshot());
     }

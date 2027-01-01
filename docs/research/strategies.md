@@ -3762,7 +3762,7 @@ Reproduktion über `mvn -pl regelsuche-math-algorithms -am -Dtest=GroupedFormula
 **Folgerung.** Die interne Rangfolge belegt keine Überlegenheit auf unabhängigen
 Daten. Bei Zeitreihen bleiben chronologisch spätere Prüfperioden erforderlich.
 
-- [`GroupedFormulaSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearch.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearch.java | public final class GroupedFormulaSearch { -->
+- [`GroupedFormulaSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearch.java#L22) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearch.java | public final class GroupedFormulaSearch { -->
 - [`GroupedFormulaSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearchTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearchTest.java | class GroupedFormulaSearchTest { -->
 
 ## Adaptive Kombination lokaler Formeln
@@ -3803,7 +3803,7 @@ Entscheidend bleibt ihre Prüfung an extern zurückgehaltenen Messreihen.
 
 **Folgerung.** Beide Wege erhalten. Vor einer Standardumstellung den Vorteil auf neuen unabhängigen Zeitfenstern nachweisen.
 
-- [`PredictivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PredictivePortfolio.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PredictivePortfolio.java | public final class PredictivePortfolio { -->
+- [`PredictivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PredictivePortfolio.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PredictivePortfolio.java | public final class PredictivePortfolio { -->
 - [`ApproximateStructure.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ApproximateStructure.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ApproximateStructure.java | final class ApproximateStructure { -->
 - [`PredictivePortfolioTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PredictivePortfolioTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PredictivePortfolioTest.java | class PredictivePortfolioTest { -->
 
@@ -3884,3 +3884,15 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 - [RMSE je Reihe und Anteile am Potenzial](forecast-selection.csv)
 - [`ForecastSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ForecastSelection.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ForecastSelection.java | public final class ForecastSelection { -->
 - [`ForecastSelectionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ForecastSelectionTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ForecastSelectionTest.java | class ForecastSelectionTest { -->
+
+## Entscheidungen der Gleichungssuche verfolgen
+
+**Hypothese.** Ein gemeinsamer Übergang von vorgeschlagenen zu geprüften Formeln macht sichtbar, ob eine Formel verworfen, lediglich nicht weiter kombiniert oder für die Ausgabe übergangen wurde.
+
+**Umsetzungsstand.** Die Fehlerrechnung führt Zeilenzahl und Fehlerquadratsumme zusammen. Gruppierte Suche und Portfolio teilen den erneuten Fit. Die wissenschaftliche Suche trennt Erzeugung, Prüfung, Erweiterung und Abschluss. SearchTrace erfasst auf Wunsch Übergänge, Eltern, Ablehnungsgründe und Haltepunkte im laufenden Aufruf.
+
+**Befund.** Gezielte Tests prüfen Formeln mit gleicher Struktur und verschiedenen Parametern, opake Auswerter, Haltepunkte und die erneute Auswertung. Ein Budgetabbruch kann eine ganze Restliste betreffen.
+
+**Folgerung.** Nur die tatsächlich beobachteten Übergänge lassen sich daraus ableiten. Die Vollständigkeit des Archivs und die Größe des gesamten Pakets sind getrennt zu messen.
+- [`SearchTrace.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchTrace.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchTrace.java | public final class SearchTrace { -->
+- [`SearchTraceTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchTraceTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchTraceTest.java | class SearchTraceTest { -->

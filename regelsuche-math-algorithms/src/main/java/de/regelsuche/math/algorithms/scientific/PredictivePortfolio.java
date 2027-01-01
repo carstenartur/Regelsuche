@@ -65,15 +65,8 @@ public final class PredictivePortfolio {
         var contest = new Contest(study, validation, targets, toUnits, deadline,
                 new FormulaLeaders.Book(study.data.x(), study.data.y(), domain, toUnits));
         AdaptiveFormulaSearch.populate(study, y, 3);
-        for (var trial : study.ranked()) {
-            if (deadline.stopRequested()) break;
-            try {
-                var fit = trial.recipe().fit().apply(study.data);
-                contest.offer(trial.recipe().name(), fit);
-            } catch (ArithmeticException ignored) {
-                // A fold recipe may fail on full refit.
-            }
-        }
+        study.refits(study.ranked(), deadline::stopRequested,
+                (score, formula) -> contest.score(score.family(), formula));
         if (structures && !deadline.stopRequested()) {
             ApproximateStructure.fit(study.data, deadline, f -> contest.score("structure", f));
         }
@@ -97,19 +90,10 @@ public final class PredictivePortfolio {
 
     private record Contest(Study study, double[][] validation, double[] targets, DoubleUnaryOperator units,
                            EquationSearchDeadline deadline, FormulaLeaders.Book book) {
-        void offer(String name, SymbolicFit fit) {
-            if (deadline.stopRequested()) return;
-            ScientificFormula formula;
-            try {
-                formula = study.data.domain().certify(fit);
-            } catch (ArithmeticException rejected) {
-                return;
-            }
-            score(name, formula);
-        }
-
         void propose(String name, ScientificFormula formula) {
-            if (!deadline.stopRequested() && study.data.domain().accepts(formula)) score(name, formula);
+            if (deadline.stopRequested()) SearchTrace.record(name, "BUDGET", formula, Double.NaN);
+            else if (!study.data.domain().accepts(formula)) SearchTrace.record(name, "DOMAIN", formula, Double.NaN);
+            else score(name, formula);
         }
 
         private void score(String name, ScientificFormula formula) {
@@ -135,6 +119,7 @@ public final class PredictivePortfolio {
             }
             var leaders = archive.assess(validation, targets, units, deadline);
             var winner = leaders.forecast().orElseThrow();
+            SearchTrace.record(winner.stage(), "FORECAST_SELECTED", winner.formula(), winner.validationRmse());
             var scores = leaders.entries().stream().map(Contest::scoreOf).toList();
             var first = leaders.entries().getFirst().formula();
             return new Selection(new Result(first, data.domain(), scores.getFirst(), scores, data.y().length),
