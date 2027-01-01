@@ -29,6 +29,16 @@ final class SearchProgram {
     private final ArrayList<SearchFlow.Step> steps = new ArrayList<>();
     private FormulaLanguage language = FormulaLanguage.unrestricted();
 
+    static java.util.List<ScientificFormula> templates(String source) {
+        var scope = new SearchProgram();
+        var result = new ArrayList<ScientificFormula>();
+        source.lines().map(String::strip).filter(s -> s.startsWith("def ")).forEach(line -> {
+            scope.define(line);
+            result.add(scope.functions.get(line.split(" ")[1]).body());
+        });
+        return result;
+    }
+
     static SearchFlow parse(String source) {
         return new SearchProgram().compile(source);
     }

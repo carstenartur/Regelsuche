@@ -44,7 +44,7 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
         return new SearchFlow(milliseconds, steps, new FormulaLanguage(operators, Set.of(), Set.of()), bindings, operationLimit);
     }
 
-    public enum Operation { ADAPTIVE, STRUCTURE, LEARNED, SYMBOLIC, REFIT, COMBINE, EXPAND, POLYNOMIAL, PARTITION, SHARE, MERGE, LOCAL, ABSTRACT;
+    public enum Operation { ADAPTIVE, STRUCTURE, LEARNED, SYMBOLIC, REFIT, COMBINE, EXPAND, POLYNOMIAL, PARTITION, SHARE, MERGE, LOCAL, TRANSFER, REWRITE, ABSTRACT;
         boolean compression() { return this == SHARE || this == MERGE || this == LOCAL; }
     }
     public record Step(Operation operation, long milliseconds) {
@@ -108,10 +108,18 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
     }
 
     public FormulaLeaders fit(double[][] x, double[] y) {
-        return fit(x, y, search(milliseconds).budget().start());
+        return fit(x, y, TransferLibrary.empty());
+    }
+
+    public FormulaLeaders fit(double[][] x, double[] y, TransferLibrary library) {
+        return fit(x, y, search(milliseconds).budget().start(), library);
     }
 
     FormulaLeaders fit(double[][] x, double[] y, EquationSearchDeadline total) {
+        return fit(x,y,total,TransferLibrary.empty());
+    }
+
+    private FormulaLeaders fit(double[][] x, double[] y, EquationSearchDeadline total, TransferLibrary library) {
         if (x.length == 0 || x.length != y.length) throw new IllegalArgumentException("Expected paired rows");
         if (x.length < 8 && steps.stream().anyMatch(s -> s.operation == Operation.SYMBOLIC))
             throw new IllegalArgumentException("Symbolic search requires at least eight observations");
@@ -134,7 +142,7 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
         }
         var terms = new TermSearch(data, (name, f) -> admit(book.offer(name, f, Double.NaN)));
         var compression = new RegionCompression(data, language, operationLimit);
-        for (var step : steps) execute(step, data, total, book, terms, compression);
+        for (var step : steps) execute(step, data, total, book, terms, compression, library);
         var leaders = book.snapshot();
         if (SearchTrace.active()) explain(leaders);
         return leaders;
@@ -144,8 +152,15 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
         if (e != null) SearchTrace.record("flow/" + e.stage(), "ADMITTED", e.formula(), e.knownRmse());
     }
 
+    private void checkedOffer(FormulaLeaders.Book book, Sample data, String name, ScientificFormula f) {
+        if (!language.allows(f)) SearchTrace.record(name,"LANGUAGE",f,Double.NaN);
+        else if (f.directOperationCount() > operationLimit) SearchTrace.record(name,"OPERATION_LIMIT",f,f.directOperationCount());
+        else if (!data.domain().accepts(f,operationLimit)) SearchTrace.record(name,"DOMAIN",f,Double.NaN);
+        else admit(book.offer(name,f,Double.NaN));
+    }
+
     private void execute(Step step, Sample data, EquationSearchDeadline total,
-                                FormulaLeaders.Book book, TermSearch terms, RegionCompression compression) {
+                                FormulaLeaders.Book book, TermSearch terms, RegionCompression compression, TransferLibrary library) {
         String stage = "flow/" + step.operation;
         if (total.stopRequested()) {
             SearchTrace.record(stage, "SKIPPED", null, Double.NaN);
@@ -164,6 +179,27 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
             case REFIT -> terms.refit(slice);
             case COMBINE -> terms.combine(slice);
             case EXPAND -> terms.expand(slice);
+            case TRANSFER -> {
+                int index = 0;
+                for (var family : library.select(language,18)) {
+                    if (slice.stopRequested()) break;
+                    String name = "transfer/" + index++;
+                    SearchTrace.record(name,"FAMILY",family.body(),family.priority());
+                    try {
+                        var f = TransferFit.fit(data.x(),data.y(),family.body()).shared();
+                        checkedOffer(book,data,name,f);
+                    } catch (ArithmeticException ex) {
+                        SearchTrace.record(name,"NUMERIC",family.body(),Double.NaN);
+                    }
+                }
+                if (index == 0) SearchTrace.record("transfer","NO_FAMILY",null,Double.NaN);
+            }
+            case REWRITE -> {
+                var best = book.snapshot().bestKnown().orElseThrow().formula();
+                var f = ObservedRewrite.reduce(best,data.x(),slice::stopRequested);
+                SearchTrace.record("rewrite",f == best ? "UNCHANGED" : "ROW_EQUIVALENT",f,f.operationCount(),best);
+                if (f != best) checkedOffer(book,data,"rewrite",f);
+            }
             case ABSTRACT -> book.abstractWinner(slice);
             case SHARE, MERGE, LOCAL -> compression.run(step.operation, slice, book.snapshot().bestKnown().orElseThrow(),
                     (name, f) -> admit(book.offer(name, f, Double.NaN)));

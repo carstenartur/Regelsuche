@@ -3980,3 +3980,17 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 - [Protokoll und Messwerte](../../research/benchmarks/architecture-flow/parameters59/README.md)
 - [`ParameterDiscovery.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParameterDiscovery.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParameterDiscovery.java | final class ParameterDiscovery { -->
 - [`ParameterDiscoveryTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParameterDiscoveryTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParameterDiscoveryTest.java | class ParameterDiscoveryTest { -->
+
+## Übertragung gelernter Teilfunktionen auf neue Aufgaben
+
+**Hypothese.** Wiederkehrende Funktionsformen aus 59 Reihen verbessern neue Anpassungen und Vorhersagen. Auf den beobachteten Eingaben erlauben exakt gleiche Zwischenwerte kürzere Rechenwege.
+
+**Umsetzungsstand.** TransferLibrary verallgemeinert gemeinsame Operatoren, schätzt den Zusatznutzen auf gruppierten Teilmengen und speichert Formen mit Kosten und Unterstützung. SearchFlow kann transfer und rewrite vor abstract ausführen. Die Vorhersage wählt unabhängig davon durch innere Kreuzvalidierung und nutzt keine beobachtungsgebundene Umschreibung.
+
+**Befund.** Unter 45 CPU-Sekunden je Verfahren und Tabelle erreicht bereits #1869 auf allen 54 neuen Tabellen die empirische Fehleruntergrenze. Bei 18 Gewinnern spart rewrite zusammen 265 direkte Operationen. Die 5.740 Werte bleiben bitgleich. Gegen die eigene Vorhersage ohne Bibliothek stehen 8 Verbesserungen 11 Verschlechterungen gegenüber. Auch nachträglich optimale Auswahl aus dem Menü verliert 41-mal gegen den besten jeweiligen Vergleich.
+
+**Folgerung.** Die Umschreibung eignet sich für bekannte Eingaben. Für Vorhersagen fehlen sowohl verlässliche Auswahl als auch geeignete Modelle. Keine Empfehlung für eine automatische Aktivierung des Transfers.
+
+- [Protokoll und Messwerte](../../research/benchmarks/architecture-flow/transfer54/README.md)
+- [`TransferLibrary.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransferLibrary.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransferLibrary.java | public final class TransferLibrary { -->
+- [`TransferLibraryTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TransferLibraryTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TransferLibraryTest.java | class TransferLibraryTest { -->

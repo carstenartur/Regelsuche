@@ -1,0 +1,9 @@
+54 Rdatasets tables fixed by schema.json. Same known-row RMSE protocol as parameters59 with 11 controls.
+Compare unmodified #1869 and same pipeline with frozen library (transfer before abstract).
+One core, 45 process CPU seconds per arm per task; 37 cooperative seconds in SearchFlow; pretraining accounted separately.
+Ties within 1e-8 population target SD. Complexity: expanded and direct operations, descriptive fits only.
+Separate unseen-input benchmark: deterministic seed 42, hold out every fifth distinct input group after random permutation.
+RMSE vs fixed linear, ridge, kernel ridge, Extra Trees, RF, HistGradientBoosting, CatBoost, LightGBM, XGBoost.
+Include mean and untrained ablation. No selection using held-out values. Per-series best competitor as retrospective envelope only.
+Require more wins than losses versus best competitor per series AND lower median normalized error to claim predictive advantage.
+Assess description and forecast separately. No global dominance claim on ties.

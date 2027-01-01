@@ -1,0 +1,301 @@
+{
+  "datasets/PlantGrowth": [
+    "weight",
+    "group"
+  ],
+  "datasets/InsectSprays": [
+    "count",
+    "spray"
+  ],
+  "datasets/BJsales": [
+    "value",
+    "time"
+  ],
+  "datasets/Nile": [
+    "value",
+    "time"
+  ],
+  "datasets/AirPassengers": [
+    "value",
+    "time"
+  ],
+  "datasets/USAccDeaths": [
+    "value",
+    "time"
+  ],
+  "datasets/npk": [
+    "yield",
+    "block",
+    "N",
+    "P",
+    "K"
+  ],
+  "MASS/Cushings": [
+    "Pregnanetriol",
+    "Tetrahydrocortisone"
+  ],
+  "MASS/Insurance": [
+    "Claims",
+    "Holders",
+    "District"
+  ],
+  "MASS/Melanoma": [
+    "thickness",
+    "sex",
+    "age",
+    "year",
+    "ulcer"
+  ],
+  "MASS/Pima.tr": [
+    "glu",
+    "npreg",
+    "bp",
+    "skin",
+    "bmi",
+    "age"
+  ],
+  "MASS/UScrime": [
+    "y",
+    "M",
+    "Ed",
+    "Po1",
+    "GDP",
+    "Prob"
+  ],
+  "MASS/cabbages": [
+    "HeadWt",
+    "Cult",
+    "Date",
+    "VitC"
+  ],
+  "MASS/crabs": [
+    "BD",
+    "FL",
+    "RW",
+    "CL",
+    "CW"
+  ],
+  "MASS/epil": [
+    "y",
+    "base",
+    "age",
+    "period",
+    "trt"
+  ],
+  "MASS/fgl": [
+    "RI",
+    "Na",
+    "Mg",
+    "Al",
+    "Si",
+    "K"
+  ],
+  "MASS/menarche": [
+    "Menarche",
+    "Age",
+    "Total"
+  ],
+  "MASS/motors": [
+    "time",
+    "temp"
+  ],
+  "MASS/oats": [
+    "Y",
+    "V",
+    "N"
+  ],
+  "MASS/quine": [
+    "Days",
+    "Eth",
+    "Sex",
+    "Lrn"
+  ],
+  "MASS/snails": [
+    "Deaths",
+    "Exposure",
+    "Rel.Hum",
+    "Temp",
+    "Species"
+  ],
+  "MASS/topo": [
+    "z",
+    "x",
+    "y"
+  ],
+  "carData/Anscombe": [
+    "education",
+    "income",
+    "young",
+    "urban"
+  ],
+  "carData/Angell": [
+    "moral",
+    "hetero",
+    "mobility"
+  ],
+  "carData/Burt": [
+    "IQfoster",
+    "IQbio"
+  ],
+  "carData/Florida": [
+    "BUCHANAN",
+    "GORE",
+    "BUSH",
+    "NADER"
+  ],
+  "carData/Freedman": [
+    "crime",
+    "population",
+    "nonwhite",
+    "density"
+  ],
+  "carData/Ginzberg": [
+    "depression",
+    "simplicity",
+    "fatalism"
+  ],
+  "carData/Hartnagel": [
+    "ftheft",
+    "year",
+    "tfr",
+    "partic",
+    "degrees"
+  ],
+  "carData/Moore": [
+    "conformity",
+    "fscore",
+    "partner.status"
+  ],
+  "carData/Prestige": [
+    "prestige",
+    "education",
+    "income",
+    "women"
+  ],
+  "carData/Soils": [
+    "Conduc",
+    "pH",
+    "N",
+    "Dens",
+    "P",
+    "Ca"
+  ],
+  "carData/UN": [
+    "lifeExpF",
+    "fertility",
+    "ppgdp",
+    "pctUrban",
+    "infantMortality"
+  ],
+  "nlme/Alfalfa": [
+    "Yield",
+    "Variety",
+    "Date"
+  ],
+  "nlme/Assay": [
+    "logDens",
+    "dilut",
+    "sample"
+  ],
+  "nlme/BodyWeight": [
+    "weight",
+    "Time",
+    "Diet"
+  ],
+  "nlme/Glucose": [
+    "conc",
+    "Time",
+    "Meal"
+  ],
+  "nlme/IGF": [
+    "conc",
+    "age"
+  ],
+  "nlme/Orthodont": [
+    "distance",
+    "age",
+    "Sex"
+  ],
+  "nlme/Ovary": [
+    "follicles",
+    "Time"
+  ],
+  "nlme/PBG": [
+    "deltaBP",
+    "dose",
+    "Treatment"
+  ],
+  "nlme/RatPupWeight": [
+    "weight",
+    "sex",
+    "Lsize",
+    "Treatment"
+  ],
+  "nlme/Relaxin": [
+    "cAMP",
+    "conc"
+  ],
+  "nlme/Tetracycline1": [
+    "conc",
+    "Time",
+    "Formulation"
+  ],
+  "boot/bigcity": [
+    "x",
+    "u"
+  ],
+  "boot/fir": [
+    "count",
+    "row",
+    "col"
+  ],
+  "boot/gravity": [
+    "g",
+    "series"
+  ],
+  "boot/poisons": [
+    "time",
+    "poison",
+    "treat"
+  ],
+  "boot/urine": [
+    "calc",
+    "gravity",
+    "ph",
+    "osmo",
+    "cond",
+    "urea"
+  ],
+  "boot/wool": [
+    "value",
+    "time"
+  ],
+  "HSAUR/heptathlon": [
+    "score",
+    "hurdles",
+    "highjump",
+    "shot",
+    "run200m",
+    "longjump"
+  ],
+  "HSAUR/agefat": [
+    "fat",
+    "age",
+    "sex"
+  ],
+  "HSAUR/clouds": [
+    "rainfall",
+    "sne",
+    "cloudcover",
+    "prewetness",
+    "time"
+  ],
+  "HSAUR/pottery": [
+    "Al2O3",
+    "Fe2O3",
+    "MgO",
+    "CaO",
+    "Na2O",
+    "K2O"
+  ]
+}
