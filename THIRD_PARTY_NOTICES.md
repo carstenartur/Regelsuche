@@ -54,3 +54,11 @@ Original code is not copied into Regelsuche unless a rule is explicitly marked `
 Marco Polo Moreno de Souza published *Data for: Investigating nonlinear dynamics in a mass-spring oscillator using real-time computer vision*, version 1. The discovery SDK test fixture `zenodo23121777/time-displacement.tsv` extracts the original time and displacement columns of the main recording, omits the derived velocity and uses English column headers and LF line endings. The data are licensed under Creative Commons Attribution 4.0 International. [Original dataset, DOI 10.5281/zenodo.23121777](https://zenodo.org/records/23121777) · [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/)
 
 Alexander Heaton and Isabelle Shankar published the rational Gram matrix and basis permutation for *An SOS counterexample to an inequality of symmetric functions*. The optimization SDK test fixture `mathrepo-sos/gram.tsv` records mathematical values from their example in the published, permuted monomial order. The MathRepo project page identifies the authors and supplies the original objects without specifying an individual license. [MathRepo project and original files](https://mathrepo.mis.mpg.de/soscounterexample/) · [Publication, DOI 10.1016/j.jpaa.2020.106656](https://doi.org/10.1016/j.jpaa.2020.106656)
+
+## Konstanz energy time series
+
+The [hourly energy study data](research/benchmarks/energy-control/data/SOURCES.md)
+combine CoSSMic household data from Open Power System Data (2020-04-15)
+with hourly observations by Deutscher Wetterdienst, Climate Data Center.
+The derived CSV is distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The linked source note describes the transformations, input versions and attribution.

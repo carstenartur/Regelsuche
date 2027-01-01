@@ -3711,3 +3711,33 @@ Stabilität, Hardwarefreigabe und Nutzen an einer Anlage bleiben offen.
 
 - [`FeedbackSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/dynamics/FeedbackSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/dynamics/FeedbackSearch.java | public final class FeedbackSearch { -->
 - [`FeedbackSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/dynamics/FeedbackSearchTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/dynamics/FeedbackSearchTest.java | class FeedbackSearchTest { -->
+
+### Wärmepumpen und PV-Speicher im geschlossenen Regelkreis
+
+**Hypothese.** Kurze Rückkopplungsregeln können bei gleicher Zahl von
+Modellübergängen günstiger arbeiten als eine Rasterplanung oder die
+Optimierung ganzer Stellfolgen.
+
+**Umsetzungsstand.** Die [Vergleichsstudie](../../research/benchmarks/energy-control/README.md)
+verwendet 24 Stunden Planung und gemeinsame Prognosen aus abgeschlossenen
+Stunden. Regelsuche, Rasterplanung und Kreuzentropie rechnen jeweils
+5.904 Schritte pro Entscheidung. Drei weitere Referenzen umfassen auch
+die kontinuierliche Bellman-Lösung für die jeweilige Prognose.
+
+**Befund.** In den [vier Messreihen](../../research/benchmarks/energy-control/summary.csv)
+hat die Rasterplanung die geringsten Gesamtkosten. Bei Prognose vom
+Vortag liegt Regelsuche bei Wärme 2,31 % und bei PV 0,73 % darüber.
+Die einfache Regel wird im Mittel unterboten. Bei Wärme steigt dabei
+der Strombezug um 5,44 % und die Raumtemperatur im Mittel um 1,06 K.
+
+Bei der [PV-Nachprüfung](../../research/benchmarks/energy-control/tie-protocol.md)
+wählt SELF bei gleicher Prognosegüte den frühesten optimalen Eigenverbrauch.
+Auf den zusätzlichen Wochen liegt Regelsuche 4,89 % bzw. 4,29 % über den
+[Kosten von SELF](../../research/benchmarks/energy-control/ties-summary.csv).
+
+**Folgerung.** Keine Empfehlung zum Austausch bestehender Regler.
+Die Versuche begründen weitere Tests für unsichere Vorhersagen und
+gleiche Komfortziele an unabhängigen Gebäudemodellen.
+
+- [`EnergyStudy.java`](../../research/benchmarks/energy-control/EnergyStudy.java#L14) <!-- strategy-code: research/benchmarks/energy-control/EnergyStudy.java | final class EnergyStudy { -->
+- [`PlantTest.java`](../../research/benchmarks/energy-control/PlantTest.java#L5) <!-- strategy-code: research/benchmarks/energy-control/PlantTest.java | final class PlantTest { -->
