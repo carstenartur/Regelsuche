@@ -32,27 +32,8 @@ final class SharedFormula {
                 stack.pop();
                 continue;
             }
-            Slot slot;
-            if (node instanceof VariableExpr v) {
-                if (!v.name().matches("x(0|[1-9][0-9]*)")) throw new IllegalArgumentException("Unknown input");
-                slot = new Slot(null,Integer.parseInt(v.name().substring(1)),-1,0);
-            } else if (node instanceof FunctionExpr fn) {
-                if (ScientificFormula.isLiteral(fn)) {
-                    double value = ScientificFormula.literalValue(fn);
-                    if (!ScientificFormula.literalTree(value).equals(fn)) throw new IllegalArgumentException("Malformed literal");
-                    slot = new Slot(null,-1,-1,value);
-                } else {
-                    var op = ScientificFormula.operation(fn);
-                    int arity = op.symbol.equals(op.key) ? 1 : 2;
-                    if (!op.key.equals(fn.name()) || fn.arguments().size() != arity)
-                        throw new IllegalArgumentException("Malformed operation");
-                    var left = fn.argument();
-                    var right = fn.arguments().get(arity-1);
-                    if (!ids.containsKey(left)) { stack.push(left); continue; }
-                    if (!ids.containsKey(right)) { stack.push(right); continue; }
-                    slot = new Slot(op,ids.get(left),ids.get(right),0);
-                }
-            } else throw new IllegalArgumentException("Unsupported node");
+            Slot slot = readySlot(node,ids,stack);
+            if (slot == null) continue;
             int id = intern.computeIfAbsent(slot,k -> {
                 if (k.op != null) program.operations++;
                 program.code.add(k);
@@ -61,6 +42,30 @@ final class SharedFormula {
             ids.put(stack.pop(),id);
         }
         return program;
+    }
+
+    /** Schedule the first missing operand, otherwise return a complete slot. */
+    private static Slot readySlot(Expr node, Map<Expr,Integer> ids, java.util.Deque<Expr> stack) {
+        if (node instanceof VariableExpr v) {
+            if (!v.name().matches("x(0|[1-9][0-9]*)")) throw new IllegalArgumentException("Unknown input");
+            return new Slot(null,Integer.parseInt(v.name().substring(1)),-1,0);
+        }
+        if (!(node instanceof FunctionExpr fn)) throw new IllegalArgumentException("Unsupported node");
+        if (ScientificFormula.isLiteral(fn)) {
+            double value = ScientificFormula.literalValue(fn);
+            if (!ScientificFormula.literalTree(value).equals(fn)) throw new IllegalArgumentException("Malformed literal");
+            return new Slot(null,-1,-1,value);
+        }
+        var op = ScientificFormula.operation(fn);
+        int arity = op.symbol.equals(op.key) ? 1 : 2;
+        if (!op.key.equals(fn.name()) || fn.arguments().size() != arity)
+            throw new IllegalArgumentException("Malformed operation");
+        var left = fn.argument();
+        var right = fn.arguments().get(arity-1);
+        if (!ids.containsKey(left)) stack.push(left);
+        else if (!ids.containsKey(right)) stack.push(right);
+        else return new Slot(op,ids.get(left),ids.get(right),0);
+        return null;
     }
 
     ScientificFormula substitute(ScientificFormula[] inputs) {

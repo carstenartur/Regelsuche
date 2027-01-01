@@ -3907,7 +3907,7 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 
 **Folgerung.** Der Verlust an der Übergabe ist behoben. Die Messung belegt weder eine allgemeine Verringerung der Gesamtkomplexität noch eine höhere Trefferquote. Nie erzeugte Lösungen bleiben außerhalb der Verlustbilanz.
 
-- [Aufbau, Grenzen und Messwerte](../../research/benchmarks/architecture-flow/README.md)
+- [Aufbau, Grenzen und Messwerte](https://github.com/carstenartur/Regelsuche/blob/57c53372ddbefa25e8ce267ec767da7c3452fa32/research/benchmarks/architecture-flow/README.md)
 - [`SearchFlow.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchFlow.java#L26) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchFlow.java | public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage language, List<Binding> bindings, -->
 - [`SearchFlowTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchFlowTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchFlowTest.java | class SearchFlowTest { -->
 
@@ -3921,7 +3921,7 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 
 **Folgerung.** Die drei überlegenen Referenzpolynome überschreiten in der geprüften Darstellung die Knotengrenze. Das ist keine Garantie für das Auffinden gleichwertiger kompakterer Formeln. Die häufig längeren Sieger und die Beschränkung auf bekannte Zielwerte erfordern eine eigene Prüfung der Prognose.
 
-- [Messprotokoll, Einzelergebnisse und Grenzen](../../research/benchmarks/architecture-flow/series59/README.md)
+- [Messprotokoll, Einzelergebnisse und Grenzen](https://github.com/carstenartur/Regelsuche/blob/57c53372ddbefa25e8ce267ec767da7c3452fa32/research/benchmarks/architecture-flow/series59/README.md)
 - [`TermSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TermSearch.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TermSearch.java | final class TermSearch { -->
 - [`TermSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TermSearchTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TermSearchTest.java | class TermSearchTest { -->
 
@@ -3935,7 +3935,7 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 
 **Folgerung.** Gegen die besten elf Verfahren bleiben 25 Niederlagen. Die unabhängige numerische Projektion bestätigt in allen 25 Fällen die Grenze des Polynomraums. Weitere Ansätze müssen bei festem Größenbudget andere Funktionen erschließen.
 
-- [Protokoll und Messdaten](../../research/benchmarks/architecture-flow/shared59/README.md)
+- [Protokoll und Messdaten](https://github.com/carstenartur/Regelsuche/blob/57c53372ddbefa25e8ce267ec767da7c3452fa32/research/benchmarks/architecture-flow/shared59/README.md)
 - [`PolynomialPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialPlan.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialPlan.java | final class PolynomialPlan { -->
 - [`SearchProgramTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchProgramTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchProgramTest.java | class SearchProgramTest { -->
 
@@ -3949,7 +3949,7 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 
 **Folgerung.** Die neue Stufe dient der Beschreibung bekannter Werte. Eine gute Interpolation belegt keine gute Vorhersage. Der Vorhersagemodus bleibt unverändert.
 
-- [Protokoll, Größenanalyse und Gegenprobe](../../research/benchmarks/architecture-flow/regions59/README.md)
+- [Protokoll, Größenanalyse und Gegenprobe](https://github.com/carstenartur/Regelsuche/blob/57c53372ddbefa25e8ce267ec767da7c3452fa32/research/benchmarks/architecture-flow/regions59/README.md)
 - [`PartitionPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PartitionPlan.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PartitionPlan.java | final class PartitionPlan { -->
 - [`PartitionPlanTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PartitionPlanTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PartitionPlanTest.java | class PartitionPlanTest { -->
 
@@ -3963,7 +3963,7 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 
 **Folgerung.** Die Kompression ist für bekannte Messpunkte geeignet. Für neue Eingaben müssen Grenzen und lokale Formeln separat geprüft werden. Der zusätzliche Nutzen der Bereichszusammenlegung war in dieser Reihenfolge gering.
 
-- [Messprotokoll und Einzelwerte](../../research/benchmarks/architecture-flow/compression59/README.md)
+- [Messprotokoll und Einzelwerte](https://github.com/carstenartur/Regelsuche/blob/57c53372ddbefa25e8ce267ec767da7c3452fa32/research/benchmarks/architecture-flow/compression59/README.md)
 - [`RegionCompression.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RegionCompression.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RegionCompression.java | final class RegionCompression { -->
 - [`RegionCompressionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RegionCompressionTest.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RegionCompressionTest.java | class RegionCompressionTest { -->
 
@@ -3977,7 +3977,7 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 
 **Folgerung.** Eine kompaktere Darstellung verkürzt den Rechenweg nicht von selbst. Ob wiederkehrende Strukturen die Suche auf neuen Reihen verbessern, ist separat zu prüfen.
 
-- [Protokoll und Messwerte](../../research/benchmarks/architecture-flow/parameters59/README.md)
+- [Protokoll und Messwerte](https://github.com/carstenartur/Regelsuche/blob/57c53372ddbefa25e8ce267ec767da7c3452fa32/research/benchmarks/architecture-flow/parameters59/README.md)
 - [`ParameterDiscovery.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParameterDiscovery.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParameterDiscovery.java | final class ParameterDiscovery { -->
 - [`ParameterDiscoveryTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParameterDiscoveryTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParameterDiscoveryTest.java | class ParameterDiscoveryTest { -->
 

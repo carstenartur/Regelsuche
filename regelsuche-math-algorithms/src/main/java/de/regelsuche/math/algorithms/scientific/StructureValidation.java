@@ -81,31 +81,17 @@ public final class StructureValidation {
         var slice = search ? new SearchFlow(plan.milliseconds()/(folds.size()+1),plan.steps(),
                 plan.language(),List.of(),plan.operationLimit()) : null;
         var menu = TransferFit.menu(library.select(plan.language(),18));
+        if (folds.isEmpty()) menu = menu.subList(0,1);
         var shapes = new Shapes();
         var histories = new LinkedHashMap<Key,History>();
         int opaque = 0;
         for (int i = 0; i <= folds.size(); i++) {
             var fold = i == folds.size() ? new TransferFit.Fold(x,y,new int[0]) : folds.get(i);
-            var candidates = new LinkedHashMap<Key,ScientificFormula>();
-            for (int j = 0; j < (folds.isEmpty() ? 1 : menu.size()); j++) {
-                try {
-                    var model = TransferFit.fit(fold.x(),fold.y(),menu.get(j),true);
-                    if (model.directOperationCount() <= plan.operationLimit() && plan.language().allows(model))
-                        candidates.put(new Key("menu/"+j,shapes.id(model)),model);
-                } catch (ArithmeticException ignored) {
-                    // A failed fit cannot supply a validation or refit slot.
-                }
-            }
+            var candidates = fitMenu(plan,fold,menu,shapes);
             if (slice != null) {
                 var archive = slice.fit(fold.x(),fold.y(),library);
                 observe.accept(archive);
-                var local = new LinkedHashMap<Key,FormulaLeaders.Entry>();
-                for (var entry : archive.entries()) {
-                    if (entry.formula().portableTree().isEmpty()) { opaque++; continue; }
-                    var key = new Key(entry.stage(),shapes.id(entry.formula()));
-                    local.merge(key,entry,StructureValidation::better);
-                }
-                local.forEach((key,entry) -> candidates.put(key,entry.formula()));
+                opaque += includeArchive(archive,shapes,candidates);
             }
             for (var e : candidates.entrySet()) {
                 var h = histories.computeIfAbsent(e.getKey(),k -> new History(folds.size()));
@@ -130,6 +116,33 @@ public final class StructureValidation {
         }
         if (best == null) throw new IllegalStateException("No admissible stable formula");
         return new Result(histories.get(best.key()).refit,best,scores,opaque);
+    }
+
+    private static Map<Key,ScientificFormula> fitMenu(SearchFlow plan, TransferFit.Fold fold,
+                                                       List<TransferFit.Recipe> menu, Shapes shapes) {
+        var candidates = new LinkedHashMap<Key,ScientificFormula>();
+        for (int j = 0; j < menu.size(); j++) {
+            try {
+                var model = TransferFit.fit(fold.x(),fold.y(),menu.get(j),true);
+                if (model.directOperationCount() <= plan.operationLimit() && plan.language().allows(model))
+                    candidates.put(new Key("menu/"+j,shapes.id(model)),model);
+            } catch (ArithmeticException ignored) {
+                // A failed fit cannot supply a validation or refit slot.
+            }
+        }
+        return candidates;
+    }
+
+    private static int includeArchive(FormulaLeaders archive, Shapes shapes, Map<Key,ScientificFormula> candidates) {
+        int opaque = 0;
+        var local = new LinkedHashMap<Key,FormulaLeaders.Entry>();
+        for (var entry : archive.entries()) {
+            if (entry.formula().portableTree().isEmpty()) { opaque++; continue; }
+            var key = new Key(entry.stage(),shapes.id(entry.formula()));
+            local.merge(key,entry,StructureValidation::better);
+        }
+        local.forEach((key,entry) -> candidates.put(key,entry.formula()));
+        return opaque;
     }
 
     private static FormulaLeaders.Entry better(FormulaLeaders.Entry a, FormulaLeaders.Entry b) {

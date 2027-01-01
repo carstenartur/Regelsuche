@@ -121,36 +121,42 @@ public final class LearnedStructureSearch {
                     break;
                 }
                 tried++;
-                Node node;
-                try {
-                    node = edge.fit(study);
-                } catch (ArithmeticException rejected) {
-                    SearchTrace.record("layer/" + layer, "FIT_REJECTED", null, Double.NaN);
-                    continue;
-                }
-                if (node == null) {
-                    SearchTrace.record("layer/" + layer, study.stopped() ? "BUDGET" : "NONFINITE",
-                            null, Double.NaN);
-                    continue;
-                }
+                Node node = evaluate(study,edge,layer);
+                if (node == null) continue;
                 accepted++;
                 retain.accept("layer/" + layer, node.proposal().formula());
                 book.offer("layer/" + layer, node.proposal().formula(), node.loss);
                 next.add(node);
                 if (best == null || node.loss < best.loss) best = node;
             }
-            if (routing == Routing.RANDOM) Collections.shuffle(next, random);
-            else next.sort(Comparator.comparingDouble(Node::loss));
-            parents = next.subList(0, Math.min(WIDTH, next.size()));
-            if (SearchTrace.active() && layer + 1 < LAYERS) {
-                for (int i = 0; i < next.size(); i++) {
-                    var node = next.get(i);
-                    SearchTrace.record("layer/" + layer, i < WIDTH ? "PARENT" : "WIDTH_PRUNED",
-                            node.proposal().formula(), node.loss);
-                }
-            }
+            parents = selectParents(next,routing,random,layer);
         }
         return new Report(Optional.ofNullable(best).map(Node::proposal), tried, accepted, study.stopped(), book.snapshot());
+    }
+
+    private static Node evaluate(Study study, Edge edge, int layer) {
+        try {
+            var node = edge.fit(study);
+            if (node == null)
+                SearchTrace.record("layer/" + layer, study.stopped() ? "BUDGET" : "NONFINITE", null, Double.NaN);
+            return node;
+        } catch (ArithmeticException rejected) {
+            SearchTrace.record("layer/" + layer, "FIT_REJECTED", null, Double.NaN);
+            return null;
+        }
+    }
+
+    private static List<Node> selectParents(List<Node> next, Routing routing, Random random, int layer) {
+        if (routing == Routing.RANDOM) Collections.shuffle(next, random);
+        else next.sort(Comparator.comparingDouble(Node::loss));
+        if (SearchTrace.active() && layer + 1 < LAYERS) {
+            for (int i = 0; i < next.size(); i++) {
+                var node = next.get(i);
+                SearchTrace.record("layer/" + layer, i < WIDTH ? "PARENT" : "WIDTH_PRUNED",
+                        node.proposal().formula(), node.loss);
+            }
+        }
+        return next.subList(0, Math.min(WIDTH, next.size()));
     }
 
     private static List<Edge> edges(List<Node> parents, List<Node> inputs, int layer) {

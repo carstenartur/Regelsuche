@@ -106,47 +106,52 @@ final class RegionCompression {
             if (step instanceof Join task) {
                 var b = done.pop();
                 var a = done.pop();
-                if (enabled.contains(Operation.MERGE) && matches(a,task.high)) done.push(a);
-                else if (enabled.contains(Operation.MERGE) && matches(b,task.low)) done.push(b);
-                else {
-                    double lo = Arrays.stream(task.low).mapToDouble(i -> data.x()[i][task.axis]).max().orElseThrow();
-                    double hi = Arrays.stream(task.high).mapToDouble(i -> data.x()[i][task.axis]).min().orElseThrow();
-                    done.push(join(task.axis,lo,hi,task.threshold,a,b));
-                }
+                done.push(combine(task,a,b));
                 continue;
             }
-            Visit visit = (Visit)step;
-            var f = visit.formula;
-            int[] group = visit.rows;
-            if (group.length == 0 || f.boundedOperationCount() == 0) { done.push(f); continue; }
-            if (enabled.contains(Operation.MERGE) && constant(group)) {
-                done.push(ScientificFormula.literal(values[group[0]]));
-                continue;
-            }
-            if (enabled.contains(Operation.LOCAL)) {
-                var line = affine(group);
-                if (line != null && line.compareSize(f) < 0) { done.push(line); continue; }
-            }
-            var split = f.split;
-            if (split == null || !(split.input().tree() instanceof VariableExpr v)
-                    || !(split.boundary().tree() instanceof FunctionExpr t) || !ScientificFormula.isLiteral(t)) {
-                done.push(f);
-                continue;
-            }
-            int j = Integer.parseInt(v.name().substring(1));
-            double threshold = ScientificFormula.literalValue(t);
-            int[] low = Arrays.stream(group).filter(i -> data.x()[i][j] <= threshold).toArray();
-            int[] high = Arrays.stream(group).filter(i -> data.x()[i][j] > threshold).toArray();
-            if (low.length == 0 || high.length == 0) {
-                if (enabled.contains(Operation.MERGE)) todo.push(new Visit(low.length==0 ? split.high() : split.low(),group));
-                else done.push(f);
-            } else {
-                todo.push(new Join(j,threshold,low,high));
-                todo.push(new Visit(split.high(),high));
-                todo.push(new Visit(split.low(),low));
-            }
+            visit((Visit)step,todo,done);
         }
         return done.pop();
+    }
+
+    private ScientificFormula combine(Join task, ScientificFormula a, ScientificFormula b) {
+        if (enabled.contains(Operation.MERGE) && matches(a,task.high)) return a;
+        if (enabled.contains(Operation.MERGE) && matches(b,task.low)) return b;
+        double lo = Arrays.stream(task.low).mapToDouble(i -> data.x()[i][task.axis]).max().orElseThrow();
+        double hi = Arrays.stream(task.high).mapToDouble(i -> data.x()[i][task.axis]).min().orElseThrow();
+        return join(task.axis,lo,hi,task.threshold,a,b);
+    }
+
+    private void visit(Visit visit, java.util.Deque<Object> todo, java.util.Deque<ScientificFormula> done) {
+        var f = visit.formula;
+        int[] group = visit.rows;
+        if (group.length == 0 || f.boundedOperationCount() == 0) { done.push(f); return; }
+        if (enabled.contains(Operation.MERGE) && constant(group)) {
+            done.push(ScientificFormula.literal(values[group[0]]));
+            return;
+        }
+        if (enabled.contains(Operation.LOCAL)) {
+            var line = affine(group);
+            if (line != null && line.compareSize(f) < 0) { done.push(line); return; }
+        }
+        var split = f.split;
+        if (split == null || !(split.input().tree() instanceof VariableExpr v)
+                || !(split.boundary().tree() instanceof FunctionExpr t) || !ScientificFormula.isLiteral(t)) {
+            done.push(f);
+            return;
+        }
+        int j = Integer.parseInt(v.name().substring(1));
+        double threshold = ScientificFormula.literalValue(t);
+        int[] low = Arrays.stream(group).filter(i -> data.x()[i][j] <= threshold).toArray();
+        int[] high = Arrays.stream(group).filter(i -> data.x()[i][j] > threshold).toArray();
+        if (low.length == 0 || high.length == 0) {
+            if (enabled.contains(Operation.MERGE)) todo.push(new Visit(low.length==0 ? split.high() : split.low(),group));
+            else done.push(f);
+        } else {
+            todo.push(new Join(j,threshold,low,high));
+            todo.push(new Visit(split.high(),high));
+            todo.push(new Visit(split.low(),low));
+        }
     }
 
     private boolean constant(int[] rows) {

@@ -47,12 +47,17 @@ final class ObservedRewrite {
                     (l,r) -> l.compareSize(r) <= 0 ? l : r);
         }
         var result = forms[forms.length-1].shared();
+        return verified(original,result,x,stop) ? result : original;
+    }
+
+    private static boolean verified(ScientificFormula original, ScientificFormula result,
+                                    double[][] x, BooleanSupplier stop) {
         if (result.compareSize(original) >= 0 ||
-                result.directOperationCount() > original.directOperationCount()) return original;
+                result.directOperationCount() > original.directOperationCount()) return false;
         for (var row : x) {
             if (stop.getAsBoolean() || Double.compare(original.applyAsDouble(row),result.applyAsDouble(row)) != 0)
-                return original;
+                return false;
         }
-        return result;
+        return true;
     }
 }
