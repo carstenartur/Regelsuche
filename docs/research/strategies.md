@@ -3658,3 +3658,34 @@ Der [gepaarte Nachtest auf 512 öffentlichen Aufgaben](operator-selection-202612
 - **Umsetzungsstand.** Die optionale [Kreuzvalidierung](../../browser/formellabor/calibration.md#kreuzvalidierung) teilt das Zeitbudget von 1.500 ms mit allen Kandidaten. Der [Vergleich](../../browser/formellabor/calibration-study/selection.cjs) nutzt den bisherigen Schnellvergleich und die bisherige Kalibrierung als Kontrollen.
 - **Befund.** Bei 105 weiteren DS18B20 derselben Kampagne sinkt der RMSE gegenüber dem Schnellvergleich von 0,013857 auf 0,013239 °C. 46 Geräte gewinnen, 58 verlieren, eines bleibt gleich. Bei Ultraschall wechselt der Vorteil mit der Vorhersagerichtung. [Ergebnisse und Einzelfehler](../../browser/formellabor/calibration-study/README.md#kreuzvalidierung-nach-messstufe).
 - **Folgerung.** Beide Verfahren anbieten und die Wahl mit zurückgehaltenen Messungen je Gerät und Zielgröße prüfen.
+
+## Adaptive Suche nach dem Leistungsmaximum
+
+**Hypothese.** Eine globale Abtastung mit anschließender lokaler Parabel kann bei
+Teilverschattung mehr Leistung finden als eine reine Intervallsuche mit zehn Messungen.
+
+**Umsetzungsstand.** PowerSearch im Java-Mathematikkern und das Solar-Duell im
+Formellabor teilen dieselbe Implementierung über TeaVM.
+
+**Befund.** Im [statischen Vergleich](../../browser/formellabor/solar/README.md)
+über 14.400 Simulationen erreicht die adaptive Variante durchschnittlich 99,898 %
+gegenüber 99,804 % bei der Intervallsuche. Die Intervallsuche erreicht häufiger
+mindestens 99 %. Auf OptimalPV führt die Bayes-Variante im Mittel.
+
+**Folgerung.** Die Wahl hängt vom Fehlerziel ab. Ein dynamischer Hardwareversuch
+steht aus.
+
+### Intervallpriorität mit lokaler Verfeinerung
+
+**Hypothese.** Bei einem Stromplateau können zusätzliche lokale Messungen den
+Fehler der Intervallsuche verringern.
+
+**Umsetzungsstand.** PowerSearch.Method.HYBRID ist über die Methodenauswahl in Java und
+als Hybrid im Solar-Duell verfügbar.
+
+**Befund.** Im [unabhängigen Vergleich](../../browser/formellabor/solar/README.md#hybrid-und-unabhängige-messungen)
+finden Hybrid und GP-UCB bei allen 68 Laborkennlinien das Rastermaximum.
+Bei OptimalPV bleibt Hybrid im Mittel hinter der bisherigen adaptiven Suche.
+
+**Folgerung.** Beide Varianten beibehalten. Die Wahl des Spannungsrasters
+beeinflusst die Rangfolge. Ein Vorteil beim Energieertrag ist offen.

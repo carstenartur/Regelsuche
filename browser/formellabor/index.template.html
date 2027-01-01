@@ -21,6 +21,26 @@
 <button type="button" data-sample="oscillation" data-en="Oscillation">Schwingung</button>
 <button type="button" data-sample="repeats" data-en="Repeat readings">Wiederholungen</button>
 </nav>
+<details class="pane" id="solar">
+<summary data-en="Solar challenge · Find the maximum power in ten measurements">Solar-Duell · Finde in zehn Messungen die höchste Leistung</summary>
+<p data-en="Choose a voltage on the chart or use the slider. After ten attempts, reveal the curve and compare all eleven strategies.">Wähle die Spannung im Diagramm oder per Regler. Nach zehn Versuchen siehst du die ganze Kennlinie und alle elf Suchverfahren.</p>
+<div class="toolrow"><select id="pvCase" aria-label="Kennlinie" data-en-aria-label="Curve"></select>
+<button type="button" class="outline" id="pvReset" data-en="Restart">Neu starten</button>
+<button type="button" id="pvReveal" data-en="Show comparison">Vergleich zeigen</button></div>
+<small data-en="14321 and 2740 are the worst cases for P&amp;O and Regelsuche respectively.">14321 und 2740 zeigen die jeweils schwierigste Kurve für P&amp;O und Regelsuche.</small>
+<canvas id="pvPlot" aria-label="Leistung in Watt über Spannung in Volt" data-en-aria-label="Power in watts versus voltage in volts" style="width:100%;height:280px;cursor:crosshair;touch-action:pan-y"></canvas>
+<div class="toolrow"><input type="range" min="0" step="1" id="pvSlider" aria-label="Volt" style="flex:1;min-width:80px">
+<output id="pvV"></output><button type="button" id="pvMeasure" data-en="Measure">Messen</button></div>
+<p id="pvStatus" role="status"></p>
+<div id="pvScores" hidden><select id="pvTrack" aria-label="Messpunkte" data-en-aria-label="Probes"></select>
+<div id="pvTrace"></div><table><thead><tr><th data-en="Method">Verfahren</th><th>W</th><th>%</th></tr></thead><tbody id="pvRows"></tbody></table></div>
+<details><summary data-en="Use my own curve">Eigene Kennlinie verwenden</summary>
+<textarea id="pvInput" rows="4" placeholder="V;A&#10;0;4.8&#10;1;4.7" aria-label="V;A"></textarea>
+<button type="button" id="pvLoad" data-en="Load V and A">V und A einlesen</button>
+<small data-en="10 to 50,000 increasing voltages. Separate voltage and current with a semicolon.">10 bis 50.000 aufsteigende Spannungen. Spannung und Strom mit Semikolon trennen.</small></details>
+<small data-en="Static curves, ten queries per method. The percentage refers to the best recorded point, not annual yield.">Statische Kurven mit zehn Abfragen pro Verfahren. Bezugswert ist der beste aufgezeichnete Punkt. Der Jahresertrag bleibt offen.</small>
+<small>Simulation · B. J. Cruz Jiménez et al. <a href="https://doi.org/10.17632/r259wjxhhx.1">Mendeley</a> · OptimalPV · K. Lappalainen et al. <a href="https://doi.org/10.5281/zenodo.20472706">Zenodo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · V × A → W</small>
+</details>
 <div class="grid">
 <form novalidate id="data" class="pane">
 <div class="row"><h2>Messwerte</h2><button class="textbtn" type="button" id="clear">Leeren</button></div>
@@ -221,6 +241,7 @@ self.onmessage=({data:{fit,options}})=>{
 </script>
 <script id="core" type="application/octet-stream">__CORE__
 self.onmessage = ({data}) => {
+  if (data.solar) return self.postMessage(solarReplay(data.volts,data.amps));
   const {values, inputs, models, operators, testRows, query} = data;
   self.postMessage(query
     ? estimate(values, inputs, models, operators, testRows, query)

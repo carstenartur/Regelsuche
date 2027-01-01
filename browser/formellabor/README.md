@@ -145,3 +145,5 @@ python3 launcher_test.py
 ```
 
 Der lokale XLSX-Import liest die erste Tabelle mit bis zu 1.024 Datenzeilen und 128 Spalten. Für komprimierte Arbeitsmappen wird ein Browser mit `DecompressionStream('deflate-raw')` benötigt. Es gelten 4 MiB Dateigröße und 1 MiB für die extrahierte Tabelle. Datumszellen sind numerische Serienwerte. Formelzellen zuerst durch Werte ersetzen.
+
+[Zehn Messungen im Solar-Duell](solar/README.md) · Direktstart mit `#solar`.
