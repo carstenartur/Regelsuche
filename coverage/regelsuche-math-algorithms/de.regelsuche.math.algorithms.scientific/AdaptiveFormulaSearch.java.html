@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>AdaptiveFormulaSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">AdaptiveFormulaSearch.java</span></div><h1>AdaptiveFormulaSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Domain;
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Recipe;
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Result;
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Sample;
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Study;
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Trial;
+import de.regelsuche.math.algorithms.scientific.ResidualRules.Family;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+
+/**
+ * Opt-in predictive search. Compares global surfaces, boosted local expressions,
+ * a complementary pair, and a compact joint regression on the same six group folds.
+ * All selection scores are internal, including the choice of blend and stage count.
+ */
+public final class AdaptiveFormulaSearch {
+    private AdaptiveFormulaSearch() {}
+
+    /**
+     * Both paths receive three initial stages. Each extra block buys three more
+     * gradient stages on one path. This is a deterministic work limit, not a time limit.
+     */
+    public static Result fit(double[][] x, double[] y, long[] groups, Domain domain, long seed, int extraBlocks) {
+<span class="fc bfc" id="L30" title="All 4 branches covered.">        if (extraBlocks &lt; 0 || extraBlocks &gt; 6) throw new IllegalArgumentException(&quot;Expected 0 to 6 extra blocks&quot;);</span>
+<span class="fc" id="L31">        var study = new Study(x, y, groups, domain, seed);</span>
+<span class="fc" id="L32">        study.surfaces();</span>
+<span class="fc" id="L33">        var local = new Path(Family.LOCAL);</span>
+<span class="fc" id="L34">        var hinge = new Path(Family.HINGE);</span>
+<span class="fc" id="L35">        local.advance(study);</span>
+<span class="fc" id="L36">        hinge.advance(study);</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        for (int i = 0; i &lt; extraBlocks; i++) {</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">            var next = local.priority() &gt;= hinge.priority() ? local : hinge;</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            if (next.priority() == 0) break;</span>
+<span class="fc" id="L40">            next.advance(study);</span>
+        }
+<span class="fc" id="L42">        var best = study.ranked().getFirst();</span>
+<span class="fc" id="L43">        var blend = complementary(study.trials, y);</span>
+<span class="fc" id="L44">        Recipe combined = best.recipe();</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (blend != null) {</span>
+<span class="fc" id="L46">            combined = blend.recipe();</span>
+<span class="fc" id="L47">            study.evaluate(combined);</span>
+        }
+<span class="fc" id="L49">        var source = combined;</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (blend != null) {</span>
+<span class="fc" id="L51">            study.evaluate(new Recipe(&quot;joint/&quot; + source.name(), sample -&gt;</span>
+<span class="fc" id="L52">                    SymbolicFit.fit(sample.x(), sample.y(), source.fit().apply(sample).terms, 1)));</span>
+        }
+<span class="fc" id="L54">        study.evaluate(new Recipe(&quot;joint-sparse/&quot; + source.name(), sample -&gt;</span>
+<span class="fc" id="L55">                compact(sample, source.fit().apply(sample))));</span>
+<span class="fc" id="L56">        return study.finish();</span>
+    }
+
+    private static final class Path {
+        private final Family family;
+<span class="fc" id="L61">        private final IdentityHashMap&lt;Sample, ResidualRules&gt; states = new IdentityHashMap&lt;&gt;();</span>
+        private int blocks;
+        private double error;
+        private double gain;
+
+<span class="fc" id="L66">        Path(Family family) {</span>
+<span class="fc" id="L67">            this.family = family;</span>
+<span class="fc" id="L68">        }</span>
+
+        void advance(Study study) {
+<span class="fc" id="L71">            int before = study.trials.size();</span>
+<span class="fc" id="L72">            int stages = 3 * ++blocks;</span>
+<span class="fc" id="L73">            var recipe = new Recipe(family + &quot;/&quot; + stages, sample -&gt; {</span>
+                // Refitting an earlier checkpoint must not consume later stages.
+<span class="fc bfc" id="L75" title="All 2 branches covered.">                var path = sample == study.data ? new ResidualRules(sample, family)</span>
+<span class="fc" id="L76">                        : states.computeIfAbsent(sample, s -&gt; new ResidualRules(s, family));</span>
+<span class="fc" id="L77">                return path.extend(stages);</span>
+            });
+<span class="fc" id="L79">            study.evaluate(recipe);</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">            if (study.trials.size() == before) {</span>
+<span class="nc" id="L81">                error = Double.POSITIVE_INFINITY;</span>
+<span class="nc" id="L82">                gain = 0;</span>
+<span class="nc" id="L83">                return;</span>
+            }
+<span class="fc" id="L85">            double current = study.trials.getLast().score().validationRmse();</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            double previous = blocks == 1 ? study.trials.getFirst().score().validationRmse() : error;</span>
+<span class="fc" id="L87">            gain = Math.max(0, previous - current);</span>
+<span class="fc" id="L88">            error = current;</span>
+<span class="fc" id="L89">        }</span>
+
+        double priority() {
+<span class="pc bpc" id="L92" title="1 of 4 branches missed.">            return error == 0 || !Double.isFinite(error) ? 0 : (gain / error + 0.01) / blocks;</span>
+        }
+    }
+
+<span class="fc" id="L96">    record Blend(Trial a, Trial b, double weight) {</span>
+        Recipe recipe() {
+<span class="fc" id="L98">            String name = &quot;blend/&quot; + weight + &quot;/&quot; + a.recipe().name() + &quot;/&quot; + b.recipe().name();</span>
+<span class="fc" id="L99">            return new Recipe(name, sample -&gt; merge(a.recipe().fit().apply(sample),</span>
+<span class="fc" id="L100">                    b.recipe().fit().apply(sample), weight));</span>
+        }
+    }
+
+    // Squared risk of a weighted pair includes its residual cross-product.
+    // Compare the best distinct pair and its joint refit against all singles, including the original leader.
+    static Blend complementary(List&lt;Trial&gt; trials, double[] y) {
+<span class="fc" id="L107">        Blend winner = null;</span>
+<span class="fc" id="L108">        double best = Double.POSITIVE_INFINITY;</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        for (int i = 0; i &lt; trials.size(); i++) {</span>
+<span class="fc" id="L110">            var a = trials.get(i);</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">            for (int j = 0; j &lt; i; j++) {</span>
+<span class="fc" id="L112">                var b = trials.get(j);</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">                if (Arrays.equals(a.predictions(), b.predictions())) continue;</span>
+<span class="fc" id="L114">                double cross = 0;</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">                for (int k = 0; k &lt; a.predictions().length; k++) {</span>
+<span class="fc" id="L116">                    double target = y[k % y.length];</span>
+<span class="fc" id="L117">                    cross += (a.predictions()[k] - target) * (b.predictions()[k] - target);</span>
+                }
+<span class="fc" id="L119">                cross /= a.predictions().length;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">                for (double w : new double[] {0.25, 0.5, 0.75}) {</span>
+<span class="fc" id="L121">                    double u = w * a.score().validationRmse();</span>
+<span class="fc" id="L122">                    double v = (1 - w) * b.score().validationRmse();</span>
+<span class="fc" id="L123">                    double rmse = Math.sqrt(Math.max(0, u * u + v * v + 2 * w * (1 - w) * cross));</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">                    if (rmse &lt; best * (1 - 1e-10)) {</span>
+<span class="fc" id="L125">                        winner = new Blend(a, b, w);</span>
+<span class="fc" id="L126">                        best = rmse;</span>
+                    }
+                }
+            }
+        }
+<span class="fc" id="L131">        return winner;</span>
+    }
+
+<span class="fc" id="L134">    private record Coefficient(ScientificFormula term, double value) {}</span>
+
+    /** Merge structurally identical basis expressions before testing the combined predictor. */
+    static SymbolicFit merge(SymbolicFit a, SymbolicFit b, double w) {
+<span class="fc" id="L138">        var unique = new LinkedHashMap&lt;Expr, Coefficient&gt;();</span>
+<span class="fc" id="L139">        accumulate(unique, a, w);</span>
+<span class="fc" id="L140">        accumulate(unique, b, 1 - w);</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        var terms = unique.values().stream().filter(c -&gt; c.value != 0).toList();</span>
+<span class="fc" id="L142">        return new SymbolicFit(terms.stream().map(Coefficient::term).toList(),</span>
+<span class="fc" id="L143">                terms.stream().mapToDouble(Coefficient::value).toArray(), a.intercept * w + b.intercept * (1 - w));</span>
+    }
+
+    private static void accumulate(LinkedHashMap&lt;Expr, Coefficient&gt; unique, SymbolicFit fit, double weight) {
+<span class="fc bfc" id="L147" title="All 2 branches covered.">        for (int i = 0; i &lt; fit.terms.size(); i++) {</span>
+<span class="fc" id="L148">            var term = fit.terms.get(i);</span>
+<span class="fc" id="L149">            unique.merge(term.tree(), new Coefficient(term, fit.weights[i] * weight),</span>
+<span class="fc" id="L150">                    (u, v) -&gt; new Coefficient(u.term, u.value + v.value));</span>
+        }
+<span class="fc" id="L152">    }</span>
+
+    /** Approximate simplification is a separate competitor, never a rewrite of the validated model. */
+    static SymbolicFit compact(Sample sample, SymbolicFit fit) {
+<span class="fc" id="L156">        var impacts = new ArrayList&lt;Coefficient&gt;();</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        for (int i = 0; i &lt; fit.terms.size(); i++) {</span>
+<span class="fc" id="L158">            var term = fit.terms.get(i);</span>
+<span class="fc" id="L159">            var col = SparseAdditiveSearch.column(sample.x(), &quot;&quot;, term.operationCount(), term);</span>
+<span class="pc bpc" id="L160" title="1 of 2 branches missed.">            if (col != null) impacts.add(new Coefficient(term, Math.abs(fit.weights[i]) * col.scale()));</span>
+        }
+<span class="fc" id="L162">        impacts.sort((a, b) -&gt; Double.compare(b.value, a.value));</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">        double cutoff = impacts.isEmpty() ? 0 : impacts.getFirst().value * 0.01;</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        var active = impacts.stream().filter(c -&gt; c.value &gt; cutoff).limit(16).map(Coefficient::term).toList();</span>
+<span class="fc" id="L165">        var result = SymbolicFit.fit(sample.x(), sample.y(), active, 0.1);</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        for (int j = 0; j &lt; result.weights.length; j++)</span>
+<span class="fc" id="L167">            result.weights[j] = SimpleConstantSearch.unit(result.weights[j]);</span>
+<span class="fc" id="L168">        return result;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

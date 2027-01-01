@@ -3741,3 +3741,78 @@ gleiche Komfortziele an unabhängigen Gebäudemodellen.
 
 - [`EnergyStudy.java`](../../research/benchmarks/energy-control/EnergyStudy.java#L14) <!-- strategy-code: research/benchmarks/energy-control/EnergyStudy.java | final class EnergyStudy { -->
 - [`PlantTest.java`](../../research/benchmarks/energy-control/PlantTest.java#L5) <!-- strategy-code: research/benchmarks/energy-control/PlantTest.java | final class PlantTest { -->
+
+## Gruppenweise Auswahl und Neuanpassung von Formeln
+
+**Hypothese.** Zwei wiederholte Dreifachteilungen nach Versuchseinheit und
+gemeinsam transformierte Eingänge können die Auswahl einer Formel für neue
+Werkzeuge oder Rezepturen stabilisieren.
+
+**Umsetzungsstand.** `GroupedFormulaSearch.fit` bewertet vorgegebene
+Modellfamilien auf jeweils vollständig zurückgehaltenen Gruppen. Nur Achsen
+mit positiver Untergrenze werden logarithmiert. Das gewählte Verfahren passt
+alle freien linearen Koeffizienten mit QR auf sämtlichen Trainingszeilen an.
+Jede Formel muss die Intervallprüfung im vorgegebenen Betriebsbereich bestehen.
+Die bisherige `ScientificSearch` bleibt unverändert.
+
+**Befund.** Sechs Tests prüfen unter anderem Gruppenisolation, eine gemeinsame
+logarithmische Wechselwirkung und die Neuanpassung auf 1.301 Zeilen.
+Reproduktion über `mvn -pl regelsuche-math-algorithms -am -Dtest=GroupedFormulaSearchTest -Dsurefire.failIfNoSpecifiedTests=false test`.
+
+**Folgerung.** Die interne Rangfolge belegt keine Überlegenheit auf unabhängigen
+Daten. Bei Zeitreihen bleiben chronologisch spätere Prüfperioden erforderlich.
+
+- [`GroupedFormulaSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearch.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearch.java | public final class GroupedFormulaSearch { -->
+- [`GroupedFormulaSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearchTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearchTest.java | class GroupedFormulaSearchTest { -->
+
+## Adaptive Kombination lokaler Formeln
+
+**Hypothese.** Lokal unterschiedliche Steigungen und ein Paar von Modellen mit
+komplementären Fehlern können den Rückstand einzelner globaler Formeln mindern.
+
+**Umsetzungsstand.** `AdaptiveFormulaSearch.fit` ergänzt die wiederholte
+Gruppenprüfung um zwei Pfade. Beide bauen stufenweise Korrekturen am negativen
+Gradienten des quadratischen Verlustes auf. Pro Stufe konkurrieren entweder
+stetige Knickfunktionen oder lokale Stufen und Steigungen. Nach drei Stufen
+entscheidet der gemessene Rückgang des Gruppenfehlers über Zusatzblöcke.
+Die Suche kombiniert die Vorhersagen zweier Verfahren über Kreuzprodukte der
+zurückgehaltenen Fehler. Gleiche Ausdrucksbäume werden zusammengefasst.
+Die gemeinsame QR-Anpassung aller linearen Koeffizienten und eine auf höchstens
+16 Beiträge reduzierte Fassung werden als eigene Alternativen geprüft.
+Die diskreten Knickpunkte bleiben bei der Koeffizientenanpassung fest.
+
+**Befund.** Sechs zusätzliche Tests prüfen unter anderem wechselnde lokale
+Steigungen, die Aufhebung gegensätzlicher Fehler, Budgetgrenzen und die
+gemeinsame Neuanpassung. Reproduktion mit
+`mvn -pl regelsuche-math-algorithms -am -Dtest=AdaptiveFormulaSearchTest,GroupedFormulaSearchTest -Dsurefire.failIfNoSpecifiedTests=false test`.
+
+**Folgerung.** Auch die Kombination unterliegt einer Auswahlverzerrung.
+Entscheidend bleibt ihre Prüfung an extern zurückgehaltenen Messreihen.
+
+- [`AdaptiveFormulaSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveFormulaSearch.java#L22) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveFormulaSearch.java | public final class AdaptiveFormulaSearch { -->
+- [`ResidualRules.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualRules.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualRules.java | final class ResidualRules { -->
+- [`AdaptiveFormulaSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveFormulaSearchTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveFormulaSearchTest.java | class AdaptiveFormulaSearchTest { -->
+
+## Gruppenprüfung auf dreizehn Messreihen
+
+**Hypothese.** Wiederholte Gruppenwahl, gemeinsame Anpassung und lokale
+Korrekturen können die stärkste gemessene Fremdfamilie bei gleichem CPU-Limit
+um mindestens zehn Prozent im RMSE übertreffen.
+
+**Umsetzungsstand.** [Versuch und Reproduktion](../../research/benchmarks/grouped-formulas/README.md)
+mit zehn bekannten und drei weiteren Messreihen. Getrennte Läufe für die
+bisherige Suche, die gruppierte Kontrolle und die vorab festgelegte adaptive
+Variante. Eine CPU und höchstens 45 Prozess-CPU-Sekunden je Familie und Split.
+
+**Befund.** In [628 gültigen Läufen](../../research/benchmarks/grouped-formulas/comparison/runs.csv)
+lag Adaptive auf acht Reihen vor der bisherigen Suche und auf zwei knapp vor
+der jeweils besten externen Familie. Bei CNC (+4,03 %) und Auto MPG (+0,49 %)
+schließen beide Intervalle null ein. Keine Reihe erfüllt alle Erfolgskriterien.
+`python3 verify.py` im Versuchsordner prüft die [Übersicht](../../research/benchmarks/grouped-formulas/comparison/summary.csv)
+an den gespeicherten Blockfehlern.
+
+**Folgerung.** Beide Varianten bleiben optional. Die bisherige Suche ist
+beispielsweise bei Auto MPG genauer. Der Vergleich bewertet die gemeinsame
+Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
+
+- [`Panel.java`](../../research/benchmarks/grouped-formulas/src/Panel.java#L9) <!-- strategy-code: research/benchmarks/grouped-formulas/src/Panel.java | public final class Panel { -->
