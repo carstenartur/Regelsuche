@@ -3762,5 +3762,33 @@ Reproduktion über `mvn -pl regelsuche-math-algorithms -am -Dtest=GroupedFormula
 **Folgerung.** Die interne Rangfolge belegt keine Überlegenheit auf unabhängigen
 Daten. Bei Zeitreihen bleiben chronologisch spätere Prüfperioden erforderlich.
 
-- [`GroupedFormulaSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearch.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearch.java | public final class GroupedFormulaSearch { -->
+- [`GroupedFormulaSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearch.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearch.java | public final class GroupedFormulaSearch { -->
 - [`GroupedFormulaSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearchTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearchTest.java | class GroupedFormulaSearchTest { -->
+
+## Adaptive Kombination lokaler Formeln
+
+**Hypothese.** Lokal unterschiedliche Steigungen und ein Paar von Modellen mit
+komplementären Fehlern können den Rückstand einzelner globaler Formeln mindern.
+
+**Umsetzungsstand.** `AdaptiveFormulaSearch.fit` ergänzt die wiederholte
+Gruppenprüfung um zwei Pfade. Beide bauen stufenweise Korrekturen am negativen
+Gradienten des quadratischen Verlustes auf. Pro Stufe konkurrieren entweder
+stetige Knickfunktionen oder lokale Stufen und Steigungen. Nach drei Stufen
+entscheidet der gemessene Rückgang des Gruppenfehlers über Zusatzblöcke.
+Die Suche kombiniert die Vorhersagen zweier Verfahren über Kreuzprodukte der
+zurückgehaltenen Fehler. Gleiche Ausdrucksbäume werden zusammengefasst.
+Die gemeinsame QR-Anpassung aller linearen Koeffizienten und eine auf höchstens
+16 Beiträge reduzierte Fassung werden als eigene Alternativen geprüft.
+Die diskreten Knickpunkte bleiben bei der Koeffizientenanpassung fest.
+
+**Befund.** Sechs zusätzliche Tests prüfen unter anderem wechselnde lokale
+Steigungen, die Aufhebung gegensätzlicher Fehler, Budgetgrenzen und die
+gemeinsame Neuanpassung. Reproduktion mit
+`mvn -pl regelsuche-math-algorithms -am -Dtest=AdaptiveFormulaSearchTest,GroupedFormulaSearchTest -Dsurefire.failIfNoSpecifiedTests=false test`.
+
+**Folgerung.** Auch die Kombination unterliegt einer Auswahlverzerrung.
+Entscheidend bleibt ihre Prüfung an extern zurückgehaltenen Messreihen.
+
+- [`AdaptiveFormulaSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveFormulaSearch.java#L22) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveFormulaSearch.java | public final class AdaptiveFormulaSearch { -->
+- [`ResidualRules.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualRules.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualRules.java | final class ResidualRules { -->
+- [`AdaptiveFormulaSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveFormulaSearchTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveFormulaSearchTest.java | class AdaptiveFormulaSearchTest { -->
