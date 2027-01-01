@@ -3830,3 +3830,29 @@ beispielsweise bei Auto MPG genauer. Der Vergleich bewertet die gemeinsame
 Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 
 - [`Panel.java`](../../research/benchmarks/grouped-formulas/src/Panel.java#L9) <!-- strategy-code: research/benchmarks/grouped-formulas/src/Panel.java | public final class Panel { -->
+
+## Gruppenweise gelernte Verknüpfungen von Teilmodellen
+
+**Hypothese.** Eine gruppengetrennte Bewertung der Elternknoten erzeugt bei gleichem Suchbudget nützlichere Zusammensetzungen als zufällige Elternwahl.
+
+**Umsetzungsstand.** Optionale Java-Suche über drei Schichten aus angepassten Teilfunktionen. Der [Versuch](../../research/benchmarks/learned-structures/README.md) prüft den besten Vorschlag auf einer separaten Validierungsmenge gegen das Portfolio aus #1859. Die Kontrollvariante ändert nur die Elternwahl.
+
+**Befund.** Ein gemeinsamer Sieg über Portfolio und Zufallskontrolle auf sieben neuen Reihen. Der mediane RMSE-Vorteil gegenüber dem Portfolio ist null. Bei Dampfdruck schlägt ein nachträglich geprüfter kubischer Spline die gelernte Struktur.
+
+**Folgerung.** Das vorab gesetzte Ziel ist verfehlt. Keine Standardaktivierung. Mehr Verknüpfungen allein sind durch diese Messung nicht begründet.
+
+- [`LearnedStructureSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LearnedStructureSearch.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LearnedStructureSearch.java | public final class LearnedStructureSearch { -->
+- [`LearnedStructureSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/LearnedStructureSearchTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/LearnedStructureSearchTest.java | class LearnedStructureSearchTest { -->
+
+## Auswahl aus bekannten Messwerten nach der Struktursuche
+
+**Hypothese.** Der gemeinsame Fehler über die Fit- und Validierungszeilen hilft, wenn die letzte Entscheidung zwischen zwei fertigen Modellen von wenigen Validierungszeilen abhängt.
+
+**Umsetzungsstand.** Optionale Paarentscheidung mit unveränderten Koeffizienten. Überlauf einer Einzelachse und unzulässige Skalierung einer Rohstruktur schließen jeweils nur das betroffene Modell aus.
+
+**Befund.** Im [Vergleich](../../research/benchmarks/selection-audit/README.md) mit der bisherigen Validierungswahl sinkt der Test-RMSE auf 14 von 30 Reihen, 12 bleiben gleich und vier werden schlechter. Auf sieben zusätzlichen Reihen sind es fünf Verbesserungen und zwei Rückschritte. Die Neusortierung aller Kandidaten verschlechtert 17 Reihen.
+
+**Folgerung.** Die gemeinsame Bewertung bleibt auf ausdrückliche Paarvergleiche begrenzt. Die interne Rangfolge und die Trennung von Test- und Auswahlzeilen bleiben erhalten.
+
+- [`FinalistSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FinalistSelection.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FinalistSelection.java | public final class FinalistSelection { -->
+- [`FinalistSelectionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FinalistSelectionTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FinalistSelectionTest.java | class FinalistSelectionTest { -->

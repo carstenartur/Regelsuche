@@ -199,8 +199,15 @@ public final class GroupedFormulaSearch {
         SymbolicFit winner = null;
         for (int j = 0; j < s.x[0].length; j++) {
             var axis = ScientificFormula.input(j);
-            var fit = SymbolicFit.fit(s.x, s.y, List.of(squared ? axis.multiply(axis) : axis), 0);
-            var formula = fit.formula();
+            SymbolicFit fit;
+            ScientificFormula formula;
+            try {
+                fit = SymbolicFit.fit(s.x, s.y, List.of(squared ? axis.multiply(axis) : axis), 0);
+                formula = s.domain.certify(fit);
+            } catch (ArithmeticException invalidAxis) {
+                // Infeasibility of one column does not invalidate its competitors.
+                continue;
+            }
             double loss = 0;
             for (int i = 0; i < s.y.length; i++) {
                 double d = formula.applyAsDouble(s.x[i]) - s.y[i];

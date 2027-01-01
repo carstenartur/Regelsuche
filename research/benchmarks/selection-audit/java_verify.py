@@ -1,0 +1,22 @@
+import pandas as pd,numpy as np
+x=pd.read_csv('java.csv')
+orig=pd.read_csv('selections.csv')
+assert x.split.is_unique and set(x.split)==set(orig.split)
+c=x[x.state=='complete']
+assert (c.old==(c.v1<c.v0).astype(int)).all()
+assert (c.new==((c.fit1+c.v1<c.fit0+c.v0)|((c.fit1+c.v1==c.fit0+c.v0)&(c.v1<c.v0))).astype(int)).all()
+assert (x[x.state!='complete'].new==0).all()
+assert x.cpu.between(0,45).all()
+assert np.isfinite(x[['old_sse','new_sse']]).all().all()
+print('max cpu',x.cpu.max(),x.state.value_counts())
+p=x[~x.split.isin(['gas-2013','gas-2014'])].groupby('dataset')[['n','old_sse','new_sse']].sum()
+p['old']=np.sqrt(p.old_sse/p.n)
+p['new']=np.sqrt(p.new_sse/p.n)
+p['pct']=100*(p.new/p.old-1)
+r=pd.read_csv('results.csv').set_index('dataset')
+p=p.join(r[['panel','control','pair']])
+print(p[['panel','old','new','pct']].round(5).to_string())
+print('maximum change from first pass',abs(p.new-p.pair).max())
+for panel,t in p.groupby('panel'):
+ print(panel,sum(t.pct<0),sum(t.pct==0),sum(t.pct>0),t.pct.median())
+p.to_csv('java_results.csv')

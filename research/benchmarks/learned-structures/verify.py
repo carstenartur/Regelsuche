@@ -1,0 +1,33 @@
+import pandas as pd,numpy as np
+d=pd.read_csv('measurements.csv')
+assert len(d)==203 and not d.duplicated(['dataset','split','arm']).any()
+assert d.cpu.between(0,45).all() and (d.groupby(['dataset','split']).n.nunique()==1).all()
+assert (d.groupby('arm').size()==29).all()
+z=d[d.arm.isin(['VALIDATED','RANDOM'])].copy()
+assert z.attempted.between(1,288).all() and (z.certified<=z.attempted).all()
+assert (z['take'].astype(bool)==(z.mse<z.old)).all()
+print('Equal counts',sum(z.groupby(['dataset','split']).attempted.nunique()==1))
+print(d.groupby('arm').cpu.agg(['mean','max']))
+print(z.groupby('arm')['take'].sum())
+print(z.groupby(['arm','depth']).size())
+t=d.groupby(['dataset','arm'])[['sse','n','standalone']].sum()
+a=np.sqrt(t.sse/t.n).unstack()
+for key in z.arm.unique():
+    a[key+'_only']=np.sqrt(t.standalone/t.n).unstack()[key]
+a['reference']=a[['ridge','forest','extra','hist']].min(axis=1)
+for k in ['portfolio','RANDOM','reference']:
+    a['gain_'+k]=100*(1-a.VALIDATED/a[k])
+print(a.round(5).to_string())
+print('median',a.gain_portfolio.median(),'beats both',sum((a.gain_portfolio>0)&(a.gain_RANDOM>0)))
+print('identical chosen error',sum(d.pivot(index=['dataset','split'],columns='arm',values='sse').eval('VALIDATED == RANDOM')))
+a.to_csv('comparison.csv')
+v=d.pivot(index=['dataset','split'],columns='arm',values='sse')
+chosen=z[z.arm=='VALIDATED'].set_index(['dataset','split']).sort_index()
+better=chosen.standalone<v.portfolio
+print('better proposals, selected better, selected total',sum(better),sum(better & chosen['take']),sum(chosen['take']))
+print('retained profile if validation does not improve',sum(chosen.sse==v.portfolio))
+pressure=pd.read_csv('pressure.csv')
+assert len(pressure)==30 and pressure.cpu.between(0,45).all()
+sums=pressure.groupby('method').sum(numeric_only=True)
+assert (sums.n==19).all()
+print('post hoc mercury controls',np.sqrt(sums.sse/sums.n))

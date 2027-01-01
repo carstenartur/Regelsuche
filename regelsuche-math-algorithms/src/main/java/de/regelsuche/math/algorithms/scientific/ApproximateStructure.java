@@ -21,8 +21,8 @@ final class ApproximateStructure {
                 roots.add(a.multiply(b));
             }
         }
-        double best = Double.POSITIVE_INFINITY;
-        ScientificFormula winner = null;
+        record Candidate(ScientificFormula term, double loss) {}
+        var candidates = new ArrayList<Candidate>();
         for (var root : roots) {
             var sin = root.sin();
             var exp = root.exp();
@@ -31,13 +31,22 @@ final class ApproximateStructure {
                 if (deadline.stopRequested()) return null;
                 if (!data.domain().accepts(f)) continue;
                 double error = residual(data, f);
-                if (error < best) {
-                    best = error;
-                    winner = f;
-                }
+                if (Double.isFinite(error)) candidates.add(new Candidate(f, error));
             }
         }
-        return winner == null ? null : SymbolicFit.fit(data.x(), data.y(), List.of(winner), 0);
+        // Scaling and offset can invalidate the box even when the term itself is safe.
+        candidates.sort(java.util.Comparator.comparingDouble(Candidate::loss));
+        for (var candidate : candidates) {
+            if (deadline.stopRequested()) break;
+            try {
+                var fit = SymbolicFit.fit(data.x(), data.y(), List.of(candidate.term()), 0);
+                data.domain().certify(fit);
+                return fit;
+            } catch (ArithmeticException invalidFit) {
+                // Retain the best feasible alternative in the original stable order.
+            }
+        }
+        return null;
     }
 
     // Centered online covariance avoids a QR decomposition per proposed term.

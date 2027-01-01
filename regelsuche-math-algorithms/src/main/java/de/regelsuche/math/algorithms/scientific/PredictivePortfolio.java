@@ -22,7 +22,19 @@ public final class PredictivePortfolio {
     /** Baseline is the first certified refit in internal rank order. If no model
      * finishes, both entries hold the training mean with an infinite score.
      * Stopped covers the generation slice and the overall cooperative deadline. */
-    public record Selection(Result baseline, Result selected, boolean stopped) {}
+    public record Selection(Result baseline, Result selected, boolean stopped) {
+        /**
+         * Optional final comparison with one independently generated proposal.
+         * Supply original fitting and validation targets in deployment units.
+         * Does not rerank the internal search or consume test labels.
+         */
+        public FinalistSelection.Decision compareWith(LearnedStructureSearch.Proposal other,
+                double[][] fitX, double[] fitY, double[][] validationX, double[] validationY,
+                DoubleUnaryOperator toUnits, EquationSearchDeadline deadline) {
+            return FinalistSelection.choose(selected.formula(), other.formula(), selected.domain(),
+                    fitX, fitY, validationX, validationY, toUnits, deadline);
+        }
+    }
 
     public static Selection fit(double[][] x, double[] y, long[] groups, Domain domain, long seed,
                                 double[][] validation, double[] targets, DoubleUnaryOperator toUnits,
