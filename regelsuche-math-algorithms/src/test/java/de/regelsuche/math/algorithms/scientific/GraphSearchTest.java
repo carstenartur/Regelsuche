@@ -40,7 +40,8 @@ class GraphSearchTest {
     @Test void integratedDiscoveryUsesItsUsualValidationAndRecordsCosts() {
         var result = search().build().discover(X, shared());
         assertEquals("graph", result.run().result().best().orElseThrow().model().family());
-        assertTrue(result.costs().stream().anyMatch(x -> x.procedure().equals("GRAPH") && x.calls() == 1));
+        assertTrue(result.costs().stream().anyMatch(x -> x.procedure().equals("GRAPH") && x.calls() == 1
+                && x.generated() == 1 && x.admitted() == 1 && x.validated() == 1 && x.winner()));
     }
 
     @Test void lockedProposalMustPassBothConfirmationSets() {

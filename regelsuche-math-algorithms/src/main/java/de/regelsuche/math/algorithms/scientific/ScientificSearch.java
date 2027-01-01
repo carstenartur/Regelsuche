@@ -183,7 +183,11 @@ public final class ScientificSearch {
     public Result discover(double[][] x, double[] y) { return discover(x, y, null); }
 
     public Result discover(double[][] x, double[] y, long[] groups) {
-        var deadline = budget.start();
+        return discover(x, y, groups, null);
+    }
+
+    Result discover(double[][] x, double[] y, long[] groups, EquationSearchDeadline parent) {
+        var deadline = budget.start(parent);
         try (var costs = SearchCosts.open()) {
             List<EquationCandidateProvider> supplied = new ArrayList<>();
             for (var factory : providers) supplied.add(Objects.requireNonNull(factory.get()));
