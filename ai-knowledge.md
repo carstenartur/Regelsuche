@@ -172,6 +172,16 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Qualified predecessor for solar search (2027-01-01)
+
+[PR 1852 CI](https://github.com/carstenartur/Regelsuche/actions/runs/53002092596)
+passed before solar search. Its head and the merged main commit 313881ca
+share tree d670e5cb. The original metrics snapshot from artifact 18348323907
+matches a clean local extraction from that main commit byte for byte.
+It accounts for 14,940 of the 15,780 additional context units observed
+in the [rejected trend and provenance](../ai-knowledge/baseline-history/2027-01-01-pr1852/provenance.json).
+The solar changes add 840 units. All thresholds and selectors remain unchanged.
+
 ### Qualified main before the graph search changes (2026-12-30)
 
 [CI 52627438201](https://github.com/carstenartur/Regelsuche/actions/runs/52627438201)

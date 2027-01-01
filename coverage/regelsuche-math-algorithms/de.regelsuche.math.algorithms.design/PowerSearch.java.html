@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PowerSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.design</a> &gt; <span class="el_source">PowerSearch.java</span></div><h1>PowerSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.design;
+
+import java.util.Arrays;
+
+/**
+ * Sequential maximization of x * response(x) on a known, strictly increasing
+ * nonnegative grid. Only the caller can read the hidden responses.
+ * One instance per experiment. The next measurement must be acknowledged.
+ */
+public final class PowerSearch {
+<span class="fc" id="L11">    public enum Method { ADAPTIVE, UNIFORM, PERTURB_OBSERVE, INCREMENTAL, GOLDEN, SWARM,</span>
+<span class="fc" id="L12">        BAYES, SECTION_SCAN, GLOBAL_SPLIT, INTERVAL, HYBRID }</span>
+
+    private final double[] grid;
+    private final Method method;
+    private final int[] index;
+    private final double[] x, y, power;
+<span class="fc" id="L18">    private int size, best, pending = -1;</span>
+<span class="fc" id="L19">    private double step = .05;</span>
+<span class="fc" id="L20">    private double lo, hi = 1;</span>
+<span class="fc" id="L21">    private int left = -1, right = -1;</span>
+<span class="fc" id="L22">    private final int[] personal = {-1,-1,-1,-1};</span>
+<span class="fc" id="L23">    private final double[] velocity = new double[4];</span>
+<span class="fc" id="L24">    private int seed = 907;</span>
+
+<span class="fc" id="L26">    public PowerSearch(double[] grid, int budget, Method method) {</span>
+<span class="pc bpc" id="L27" title="2 of 6 branches missed.">        if (budget &lt; 2 || budget &gt; grid.length || method == null) throw new IllegalArgumentException();</span>
+<span class="fc" id="L28">        this.grid = grid.clone();</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        for (int j=0; j&lt;grid.length; j++) {</span>
+<span class="pc bpc" id="L30" title="2 of 8 branches missed.">            if (!Double.isFinite(grid[j]) || grid[j]&lt;0 || (j&gt;0 &amp;&amp; grid[j]&lt;=grid[j-1]))</span>
+<span class="fc" id="L31">                throw new IllegalArgumentException(&quot;Expected ascending voltage&quot;);</span>
+        }
+<span class="fc" id="L33">        this.method = method;</span>
+<span class="fc" id="L34">        index = new int[budget];</span>
+<span class="fc" id="L35">        x = new double[budget];</span>
+<span class="fc" id="L36">        y = new double[budget];</span>
+<span class="fc" id="L37">        power = new double[budget];</span>
+<span class="fc" id="L38">    }</span>
+
+    /** Return a distinct grid index, or -1 when the budget is spent. */
+    public int next() {
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (size == x.length) return -1;</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (pending &gt;= 0) return pending;</span>
+<span class="fc bfc" id="L44" title="All 10 branches covered.">        double target = switch (method) {</span>
+<span class="fc" id="L45">            case ADAPTIVE -&gt; adaptive();</span>
+<span class="fc" id="L46">            case UNIFORM -&gt; (size+.5)/x.length;</span>
+<span class="fc" id="L47">            case PERTURB_OBSERVE, INCREMENTAL -&gt; hill();</span>
+<span class="fc" id="L48">            case GOLDEN -&gt; golden();</span>
+<span class="fc" id="L49">            case SWARM -&gt; swarm();</span>
+<span class="fc" id="L50">            case BAYES -&gt; bayes();</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            case SECTION_SCAN -&gt; size&lt;6 ? .8*(size+1)/6 : refine();</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">            case GLOBAL_SPLIT -&gt; size&lt;5 ? .1+.2*size : refine();</span>
+<span class="fc" id="L53">            case INTERVAL -&gt; interval();</span>
+<span class="fc" id="L54">            case HYBRID -&gt; hybrid();</span>
+        };
+<span class="fc" id="L56">        double v = grid[0]+Math.clamp(target,0,1)*span();</span>
+<span class="fc" id="L57">        int b = Arrays.binarySearch(grid,v);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (b&lt;0) b=-b-1;</span>
+<span class="fc" id="L59">        int a=b-1;</span>
+<span class="fc bfc" id="L60" title="All 4 branches covered.">        while (a&gt;=0 &amp;&amp; used(a)) a--;</span>
+<span class="fc bfc" id="L61" title="All 4 branches covered.">        while (b&lt;grid.length &amp;&amp; used(b)) b++;</span>
+<span class="fc bfc" id="L62" title="All 6 branches covered.">        pending = a&lt;0 || (b&lt;grid.length &amp;&amp; grid[b]-v &lt; v-grid[a]) ? b : a;</span>
+<span class="fc" id="L63">        return pending;</span>
+    }
+
+    public void observe(double response) {
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (pending&lt;0) throw new IllegalStateException(&quot;Call next first&quot;);</span>
+<span class="fc" id="L68">        double p = grid[pending]*response;</span>
+<span class="pc bpc" id="L69" title="1 of 4 branches missed.">        if (!Double.isFinite(p) || !Double.isFinite(response)) throw new IllegalArgumentException();</span>
+<span class="fc" id="L70">        index[size]=pending;</span>
+<span class="fc" id="L71">        x[size]=(grid[pending]-grid[0])/span();</span>
+<span class="fc" id="L72">        y[size]=response;</span>
+<span class="fc" id="L73">        power[size]=p;</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        if (p&gt;power[best]) best=size;</span>
+<span class="fc" id="L75">        pending=-1;</span>
+<span class="fc" id="L76">        size++;</span>
+<span class="fc" id="L77">    }</span>
+
+    public int bestIndex() {
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (size==0) throw new IllegalStateException();</span>
+<span class="fc" id="L81">        return index[best];</span>
+    }
+
+<span class="fc" id="L84">    private double span() { return grid[grid.length-1]-grid[0]; }</span>
+
+    private boolean used(int k) {
+<span class="fc bfc" id="L87" title="All 4 branches covered.">        for (int j=0;j&lt;size;j++) if (index[j]==k) return true;</span>
+<span class="fc" id="L88">        return false;</span>
+    }
+
+    private int neighbour(int k, int direction) {
+<span class="fc" id="L92">        int result=-1;</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (int j=0;j&lt;size;j++)</span>
+<span class="fc bfc" id="L94" title="All 6 branches covered.">            if ((x[j]-x[k])*direction&gt;0 &amp;&amp; (result&lt;0 || (x[j]-x[result])*direction&lt;0)) result=j;</span>
+<span class="fc" id="L95">        return result;</span>
+    }
+
+    // Potential upper bound only for stationary non-increasing response.
+    private double interval() {
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (size==0) return 0;</span>
+<span class="fc" id="L101">        double score=Double.NEGATIVE_INFINITY, point=.5;</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (int j=0;j&lt;size;j++) {</span>
+<span class="fc" id="L103">            int r=neighbour(j,1);</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            int end=r&lt;0 ? grid.length-1 : index[r]-1;</span>
+<span class="fc" id="L105">            double bound=grid[end]*Math.max(0,y[j]);</span>
+<span class="fc bfc" id="L106" title="All 4 branches covered.">            if (end&gt;index[j] &amp;&amp; bound&gt;score) {</span>
+<span class="fc" id="L107">                score=bound;</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">                point=(x[j]+(r&lt;0 ? 1 : x[r]))/2;</span>
+            }
+        }
+<span class="fc" id="L111">        return point;</span>
+    }
+
+    // Probe plausible knees, split an unresolved interval if it can
+    // plausibly contain a second peak, then fit a local quadratic.
+    private double adaptive() {
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        if (size&lt;5) return .22+.18*size;</span>
+<span class="fc bfc" id="L118" title="All 4 branches covered.">        if (size==5 || size==6) {</span>
+<span class="fc" id="L119">            double score=power[best]*1.05, target=-1;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">            for (int j=0;j&lt;size;j++) {</span>
+<span class="fc" id="L121">                int r=neighbour(j,1);</span>
+<span class="fc bfc" id="L122" title="All 4 branches covered.">                if (r&lt;0 || x[r]-x[j]&lt;.12) continue;</span>
+<span class="fc" id="L123">                double bound=grid[index[r]]*y[j];</span>
+<span class="fc" id="L124">                double estimate=.45*bound+.55*Math.max(power[j],power[r]);</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">                if (estimate&gt;score) {</span>
+<span class="fc" id="L126">                    score=estimate;</span>
+<span class="fc" id="L127">                    target=x[j]+.48*(x[r]-x[j]);</span>
+                }
+            }
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">            if (target&gt;=0) return target;</span>
+        }
+<span class="fc" id="L132">        return refine();</span>
+    }
+
+    // Use the global interval priority until there is evidence of a single
+    // broad knee. For multiple knees reserve one probe for local fitting.
+    private double hybrid() {
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        if (size &lt; 4) return interval();</span>
+<span class="pc bpc" id="L139" title="4 of 6 branches missed.">        boolean plateau = y[0] &gt; 0 &amp;&amp; y[1] &gt;= .92 * y[0] &amp;&amp; y[2] &gt;= .80 * y[0];</span>
+<span class="pc bpc" id="L140" title="1 of 4 branches missed.">        if (!plateau &amp;&amp; size &lt; 9) return interval();</span>
+<span class="pc bpc" id="L141" title="2 of 4 branches missed.">        if (neighbour(best, -1) &lt; 0 || neighbour(best, 1) &lt; 0) return interval();</span>
+<span class="fc" id="L142">        return refine();</span>
+    }
+
+    private double refine() {
+<span class="fc" id="L146">        int l=neighbour(best,-1), r=neighbour(best,1);</span>
+<span class="pc bpc" id="L147" title="2 of 4 branches missed.">        double a=l&lt;0 ? 0 : x[l], b=r&lt;0 ? 1 : x[r], m=x[best];</span>
+<span class="pc bpc" id="L148" title="2 of 4 branches missed.">        if (l&gt;=0 &amp;&amp; r&gt;=0) {</span>
+<span class="fc" id="L149">            double up=(power[best]-power[l])/(m-a);</span>
+<span class="fc" id="L150">            double down=(power[best]-power[r])/(b-m);</span>
+<span class="pc bpc" id="L151" title="1 of 2 branches missed.">            if (up+down&gt;0) {</span>
+<span class="fc" id="L152">                double vertex=(m+b-(b-a)*down/(up+down))/2;</span>
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">                if (Math.abs(vertex-m)&gt;.025*(b-a)) return vertex;</span>
+            }
+        }
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        return m+.382*(m-a&gt;b-m ? a-m : b-m);</span>
+    }
+
+    private double hill() {
+<span class="fc bfc" id="L160" title="All 2 branches covered.">        if (size==0) return .78;</span>
+<span class="fc" id="L161">        int j=size-1;</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        if (j&gt;0) {</span>
+<span class="fc" id="L163">            double slope=(power[j]-power[j-1])/(x[j]-x[j-1]);</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">            if (method==Method.INCREMENTAL)</span>
+<span class="fc" id="L165">                slope=y[j]+grid[index[j]]*(y[j]-y[j-1])/(grid[index[j]]-grid[index[j-1]]);</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">            if (step*slope&lt;=0) step=-step*.5;</span>
+        }
+<span class="pc bpc" id="L168" title="2 of 4 branches missed.">        if (x[j]+step&gt;1 || x[j]+step&lt;0) step=-step*.5;</span>
+<span class="fc" id="L169">        return x[j]+step;</span>
+    }
+
+    private double golden() {
+<span class="fc" id="L173">        double g=(Math.sqrt(5)-1)/2;</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        if (size==0) return 1-g;</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">        if (size==1) { left=0; right=1; return g; }</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        if (power[left]&lt;power[right]) {</span>
+<span class="fc" id="L177">            lo=x[left]; left=right; right=size;</span>
+<span class="fc" id="L178">            return lo+g*(hi-lo);</span>
+        }
+<span class="fc" id="L180">        hi=x[right]; right=left; left=size;</span>
+<span class="fc" id="L181">        return hi-g*(hi-lo);</span>
+    }
+
+    private double random() {
+<span class="fc" id="L185">        seed=(seed*1664525+1013904223);</span>
+<span class="fc" id="L186">        return (seed&gt;&gt;&gt;1)/2147483648.0;</span>
+    }
+
+    private double swarm() {
+<span class="fc" id="L190">        int k=size%4, j=size-4;</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        if (j&lt;0) {</span>
+<span class="fc" id="L192">            velocity[k]=.14*(random()-.5);</span>
+<span class="fc" id="L193">            return (k+.5)/4;</span>
+        }
+<span class="fc bfc" id="L195" title="All 4 branches covered.">        if (personal[k]&lt;0 || power[j]&gt;power[personal[k]]) personal[k]=j;</span>
+<span class="fc" id="L196">        velocity[k]=.65*velocity[k]+1.5*random()*(x[personal[k]]-x[j])+1.5*random()*(x[best]-x[j]);</span>
+<span class="fc" id="L197">        return x[j]+velocity[k];</span>
+    }
+
+    private static double kernel(double a,double b) {
+<span class="fc" id="L201">        double d=(a-b)/.14;</span>
+<span class="fc" id="L202">        return Math.exp(-.5*d*d);</span>
+    }
+
+    // Gaussian process with RBF covariance, triangular solves and UCB.
+    private double bayes() {
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        if (size&lt;3) return .2+.3*size;</span>
+<span class="fc" id="L208">        double[][] lower=new double[size][size];</span>
+<span class="fc" id="L209">        double[] scaled=new double[size], cross=new double[size];</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">        for (int j=0;j&lt;size;j++) {</span>
+<span class="fc" id="L211">            scaled[j]=power[j]/Math.max(1e-12,power[best])-.5;</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">            for (int k=0;k&lt;=j;k++) {</span>
+<span class="fc" id="L213">                double v=kernel(x[j],x[k]);</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">                for (int t=0;t&lt;k;t++) v-=lower[j][t]*lower[k][t];</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">                lower[j][k]=k==j ? Math.sqrt(v+1e-6) : v/lower[k][k];</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">                if (k&lt;j) scaled[j]-=lower[j][k]*scaled[k];</span>
+            }
+<span class="fc" id="L218">            scaled[j]/=lower[j][j];</span>
+        }
+<span class="fc" id="L220">        double score=Double.NEGATIVE_INFINITY, point=0;</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">        for (int k=0;k&lt;=256;k++) {</span>
+<span class="fc" id="L222">            double u=k/256.0, mean=.5, variance=1;</span>
+<span class="fc bfc" id="L223" title="All 2 branches covered.">            for (int j=0;j&lt;size;j++) {</span>
+<span class="fc" id="L224">                double v=kernel(u,x[j]);</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">                for (int t=0;t&lt;j;t++) v-=lower[j][t]*cross[t];</span>
+<span class="fc" id="L226">                cross[j]=v/lower[j][j];</span>
+<span class="fc" id="L227">                mean+=cross[j]*scaled[j];</span>
+<span class="fc" id="L228">                variance-=cross[j]*cross[j];</span>
+            }
+<span class="fc" id="L230">            double value=mean+.55*Math.sqrt(Math.max(0,variance));</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">            if (value&gt;score) { score=value; point=u; }</span>
+        }
+<span class="fc" id="L233">        return point;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

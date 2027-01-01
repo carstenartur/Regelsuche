@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FeedbackSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.dynamics</a> &gt; <span class="el_source">FeedbackSearch.java</span></div><h1>FeedbackSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.dynamics;
+
+import java.util.Objects;
+
+/**
+ * Deterministic direct search over scalar feedback laws on a finite forecast.
+ * A model can carry an arbitrary immutable state. Limits and features are
+ * recomputed along each simulated trajectory. No plant I/O or stability claim.
+ */
+public final class FeedbackSearch {
+    private FeedbackSearch() {}
+
+    /** Feasible interval in normalized actuator coordinates. */
+    public record Limits(double low, double high) {
+<span class="fc" id="L15">        public Limits {</span>
+<span class="fc bfc" id="L16" title="All 2 branches covered.">            if (low == 0) low = 0; // Canonicalize signed zero for Math.clamp.</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">            if (high == 0) high = 0;</span>
+<span class="pc bpc" id="L18" title="1 of 6 branches missed.">            if (!(0 &lt;= low &amp;&amp; low &lt;= high &amp;&amp; high &lt;= 1)) {</span>
+<span class="fc" id="L19">                throw new IllegalArgumentException(&quot;Invalid control interval&quot;);</span>
+            }
+<span class="fc" id="L21">        }</span>
+    }
+
+    /** A single predicted transition, including its contribution to the loss. */
+    public record Step&lt;S&gt;(S state, double cost) {
+<span class="fc" id="L26">        public Step {</span>
+<span class="fc" id="L27">            Objects.requireNonNull(state);</span>
+<span class="fc" id="L28">            finite(cost);</span>
+<span class="fc" id="L29">        }</span>
+    }
+
+    /**
+     * Pure functions of state, forecast offset and data available at planning time.
+     * Use features scaled to roughly [-1,1]. Costs can have either sign.
+     * Include delayed observations or the last command in S when needed.
+     */
+    public interface Model&lt;S&gt; {
+        int features();
+        double feature(S state, int offset, int index);
+        Limits limits(S state, int offset);
+        Step&lt;S&gt; advance(S state, int offset, double action);
+        double terminal(S state);
+    }
+
+    /** Clipped affine term plus a step at a learned threshold, possibly on a second feature. */
+    public record Rule(double bias, int linear, double gain, int gate, double threshold, double jump) {
+<span class="fc" id="L47">        public Rule {</span>
+<span class="fc" id="L48">            finite(bias);</span>
+<span class="fc" id="L49">            finite(gain);</span>
+<span class="fc" id="L50">            finite(threshold);</span>
+<span class="fc" id="L51">            finite(jump);</span>
+<span class="pc bpc" id="L52" title="1 of 4 branches missed.">            if (linear &lt; 0 || gate &lt; 0) throw new IllegalArgumentException(&quot;Negative feature index&quot;);</span>
+<span class="fc" id="L53">        }</span>
+
+        /** Reuse only with the same feature schema. Recompute the limits on each call. */
+        public &lt;S&gt; double action(Model&lt;S&gt; model, S state, int offset) {
+<span class="fc" id="L57">            int count = model.features();</span>
+<span class="fc bfc" id="L58" title="All 8 branches covered.">            if ((gain != 0 &amp;&amp; linear &gt;= count) || (jump != 0 &amp;&amp; gate &gt;= count)) {</span>
+<span class="fc" id="L59">                throw new IllegalArgumentException(&quot;Unknown feedback feature&quot;);</span>
+            }
+<span class="fc" id="L61">            Limits range = model.limits(state, offset);</span>
+<span class="fc" id="L62">            double raw = bias;</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            if (gain != 0) raw += gain * finite(model.feature(state, offset, linear));</span>
+<span class="fc bfc" id="L64" title="All 4 branches covered.">            if (jump != 0 &amp;&amp; finite(model.feature(state, offset, gate)) &gt;= threshold) raw += jump;</span>
+<span class="fc" id="L65">            return Math.clamp(finite(raw), range.low(), range.high());</span>
+        }
+    }
+
+    /** The first feasible command, total forecast cost and work of the entire search. */
+<span class="fc" id="L70">    public record Plan(Rule rule, double action, double cost, long transitions) {}</span>
+
+    /** Score one rule in closed loop. Terminal cost is applied exactly once. */
+    public static &lt;S&gt; Plan evaluate(Model&lt;S&gt; model, S initial, int horizon, Rule rule) {
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        if (horizon &lt; 1) throw new IllegalArgumentException(&quot;Empty horizon&quot;);</span>
+<span class="fc" id="L75">        S state = Objects.requireNonNull(initial);</span>
+<span class="fc" id="L76">        double cost = 0;</span>
+<span class="fc" id="L77">        double first = 0;</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        for (int t = 0; t &lt; horizon; t++) {</span>
+<span class="fc" id="L79">            double action = rule.action(model, state, t);</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            if (t == 0) first = action;</span>
+<span class="fc" id="L81">            Step&lt;S&gt; step = model.advance(state, t, action);</span>
+<span class="fc" id="L82">            state = step.state();</span>
+<span class="fc" id="L83">            cost += step.cost();</span>
+        }
+<span class="fc" id="L85">        return new Plan(rule, first, finite(cost + model.terminal(state)), horizon);</span>
+    }
+
+    /**
+     * Spend exactly candidates * horizon model transitions. Start with constant,
+     * proportional and switching laws, then alternate joint exploration with
+     * local perturbations of the incumbent. Keep the earlier law on ties.
+     * Feature order matters if the budget ends before all pairs are explored.
+     */
+    public static &lt;S&gt; Plan search(Model&lt;S&gt; model, S initial, int horizon, int candidates) {
+<span class="fc" id="L95">        int n = model.features();</span>
+<span class="fc bfc" id="L96" title="All 4 branches covered.">        if (n &lt; 1 || candidates &lt; 1) throw new IllegalArgumentException(&quot;Empty search&quot;);</span>
+<span class="fc" id="L97">        Plan best = evaluate(model, initial, horizon, new Rule(0, 0, 0, 0, 0, 0));</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        for (int i = 1; i &lt; candidates; i++) {</span>
+<span class="fc" id="L99">            Rule proposal = propose(i, n, best.rule());</span>
+<span class="fc" id="L100">            Plan trial = evaluate(model, initial, horizon, proposal);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">            if (trial.cost() &lt; best.cost()) best = trial;</span>
+        }
+<span class="fc" id="L103">        return new Plan(best.rule(), best.action(), best.cost(), (long) candidates * horizon);</span>
+    }
+
+    private static Rule propose(int i, int n, Rule best) {
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        if (i &lt;= 2) return new Rule(1.0 / i, 0, 0, 0, 0, 0);</span>
+<span class="fc" id="L108">        int k = i - 3;</span>
+<span class="fc" id="L109">        int j = k % n;</span>
+<span class="fc" id="L110">        int sweep = k / n;</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        if (sweep &lt; 2) return new Rule(sweep, j, 1 - 2 * sweep, j, 0, 0);</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        if (sweep &lt; 4) return new Rule(sweep - 2, j, 0, j, 0, 5 - 2 * sweep);</span>
+        // Keep a global subsequence even when the incumbent sits on a plateau.
+<span class="fc" id="L114">        int r = k - 4 * n;</span>
+<span class="fc" id="L115">        int round = r / 12;</span>
+<span class="fc" id="L116">        int move = r % 12;</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        if (move &gt;= 8) {</span>
+<span class="fc" id="L118">            int feature = round % n;</span>
+<span class="fc" id="L119">            int gate = (int) (((long) feature + round / n) % n);</span>
+            // Shift the switching surface on later passes over the same feature pair.
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            double split = round / n &lt; n ? 0 : 2 * ((round * .618033988749895) % 1) - 1;</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            return new Rule(.5, feature, (move &amp; 1) == 0 ? 1 : -1,</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">                    gate, split, move &lt; 10 ? .5 : -.5);</span>
+        }
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        double delta = Math.scalb((move &amp; 1) == 0 ? 1.0 : -1.0, -1 - round % 7);</span>
+<span class="fc bfc" id="L126" title="All 4 branches covered.">        if (move / 2 == 2 &amp;&amp; best.jump() == 0) {</span>
+<span class="fc" id="L127">            return new Rule(best.bias(), best.linear(), best.gain(), round % n, delta, .5);</span>
+        }
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        return new Rule(best.bias() + (move &lt; 2 ? delta : 0), best.linear(),</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                best.gain() + (move / 2 == 1 ? delta : 0), best.gate(),</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">                best.threshold() + (move / 2 == 2 ? delta : 0),</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">                best.jump() + (move / 2 == 3 ? delta : 0));</span>
+    }
+
+    private static double finite(double value) {
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        if (!Double.isFinite(value)) throw new IllegalArgumentException(&quot;Non-finite control value&quot;);</span>
+<span class="fc" id="L137">        return value;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
