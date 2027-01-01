@@ -60,7 +60,7 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
 
     public SearchFlow {
         checkTime(milliseconds);
-        if (operationLimit < 1 || operationLimit > 8192) throw new IllegalArgumentException("Expected limit 1..8192");
+        if (operationLimit < 1) throw new IllegalArgumentException("Expected a positive operation limit");
         steps = List.copyOf(steps);
         bindings = List.copyOf(bindings);
         java.util.Objects.requireNonNull(language);

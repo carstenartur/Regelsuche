@@ -46,9 +46,25 @@ final class FormulaTreeOps {
     }
 
     static int nodes(Expr tree) {
-        int count = 1;
-        if (tree instanceof FunctionExpr function) for (var child : function.arguments()) count += nodes(child);
-        return count;
+        var sizes = new java.util.IdentityHashMap<Expr,Integer>();
+        var pending = new java.util.ArrayDeque<Expr>();
+        pending.push(tree);
+        while (!pending.isEmpty()) {
+            var node = pending.peek();
+            long count = 1;
+            if (node instanceof FunctionExpr fn) {
+                for (var child : fn.arguments()) {
+                    Integer n = sizes.get(child);
+                    if (n == null) {
+                        pending.push(child);
+                        break;
+                    }
+                    count += n;
+                }
+            }
+            if (pending.peek() == node) sizes.put(pending.pop(),(int)Math.min(count,Integer.MAX_VALUE));
+        }
+        return sizes.get(tree);
     }
 
     static List<Expr> subtrees(Expr tree) {

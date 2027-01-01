@@ -1228,7 +1228,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Auf 704 bekannten Ziehungen sinkt die Zahl extremer Fehler mit dem in main verfügbaren Suchprofil von 39 auf 30 mit der halben und auf 29 mit der zusätzlichen ganzen Spannweite. Beide Bereichsprüfungen verlieren zwei der ursprünglich 126 Treffer. [Versuchsaufbau, Gegenbeispiele und Prüfdaten](guarded-formula-domains/README.md)
 - **Folgerung.** Wenn ein fachlich zulässiger Bereich bekannt ist, diesen direkt angeben. Die heuristische Wahl und die strenge Intervallprüfung bleiben getrennte Optionen.
 
-- [`FormulaDomain.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java | final class FormulaDomain { -->
+- [`FormulaDomain.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java | final class FormulaDomain { -->
 - [`EquationSearchResult.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L76) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java | public Optional<RankedEquation> selectForBox(double[] lower, double[] upper, -->
 - [`GuardedDomainTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/GuardedDomainTest.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/GuardedDomainTest.java | class GuardedDomainTest { -->
 
@@ -4008,3 +4008,16 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 - [Einzelentscheidungen und Grenzen](../../research/benchmarks/architecture-flow/diagnosis41/README.md)
 - [`FormulaWitness.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaWitness.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaWitness.java | public final class FormulaWitness { -->
 - [`ForecastTraceTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ForecastTraceTest.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ForecastTraceTest.java | class ForecastTraceTest { -->
+
+## Iterativer Rechengraph für angebotene Modelle
+
+**Hypothese.** Die Größe eines ausgeschriebenen Ausdrucks überschätzt die Kosten bei Wiederverwendung.
+
+**Umsetzungsstand.** Die Übersetzung verarbeitet Eingabeknoten nach Objektidentität und fasst gleiche Operationsschritte über ihre bereits bekannten Operanden zusammen. Auswertung, Import, Sprachfilter und Intervallprüfung benötigen keine rekursive Entfaltung. Der beschreibende int-Zähler sättigt bei Integer.MAX_VALUE. Explizite positive Operationsgrenzen bleiben möglich.
+
+**Befund.** Der Regressionstest führt 2.000 aufeinander aufbauende Selbstsubtraktionen in 2.000 Operationen aus und prüft Export, Import und Intervallprüfung. Die ausgeschriebene Größe überschreitet den int-Bereich.
+
+**Folgerung.** Zulassung und Auswertung können auf dem tatsächlichen Rechenweg aufbauen. Der Test misst keinen Vorhersagegewinn.
+
+- [`SharedFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedFormula.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedFormula.java | final class SharedFormula { -->
+- [`GraphReplayTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphReplayTest.java#L6) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphReplayTest.java | class GraphReplayTest { -->

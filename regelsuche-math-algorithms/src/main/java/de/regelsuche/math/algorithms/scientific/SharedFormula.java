@@ -11,39 +11,67 @@ import java.util.Map;
 /** Topological binary64 program. Identical subtrees share a slot; no algebraic reassociation. */
 final class SharedFormula {
     record Slot(ScientificFormula.Op op, int left, int right, double literal) {}
-    private final Map<Expr, Integer> index = new HashMap<>();
     private final List<Slot> code = new ArrayList<>();
     private int operations;
 
-    private int intern(Expr e) {
-        Integer known = index.get(e);
-        if (known != null) return known;
-        Slot slot;
-        if (e instanceof VariableExpr v) {
-            slot = new Slot(null, Integer.parseInt(v.name().substring(1)), -1, 0);
-        } else {
-            var fn = (FunctionExpr) e;
-            if (ScientificFormula.isLiteral(fn)) {
-                slot = new Slot(null, -1, -1, ScientificFormula.literalValue(fn));
-            } else {
-                int a = intern(fn.argument());
-                int b = fn.arguments().size() == 1 ? a : intern(fn.arguments().get(1));
-                slot = new Slot(ScientificFormula.operation(fn), a, b, 0);
-                operations++;
-            }
-        }
-        int id = code.size();
-        index.put(e, id);
-        code.add(slot);
-        return id;
+    /** Postorder by object identity first. Only flat slots are hashed structurally. */
+    static SharedFormula compile(ScientificFormula f) {
+        if (f.portableTree().isEmpty()) throw new IllegalArgumentException("Expected a portable expression");
+        return compile(f.tree());
     }
 
-    static SharedFormula compile(ScientificFormula f) {
-        if (f.portableTree().isEmpty() || f.depth() > 128 || f.operationCount() > 8192)
-            throw new IllegalArgumentException("Expected a bounded portable expression");
+    static SharedFormula compile(Expr root) {
         var program = new SharedFormula();
-        program.intern(f.tree());
+        var ids = new java.util.IdentityHashMap<Expr,Integer>();
+        var intern = new HashMap<Slot,Integer>();
+        var stack = new java.util.ArrayDeque<Expr>();
+        stack.push(root);
+        while (!stack.isEmpty()) {
+            Expr node = stack.peek();
+            if (ids.containsKey(node)) {
+                stack.pop();
+                continue;
+            }
+            Slot slot;
+            if (node instanceof VariableExpr v) {
+                if (!v.name().matches("x(0|[1-9][0-9]*)")) throw new IllegalArgumentException("Unknown input");
+                slot = new Slot(null,Integer.parseInt(v.name().substring(1)),-1,0);
+            } else if (node instanceof FunctionExpr fn) {
+                if (ScientificFormula.isLiteral(fn)) {
+                    double value = ScientificFormula.literalValue(fn);
+                    if (!ScientificFormula.literalTree(value).equals(fn)) throw new IllegalArgumentException("Malformed literal");
+                    slot = new Slot(null,-1,-1,value);
+                } else {
+                    var op = ScientificFormula.operation(fn);
+                    int arity = op.symbol.equals(op.key) ? 1 : 2;
+                    if (!op.key.equals(fn.name()) || fn.arguments().size() != arity)
+                        throw new IllegalArgumentException("Malformed operation");
+                    var left = fn.argument();
+                    var right = fn.arguments().get(arity-1);
+                    if (!ids.containsKey(left)) { stack.push(left); continue; }
+                    if (!ids.containsKey(right)) { stack.push(right); continue; }
+                    slot = new Slot(op,ids.get(left),ids.get(right),0);
+                }
+            } else throw new IllegalArgumentException("Unsupported node");
+            int id = intern.computeIfAbsent(slot,k -> {
+                if (k.op != null) program.operations++;
+                program.code.add(k);
+                return program.code.size()-1;
+            });
+            ids.put(stack.pop(),id);
+        }
         return program;
+    }
+
+    ScientificFormula substitute(ScientificFormula[] inputs) {
+        var values = new ScientificFormula[code.size()];
+        for (int i = 0; i < values.length; i++) {
+            var s = code.get(i);
+            if (s.op == null) values[i] = s.left < 0 ? ScientificFormula.literal(s.literal) : inputs[s.left];
+            else values[i] = s.op.symbol.equals(s.op.key) ? values[s.left].unary(s.op)
+                    : values[s.left].binary(s.op,values[s.right]);
+        }
+        return values[values.length-1];
     }
 
     int width() { return code.stream().filter(s -> s.op == null).mapToInt(s -> s.left + 1).max().orElse(0); }

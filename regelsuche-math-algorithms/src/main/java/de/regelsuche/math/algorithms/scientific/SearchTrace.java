@@ -37,9 +37,14 @@ public final class SearchTrace {
         this.breakpoint = Objects.requireNonNull(breakpoint);
     }
 
+    private static Object key(ScientificFormula f) {
+        if (f.portableTree().isEmpty()) return f;
+        return f.depth() > 64 || f.operationCount() > 1024 ? SharedFormula.compile(f).slots() : f.tree();
+    }
+
     /** Register a reference without feeding it into search. */
     public int watch(ScientificFormula formula) {
-        Object key = formula.portableTree().isPresent() ? formula.tree() : formula;
+        Object key = key(formula);
         return ids.computeIfAbsent(key, ignored -> {
             formulas.add(formula);
             return formulas.size();
@@ -75,7 +80,7 @@ public final class SearchTrace {
         var box = ExactReplay.bounds(x);
         var domain = new GroupedFormulaSearch.Domain(box.lo(), box.hi());
         var reason = domain.rejection(f);
-        var id = ids.get(f.portableTree().isPresent() ? f.tree() : f);
+        var id = ids.get(key(f));
         return new Witness(FormulaError.measure(f, x, y, v -> v).rmse(), FormulaTreeOps.nodes(f.tree()),
                 reason == null ? "ACCEPTABLE" : reason, id == null ? List.of() : history(id));
     }
@@ -143,14 +148,13 @@ public final class SearchTrace {
         String gate;
         if (!language.allows(f)) gate = "GRAMMAR";
         else if (f.portableTree().isEmpty()) gate = "OPAQUE";
-        else if (f.depth() > 128 || f.operationCount() > 8192) gate = "REPRESENTATION_LIMIT";
         else {
             var shared = f.shared();
             var box = ExactReplay.bounds(x);
             if (shared.directOperationCount() > limit) gate = "OPERATION_LIMIT";
             else gate = new GroupedFormulaSearch.Domain(box.lo(), box.hi()).accepts(shared, limit) ? "ACCEPTABLE" : "DOMAIN";
         }
-        int id = ids.getOrDefault(f.portableTree().isPresent() ? f.tree() : f, 0);
+        int id = ids.getOrDefault(key(f), 0);
         var observations = witness.history.stream().filter(e -> e.id == id && !e.reason.equals("WATCH")).toList();
         return new Diagnosis(witness, gate, witness.rmse - best.rmse(), observations);
     }

@@ -26,7 +26,7 @@ public final class FormulaWitness {
         for (var lines = body.lines().iterator(); lines.hasNext();) {
             String line = lines.next().strip();
             if (line.isEmpty()) continue;
-            if (offered || code.size() >= 100_000) throw new IllegalArgumentException("Invalid witness length");
+            if (offered) throw new IllegalArgumentException("Invalid witness length");
             var term = scope.witnessTerm(line,width + code.size());
             code.add(term);
             offered = line.startsWith("offer ");

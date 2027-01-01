@@ -46,7 +46,6 @@ final class SearchProgram {
 
     /** Compile one diagnostic assignment. Replace only previously defined names by scratch slots. */
     ScientificFormula witnessTerm(String line, int column) {
-        if (line.length() > 4096) throw new IllegalArgumentException("Witness line too long");
         if (line.startsWith("offer ")) return term(parser.parseTerm(line.substring(6)));
         if (!line.startsWith("let ")) throw new IllegalArgumentException("Expected let or offer");
         declare(line, "let");
@@ -71,8 +70,6 @@ final class SearchProgram {
         while (lines.hasNext()) {
             String line = lines.next();
             if (shortForm) line = "run " + line;
-            if (line.length() > 4096 || locals.size() + bindings.size() > 16385)
-                throw new IllegalArgumentException("Program too large");
             String[] words = line.split("\\s+");
             switch (words[0]) {
                 case "limit" -> {
@@ -105,7 +102,7 @@ final class SearchProgram {
 
     private void define(String line) {
         var match = DEF.matcher(line);
-        if (!match.matches() || functions.size() >= 128) throw new IllegalArgumentException("Invalid definition");
+        if (!match.matches()) throw new IllegalArgumentException("Invalid definition");
         String name = match.group(1);
         String[] params = match.group(2).split(" ");
         if (params.length > ScientificFormula.MAX_INPUTS || functions.containsKey(name) || locals.containsKey(name)
@@ -171,27 +168,23 @@ final class SearchProgram {
                 case POW -> Op.POWER;
                 default -> throw new IllegalArgumentException("Unsupported operator");
             };
-            return bounded(term(b.left()).binary(op, term(b.right())));
+            return term(b.left()).binary(op, term(b.right()));
         }
         if (expr instanceof FunctionExpr fn && functions.containsKey(fn.name())) {
             var def = functions.get(fn.name());
             if (fn.arguments().size() != def.arity) throw new IllegalArgumentException("Bad arity for " + fn.name());
             var args = fn.arguments().stream().map(this::term).toArray(ScientificFormula[]::new);
-            return bounded(def.body.withInputs(args));
+            return def.body.withInputs(args);
         }
         if (expr instanceof FunctionExpr fn && fn.name().equals("split") && fn.arguments().size() == 4) {
             var a = fn.arguments();
-            return bounded(ScientificFormula.split(term(a.get(0)), term(a.get(1)), term(a.get(2)), term(a.get(3))));
+            return ScientificFormula.split(term(a.get(0)), term(a.get(1)), term(a.get(2)), term(a.get(3)));
         }
         if (expr instanceof FunctionExpr fn && fn.arguments().size() == 1) {
             Op op = Op.valueOf(fn.name().toUpperCase(Locale.ROOT));
-            if (op.symbol.equals(op.key)) return bounded(term(fn.argument()).unary(op));
+            if (op.symbol.equals(op.key)) return term(fn.argument()).unary(op);
         }
         throw new IllegalArgumentException("Unknown term " + expr);
     }
 
-    private static ScientificFormula bounded(ScientificFormula f) {
-        if (f.depth() > 128 || f.operationCount() > 8192) throw new IllegalArgumentException("Expression too large");
-        return f;
-    }
 }

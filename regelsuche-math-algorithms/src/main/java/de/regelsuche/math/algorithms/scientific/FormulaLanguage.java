@@ -35,16 +35,17 @@ public record FormulaLanguage(Set<FormulaOperator> allowedOperators, Set<Formula
     /** With hard limits we require a checkable tree. Never interpret a model's display string. */
     public boolean allows(ScientificFormula formula) {
         if (!restricted()) return true;
-        return formula.portableTree().isPresent() && formula.depth() <= 128 && formula.operationCount() <= 8192
-                && accepts(formula.tree());
-    }
-
-    private boolean accepts(Expr expr) {
-        if (!(expr instanceof FunctionExpr fn) || ScientificFormula.isLiteral(fn)) return true;
-        var op = FormulaOperator.valueOf(ScientificFormula.operation(fn).name());
-        if (!allows(op)) return false;
-        if (allowedConstants.size() != ALL.allowedConstants.size() && excludedConstant(op, fn)) return false;
-        for (var child : fn.arguments()) if (!accepts(child)) return false;
+        if (formula.portableTree().isEmpty()) return false;
+        var seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Expr,Boolean>());
+        var stack = new java.util.ArrayDeque<Expr>();
+        stack.push(formula.tree());
+        while (!stack.isEmpty()) {
+            var node = stack.pop();
+            if (!seen.add(node) || !(node instanceof FunctionExpr fn) || ScientificFormula.isLiteral(fn)) continue;
+            var op = FormulaOperator.valueOf(ScientificFormula.operation(fn).name());
+            if (!allows(op) || excludedConstant(op,fn)) return false;
+            fn.arguments().forEach(stack::push);
+        }
         return true;
     }
 

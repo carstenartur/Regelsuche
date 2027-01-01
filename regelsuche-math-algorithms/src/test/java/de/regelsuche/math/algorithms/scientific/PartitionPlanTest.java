@@ -44,7 +44,7 @@ class PartitionPlanTest {
                 .withOperators(Set.of(FormulaOperator.ADD, FormulaOperator.MULTIPLY, FormulaOperator.SUBTRACT));
         var pool = flow.fit(new double[][]{{0},{1}}, new double[]{1,2});
         assertEquals(1, pool.entries().size());
-        assertThrows(IllegalArgumentException.class, () -> SearchFlow.parse(HEADER + "limit 8193\n" + RUN));
+        assertEquals(8193,SearchFlow.parse(HEADER + "limit 8193\n" + RUN).operationLimit());
         assertThrows(IllegalArgumentException.class, () -> SearchFlow.parse(HEADER + "limit 0\n" + RUN));
         assertThrows(IllegalArgumentException.class, () -> SearchFlow.parse(HEADER + "limit 1\nlimit 2\n" + RUN));
     }
