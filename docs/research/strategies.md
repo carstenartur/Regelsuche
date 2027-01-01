@@ -4034,3 +4034,16 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 
 - [`SearchResources.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchResources.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchResources.java | public final class SearchResources { -->
 - [`SearchResourcesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchResourcesTest.java#L6) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchResourcesTest.java | class SearchResourcesTest { -->
+
+## Einfluss der Graphgrenzen auf 54 Vorhersageaufgaben
+
+**Hypothese.** Zusätzliche zugelassene Formeln könnten die Niederlagen aus #1871 verringern.
+
+**Umsetzungsstand.** Getrennte Prüfung der 41 Referenzprogramme, des Sucharchivs und der gruppierten Auswahl auf allen 54 festen Aufgaben. Nur der Importversuch sieht die fremden Formeln.
+
+**Befund.** Alle 41 Referenzen sind zulässig, zuvor 16. Bei gleichem CPU-Limit bleibt die erweiterte Auswahl bei zwei Siegen, einem Gleichstand und 51 Niederlagen. Keine Niederlage wird aufgeholt. Bei poisons sinkt der innere Fehler mit Grad fünf, während der äußere Fehler steigt. Die übrigen 53 Fehler bleiben gleich.
+
+**Folgerung.** Zulassung allein genügt nicht für Entdeckung oder verlässliche Auswahl. Die erneute Auswertung dieser Aufgaben ersetzt keine unabhängige Bestätigung.
+
+- [Messprotokoll, Filterinventar und Einzelergebnisse](../../research/benchmarks/architecture-flow/graph54/README.md)
+- [`GraphProbe.java`](../../research/benchmarks/architecture-flow/graph54/GraphProbe.java#L9) <!-- strategy-code: research/benchmarks/architecture-flow/graph54/GraphProbe.java | public final class GraphProbe { -->
