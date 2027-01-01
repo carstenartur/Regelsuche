@@ -15,7 +15,7 @@ import java.util.stream.IntStream;
 final class TransferFit {
     record Score(double gain, int cost) {}
     record Recipe(int degree, ScientificFormula body) {}
-    private record Fold(double[][] x, double[] y, int[] validation) {}
+    record Fold(double[][] x, double[] y, int[] validation) {}
 
     static void check(double[][] x, double[] y) {
         if (x.length == 0 || x.length != y.length || x[0].length == 0)
@@ -25,7 +25,7 @@ final class TransferFit {
                 throw new IllegalArgumentException("Invalid sample");
     }
 
-    private static List<Fold> folds(double[][] x, double[] y) {
+    static List<Fold> folds(double[][] x, double[] y) {
         var groups = new LinkedHashMap<List<Double>,Integer>();
         int[] group = new int[y.length];
         for (int i = 0; i < y.length; i++)
@@ -50,6 +50,10 @@ final class TransferFit {
     }
 
     static ScientificFormula fit(double[][] x, double[] y, Recipe recipe) {
+        return fit(x,y,recipe,false);
+    }
+
+    static ScientificFormula fit(double[][] x, double[] y, Recipe recipe, boolean retainSlots) {
         if (recipe.degree == 0) return literal(Arrays.stream(y).average().orElseThrow());
         int p = Math.min(24,x[0].length);
         var terms = new ArrayList<ScientificFormula>();
@@ -73,7 +77,7 @@ final class TransferFit {
                 terms.add(recipe.body.withInputs(new ScientificFormula[]{a,t,b,a,t,b,t,a}));
             }
         }
-        return SymbolicFit.fit(x,y,terms,1.0).formula();
+        return SymbolicFit.fit(x,y,terms,1.0).formula(retainSlots);
     }
 
     private static double error(List<Fold> folds, double[][] x, double[] y, Recipe recipe) {

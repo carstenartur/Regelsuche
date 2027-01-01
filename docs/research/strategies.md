@@ -4047,3 +4047,17 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 
 - [Messprotokoll, Filterinventar und Einzelergebnisse](../../research/benchmarks/architecture-flow/graph54/README.md)
 - [`GraphProbe.java`](../../research/benchmarks/architecture-flow/graph54/GraphProbe.java#L9) <!-- strategy-code: research/benchmarks/architecture-flow/graph54/GraphProbe.java | public final class GraphProbe { -->
+
+## Strukturtreue gruppierte Vorhersage
+
+**Hypothese.** Der Vergleich derselben Formelstruktur über alle inneren Suchen und die abschließende Anpassung reduziert Auswahlfehler gegenüber einer Gruppierung allein nach der Suchstufe.
+
+**Umsetzungsstand.** SearchFlow.validateStructures vergleicht geordnete Rechengraphen je Stufe, lässt neu geschätzte Zahlenwerte außer direkten Exponenten zu und protokolliert fehlende Durchläufe. Alte und neue Auswahl sehen dieselben Sucharchive.
+
+**Befund.** Bei 45 Prozess-CPU-Sekunden Obergrenze werden drei von 51 Niederlagen zu Siegen. Auf 54 Tabellen sinkt der Fehler 15-mal und steigt 20-mal. Der Median sinkt von 0,66909 auf 0,65126. Bei 19 Tabellen fehlt jede durchgängige Struktur der zuvor gewählten Stufe.
+
+**Folgerung.** Die Filterung macht den Verlust sichtbar. Zu prüfen bleibt, ob sich fehlende Strukturen aus unabhängig festgelegten Vorlagen neu anpassen lassen und wie zuverlässig kleine innere Vorteile bei vielen Kandidaten sind.
+
+- [Gepaarter Versuch auf 54 Tabellen](../../research/benchmarks/architecture-flow/structure54/README.md)
+- [`StructureValidation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureValidation.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureValidation.java | public final class StructureValidation { -->
+- [`StructureValidationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StructureValidationTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StructureValidationTest.java | class StructureValidationTest { -->

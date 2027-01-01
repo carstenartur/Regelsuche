@@ -112,6 +112,11 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
                 .allowedConstants(language.allowedConstants()).cpuBudget(Duration.ofMillis(ms)).cpuScope(SearchBudget.CpuScope.PROCESS).build();
     }
 
+    /** Predictive alternative to descriptive fitting. See {@link StructureValidation} for budget and eligibility. */
+    public StructureValidation.Result validateStructures(double[][] x, double[] y, TransferLibrary library) {
+        return StructureValidation.select(this,x,y,library);
+    }
+
     public FormulaLeaders fit(double[][] x, double[] y) {
         return fit(x, y, TransferLibrary.empty());
     }
