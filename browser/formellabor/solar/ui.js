@@ -5,7 +5,7 @@
   const number=x=>x.toFixed(2);
   let v, i, p, probes, traces, peak, worker, revealed=false;
   for (const [name] of cases) select.add(new Option(name,name));
-  const names={ADAPTIVE:'Regelsuche',UNIFORM:'Uniform',PERTURB_OBSERVE:'P&O',INCREMENTAL:'IncCond',
+  const names={HYBRID:'Hybrid',ADAPTIVE:'Regelsuche',UNIFORM:'Uniform',PERTURB_OBSERVE:'P&O',INCREMENTAL:'IncCond',
     GOLDEN:'Golden',SWARM:'PSO',BAYES:'GP-UCB',SECTION_SCAN:'Section scan',GLOBAL_SPLIT:'Global split',INTERVAL:'Interval'};
   function draw(){
     const w=plot.clientWidth, h=plot.clientHeight;

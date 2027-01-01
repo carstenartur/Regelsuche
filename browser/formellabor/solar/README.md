@@ -16,6 +16,7 @@ zehn verschiedene Abfragen und dieselbe Obergrenze von 1.500 ms Thread-CPU je Ve
 | Methode | Simulation | Treffer / 14.400 | OptimalPV | Aufbereitet (17) | Rohdaten (18) | Unter 90 % |
 |---|---:|---:|---:|---:|---:|---:|
 | ADAPTIVE | 99.8980 | 13972 | 99.7540 | 99.9631 | 99.7613 | 0 |
+| HYBRID | 99.8576 | 14179 | 99.7318 | 99.9936 | 99.9890 | 0 |
 | GLOBAL_SPLIT | 99.8147 | 13803 | 99.7661 | 99.9626 | 99.8687 | 7 |
 | INTERVAL | 99.8036 | 14203 | 99.6442 | 99.9177 | 99.9140 | 0 |
 | SECTION_SCAN | 99.2164 | 10252 | 99.7561 | 99.9904 | 99.9708 | 0 |
@@ -65,7 +66,7 @@ und prüft pro Lauf die Zeit einschließlich Konstruktion und zehn Antworten, oh
 Dateizugriff und Referenzauswertung. Ein Vorlauf mit 20 ms brach nach einer Überschreitung
 ab. Der vollständige Lauf nutzt das bisherige Laborlimit von 1.500 ms für alle. Kein
 Versuch überschritt es. Die tatsächlich verbrauchte Zeit ist je nach Methode verschieden.
-Keine nachträgliche Auswahl des besten Laufs. Alle 157.950 Ergebnisse enthalten die zehn
+Keine nachträgliche Auswahl des besten Laufs. Alle 173.745 Ergebnisse enthalten die zehn
 nullbasierten Indizes. Die CPU-Zeiten gelten nur für diese JVM und diesen Rechner.
 
 Explorative Untersuchung. Die ersten fünf Simulationskurven wurden vorab zur Wahl der
@@ -114,4 +115,51 @@ mkdir -p "$lab/target/replay"
 mvn -B -ntp -f "$lab/pom.xml" verify
 python "$study/ui_test.py"
 python "$lab/browser_test.py"
+```
+
+## Hybrid und unabhängige Messungen
+
+HYBRID beginnt wie INTERVAL. Ab der vierten Messung verwendet die Suche die
+lokale Parabel und den Ersatzschritt von ADAPTIVE, sobald der bisher beste Punkt
+beidseitig eingerahmt ist und die Ströme der zweiten und dritten Messung mindestens
+92 und 80 % des positiven Startstroms betragen. Andernfalls bleibt sie für neun
+Messungen bei der Intervallsuche. Ein Plateau ist ein Indiz, keine Garantie für
+ein einzelnes Maximum. Auf den alten Kurven wurden zwei lokale Schritte,
+eine zusätzliche Distanzbedingung und schließlich ein reservierter Schritt bei
+fehlendem Plateau verglichen. Die letzte Variante lieferte das beste Minimum
+der drei Varianten in der Simulation. Der Java-Kern wurde vor der Auswertung
+der beiden folgenden Archive festgelegt. SHA-256 von PowerSearch.java ist
+`e1105beebe688664d31e2cf965a46ae14b4b7029b0c49d17b3dd7e84b5f89aa4`.
+
+* [PERC und TOPCon](https://doi.org/10.17632/zyspwr34d7.1) liefern 66 gemessene
+  Kennlinien dreier Module bei je 22 Laborbedingungen.
+* [Mono und Poly](https://doi.org/10.17632/vn55rxxw8y.2) liefern zwei weitere
+  Kennlinien von 70-W-Modulen. Die zugrunde liegenden Archive sind über SHA-256
+  in independent.py fixiert. Nur Spannung und Strom gehen in die Auswertung ein.
+
+Im [Einzelprotokoll](independent.csv) finden HYBRID und BAYES in 68 von 68 Fällen
+den besten Rasterpunkt. ADAPTIVE findet ihn 63-mal, INTERVAL 25-mal.
+Der mittlere CPU-Verbrauch ist nicht das Budget. Die gemessenen Mediane
+liegen bei 54,9 µs für HYBRID und 280,1 µs für BAYES. Die Spalten wins, losses
+und ties im [Vergleich](paired.csv) zählen aus Sicht von HYBRID gegen die
+jeweilige Zeile. Jede Messreihe zählt einmal. Dasselbe Modul liefert mehrere
+Kurven. Diese sind keine unabhängigen Wiederholungen mit neuen Modulen.
+
+Die Abstände der gemessenen Spannungen schwanken stark. Bei [linearer
+Interpolation des Stroms auf 1.001 gleichmäßig verteilte Spannungen](regular.csv)
+erreicht HYBRID 99,9930 % und ADAPTIVE 99,9910 %. Dabei gewinnt HYBRID 27-mal,
+verliert 26-mal und liegt 15-mal gleichauf. Das ist eine Sensitivitätsprüfung
+derselben Kurven. Die Daten belegen keinen generellen Vorsprung unter
+Teilverschattung oder im dynamischen Betrieb. Auf den alten OptimalPV-Daten
+bleibt HYBRID hinter ADAPTIVE. Daher bleibt die Auswahl im Labor erhalten.
+
+Nach dem obigen javac-Schritt im Verzeichnis target/replay ausführen.
+LAB und MONO sind die absoluten Pfade der beiden vollständigen Mendeley-ZIPs.
+
+```sh
+mkdir -p independent regular
+(cd independent && python "$study/independent.py" "$LAB" "$MONO" &&
+ java -cp .. -Xmx384m Replay && python "$study/paired.py")
+(cd regular && python "$study/regular.py" ../independent/curves.bin &&
+ java -cp .. -Xmx384m Replay && python "$study/paired.py")
 ```

@@ -3674,3 +3674,18 @@ mindestens 99 %. Auf OptimalPV führt die Bayes-Variante im Mittel.
 
 **Folgerung.** Die Wahl hängt vom Fehlerziel ab. Ein dynamischer Hardwareversuch
 steht aus.
+
+### Intervallpriorität mit lokaler Verfeinerung
+
+**Hypothese.** Bei einem Stromplateau können zusätzliche lokale Messungen den
+Fehler der Intervallsuche verringern.
+
+**Umsetzungsstand.** PowerSearch.Method.HYBRID ist über die Methodenauswahl in Java und
+als Hybrid im Solar-Duell verfügbar.
+
+**Befund.** Im [unabhängigen Vergleich](../../browser/formellabor/solar/README.md#hybrid-und-unabhängige-messungen)
+finden Hybrid und GP-UCB bei allen 68 Laborkennlinien das Rastermaximum.
+Bei OptimalPV bleibt Hybrid im Mittel hinter der bisherigen adaptiven Suche.
+
+**Folgerung.** Beide Varianten beibehalten. Die Wahl des Spannungsrasters
+beeinflusst die Rangfolge. Ein Vorteil beim Energieertrag ist offen.

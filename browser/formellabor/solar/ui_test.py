@@ -22,7 +22,7 @@ with sync_playwright() as pw:
         else:
             page.click('#pvReveal')
         page.wait_for_selector('#pvRows tr')
-        assert page.locator('#pvRows tr').count()==10
+        assert page.locator('#pvRows tr').count()==11
         name,_,volts,amps=samples[n]
         for method in page.locator('#pvTrack option').evaluate_all("options=>options.map(o=>o.value)"):
             page.select_option('#pvTrack',method)

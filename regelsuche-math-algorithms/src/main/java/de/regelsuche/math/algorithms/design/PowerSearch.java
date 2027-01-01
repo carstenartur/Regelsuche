@@ -9,7 +9,7 @@ import java.util.Arrays;
  */
 public final class PowerSearch {
     public enum Method { ADAPTIVE, UNIFORM, PERTURB_OBSERVE, INCREMENTAL, GOLDEN, SWARM,
-        BAYES, SECTION_SCAN, GLOBAL_SPLIT, INTERVAL }
+        BAYES, SECTION_SCAN, GLOBAL_SPLIT, INTERVAL, HYBRID }
 
     private final double[] grid;
     private final Method method;
@@ -51,6 +51,7 @@ public final class PowerSearch {
             case SECTION_SCAN -> size<6 ? .8*(size+1)/6 : refine();
             case GLOBAL_SPLIT -> size<5 ? .1+.2*size : refine();
             case INTERVAL -> interval();
+            case HYBRID -> hybrid();
         };
         double v = grid[0]+Math.clamp(target,0,1)*span();
         int b = Arrays.binarySearch(grid,v);
@@ -128,6 +129,16 @@ public final class PowerSearch {
             }
             if (target>=0) return target;
         }
+        return refine();
+    }
+
+    // Use the global interval priority until there is evidence of a single
+    // broad knee. For multiple knees reserve one probe for local fitting.
+    private double hybrid() {
+        if (size < 4) return interval();
+        boolean plateau = y[0] > 0 && y[1] >= .92 * y[0] && y[2] >= .80 * y[0];
+        if (!plateau && size < 9) return interval();
+        if (neighbour(best, -1) < 0 || neighbour(best, 1) < 0) return interval();
         return refine();
     }
 
