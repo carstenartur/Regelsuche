@@ -7,24 +7,13 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 import static de.regelsuche.math.algorithms.scientific.StructureSearch.*;
 
 /** Bounded deterministic population. Validation always uses the original response. */
-public final class PopulationSearch {
-    private final double[][] x;
-    private final double[] y,lo,hi;
-    private final EquationSearchDeadline deadline;
+public final class PopulationSearch extends ExactReplay {
     private record Member(ScientificFormula term,double loss) {}
     private final ArrayList<Member> pool=new ArrayList<>();
     private Proposal winner;
 
     private PopulationSearch(double[][] x,double[] y,EquationSearchDeadline deadline) {
-        this.x=x;
-        this.y=y;
-        this.deadline=deadline;
-        lo=x[0].clone();
-        hi=lo.clone();
-        for (var row:x) for (int j=0;j<lo.length;j++) {
-            lo[j]=Math.min(lo[j],row[j]);
-            hi[j]=Math.max(hi[j],row[j]);
-        }
+        super(x, y, deadline, 1e-12);
     }
 
     /** Prior proposals have priority. All passes share the caller's deadline. */
@@ -53,15 +42,6 @@ public final class PopulationSearch {
         if (!varies) return null;
         var s=new PopulationSearch(x,y,deadline);
         return s.searchPopulation(text,d,integer,close);
-    }
-
-    private boolean valid(ScientificFormula f) {
-        if (deadline.stopRequested()) return false;
-        for (int i=0;i<y.length;i++) {
-            double v=f.applyAsDouble(x[i]);
-            if (!Double.isFinite(v) || Math.abs(v-y[i])>1e-12*Math.abs(y[i])+1e-280) return false;
-        }
-        return FormulaDomain.finiteOn(f,lo,hi) && !deadline.stopRequested();
     }
 
     // Integer forward differences recover a common factorial denominator

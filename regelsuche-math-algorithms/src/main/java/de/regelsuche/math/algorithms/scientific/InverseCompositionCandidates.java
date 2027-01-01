@@ -13,14 +13,8 @@ import java.util.function.DoubleUnaryOperator;
 import java.util.function.UnaryOperator;
 
 /** Fit-only inverse composition. Every branch competes in the original response domain. */
-public final class InverseCompositionCandidates implements EquationCandidateProvider {
+public final class InverseCompositionCandidates implements EquationCandidateProvider.SingleSeries {
     @Override public String id() { return "inverse_composition"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c,long units) {
-        return generate(c,units,EquationSearchDeadline.unlimited());
-    }
     @Override public Generation generate(EquationCandidateContext c,long units,EquationSearchDeadline deadline) {
         if (units<0) throw new IllegalArgumentException("negative grant");
         var run=new Run(c,units,deadline);

@@ -129,6 +129,16 @@ public final class GroupedFormulaSearch {
             }
         }
 
+        /** Descriptive fit. Score disjoint portions twice, training on the complete sample every time. */
+        Study(Sample all, EquationSearchDeadline deadline) {
+            data = all;
+            this.deadline = deadline;
+            for (int k = 0; k < 6; k++) {
+                int slot = k % 3;
+                folds.add(new Fold(data, IntStream.range(0, data.y.length).filter(i -> i % 3 == slot).toArray()));
+            }
+        }
+
         void surfaces() {
             evaluate(new Recipe("mean", s -> SymbolicFit.fit(s.x, s.y, List.of(), 0)));
             evaluate(new Recipe("single", s -> bestAxis(s, false)));

@@ -82,14 +82,9 @@ final class GrowthProfileSearch {
     }
 
     static final class NativePredictor extends NativeSourcePredictor {
-        private final ToDoubleFunction<double[]> prediction;
-
         private NativePredictor(ToDoubleFunction<double[]> prediction, java.util.function.Supplier<ScientificNativeProgram> factory) {
-            super(factory);
-            this.prediction = prediction;
+            super(prediction, factory);
         }
-
-        @Override public double applyAsDouble(double[] row) { return prediction.applyAsDouble(row); }
     }
 
     private static boolean enoughDistinct(double[] values, Integer[] order) {

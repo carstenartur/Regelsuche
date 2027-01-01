@@ -6,23 +6,12 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 import static de.regelsuche.math.algorithms.scientific.StructureSearch.*;
 
 /** Bounded, per-fit bank of shared sampled subexpressions. */
-public final class ModularSearch {
+public final class ModularSearch extends ExactReplay {
     private record Term(ScientificFormula f,double[] values) {}
     private final ArrayList<Term> bank=new ArrayList<>();
-    private final double[][] x;
-    private final double[] y,lo,hi;
-    private final EquationSearchDeadline deadline;
 
     private ModularSearch(double[][] x,double[] y,EquationSearchDeadline deadline) {
-        this.x=x;
-        this.y=y;
-        this.deadline=deadline;
-        lo=x[0].clone();
-        hi=lo.clone();
-        for (var row:x) for (int j=0;j<lo.length;j++) {
-            lo[j]=Math.min(lo[j],row[j]);
-            hi[j]=Math.max(hi[j],row[j]);
-        }
+        super(x, y, deadline, 1e-12);
     }
 
     /** Extend the previous selector without overriding its proposals. */
@@ -67,15 +56,6 @@ public final class ModularSearch {
         var term=new Term(b==null ? a.f.unary(op) : a.f.binary(op,b.f),values);
         bank.add(term);
         return term;
-    }
-
-    private boolean valid(ScientificFormula f) {
-        if (deadline.stopRequested()) return false;
-        for (int i=0;i<y.length;i++) {
-            double v=f.applyAsDouble(x[i]);
-            if (!Double.isFinite(v) || Math.abs(v-y[i])>1e-12*Math.abs(y[i])+1e-280) return false;
-        }
-        return FormulaDomain.finiteOn(f,lo,hi) && !deadline.stopRequested();
     }
 
     // Successive first differences cancel the intercept. Require a fourth

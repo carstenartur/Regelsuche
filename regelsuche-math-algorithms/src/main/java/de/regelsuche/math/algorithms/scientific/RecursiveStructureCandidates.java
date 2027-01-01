@@ -20,23 +20,13 @@ import java.util.function.UnaryOperator;
  * Local derivatives on individual axes are hypotheses, not partial derivatives
  * conditional on the remaining columns. Every proposal is checked on all fit rows.
  */
-public final class RecursiveStructureCandidates implements EquationCandidateProvider {
+public final class RecursiveStructureCandidates implements EquationCandidateProvider.SingleSeries {
     public enum Method { CENTERS, COEFFICIENTS, DIFFERENTIAL, DECOMPOSITION, RECURSION, ALL }
     private final Method method;
 
     public RecursiveStructureCandidates() { this(Method.ALL); }
     public RecursiveStructureCandidates(Method method) { this.method = Objects.requireNonNull(method); }
     @Override public String id() { return "recursive_structure_" + method.name().toLowerCase(Locale.ROOT) + "_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext context) {
-        return generate(context).proposals();
-    }
-    @Override public Generation generate(EquationCandidateContext context) {
-        return generate(context, context.budget().maxEvaluations());
-    }
-    @Override public Generation generate(EquationCandidateContext context, long assigned) {
-        return generate(context, assigned, EquationSearchDeadline.unlimited());
-    }
     @Override public Generation generate(EquationCandidateContext context, long assigned, EquationSearchDeadline deadline) {
         var run = new Run(context, method, assigned, deadline);
         run.search();

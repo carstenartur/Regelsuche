@@ -10,17 +10,11 @@ import java.util.Optional;
 import java.util.Set;
 
 /** Bounded inverse phase lifting and rank-one numerator recovery. */
-public final class PhaseBlockCandidates implements EquationCandidateProvider {
+public final class PhaseBlockCandidates implements EquationCandidateProvider.SingleSeries {
     private static final long CAP = 240_000;
     private static final int SAMPLE = 16;
 
     @Override public String id() { return "phase_blocks_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c, c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c, long units) {
-        return generate(c, units, EquationSearchDeadline.unlimited());
-    }
     @Override public Generation generate(EquationCandidateContext c, long units, EquationSearchDeadline deadline) {
         long allowed = Math.min(CAP, units);
         var search = new Search(c, allowed, deadline);

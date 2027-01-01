@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /** Fit A/B and A*B by eliminating two unknown affine blocks. All prediction checks are forward. */
-public final class JointBlockCandidates implements EquationCandidateProvider {
+public final class JointBlockCandidates implements EquationCandidateProvider.SingleSeries {
     private static final long CAP=2_400_000;
     private static final int N=16;
     public enum Transform {
@@ -90,12 +90,6 @@ public final class JointBlockCandidates implements EquationCandidateProvider {
     }
 
     @Override public String id() { return "joint_blocks_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c,long units) {
-        return generate(c,units,EquationSearchDeadline.unlimited());
-    }
     @Override public Generation generate(EquationCandidateContext c,long units,EquationSearchDeadline deadline) {
         var s=new Search(c,Math.min(limit,units),deadline);
         s.run();

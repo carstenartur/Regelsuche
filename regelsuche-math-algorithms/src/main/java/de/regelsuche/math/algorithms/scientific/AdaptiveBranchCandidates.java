@@ -11,19 +11,13 @@ import java.util.Optional;
 import java.util.Set;
 
 /** Fitting-only arbitration between recursive, transformed-pair and shifted factor proposals. */
-public final class AdaptiveBranchCandidates implements EquationCandidateProvider {
+public final class AdaptiveBranchCandidates implements EquationCandidateProvider.SingleSeries {
     private final boolean pairs;
 
     public AdaptiveBranchCandidates() { this(true); }
     public AdaptiveBranchCandidates(boolean pairs) { this.pairs = pairs; }
 
     @Override public String id() { return "adaptive_branches_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c,long units) {
-        return generate(c,units,EquationSearchDeadline.unlimited());
-    }
 
     @Override public Generation generate(EquationCandidateContext c,long units,EquationSearchDeadline deadline) {
         long pairLimit = pairs ? Math.min(1_600_000L,units/3) : 0;

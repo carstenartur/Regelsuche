@@ -17,18 +17,12 @@ import java.util.function.UnaryOperator;
  * Scaled two-column projection finds the relative weights under an outer link.
  * Only fitting rows are inspected. Inverse branches are hypotheses.
  */
-public final class CoupledSubtreeCandidates implements EquationCandidateProvider {
+public final class CoupledSubtreeCandidates implements EquationCandidateProvider.SingleSeries {
     private static final int WIDTH = 192;
     private static final int SAMPLE = 24;
     private static final int OUTPUT = 12;
 
     @Override public String id() { return "coupled_subtrees_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c, long units) {
-        return generate(c,units,EquationSearchDeadline.unlimited());
-    }
     @Override public Generation generate(EquationCandidateContext c, long units, EquationSearchDeadline deadline) {
         var run = new Search(c,units,deadline);
         run.execute();

@@ -6,22 +6,11 @@ import java.util.regex.Pattern;
 import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 
 /** Refine an incumbent by exact replay of low-complexity hypotheses. */
-public final class StructureSearch {
+public final class StructureSearch extends ExactReplay {
     record Proposal(ScientificFormula formula,String stage) {}
-    private final double[][] x;
-    private final double[] y,lo,hi;
-    private final EquationSearchDeadline deadline;
 
     private StructureSearch(double[][] x,double[] y,EquationSearchDeadline deadline) {
-        this.x=x;
-        this.y=y;
-        this.deadline=deadline;
-        lo=x[0].clone();
-        hi=lo.clone();
-        for (var row:x) for (int j=0;j<lo.length;j++) {
-            lo[j]=Math.min(lo[j],row[j]);
-            hi[j]=Math.max(hi[j],row[j]);
-        }
+        super(x, y, deadline, 1e-11);
     }
 
     /** The hint uses the SDK arithmetic syntax. Unknown constructs are skipped. */
@@ -72,15 +61,6 @@ public final class StructureSearch {
 
     private static double transform(int kind,double v) {
         return switch(kind) {case 0 -> Math.log(v); case 1 -> Math.exp(v); case 2 -> v*v; default -> Math.sqrt(v);};
-    }
-
-    private boolean valid(ScientificFormula f) {
-        if (deadline.stopRequested()) return false;
-        for (int i=0;i<y.length;i++) {
-            double v=f.applyAsDouble(x[i]);
-            if (!Double.isFinite(v) || Math.abs(v-y[i])>1e-11*Math.abs(y[i])+1e-280) return false;
-        }
-        return FormulaDomain.finiteOn(f,lo,hi) && !deadline.stopRequested();
     }
 
     static ScientificFormula rational(double value) {

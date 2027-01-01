@@ -11,7 +11,7 @@ import static de.regelsuche.math.algorithms.scientific.CarrierAnalysis.TAU;
 import static de.regelsuche.math.algorithms.scientific.ModulatedPhaseFit.*;
 
 /** Optional, fitting-only FM proposals for a single graph, including shuffled, irregular samples. */
-public final class FrequencyModulationCandidates implements EquationCandidateProvider {
+public final class FrequencyModulationCandidates implements EquationCandidateProvider.SingleSeries {
     static final class Work {
         final long limit;
         final EquationSearchDeadline deadline;
@@ -58,14 +58,6 @@ public final class FrequencyModulationCandidates implements EquationCandidatePro
     }
 
     @Override public String id() { return "frequency_modulation"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) {
-        return generate(c,c.budget().maxEvaluations());
-    }
-    @Override public Generation generate(EquationCandidateContext c,long units) {
-        return generate(c,units,EquationSearchDeadline.unlimited());
-    }
     @Override public Generation generate(EquationCandidateContext c,long units,EquationSearchDeadline deadline) {
         Work work=new Work(units,deadline);
         Proposal best=null;

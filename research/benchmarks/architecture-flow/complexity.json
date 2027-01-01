@@ -1,0 +1,1507 @@
+{
+  "package": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific",
+  "baseline": "52ed095fdffba08ec3ef3031e8200c528177847d",
+  "target": "WORKTREE",
+  "snapshot_sha256": [
+    "12208ae126ca5d9ee5c158188881b493c04daddef28f147cc25a3505525805b6",
+    "22fad3e28fe7db88c4b6b5375ea322d6c60821d9a3a987e3fe9ba08d259b9fac"
+  ],
+  "whole_package": {
+    "before": {
+      "files": 321,
+      "sloc": 50313,
+      "methods": 4199,
+      "decisions": 17917,
+      "sum_method_cc": 22104,
+      "peak_method_cc": 60,
+      "peak_method": "StructureSearch.java:161 expression",
+      "methods_cc_over_15": 283,
+      "repeated_lines": 403
+    },
+    "after": {
+      "files": 325,
+      "sloc": 50467,
+      "methods": 4184,
+      "decisions": 17926,
+      "sum_method_cc": 22098,
+      "peak_method_cc": 41,
+      "peak_method": "LinkageSearch.java:213 discrete",
+      "methods_cc_over_15": 281,
+      "repeated_lines": 271
+    },
+    "delta": {
+      "files": 4,
+      "sloc": 154,
+      "methods": -15,
+      "decisions": 9,
+      "sum_method_cc": -6,
+      "peak_method_cc": -19,
+      "methods_cc_over_15": -2,
+      "repeated_lines": -132
+    }
+  },
+  "changed_union": {
+    "before": {
+      "files": 38,
+      "sloc": 8479,
+      "methods": 688,
+      "decisions": 2723,
+      "sum_method_cc": 3408,
+      "peak_method_cc": 60,
+      "peak_method": "StructureSearch.java:161 expression",
+      "methods_cc_over_15": 48,
+      "repeated_lines": 215
+    },
+    "after": {
+      "files": 42,
+      "sloc": 8633,
+      "methods": 673,
+      "decisions": 2732,
+      "sum_method_cc": 3402,
+      "peak_method_cc": 37,
+      "peak_method": "SeparableEquationSearch.java:272 model",
+      "methods_cc_over_15": 46,
+      "repeated_lines": 83
+    },
+    "delta": {
+      "files": 4,
+      "sloc": 154,
+      "methods": -15,
+      "decisions": 9,
+      "sum_method_cc": -6,
+      "peak_method_cc": -23,
+      "methods_cc_over_15": -2,
+      "repeated_lines": -132
+    }
+  },
+  "changed_files": {
+    "AdaptiveBranchCandidates.java": {
+      "before": {
+        "files": 1,
+        "sloc": 141,
+        "methods": 14,
+        "decisions": 45,
+        "sum_method_cc": 59,
+        "peak_method_cc": 14,
+        "peak_method": "AdaptiveBranchCandidates.java:91 solve",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 135,
+        "methods": 10,
+        "decisions": 45,
+        "sum_method_cc": 55,
+        "peak_method_cc": 14,
+        "peak_method": "AdaptiveBranchCandidates.java:85 solve",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -6,
+        "methods": -4,
+        "decisions": 0,
+        "sum_method_cc": -4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "AdaptiveInverseCandidates.java": {
+      "before": {
+        "files": 1,
+        "sloc": 446,
+        "methods": 38,
+        "decisions": 174,
+        "sum_method_cc": 212,
+        "peak_method_cc": 23,
+        "peak_method": "AdaptiveInverseCandidates.java:103 run",
+        "methods_cc_over_15": 3,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 440,
+        "methods": 34,
+        "decisions": 174,
+        "sum_method_cc": 208,
+        "peak_method_cc": 23,
+        "peak_method": "AdaptiveInverseCandidates.java:97 run",
+        "methods_cc_over_15": 3,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -6,
+        "methods": -4,
+        "decisions": 0,
+        "sum_method_cc": -4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "AdaptivePortfolio.java": {
+      "before": {
+        "files": 1,
+        "sloc": 434,
+        "methods": 39,
+        "decisions": 102,
+        "sum_method_cc": 141,
+        "peak_method_cc": 20,
+        "peak_method": "AdaptivePortfolio.java:461 recoverStructure",
+        "methods_cc_over_15": 3,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 428,
+        "methods": 35,
+        "decisions": 102,
+        "sum_method_cc": 137,
+        "peak_method_cc": 20,
+        "peak_method": "AdaptivePortfolio.java:455 recoverStructure",
+        "methods_cc_over_15": 3,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -6,
+        "methods": -4,
+        "decisions": 0,
+        "sum_method_cc": -4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "ApproximateStructure.java": {
+      "before": {
+        "files": 1,
+        "sloc": 65,
+        "methods": 4,
+        "decisions": 15,
+        "sum_method_cc": 19,
+        "peak_method_cc": 12,
+        "peak_method": "ApproximateStructure.java:16 fit",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 77,
+        "methods": 4,
+        "decisions": 16,
+        "sum_method_cc": 20,
+        "peak_method_cc": 13,
+        "peak_method": "ApproximateStructure.java:16 fit",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": 12,
+        "methods": 0,
+        "decisions": 1,
+        "sum_method_cc": 1,
+        "peak_method_cc": 1,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "CoupledSubtreeCandidates.java": {
+      "before": {
+        "files": 1,
+        "sloc": 164,
+        "methods": 15,
+        "decisions": 53,
+        "sum_method_cc": 68,
+        "peak_method_cc": 20,
+        "peak_method": "CoupledSubtreeCandidates.java:109 execute",
+        "methods_cc_over_15": 1,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 158,
+        "methods": 11,
+        "decisions": 53,
+        "sum_method_cc": 64,
+        "peak_method_cc": 20,
+        "peak_method": "CoupledSubtreeCandidates.java:103 execute",
+        "methods_cc_over_15": 1,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -6,
+        "methods": -4,
+        "decisions": 0,
+        "sum_method_cc": -4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "EquationCandidatePipeline.java": {
+      "before": {
+        "files": 1,
+        "sloc": 290,
+        "methods": 24,
+        "decisions": 63,
+        "sum_method_cc": 87,
+        "peak_method_cc": 12,
+        "peak_method": "EquationCandidatePipeline.java:216 fitProvider",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 336,
+        "methods": 26,
+        "decisions": 76,
+        "sum_method_cc": 102,
+        "peak_method_cc": 13,
+        "peak_method": "EquationCandidatePipeline.java:266 fitProvider",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": 46,
+        "methods": 2,
+        "decisions": 13,
+        "sum_method_cc": 15,
+        "peak_method_cc": 1,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "EquationCandidateProvider.java": {
+      "before": {
+        "files": 1,
+        "sloc": 31,
+        "methods": 7,
+        "decisions": 2,
+        "sum_method_cc": 9,
+        "peak_method_cc": 2,
+        "peak_method": "EquationCandidateProvider.java:63 observe",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 45,
+        "methods": 11,
+        "decisions": 2,
+        "sum_method_cc": 13,
+        "peak_method_cc": 2,
+        "peak_method": "EquationCandidateProvider.java:82 observe",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": 14,
+        "methods": 4,
+        "decisions": 0,
+        "sum_method_cc": 4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "ExactReplay.java": {
+      "before": {
+        "files": 0,
+        "sloc": 0,
+        "methods": 0,
+        "decisions": 0,
+        "sum_method_cc": 0,
+        "peak_method_cc": 0,
+        "peak_method": null,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 33,
+        "methods": 3,
+        "decisions": 7,
+        "sum_method_cc": 10,
+        "peak_method_cc": 6,
+        "peak_method": "ExactReplay.java:31 valid",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 1,
+        "sloc": 33,
+        "methods": 3,
+        "decisions": 7,
+        "sum_method_cc": 10,
+        "peak_method_cc": 6,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "FactoredResponseSearch.java": {
+      "before": {
+        "files": 1,
+        "sloc": 199,
+        "methods": 12,
+        "decisions": 61,
+        "sum_method_cc": 73,
+        "peak_method_cc": 14,
+        "peak_method": "FactoredResponseSearch.java:75 models",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 196,
+        "methods": 11,
+        "decisions": 61,
+        "sum_method_cc": 72,
+        "peak_method_cc": 14,
+        "peak_method": "FactoredResponseSearch.java:75 models",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -3,
+        "methods": -1,
+        "decisions": 0,
+        "sum_method_cc": -1,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "FinalistSelection.java": {
+      "before": {
+        "files": 1,
+        "sloc": 51,
+        "methods": 5,
+        "decisions": 12,
+        "sum_method_cc": 17,
+        "peak_method_cc": 6,
+        "peak_method": "FinalistSelection.java:48 score",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 50,
+        "methods": 5,
+        "decisions": 12,
+        "sum_method_cc": 17,
+        "peak_method_cc": 6,
+        "peak_method": "FinalistSelection.java:49 score",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -1,
+        "methods": 0,
+        "decisions": 0,
+        "sum_method_cc": 0,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "ForecastSelection.java": {
+      "before": {
+        "files": 1,
+        "sloc": 146,
+        "methods": 10,
+        "decisions": 45,
+        "sum_method_cc": 55,
+        "peak_method_cc": 13,
+        "peak_method": "ForecastSelection.java:134 refit",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 170,
+        "methods": 12,
+        "decisions": 50,
+        "sum_method_cc": 62,
+        "peak_method_cc": 13,
+        "peak_method": "ForecastSelection.java:159 refit",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": 24,
+        "methods": 2,
+        "decisions": 5,
+        "sum_method_cc": 7,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "FormulaError.java": {
+      "before": {
+        "files": 0,
+        "sloc": 0,
+        "methods": 0,
+        "decisions": 0,
+        "sum_method_cc": 0,
+        "peak_method_cc": 0,
+        "peak_method": null,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 15,
+        "methods": 4,
+        "decisions": 1,
+        "sum_method_cc": 5,
+        "peak_method_cc": 2,
+        "peak_method": "FormulaError.java:13 measure",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 1,
+        "sloc": 15,
+        "methods": 4,
+        "decisions": 1,
+        "sum_method_cc": 5,
+        "peak_method_cc": 2,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "FormulaHistory.java": {
+      "before": {
+        "files": 1,
+        "sloc": 49,
+        "methods": 5,
+        "decisions": 9,
+        "sum_method_cc": 14,
+        "peak_method_cc": 5,
+        "peak_method": "FormulaHistory.java:42 snapshot",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 38,
+        "methods": 5,
+        "decisions": 5,
+        "sum_method_cc": 10,
+        "peak_method_cc": 3,
+        "peak_method": "FormulaHistory.java:37 record",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -11,
+        "methods": 0,
+        "decisions": -4,
+        "sum_method_cc": -4,
+        "peak_method_cc": -2,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "FormulaLeaders.java": {
+      "before": {
+        "files": 1,
+        "sloc": 119,
+        "methods": 16,
+        "decisions": 28,
+        "sum_method_cc": 44,
+        "peak_method_cc": 10,
+        "peak_method": "FormulaLeaders.java:40 bestOn",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 116,
+        "methods": 19,
+        "decisions": 22,
+        "sum_method_cc": 41,
+        "peak_method_cc": 6,
+        "peak_method": "FormulaLeaders.java:88 <init>",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -3,
+        "methods": 3,
+        "decisions": -6,
+        "sum_method_cc": -3,
+        "peak_method_cc": -4,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "FrequencyModulationCandidates.java": {
+      "before": {
+        "files": 1,
+        "sloc": 225,
+        "methods": 18,
+        "decisions": 90,
+        "sum_method_cc": 108,
+        "peak_method_cc": 22,
+        "peak_method": "FrequencyModulationCandidates.java:86 find",
+        "methods_cc_over_15": 2,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 217,
+        "methods": 14,
+        "decisions": 90,
+        "sum_method_cc": 104,
+        "peak_method_cc": 22,
+        "peak_method": "FrequencyModulationCandidates.java:78 find",
+        "methods_cc_over_15": 2,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -8,
+        "methods": -4,
+        "decisions": 0,
+        "sum_method_cc": -4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "GroupedFormulaSearch.java": {
+      "before": {
+        "files": 1,
+        "sloc": 220,
+        "methods": 20,
+        "decisions": 52,
+        "sum_method_cc": 72,
+        "peak_method_cc": 8,
+        "peak_method": "GroupedFormulaSearch.java:28 <init>",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 239,
+        "methods": 22,
+        "decisions": 54,
+        "sum_method_cc": 76,
+        "peak_method_cc": 8,
+        "peak_method": "GroupedFormulaSearch.java:30 <init>",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": 19,
+        "methods": 2,
+        "decisions": 2,
+        "sum_method_cc": 4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "GrowthProfileSearch.java": {
+      "before": {
+        "files": 1,
+        "sloc": 180,
+        "methods": 11,
+        "decisions": 42,
+        "sum_method_cc": 53,
+        "peak_method_cc": 15,
+        "peak_method": "GrowthProfileSearch.java:49 add",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 177,
+        "methods": 10,
+        "decisions": 42,
+        "sum_method_cc": 52,
+        "peak_method_cc": 15,
+        "peak_method": "GrowthProfileSearch.java:49 add",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -3,
+        "methods": -1,
+        "decisions": 0,
+        "sum_method_cc": -1,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "InverseCompositionCandidates.java": {
+      "before": {
+        "files": 1,
+        "sloc": 244,
+        "methods": 18,
+        "decisions": 102,
+        "sum_method_cc": 117,
+        "peak_method_cc": 22,
+        "peak_method": "InverseCompositionCandidates.java:192 screenCompositions",
+        "methods_cc_over_15": 3,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 238,
+        "methods": 14,
+        "decisions": 102,
+        "sum_method_cc": 113,
+        "peak_method_cc": 22,
+        "peak_method": "InverseCompositionCandidates.java:186 screenCompositions",
+        "methods_cc_over_15": 3,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -6,
+        "methods": -4,
+        "decisions": 0,
+        "sum_method_cc": -4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "InverseTreeCandidates.java": {
+      "before": {
+        "files": 1,
+        "sloc": 219,
+        "methods": 21,
+        "decisions": 78,
+        "sum_method_cc": 99,
+        "peak_method_cc": 19,
+        "peak_method": "InverseTreeCandidates.java:112 descend",
+        "methods_cc_over_15": 1,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 213,
+        "methods": 17,
+        "decisions": 78,
+        "sum_method_cc": 95,
+        "peak_method_cc": 19,
+        "peak_method": "InverseTreeCandidates.java:106 descend",
+        "methods_cc_over_15": 1,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -6,
+        "methods": -4,
+        "decisions": 0,
+        "sum_method_cc": -4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "JointBlockCandidates.java": {
+      "before": {
+        "files": 1,
+        "sloc": 219,
+        "methods": 19,
+        "decisions": 92,
+        "sum_method_cc": 111,
+        "peak_method_cc": 33,
+        "peak_method": "JointBlockCandidates.java:140 run",
+        "methods_cc_over_15": 2,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 213,
+        "methods": 15,
+        "decisions": 92,
+        "sum_method_cc": 107,
+        "peak_method_cc": 33,
+        "peak_method": "JointBlockCandidates.java:134 run",
+        "methods_cc_over_15": 2,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -6,
+        "methods": -4,
+        "decisions": 0,
+        "sum_method_cc": -4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "LearnedStructureSearch.java": {
+      "before": {
+        "files": 1,
+        "sloc": 129,
+        "methods": 10,
+        "decisions": 32,
+        "sum_method_cc": 42,
+        "peak_method_cc": 13,
+        "peak_method": "LearnedStructureSearch.java:93 discover",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 148,
+        "methods": 11,
+        "decisions": 36,
+        "sum_method_cc": 47,
+        "peak_method_cc": 17,
+        "peak_method": "LearnedStructureSearch.java:101 discover",
+        "methods_cc_over_15": 1,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": 19,
+        "methods": 1,
+        "decisions": 4,
+        "sum_method_cc": 5,
+        "peak_method_cc": 4,
+        "methods_cc_over_15": 1,
+        "repeated_lines": 0
+      }
+    },
+    "ModularSearch.java": {
+      "before": {
+        "files": 1,
+        "sloc": 182,
+        "methods": 15,
+        "decisions": 94,
+        "sum_method_cc": 109,
+        "peak_method_cc": 17,
+        "peak_method": "ModularSearch.java:37 find",
+        "methods_cc_over_15": 2,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 163,
+        "methods": 14,
+        "decisions": 87,
+        "sum_method_cc": 101,
+        "peak_method_cc": 17,
+        "peak_method": "ModularSearch.java:26 find",
+        "methods_cc_over_15": 2,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -19,
+        "methods": -1,
+        "decisions": -7,
+        "sum_method_cc": -8,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "NativeSourcePredictor.java": {
+      "before": {
+        "files": 1,
+        "sloc": 18,
+        "methods": 2,
+        "decisions": 1,
+        "sum_method_cc": 3,
+        "peak_method_cc": 2,
+        "peak_method": "NativeSourcePredictor.java:20 <init>",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 21,
+        "methods": 3,
+        "decisions": 1,
+        "sum_method_cc": 4,
+        "peak_method_cc": 2,
+        "peak_method": "NativeSourcePredictor.java:24 <init>",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": 3,
+        "methods": 1,
+        "decisions": 0,
+        "sum_method_cc": 1,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "NestedDecompositionCandidates.java": {
+      "before": {
+        "files": 1,
+        "sloc": 453,
+        "methods": 32,
+        "decisions": 183,
+        "sum_method_cc": 215,
+        "peak_method_cc": 37,
+        "peak_method": "NestedDecompositionCandidates.java:326 visit",
+        "methods_cc_over_15": 4,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 447,
+        "methods": 28,
+        "decisions": 183,
+        "sum_method_cc": 211,
+        "peak_method_cc": 37,
+        "peak_method": "NestedDecompositionCandidates.java:320 visit",
+        "methods_cc_over_15": 4,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -6,
+        "methods": -4,
+        "decisions": 0,
+        "sum_method_cc": -4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "PhaseBlockCandidates.java": {
+      "before": {
+        "files": 1,
+        "sloc": 173,
+        "methods": 14,
+        "decisions": 54,
+        "sum_method_cc": 68,
+        "peak_method_cc": 22,
+        "peak_method": "PhaseBlockCandidates.java:65 run",
+        "methods_cc_over_15": 1,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 167,
+        "methods": 10,
+        "decisions": 54,
+        "sum_method_cc": 64,
+        "peak_method_cc": 22,
+        "peak_method": "PhaseBlockCandidates.java:59 run",
+        "methods_cc_over_15": 1,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -6,
+        "methods": -4,
+        "decisions": 0,
+        "sum_method_cc": -4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "PopulationSearch.java": {
+      "before": {
+        "files": 1,
+        "sloc": 223,
+        "methods": 11,
+        "decisions": 109,
+        "sum_method_cc": 120,
+        "peak_method_cc": 22,
+        "peak_method": "PopulationSearch.java:69 grid",
+        "methods_cc_over_15": 5,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 204,
+        "methods": 10,
+        "decisions": 102,
+        "sum_method_cc": 112,
+        "peak_method_cc": 22,
+        "peak_method": "PopulationSearch.java:49 grid",
+        "methods_cc_over_15": 5,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -19,
+        "methods": -1,
+        "decisions": -7,
+        "sum_method_cc": -8,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "PredictivePortfolio.java": {
+      "before": {
+        "files": 1,
+        "sloc": 145,
+        "methods": 10,
+        "decisions": 30,
+        "sum_method_cc": 40,
+        "peak_method_cc": 17,
+        "peak_method": "PredictivePortfolio.java:49 fit",
+        "methods_cc_over_15": 1,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 103,
+        "methods": 9,
+        "decisions": 19,
+        "sum_method_cc": 28,
+        "peak_method_cc": 14,
+        "peak_method": "PredictivePortfolio.java:48 fit",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -42,
+        "methods": -1,
+        "decisions": -11,
+        "sum_method_cc": -12,
+        "peak_method_cc": -3,
+        "methods_cc_over_15": -1,
+        "repeated_lines": 0
+      }
+    },
+    "RecursiveBranchCandidates.java": {
+      "before": {
+        "files": 1,
+        "sloc": 398,
+        "methods": 25,
+        "decisions": 115,
+        "sum_method_cc": 140,
+        "peak_method_cc": 22,
+        "peak_method": "RecursiveBranchCandidates.java:345 lookAhead",
+        "methods_cc_over_15": 3,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 392,
+        "methods": 21,
+        "decisions": 115,
+        "sum_method_cc": 136,
+        "peak_method_cc": 22,
+        "peak_method": "RecursiveBranchCandidates.java:339 lookAhead",
+        "methods_cc_over_15": 3,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -6,
+        "methods": -4,
+        "decisions": 0,
+        "sum_method_cc": -4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "RecursiveDenominatorCandidates.java": {
+      "before": {
+        "files": 1,
+        "sloc": 144,
+        "methods": 13,
+        "decisions": 50,
+        "sum_method_cc": 63,
+        "peak_method_cc": 27,
+        "peak_method": "RecursiveDenominatorCandidates.java:108 visit",
+        "methods_cc_over_15": 1,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 138,
+        "methods": 9,
+        "decisions": 50,
+        "sum_method_cc": 59,
+        "peak_method_cc": 27,
+        "peak_method": "RecursiveDenominatorCandidates.java:102 visit",
+        "methods_cc_over_15": 1,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -6,
+        "methods": -4,
+        "decisions": 0,
+        "sum_method_cc": -4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "RecursiveFormulaSearch.java": {
+      "before": {
+        "files": 1,
+        "sloc": 198,
+        "methods": 12,
+        "decisions": 55,
+        "sum_method_cc": 67,
+        "peak_method_cc": 20,
+        "peak_method": "RecursiveFormulaSearch.java:141 mutate",
+        "methods_cc_over_15": 1,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 197,
+        "methods": 12,
+        "decisions": 55,
+        "sum_method_cc": 67,
+        "peak_method_cc": 20,
+        "peak_method": "RecursiveFormulaSearch.java:133 mutate",
+        "methods_cc_over_15": 1,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -1,
+        "methods": 0,
+        "decisions": 0,
+        "sum_method_cc": 0,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "RecursiveStructureCandidates.java": {
+      "before": {
+        "files": 1,
+        "sloc": 326,
+        "methods": 24,
+        "decisions": 104,
+        "sum_method_cc": 128,
+        "peak_method_cc": 17,
+        "peak_method": "RecursiveStructureCandidates.java:92 search",
+        "methods_cc_over_15": 2,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 316,
+        "methods": 20,
+        "decisions": 104,
+        "sum_method_cc": 124,
+        "peak_method_cc": 17,
+        "peak_method": "RecursiveStructureCandidates.java:82 search",
+        "methods_cc_over_15": 2,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -10,
+        "methods": -4,
+        "decisions": 0,
+        "sum_method_cc": -4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "ResidualEquationSearch.java": {
+      "before": {
+        "files": 1,
+        "sloc": 132,
+        "methods": 11,
+        "decisions": 38,
+        "sum_method_cc": 49,
+        "peak_method_cc": 17,
+        "peak_method": "ResidualEquationSearch.java:14 fit",
+        "methods_cc_over_15": 1,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 129,
+        "methods": 10,
+        "decisions": 38,
+        "sum_method_cc": 48,
+        "peak_method_cc": 17,
+        "peak_method": "ResidualEquationSearch.java:14 fit",
+        "methods_cc_over_15": 1,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -3,
+        "methods": -1,
+        "decisions": 0,
+        "sum_method_cc": -1,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "ScientificEquationSearch.java": {
+      "before": {
+        "files": 1,
+        "sloc": 709,
+        "methods": 47,
+        "decisions": 184,
+        "sum_method_cc": 231,
+        "peak_method_cc": 25,
+        "peak_method": "ScientificEquationSearch.java:689 initialCandidates",
+        "methods_cc_over_15": 3,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 744,
+        "methods": 50,
+        "decisions": 185,
+        "sum_method_cc": 235,
+        "peak_method_cc": 25,
+        "peak_method": "ScientificEquationSearch.java:731 initialCandidates",
+        "methods_cc_over_15": 2,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": 35,
+        "methods": 3,
+        "decisions": 1,
+        "sum_method_cc": 4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": -1,
+        "repeated_lines": 0
+      }
+    },
+    "ScientificSearch.java": {
+      "before": {
+        "files": 1,
+        "sloc": 248,
+        "methods": 50,
+        "decisions": 30,
+        "sum_method_cc": 80,
+        "peak_method_cc": 10,
+        "peak_method": "ScientificSearch.java:280 finish",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 251,
+        "methods": 51,
+        "decisions": 30,
+        "sum_method_cc": 81,
+        "peak_method_cc": 10,
+        "peak_method": "ScientificSearch.java:284 finish",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": 3,
+        "methods": 1,
+        "decisions": 0,
+        "sum_method_cc": 1,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "SearchFlow.java": {
+      "before": {
+        "files": 0,
+        "sloc": 0,
+        "methods": 0,
+        "decisions": 0,
+        "sum_method_cc": 0,
+        "peak_method_cc": 0,
+        "peak_method": null,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 109,
+        "methods": 11,
+        "decisions": 32,
+        "sum_method_cc": 43,
+        "peak_method_cc": 10,
+        "peak_method": "SearchFlow.java:72 fit",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 1,
+        "sloc": 109,
+        "methods": 11,
+        "decisions": 32,
+        "sum_method_cc": 43,
+        "peak_method_cc": 10,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "SearchGrammar.java": {
+      "before": {
+        "files": 1,
+        "sloc": 29,
+        "methods": 6,
+        "decisions": 6,
+        "sum_method_cc": 12,
+        "peak_method_cc": 5,
+        "peak_method": "SearchGrammar.java:29 ordered",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 34,
+        "methods": 6,
+        "decisions": 8,
+        "sum_method_cc": 14,
+        "peak_method_cc": 5,
+        "peak_method": "SearchGrammar.java:34 ordered",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": 5,
+        "methods": 0,
+        "decisions": 2,
+        "sum_method_cc": 2,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "SearchTrace.java": {
+      "before": {
+        "files": 0,
+        "sloc": 0,
+        "methods": 0,
+        "decisions": 0,
+        "sum_method_cc": 0,
+        "peak_method_cc": 0,
+        "peak_method": null,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 51,
+        "methods": 10,
+        "decisions": 6,
+        "sum_method_cc": 16,
+        "peak_method_cc": 5,
+        "peak_method": "SearchTrace.java:66 record",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 1,
+        "sloc": 51,
+        "methods": 10,
+        "decisions": 6,
+        "sum_method_cc": 16,
+        "peak_method_cc": 5,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "SeparableEquationSearch.java": {
+      "before": {
+        "files": 1,
+        "sloc": 330,
+        "methods": 27,
+        "decisions": 115,
+        "sum_method_cc": 142,
+        "peak_method_cc": 37,
+        "peak_method": "SeparableEquationSearch.java:272 model",
+        "methods_cc_over_15": 2,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 327,
+        "methods": 26,
+        "decisions": 115,
+        "sum_method_cc": 141,
+        "peak_method_cc": 37,
+        "peak_method": "SeparableEquationSearch.java:272 model",
+        "methods_cc_over_15": 2,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -3,
+        "methods": -1,
+        "decisions": 0,
+        "sum_method_cc": -1,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "ShiftedFactorCandidates.java": {
+      "before": {
+        "files": 1,
+        "sloc": 323,
+        "methods": 21,
+        "decisions": 108,
+        "sum_method_cc": 129,
+        "peak_method_cc": 33,
+        "peak_method": "ShiftedFactorCandidates.java:140 search",
+        "methods_cc_over_15": 3,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 317,
+        "methods": 17,
+        "decisions": 108,
+        "sum_method_cc": 125,
+        "peak_method_cc": 33,
+        "peak_method": "ShiftedFactorCandidates.java:134 search",
+        "methods_cc_over_15": 3,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -6,
+        "methods": -4,
+        "decisions": 0,
+        "sum_method_cc": -4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "SparseAdditiveSearch.java": {
+      "before": {
+        "files": 1,
+        "sloc": 273,
+        "methods": 21,
+        "decisions": 59,
+        "sum_method_cc": 80,
+        "peak_method_cc": 12,
+        "peak_method": "SparseAdditiveSearch.java:199 path",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 270,
+        "methods": 20,
+        "decisions": 59,
+        "sum_method_cc": 79,
+        "peak_method_cc": 12,
+        "peak_method": "SparseAdditiveSearch.java:199 path",
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -3,
+        "methods": -1,
+        "decisions": 0,
+        "sum_method_cc": -1,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "StructureReconstructionCandidates.java": {
+      "before": {
+        "files": 1,
+        "sloc": 313,
+        "methods": 23,
+        "decisions": 114,
+        "sum_method_cc": 137,
+        "peak_method_cc": 23,
+        "peak_method": "StructureReconstructionCandidates.java:166 scalar",
+        "methods_cc_over_15": 2,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 303,
+        "methods": 19,
+        "decisions": 114,
+        "sum_method_cc": 133,
+        "peak_method_cc": 23,
+        "peak_method": "StructureReconstructionCandidates.java:153 scalar",
+        "methods_cc_over_15": 2,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -10,
+        "methods": -4,
+        "decisions": 0,
+        "sum_method_cc": -4,
+        "peak_method_cc": 0,
+        "methods_cc_over_15": 0,
+        "repeated_lines": 0
+      }
+    },
+    "StructureSearch.java": {
+      "before": {
+        "files": 1,
+        "sloc": 291,
+        "methods": 18,
+        "decisions": 177,
+        "sum_method_cc": 195,
+        "peak_method_cc": 60,
+        "peak_method": "StructureSearch.java:161 expression",
+        "methods_cc_over_15": 2,
+        "repeated_lines": 0
+      },
+      "after": {
+        "files": 1,
+        "sloc": 268,
+        "methods": 24,
+        "decisions": 147,
+        "sum_method_cc": 171,
+        "peak_method_cc": 20,
+        "peak_method": "StructureSearch.java:250 recover",
+        "methods_cc_over_15": 1,
+        "repeated_lines": 0
+      },
+      "delta": {
+        "files": 0,
+        "sloc": -23,
+        "methods": 6,
+        "decisions": -30,
+        "sum_method_cc": -24,
+        "peak_method_cc": -40,
+        "methods_cc_over_15": -1,
+        "repeated_lines": 0
+      }
+    }
+  }
+}

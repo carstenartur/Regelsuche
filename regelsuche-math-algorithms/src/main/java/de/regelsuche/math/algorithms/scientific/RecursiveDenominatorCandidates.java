@@ -11,15 +11,9 @@ import java.util.Optional;
 import java.util.Set;
 
 /** Fit (a+b*u+c*v)/(1+d*tree(u,v)+e*w) on fitting rows only. */
-public final class RecursiveDenominatorCandidates implements EquationCandidateProvider {
+public final class RecursiveDenominatorCandidates implements EquationCandidateProvider.SingleSeries {
     private static final long CAP = 4_000_000;
     @Override public String id() { return "recursive_denominator_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c,long units) {
-        return generate(c,units,EquationSearchDeadline.unlimited());
-    }
     @Override public Generation generate(EquationCandidateContext c,long units,EquationSearchDeadline deadline) {
         var search = new Search(c,Math.min(CAP,units),deadline);
         search.run();

@@ -15,6 +15,25 @@ public interface EquationCandidateProvider {
     String id();
     List<ScientificFormula> propose(EquationCandidateContext context);
 
+    /**
+     * A provider for one scalar graph. All entry points delegate to the same
+     * generation routine with the caller's grant and deadline, when supplied.
+     */
+    interface SingleSeries extends EquationCandidateProvider {
+        @Override default boolean requiresSingleSeries() { return true; }
+        @Override default List<ScientificFormula> propose(EquationCandidateContext context) {
+            return generate(context).proposals();
+        }
+        @Override default Generation generate(EquationCandidateContext context) {
+            return generate(context, context.budget().maxEvaluations());
+        }
+        @Override default Generation generate(EquationCandidateContext context, long assignedGeneration) {
+            return generate(context, assignedGeneration, EquationSearchDeadline.unlimited());
+        }
+        @Override Generation generate(EquationCandidateContext context, long assignedGeneration,
+                                      EquationSearchDeadline deadline);
+    }
+
     /** A single invocation's proposals and evidence; legacy callbacks explicitly have no generation accounting. */
     record Generation(List<ScientificFormula> proposals, Optional<EquationGenerationEvidence> evidence) {
         public Generation {

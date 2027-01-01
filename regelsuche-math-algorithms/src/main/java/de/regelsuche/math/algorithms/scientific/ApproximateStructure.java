@@ -50,7 +50,10 @@ final class ApproximateStructure {
         candidates.sort(java.util.Comparator.comparingDouble(Candidate::loss));
         SymbolicFit first = null;
         for (var candidate : candidates) {
-            if (deadline.stopRequested()) break;
+            if (deadline.stopRequested()) {
+                SearchTrace.record("term", "REFIT_BUDGET", candidate.term(), candidate.loss());
+                break;
+            }
             try {
                 var fit = SymbolicFit.fit(data.x(), data.y(), List.of(candidate.term()), 0);
                 var formula = data.domain().certify(fit);

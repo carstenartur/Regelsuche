@@ -181,12 +181,16 @@ public final class ScientificEquationSearch {
 
     /** Resolve optional work after splitting. Group design depends on inputs and series IDs only. */
     static ScientificSearch.Result discoverPlanned(double[][] measurements, double[] targets, long[] seriesIds,
-            ScientificSearch config, List<EquationCandidateProvider> providers, EquationSearchDeadline deadline) {
+            ScientificSearch config, List<EquationCandidateProvider> providers, EquationSearchDeadline deadline,
+            boolean fitAll) {
         var requested = java.util.EnumSet.noneOf(SearchCapability.class);
         config.modes().forEach((key, mode) -> { if (mode != ActivationMode.DISABLED) requested.add(key); });
         var initial = config.options(requested);
         int features = validateMeasurements(measurements, targets, seriesIds, initial);
-        var sample = sampledObservations(measurements, targets, seriesIds, features, initial);
+        // In descriptive mode the partitions are internal diagnostics. No response is held out of fitting.
+        var sample = fitAll ? new SampledObservations(java.util.stream.IntStream.range(0, targets.length).toArray(),
+                measurements, targets, ValidationDesign.split(measurements), seriesIds, null, measurements, targets)
+                : sampledObservations(measurements, targets, seriesIds, features, initial);
         var plan = config.plan(sample.fitX(), sample.fitY(), seriesIds != null, sample.experiment() != null, false);
         var combined = new ArrayList<>(providers);
         combined.addAll(SearchRegistry.providers(plan.enabled()));

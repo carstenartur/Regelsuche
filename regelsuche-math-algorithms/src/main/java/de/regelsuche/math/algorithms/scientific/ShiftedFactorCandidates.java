@@ -18,7 +18,7 @@ import java.util.function.UnaryOperator;
  * All screening uses only the supplied fitting partition. The ordinary pipeline
  * independently refits the portable expressions and evaluates the holdouts.
  */
-public final class ShiftedFactorCandidates implements EquationCandidateProvider {
+public final class ShiftedFactorCandidates implements EquationCandidateProvider.SingleSeries {
     private static final int SAMPLE = 48;
     private static final int LIMIT = 160;
     private static final int KEEP = 3;
@@ -28,12 +28,6 @@ public final class ShiftedFactorCandidates implements EquationCandidateProvider 
     public ShiftedFactorCandidates(boolean noisy) { this.noisy = noisy; }
 
     @Override public String id() { return "shifted_factors_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c,long units) {
-        return generate(c,units,EquationSearchDeadline.unlimited());
-    }
     @Override public Generation generate(EquationCandidateContext c,long units,EquationSearchDeadline deadline) {
         var search = new Search(c,units,deadline,noisy);
         search.execute();

@@ -44,11 +44,13 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
             throw new IllegalArgumentException("Nonfinite target");
         return entries.stream().map(entry -> new Fit(entry,
                         FormulaError.measure(entry.formula, x, targets, units).rmse(), targets.length))
-                .filter(fit -> Double.isFinite(fit.rmse)).min(Comparator.comparingDouble(Fit::rmse));
+                .filter(fit -> Double.isFinite(fit.rmse)).min(Comparator.comparingDouble(Fit::rmse)
+                        .thenComparingInt(fit -> fit.candidate.formula.operationCount()));
     }
 
     public Optional<Entry> bestKnown() {
-        return entries.stream().min(Comparator.comparingDouble(Entry::knownRmse));
+        return entries.stream().min(Comparator.comparingDouble(Entry::knownRmse)
+                .thenComparingInt(e -> e.formula.operationCount()));
     }
 
     public Optional<Entry> bestValidation() {
@@ -120,16 +122,20 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
 
         /** Internal validation labels are already present in x and y. */
         Entry offer(String stage, ScientificFormula f, double validation) {
-            return record(stage, f, validation, FormulaError.measure(f, x, y, units));
+            return record(stage, f, validation, FormulaError.measure(f, x, y, units).rmse());
         }
 
         /** Pool disjoint validation observations exactly once. */
         Entry offer(String stage, ScientificFormula f, FormulaError validation) {
-            return record(stage, f, validation.rmse(), FormulaError.measure(f, x, y, units).plus(validation));
+            return record(stage, f, validation.rmse(), FormulaError.measure(f, x, y, units).plus(validation).rmse());
         }
 
-        private Entry record(String stage, ScientificFormula f, double validation, FormulaError error) {
-            double loss = error.rmse();
+        /** Internal transfer between archives of the same observations and units. No second prediction pass. */
+        Entry importKnown(String stage, Entry entry) {
+            return record(stage, entry.formula, Double.NaN, entry.knownRmse);
+        }
+
+        private Entry record(String stage, ScientificFormula f, double validation, double loss) {
             SearchTrace.record(stage, Double.isFinite(loss) ? "ARCHIVED" : "NONFINITE", f, loss);
             if (!Double.isFinite(loss)) return null;
             minimum = Math.min(minimum, loss);

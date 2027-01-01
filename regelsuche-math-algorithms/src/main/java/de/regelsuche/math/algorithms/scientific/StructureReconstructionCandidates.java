@@ -16,21 +16,8 @@ import java.util.Set;
  * both validation folds. No target identifiers, external observations or reference
  * expressions are consulted. One invocation represents one response surface.
  */
-public final class StructureReconstructionCandidates implements EquationCandidateProvider {
+public final class StructureReconstructionCandidates implements EquationCandidateProvider.SingleSeries {
     @Override public String id() { return "structure_reconstruction_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-
-    @Override public List<ScientificFormula> propose(EquationCandidateContext context) {
-        return generate(context).proposals();
-    }
-
-    @Override public Generation generate(EquationCandidateContext context) {
-        return generate(context, context.budget().maxEvaluations());
-    }
-
-    @Override public Generation generate(EquationCandidateContext context, long assigned) {
-        return generate(context, assigned, EquationSearchDeadline.unlimited());
-    }
 
     @Override public Generation generate(EquationCandidateContext context, long assigned,
                                           EquationSearchDeadline deadline) {

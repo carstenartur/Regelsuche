@@ -95,7 +95,12 @@ public final class LearnedStructureSearch {
                            java.util.function.BiConsumer<String, ScientificFormula> retain) {
         Objects.requireNonNull(routing);
         Objects.requireNonNull(deadline);
-        var study = new Study(x, y, groups, domain, seed, deadline);
+        return discover(new Study(x, y, groups, domain, seed, deadline), seed, routing, retain);
+    }
+
+    static Report discover(Study study, long seed, Routing routing,
+                           java.util.function.BiConsumer<String, ScientificFormula> retain) {
+        var x = study.data.x();
         var inputs = new ArrayList<Node>();
         for (int i = 0; i < x[0].length; i++) {
             inputs.add(new Node("x" + i, 0, Collections.nCopies(study.folds.size() + 1,
@@ -104,14 +109,17 @@ public final class LearnedStructureSearch {
         List<Node> parents = inputs;
         var random = new Random(seed);
         Node best = null;
-        var book = new FormulaLeaders.Book(x, y, domain, v -> v);
+        var book = new FormulaLeaders.Book(x, study.data.y(), study.data.domain(), v -> v);
         int tried = 0, accepted = 0;
         for (int layer = 0; layer < LAYERS && !parents.isEmpty() && !study.stopped(); layer++) {
             var candidates = edges(parents, inputs, layer);
             Collections.shuffle(candidates, new Random(seed + layer));
             var next = new ArrayList<Node>();
             for (var edge : candidates.subList(0, Math.min(PER_LAYER, candidates.size()))) {
-                if (study.stopped()) break;
+                if (study.stopped()) {
+                    SearchTrace.record("layer/" + layer, "BUDGET", null, Double.NaN);
+                    break;
+                }
                 tried++;
                 Node node;
                 try {
@@ -120,9 +128,9 @@ public final class LearnedStructureSearch {
                     SearchTrace.record("layer/" + layer, "FIT_REJECTED", null, Double.NaN);
                     continue;
                 }
-                if (node == null || study.stopped()) {
+                if (node == null) {
                     SearchTrace.record("layer/" + layer, study.stopped() ? "BUDGET" : "NONFINITE",
-                            node == null ? null : node.proposal().formula(), Double.NaN);
+                            null, Double.NaN);
                     continue;
                 }
                 accepted++;

@@ -20,7 +20,7 @@ import java.util.function.UnaryOperator;
  * A path carries its inverse, so validation always sees the original response.
  * Principal trigonometric branches are hypotheses, never global identities.
  */
-public final class NestedDecompositionCandidates implements EquationCandidateProvider {
+public final class NestedDecompositionCandidates implements EquationCandidateProvider.SingleSeries {
     public record Limits(int depth, int beam, int states, boolean factors, boolean rational, boolean reserveUnary) {
         public Limits {
             if (depth < 0 || depth > 30 || beam < 1 || beam > 32 || states < 1 || states > 4096) {
@@ -51,12 +51,6 @@ public final class NestedDecompositionCandidates implements EquationCandidatePro
         this.chainsOnly = chainsOnly;
     }
     @Override public String id() { return probe ? "guarded_decomposition_v1" : chainsOnly ? "nested_chains_v1" : "nested_decomposition_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c, long units) {
-        return generate(c, units, EquationSearchDeadline.unlimited());
-    }
     @Override public Generation generate(EquationCandidateContext c, long units, EquationSearchDeadline deadline) {
         // Preserve a separate beam for unary inversions within the original
         // state and generation ceilings. Unused generation work is returned.

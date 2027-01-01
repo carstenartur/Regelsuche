@@ -11,15 +11,9 @@ import java.util.Optional;
 import java.util.Set;
 
 /** Bounded inverse search with branch recovery and fit-local sufficient statistics. */
-public final class AdaptiveInverseCandidates implements EquationCandidateProvider {
+public final class AdaptiveInverseCandidates implements EquationCandidateProvider.SingleSeries {
     private static final long CAP = 3_000_000;
     @Override public String id() { return nested ? "nested_phase_v1" : dual ? "adaptive_inverse_dual_v1" : "adaptive_inverse_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c,long units) {
-        return generate(c,units,EquationSearchDeadline.unlimited());
-    }
     private final boolean siblings, branches, robust, adaptive, dual, nested;
 
     public AdaptiveInverseCandidates() { this(true,true,true,true); }

@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /** Single-use experiment. Supply as the sole provider with the standard candidate ceiling. */
-public final class AdaptivePortfolio implements EquationCandidateProvider {
+public final class AdaptivePortfolio implements EquationCandidateProvider.SingleSeries {
     private final JointBlockCandidates learned;
     private final Map<String,ResidualBlocks.Rule> sources;
     private final List<ScientificFormula> proposals=new ArrayList<>();
@@ -157,12 +157,6 @@ public final class AdaptivePortfolio implements EquationCandidateProvider {
         this.sources=Map.copyOf(sources);
     }
     @Override public String id() { return "adaptive_portfolio_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c,long units) {
-        return generate(c,units,EquationSearchDeadline.unlimited());
-    }
     @Override public Generation generate(EquationCandidateContext c,long units,EquationSearchDeadline deadline) {
         if (started || c.budget().maxCandidates()>768 || units<0 || units>1_000_000_000_000L)
             throw new IllegalArgumentException("single run with bounded candidate count required");

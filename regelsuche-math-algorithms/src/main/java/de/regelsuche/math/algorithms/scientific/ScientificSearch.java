@@ -189,12 +189,16 @@ public final class ScientificSearch {
     }
 
     Result discover(double[][] x, double[] y, long[] groups, EquationSearchDeadline parent) {
+        return discover(x, y, groups, parent, false);
+    }
+
+    Result discover(double[][] x, double[] y, long[] groups, EquationSearchDeadline parent, boolean fitAll) {
         var deadline = budget.start(parent);
         try (var costs = SearchCosts.open()) {
             List<EquationCandidateProvider> supplied = new ArrayList<>();
             for (var factory : providers) supplied.add(Objects.requireNonNull(factory.get()));
             var result = SearchGrammar.within(language, () ->
-                    ScientificEquationSearch.discoverPlanned(x, y, groups, this, supplied, deadline));
+                    ScientificEquationSearch.discoverPlanned(x, y, groups, this, supplied, deadline, fitAll));
             // Direct discovery describes all supplied observations. Nested portfolio
             // calls keep their existing proposal and score the entire archive externally.
             if (parent == null && result.leaders().bestKnown().isPresent()) {

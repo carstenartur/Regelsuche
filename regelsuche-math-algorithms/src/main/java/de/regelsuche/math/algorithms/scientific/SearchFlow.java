@@ -1,0 +1,130 @@
+package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Domain;
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Sample;
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Study;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Descriptive fitting on all supplied labels. The header is "fit all CPU_MS".
+ * Each subsequent line names one operation and its process CPU slice in ms.
+ * Operations run in written order, at most once each. The overall limit includes
+ * refits and scoring. Deadlines stop generation. Finalizing previously scored
+ * candidates is mandatory. Never use these scores as forecasts.
+ */
+public record SearchFlow(long milliseconds, List<Step> steps) {
+    public enum Operation { ADAPTIVE, STRUCTURE, LEARNED, SYMBOLIC }
+    public record Step(Operation operation, long milliseconds) {
+        public Step {
+            java.util.Objects.requireNonNull(operation);
+            checkTime(milliseconds);
+        }
+    }
+
+    private static void checkTime(long ms) {
+        if (ms <= 0 || ms > 3_600_000) throw new IllegalArgumentException("Expected 1..3600000 CPU ms");
+    }
+
+    public SearchFlow {
+        checkTime(milliseconds);
+        steps = List.copyOf(steps);
+        if (steps.isEmpty()) throw new IllegalArgumentException("Missing operation");
+        var seen = EnumSet.noneOf(Operation.class);
+        for (Step step : steps) {
+            if (!seen.add(step.operation)) throw new IllegalArgumentException("Repeated " + step.operation);
+        }
+    }
+
+    public static SearchFlow parse(String source) {
+        var lines = source.strip().lines().map(String::strip).iterator();
+        if (!lines.hasNext()) throw new IllegalArgumentException("Missing plan");
+        var header = lines.next().split("\\s+");
+        if (header.length != 3 || !header[0].equals("fit") || !header[1].equals("all"))
+            throw new IllegalArgumentException("Expected fit all CPU_MS");
+        var steps = new ArrayList<Step>();
+        while (lines.hasNext()) {
+            var fields = lines.next().split("\\s+");
+            if (fields.length != 2) throw new IllegalArgumentException("Expected OPERATION CPU_MS");
+            steps.add(new Step(Operation.valueOf(fields[0].toUpperCase(Locale.ROOT)), Long.parseLong(fields[1])));
+        }
+        return new SearchFlow(Long.parseLong(header[2]), steps);
+    }
+
+    /** Isolate one declared operation without modifying its budget or the original plan. */
+    public SearchFlow only(Operation operation) {
+        return new SearchFlow(milliseconds, steps.stream().filter(s -> s.operation == operation).toList());
+    }
+
+    private static ScientificSearch search(long ms) {
+        return ScientificSearch.builder().profile(SearchProfile.SYMBOLIC_REGRESSION)
+                .cpuBudget(Duration.ofMillis(ms)).cpuScope(SearchBudget.CpuScope.PROCESS).build();
+    }
+
+    public FormulaLeaders fit(double[][] x, double[] y) {
+        return fit(x, y, search(milliseconds).budget().start());
+    }
+
+    FormulaLeaders fit(double[][] x, double[] y, EquationSearchDeadline total) {
+        if (x.length == 0 || x.length != y.length) throw new IllegalArgumentException("Expected paired rows");
+        if (x.length < 8 && steps.stream().anyMatch(s -> s.operation == Operation.SYMBOLIC))
+            throw new IllegalArgumentException("Symbolic search requires at least eight observations");
+        for (int i = 0; i < x.length; i++) {
+            if (x[i].length != x[0].length || !Double.isFinite(y[i])) throw new IllegalArgumentException("Invalid row");
+        }
+        var box = ExactReplay.bounds(x);
+        var data = new Sample(x, y, new Domain(box.lo(), box.hi()));
+        var book = new FormulaLeaders.Book(x, y, data.domain(), v -> v);
+        admit(book.offer("mean", ScientificFormula.literal(Arrays.stream(y).average().orElseThrow()), Double.NaN));
+        for (var step : steps) execute(step, data, total, book);
+        var leaders = book.snapshot();
+        if (SearchTrace.active()) explain(leaders);
+        return leaders;
+    }
+
+    private static void admit(FormulaLeaders.Entry e) {
+        if (e != null) SearchTrace.record("flow/" + e.stage(), "ADMITTED", e.formula(), e.knownRmse());
+    }
+
+    private static void execute(Step step, Sample data, EquationSearchDeadline total, FormulaLeaders.Book book) {
+        String stage = "flow/" + step.operation;
+        if (total.stopRequested()) {
+            SearchTrace.record(stage, "SKIPPED", null, Double.NaN);
+            return;
+        }
+        SearchTrace.record(stage, "START", null, Double.NaN);
+        var profile = search(step.milliseconds);
+        var slice = profile.budget().start(total);
+        switch (step.operation) {
+            case ADAPTIVE -> {
+                var study = new Study(data, slice);
+                AdaptiveFormulaSearch.populate(study, data.y(), 3);
+                // Full-sample recipes already contain their cached fits.
+                study.refits(study.ranked(), () -> false, (s, f) -> admit(book.offer(s.family(), f, Double.NaN)));
+            }
+            case STRUCTURE -> ApproximateStructure.fit(data, slice, f -> admit(book.offer("structure", f, Double.NaN)));
+            case LEARNED -> {
+                var report = LearnedStructureSearch.discover(new Study(data, slice), 20270101L,
+                        LearnedStructureSearch.Routing.VALIDATED, (s, f) -> {});
+                for (var e : report.leaders().entries()) admit(book.importKnown(e.stage(), e));
+            }
+            case SYMBOLIC -> {
+                var result = profile.discover(data.x(), data.y(), null, slice, true);
+                for (var e : result.leaders().entries()) admit(book.importKnown("symbolic/" + e.stage(), e));
+            }
+        }
+        SearchTrace.record(stage, slice.stopRequested() ? "BUDGET" : "DONE", null, Double.NaN);
+    }
+
+    private static void explain(FormulaLeaders leaders) {
+        var best = leaders.bestKnown().orElseThrow();
+        for (var e : leaders.entries()) {
+            String reason = e == best ? "SELECTED" : e.knownRmse() > best.knownRmse() ? "HIGHER_RMSE" : "TIE_BREAK";
+            SearchTrace.record("flow/" + e.stage(), reason, e.formula(), e.knownRmse());
+        }
+    }
+}
