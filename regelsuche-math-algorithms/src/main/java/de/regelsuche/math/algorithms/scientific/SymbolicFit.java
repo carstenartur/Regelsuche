@@ -53,7 +53,8 @@ final class SymbolicFit {
         var items = new ArrayList<ScientificFormula>();
         items.add(literal(intercept));
         for (int j = 0; j < weights.length; j++) {
-            if (weights[j] != 0) items.add(literal(weights[j]).multiply(terms.get(j)));
+            if (weights[j] == 1) items.add(terms.get(j));
+            else if (weights[j] != 0) items.add(literal(weights[j]).multiply(terms.get(j)));
         }
         return sum(items, 0, items.size());
     }

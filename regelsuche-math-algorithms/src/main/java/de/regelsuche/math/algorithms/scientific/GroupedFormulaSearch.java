@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,7 +46,7 @@ public final class GroupedFormulaSearch {
 
         ScientificFormula certify(SymbolicFit fit) {
             var formula = fit.formula();
-            if (!FormulaDomain.finiteOn(formula, lower, upper))
+            if (FormulaTreeOps.nodes(formula.tree()) > 1024 || !FormulaDomain.finiteOn(formula, lower, upper))
                 throw new ArithmeticException("Uncertified prediction range");
             return formula;
         }
@@ -119,13 +120,16 @@ public final class GroupedFormulaSearch {
         }
 
         void evaluate(Recipe recipe) {
+            // A later ensemble may reuse these exact fold fits. Never share a fit across folds.
+            var fitted = new IdentityHashMap<Sample, SymbolicFit>();
+            Recipe frozen = new Recipe(recipe.name, sample -> fitted.computeIfAbsent(sample, recipe.fit));
             int n = data.y.length;
             double[] predictions = new double[2 * n];
             double loss = 0;
             try {
                 for (int f = 0; f < folds.size(); f++) {
                     var fold = folds.get(f);
-                    var formula = data.domain.certify(recipe.fit.apply(fold.train));
+                    var formula = data.domain.certify(frozen.fit.apply(fold.train));
                     for (int i : fold.held) {
                         double p = formula.applyAsDouble(data.x[i]);
                         predictions[(f / 3) * n + i] = p;
@@ -137,7 +141,7 @@ public final class GroupedFormulaSearch {
                 return; // A single invalid fold disqualifies this recipe everywhere.
             }
             if (Double.isFinite(loss)) {
-                trials.add(new Trial(recipe, new Score(recipe.name, Math.sqrt(loss / predictions.length)), predictions));
+                trials.add(new Trial(frozen, new Score(recipe.name, Math.sqrt(loss / predictions.length)), predictions));
             }
         }
 
