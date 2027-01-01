@@ -26,7 +26,12 @@ public final class LearnedStructureSearch {
 
     /** The expression takes training units. Its range is checked on the supplied box. */
     public record Proposal(ScientificFormula formula, String structure, int depth, double internalRmse) {}
-    public record Report(Optional<Proposal> best, int attempted, int certified, boolean stopped) {}
+    public record Report(Optional<Proposal> best, int attempted, int certified, boolean stopped,
+                         FormulaLeaders leaders) {
+        public Report(Optional<Proposal> best, int attempted, int certified, boolean stopped) {
+            this(best, attempted, certified, stopped, new FormulaLeaders(List.of()));
+        }
+    }
 
     private static final int WIDTH = 4;
     private static final int LAYERS = 3;
@@ -82,6 +87,12 @@ public final class LearnedStructureSearch {
     /** Same proposal limits, splits and final ranking in both routing modes. */
     public static Report discover(double[][] x, double[] y, long[] groups, Domain domain, long seed,
                                   Routing routing, EquationSearchDeadline deadline) {
+        return discover(x, y, groups, domain, seed, routing, deadline, (stage, formula) -> {});
+    }
+
+    static Report discover(double[][] x, double[] y, long[] groups, Domain domain, long seed,
+                           Routing routing, EquationSearchDeadline deadline,
+                           java.util.function.BiConsumer<String, ScientificFormula> retain) {
         Objects.requireNonNull(routing);
         Objects.requireNonNull(deadline);
         var study = new Study(x, y, groups, domain, seed, deadline);
@@ -93,6 +104,7 @@ public final class LearnedStructureSearch {
         List<Node> parents = inputs;
         var random = new Random(seed);
         Node best = null;
+        var book = new FormulaLeaders.Book(x, y, domain, v -> v);
         int tried = 0, accepted = 0;
         for (int layer = 0; layer < LAYERS && !parents.isEmpty() && !study.stopped(); layer++) {
             var candidates = edges(parents, inputs, layer);
@@ -109,6 +121,8 @@ public final class LearnedStructureSearch {
                 }
                 if (node == null || study.stopped()) continue;
                 accepted++;
+                retain.accept("layer/" + layer, node.proposal().formula());
+                book.offer("layer/" + layer, node.proposal().formula(), node.loss);
                 next.add(node);
                 if (best == null || node.loss < best.loss) best = node;
             }
@@ -116,7 +130,7 @@ public final class LearnedStructureSearch {
             else next.sort(Comparator.comparingDouble(Node::loss));
             parents = next.subList(0, Math.min(WIDTH, next.size()));
         }
-        return new Report(Optional.ofNullable(best).map(Node::proposal), tried, accepted, study.stopped());
+        return new Report(Optional.ofNullable(best).map(Node::proposal), tried, accepted, study.stopped(), book.snapshot());
     }
 
     private static List<Edge> edges(List<Node> parents, List<Node> inputs, int layer) {

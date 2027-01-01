@@ -10,6 +10,11 @@ final class ApproximateStructure {
     private ApproximateStructure() {}
 
     static SymbolicFit fit(Sample data, EquationSearchDeadline deadline) {
+        return fit(data, deadline, ignored -> {});
+    }
+
+    static SymbolicFit fit(Sample data, EquationSearchDeadline deadline,
+                           java.util.function.Consumer<ScientificFormula> retain) {
         var roots = new ArrayList<ScientificFormula>();
         for (int i = 0; i < data.x()[0].length; i++) {
             var a = ScientificFormula.input(i);
@@ -36,17 +41,19 @@ final class ApproximateStructure {
         }
         // Scaling and offset can invalidate the box even when the term itself is safe.
         candidates.sort(java.util.Comparator.comparingDouble(Candidate::loss));
+        SymbolicFit first = null;
         for (var candidate : candidates) {
             if (deadline.stopRequested()) break;
             try {
                 var fit = SymbolicFit.fit(data.x(), data.y(), List.of(candidate.term()), 0);
-                data.domain().certify(fit);
-                return fit;
+                var formula = data.domain().certify(fit);
+                if (first == null) first = fit;
+                retain.accept(formula);
             } catch (ArithmeticException invalidFit) {
                 // Retain the best feasible alternative in the original stable order.
             }
         }
-        return null;
+        return first;
     }
 
     // Centered online covariance avoids a QR decomposition per proposed term.

@@ -260,6 +260,7 @@ final class EquationCandidatePipeline {
             stage.evaluations(result.evaluations());
             if (result.model().filter(SearchGrammar::accepts).isPresent() && Double.isFinite(result.fittingNmse())) {
                 stage.accepted();
+                FormulaHistory.fitted("provider/" + provider.id, result.model().orElseThrow());
                 fitted.add(new Fitted(result.model().orElseThrow(), result.fittingNmse(), procedure));
                 if (!validateAll && fitted.size() > 2 * budget.maxPopulation()) trimFits();
             } else if (result.status() == ScientificFormulaFit.Status.NONFINITE_DOMAIN) stage.nonfiniteRejected();

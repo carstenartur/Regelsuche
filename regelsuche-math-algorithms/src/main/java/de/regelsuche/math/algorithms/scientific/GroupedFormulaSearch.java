@@ -36,6 +36,12 @@ public final class GroupedFormulaSearch {
             }
         }
 
+        boolean contains(double[] row) {
+            for (int j = 0; j < lower.length; j++)
+                if (!(lower[j] <= row[j] && row[j] <= upper[j])) return false;
+            return true;
+        }
+
         void check(double[] row) {
             if (row.length != lower.length) throw new IllegalArgumentException("Wrong input dimension");
             for (int j = 0; j < lower.length; j++) {
@@ -62,7 +68,11 @@ public final class GroupedFormulaSearch {
 
     /** The raw expression is certified only on domain. Use predict for checked evaluation. */
     public record Result(ScientificFormula formula, Domain domain, Score selected, List<Score> scores,
-                         int refitRows) {
+                         int refitRows, FormulaLeaders leaders) {
+        public Result(ScientificFormula formula, Domain domain, Score selected, List<Score> scores, int refitRows) {
+            this(formula, domain, selected, scores, refitRows, new FormulaLeaders(List.of()));
+        }
+
         public Result {
             scores = List.copyOf(scores);
         }
@@ -166,15 +176,24 @@ public final class GroupedFormulaSearch {
 
         Result finish() {
             List<Trial> ranked = ranked();
+            var book = new FormulaLeaders.Book(data.x, data.y, data.domain, v -> v);
+            ScientificFormula first = null;
+            Score selected = null;
             for (Trial trial : ranked) {
                 try {
                     var formula = data.domain.certify(trial.recipe.fit.apply(data));
-                    return new Result(formula, data.domain, trial.score, ranked.stream().map(Trial::score).toList(),
-                            data.y.length);
+                    book.offer(trial.recipe.name, formula, trial.score.validationRmse);
+                    if (first == null) {
+                        first = formula;
+                        selected = trial.score;
+                    }
+                    if (stopped()) break;
                 } catch (ArithmeticException rejected) {
                     // A change of basis at full refit may invalidate a previously feasible range.
                 }
             }
+            if (first != null) return new Result(first, data.domain, selected,
+                    ranked.stream().map(Trial::score).toList(), data.y.length, book.snapshot());
             throw new ArithmeticException("No certified full-data model");
         }
     }

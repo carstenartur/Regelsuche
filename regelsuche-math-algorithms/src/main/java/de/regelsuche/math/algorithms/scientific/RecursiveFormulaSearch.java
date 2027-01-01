@@ -132,6 +132,7 @@ public final class RecursiveFormulaSearch implements EquationCandidateProvider {
                 return;
             }
             stage.accepted();
+            FormulaHistory.fitted("recursive", fitted.model().orElseThrow());
             archive.add(new Entry(proposal, fitted.model().orElseThrow(), fitted.fittingNmse()));
             // The survivor archive never grows with the total candidate budget.
             if (archive.size() > 2 * budget.maxPopulation()) archive = survivors(archive, budget.maxPopulation());

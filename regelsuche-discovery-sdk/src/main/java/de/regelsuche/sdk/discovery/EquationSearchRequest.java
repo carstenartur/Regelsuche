@@ -4,6 +4,7 @@ import de.regelsuche.json.JsonWriter;
 import de.regelsuche.math.algorithms.scientific.ActivationMode;
 import de.regelsuche.math.algorithms.scientific.FormulaConstant;
 import de.regelsuche.math.algorithms.scientific.FormulaLanguage;
+import de.regelsuche.math.algorithms.scientific.FormulaLeaders;
 import de.regelsuche.math.algorithms.scientific.FormulaOperator;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
 import de.regelsuche.math.algorithms.scientific.ScientificSearch;
@@ -192,6 +193,18 @@ public record EquationSearchRequest(SearchProfile profile, Map<SearchCapability,
                 .property("refinementArchiveSize", result.archive().size())
                 .property("ranked", ranking.ranked().size());
         reportLanguage(out);
+        var leaders = result.leaders();
+        out.object("leaders", item -> {
+            item.property("evaluated", leaders.entries().size());
+            leader(item, "bestKnown", leaders.bestKnown());
+            leader(item, "forecast", leaders.forecast());
+            item.property("diverseCandidates", leaders.assessments().size());
+            item.property("calibrationFits", leaders.assessments().stream()
+                    .mapToInt(a -> a.refits()).sum());
+            leader(item, "bestValidation", leaders.bestValidation());
+            leader(item, "simplest", leaders.simplest());
+            leader(item, "robust", leaders.robust());
+        });
         var display = result.bestFormula().map(ScientificFormula::expression)
                 .or(() -> ranking.best().map(r -> r.model().expression()));
         display.ifPresentOrElse(formula -> out.property("formula", formula), () -> out.nullProperty("formula"));
@@ -207,5 +220,16 @@ public record EquationSearchRequest(SearchProfile profile, Map<SearchCapability,
                 list.objectValue(item -> item.property("name", stage.generator()).property("proposed", stage.proposed())
                         .property("accepted", stage.accepted()))));
         return out.endObject().toString();
+    }
+
+    private static void leader(JsonWriter out, String key, java.util.Optional<FormulaLeaders.Entry> candidate) {
+        candidate.ifPresentOrElse(e -> out.object(key, item -> {
+            item.property("formula", e.formula().expression()).property("stage", e.stage())
+                    .property("operations", e.formula().operationCount()).property("knownRmse", e.knownRmse());
+            if (Double.isFinite(e.validationRmse())) item.property("validationRmse", e.validationRmse());
+            else item.nullProperty("validationRmse");
+            if (Double.isFinite(e.stress())) item.property("stress", e.stress());
+            else item.nullProperty("stress");
+        }), () -> out.nullProperty(key));
     }
 }

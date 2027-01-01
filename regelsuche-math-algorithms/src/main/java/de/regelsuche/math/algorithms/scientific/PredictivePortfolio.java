@@ -23,6 +23,8 @@ public final class PredictivePortfolio {
      * finishes, both entries hold the training mean with an infinite score.
      * Stopped covers the generation slice and the overall cooperative deadline. */
     public record Selection(Result baseline, Result selected, boolean stopped) {
+        public FormulaLeaders leaders() { return selected.leaders(); }
+
         /**
          * Optional final comparison with one independently generated proposal.
          * Supply original fitting and validation targets in deployment units.
@@ -43,7 +45,7 @@ public final class PredictivePortfolio {
     }
 
     /** Each optional profile retains its own limits within the same overall deadline.
-     * Only its final formula and the first three portable ranks compete. */
+     * All certified profile formulas compete on the same validation observations. */
     public static Selection fit(double[][] x, double[] y, long[] groups, Domain domain, long seed,
                                 double[][] validation, double[] targets, DoubleUnaryOperator toUnits,
                                 EquationSearchDeadline deadline, boolean structures, List<ScientificSearch> profiles) {
@@ -73,8 +75,7 @@ public final class PredictivePortfolio {
             }
         }
         if (structures && !deadline.stopRequested()) {
-            var fit = ApproximateStructure.fit(study.data, deadline);
-            if (fit != null) contest.offer("structure", fit);
+            ApproximateStructure.fit(study.data, deadline, f -> contest.score("structure", f));
         }
         int index = 0;
         for (var profile : profiles) {
@@ -82,12 +83,14 @@ public final class PredictivePortfolio {
             var result = profile.discover(x, y, groups, deadline);
             String name = "profile/" + ++index;
             result.bestFormula().ifPresent(f -> contest.propose(name + "/final", f));
-            int rank = 0;
-            for (var item : result.run().result().ranked()) {
-                if (deadline.stopRequested() || rank == 3) break;
-                var formula = item.model().archiveFormula();
-                if (formula.isPresent()) contest.propose(name + "/" + ++rank, formula.get());
+            for (var item : result.leaders().entries()) {
+                if (deadline.stopRequested()) break;
+                contest.propose(name + "/" + item.stage(), item.formula());
             }
+        }
+        if (structures && !deadline.stopRequested()) {
+            LearnedStructureSearch.discover(x, y, groups, domain, seed,
+                    LearnedStructureSearch.Routing.VALIDATED, deadline, contest::score);
         }
         return contest.finish(generation.termination() != EquationSearchDiagnostics.Termination.COMPLETED);
     }
@@ -102,6 +105,7 @@ public final class PredictivePortfolio {
         private ScientificFormula first;
         private ScientificFormula winner;
         private Score best;
+        private final FormulaLeaders.Book book;
 
         Contest(Study study, double[][] validation, double[] targets, DoubleUnaryOperator units,
                 EquationSearchDeadline deadline) {
@@ -110,6 +114,7 @@ public final class PredictivePortfolio {
             this.validation = validation;
             this.targets = targets;
             this.units = units;
+            book = new FormulaLeaders.Book(study.data.x(), study.data.y(), study.data.domain(), units);
         }
 
         void offer(String name, SymbolicFit fit) {
@@ -133,8 +138,9 @@ public final class PredictivePortfolio {
                 double delta = units.applyAsDouble(formula.applyAsDouble(validation[i])) - targets[i];
                 sum += delta * delta;
             }
-            if (!Double.isFinite(sum) || deadline.stopRequested()) return;
+            if (!Double.isFinite(sum)) return;
             var score = new Score(name, Math.sqrt(sum / targets.length));
+            book.offer(name, formula, score.validationRmse(), targets.length);
             scores.add(score);
             if (first == null) first = formula;
             if (best == null || score.validationRmse() < best.validationRmse()) {
@@ -149,12 +155,21 @@ public final class PredictivePortfolio {
             if (first == null) {
                 double mean = Arrays.stream(data.y()).average().orElseThrow();
                 if (!Double.isFinite(mean)) throw new ArithmeticException("Invalid fallback");
-                var fallback = new Result(ScientificFormula.literal(mean), data.domain(),
-                        new Score("fallback", Double.POSITIVE_INFINITY), List.of(), data.y().length);
+                var constant = ScientificFormula.literal(mean);
+                score("fallback", constant);
+                var fallback = new Result(constant, data.domain(),
+                        new Score("fallback", Double.POSITIVE_INFINITY), List.of(), data.y().length, book.snapshot());
                 return new Selection(fallback, fallback, stopped);
             }
+            var leaders = book.snapshot().assess(validation, targets, units, deadline);
+            var forecast = leaders.forecast();
+            if (forecast.isPresent()) {
+                var entry = forecast.orElseThrow();
+                winner = entry.formula();
+                best = new Score(entry.stage(), entry.validationRmse());
+            }
             return new Selection(new Result(first, data.domain(), scores.getFirst(), scores, data.y().length),
-                    new Result(winner, data.domain(), best, scores, data.y().length), stopped);
+                    new Result(winner, data.domain(), best, scores, data.y().length, leaders), stopped || deadline.stopRequested());
         }
     }
 }

@@ -168,6 +168,8 @@ public final class ScientificSearch {
     public record Result(EquationSearchRun run, SearchPlan plan, Optional<FormulaRefinement.Result> refinement,
                          Optional<ScientificFormula> bestFormula, String selectionReason,
                          List<FormulaRefinement.Result> archive, List<SearchCosts.Entry> costs) {
+        public FormulaLeaders leaders() { return run.result().leaders(); }
+
         public Result {
             archive = List.copyOf(archive);
             costs = List.copyOf(costs);
@@ -193,6 +195,13 @@ public final class ScientificSearch {
             for (var factory : providers) supplied.add(Objects.requireNonNull(factory.get()));
             var result = SearchGrammar.within(language, () ->
                     ScientificEquationSearch.discoverPlanned(x, y, groups, this, supplied, deadline));
+            // Direct discovery describes all supplied observations. Nested portfolio
+            // calls keep their existing proposal and score the entire archive externally.
+            if (parent == null && result.leaders().bestKnown().isPresent()) {
+                return new Result(result.run(), result.plan(), result.refinement(),
+                        result.leaders().bestKnown().map(FormulaLeaders.Entry::formula),
+                        "minimum RMSE on supplied observations", result.archive(), costs.entries());
+            }
             return new Result(result.run(), result.plan(), result.refinement(), result.bestFormula(),
                     result.selectionReason(), result.archive(), costs.entries());
         }
