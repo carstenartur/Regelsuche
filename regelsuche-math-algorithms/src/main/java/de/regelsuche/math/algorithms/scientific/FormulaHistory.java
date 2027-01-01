@@ -7,16 +7,22 @@ import java.util.Set;
 final class FormulaHistory {
     static final ScopedValue<FormulaHistory> CURRENT = ScopedValue.newInstance();
     private final FormulaLeaders.Book book;
-    private final double[][] x;
-    private final double[] y;
-    private final int[][] folds;
+    private final double[][] validation;
+    private final double[] observed;
     private final Set<Object> seen = new HashSet<>();
 
     FormulaHistory(double[][] all, double[] targets, double[][] x, double[] y, int[][] folds) {
         book = new FormulaLeaders.Book(all, targets, null, v -> v);
-        this.x = x;
-        this.y = y;
-        this.folds = folds;
+        int n = folds[1].length + folds[2].length;
+        validation = new double[n][];
+        observed = new double[n];
+        int j = 0;
+        for (int k = 1; k <= 2; k++) {
+            for (int i : folds[k]) {
+                validation[j] = x[i];
+                observed[j++] = y[i];
+            }
+        }
     }
 
     static void fitted(String stage, EquationModel model) {
@@ -29,29 +35,10 @@ final class FormulaHistory {
 
     void record(String stage, ScientificFormula f) {
         if (!SearchGrammar.current().allows(f) || !seen.add(f.tree())) return;
-        double sum = 0;
-        for (int k = 1; k <= 2; k++) {
-            for (int i : folds[k]) {
-                double d = f.applyAsDouble(x[i]) - y[i];
-                sum += d * d;
-            }
-        }
-        book.offer(stage, f, Math.sqrt(sum / (folds[1].length + folds[2].length)));
+        book.offer(stage, f, FormulaError.measure(f, validation, observed, v -> v).rmse());
     }
 
     FormulaLeaders snapshot(EquationSearchDeadline deadline) {
-        var result = book.snapshot();
-        if (deadline.stopRequested() || result.entries().isEmpty()) return result;
-        int n = folds[1].length + folds[2].length;
-        var rows = new double[n][];
-        var targets = new double[n];
-        int j = 0;
-        for (int k = 1; k <= 2; k++) {
-            for (int i : folds[k]) {
-                rows[j] = x[i];
-                targets[j++] = y[i];
-            }
-        }
-        return result.assess(rows, targets, v -> v, deadline);
+        return book.snapshot().assess(validation, observed, v -> v, deadline);
     }
 }

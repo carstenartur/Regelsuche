@@ -4,7 +4,6 @@ import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Domain;
 import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Result;
 import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Score;
 import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Study;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -63,7 +62,8 @@ public final class PredictivePortfolio {
                 ? new EquationSearchDeadline(remaining - remaining / 3, () -> -deadline.remainingNanos(), deadline)
                 : deadline;
         var study = new Study(x, y, groups, domain, seed, generation);
-        var contest = new Contest(study, validation, targets, toUnits, deadline);
+        var contest = new Contest(study, validation, targets, toUnits, deadline,
+                new FormulaLeaders.Book(study.data.x(), study.data.y(), domain, toUnits));
         AdaptiveFormulaSearch.populate(study, y, 3);
         for (var trial : study.ranked()) {
             if (deadline.stopRequested()) break;
@@ -95,28 +95,8 @@ public final class PredictivePortfolio {
         return contest.finish(generation.termination() != EquationSearchDiagnostics.Termination.COMPLETED);
     }
 
-    private static final class Contest {
-        private final Study study;
-        private final EquationSearchDeadline deadline;
-        private final double[][] validation;
-        private final double[] targets;
-        private final DoubleUnaryOperator units;
-        private final List<Score> scores = new ArrayList<>();
-        private ScientificFormula first;
-        private ScientificFormula winner;
-        private Score best;
-        private final FormulaLeaders.Book book;
-
-        Contest(Study study, double[][] validation, double[] targets, DoubleUnaryOperator units,
-                EquationSearchDeadline deadline) {
-            this.deadline = deadline;
-            this.study = study;
-            this.validation = validation;
-            this.targets = targets;
-            this.units = units;
-            book = new FormulaLeaders.Book(study.data.x(), study.data.y(), study.data.domain(), units);
-        }
-
+    private record Contest(Study study, double[][] validation, double[] targets, DoubleUnaryOperator units,
+                           EquationSearchDeadline deadline, FormulaLeaders.Book book) {
         void offer(String name, SymbolicFit fit) {
             if (deadline.stopRequested()) return;
             ScientificFormula formula;
@@ -133,26 +113,18 @@ public final class PredictivePortfolio {
         }
 
         private void score(String name, ScientificFormula formula) {
-            double sum = 0;
-            for (int i = 0; i < targets.length; i++) {
-                double delta = units.applyAsDouble(formula.applyAsDouble(validation[i])) - targets[i];
-                sum += delta * delta;
-            }
-            if (!Double.isFinite(sum)) return;
-            var score = new Score(name, Math.sqrt(sum / targets.length));
-            book.offer(name, formula, score.validationRmse(), targets.length);
-            scores.add(score);
-            if (first == null) first = formula;
-            if (best == null || score.validationRmse() < best.validationRmse()) {
-                best = score;
-                winner = formula;
-            }
+            book.offer(name, formula, FormulaError.measure(formula, validation, targets, units));
+        }
+
+        private static Score scoreOf(FormulaLeaders.Entry entry) {
+            return new Score(entry.stage(), entry.validationRmse());
         }
 
         Selection finish(boolean generationStopped) {
             boolean stopped = generationStopped || deadline.stopRequested();
             var data = study.data;
-            if (first == null) {
+            var archive = book.snapshot();
+            if (archive.entries().isEmpty()) {
                 double mean = Arrays.stream(data.y()).average().orElseThrow();
                 if (!Double.isFinite(mean)) throw new ArithmeticException("Invalid fallback");
                 var constant = ScientificFormula.literal(mean);
@@ -161,15 +133,13 @@ public final class PredictivePortfolio {
                         new Score("fallback", Double.POSITIVE_INFINITY), List.of(), data.y().length, book.snapshot());
                 return new Selection(fallback, fallback, stopped);
             }
-            var leaders = book.snapshot().assess(validation, targets, units, deadline);
-            var forecast = leaders.forecast();
-            if (forecast.isPresent()) {
-                var entry = forecast.orElseThrow();
-                winner = entry.formula();
-                best = new Score(entry.stage(), entry.validationRmse());
-            }
+            var leaders = archive.assess(validation, targets, units, deadline);
+            var winner = leaders.forecast().orElseThrow();
+            var scores = leaders.entries().stream().map(Contest::scoreOf).toList();
+            var first = leaders.entries().getFirst().formula();
             return new Selection(new Result(first, data.domain(), scores.getFirst(), scores, data.y().length),
-                    new Result(winner, data.domain(), best, scores, data.y().length, leaders), stopped || deadline.stopRequested());
+                    new Result(winner.formula(), data.domain(), scoreOf(winner), scores, data.y().length, leaders),
+                    stopped || deadline.stopRequested());
         }
     }
 }

@@ -42,18 +42,9 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
             throw new IllegalArgumentException("Expected paired observations");
         for (double target : targets) if (!Double.isFinite(target))
             throw new IllegalArgumentException("Nonfinite target");
-        Fit best = null;
-        for (var entry : entries) {
-            double sum = 0;
-            for (int i = 0; i < targets.length; i++) {
-                double d = units.applyAsDouble(entry.formula.applyAsDouble(x[i])) - targets[i];
-                sum += d * d;
-            }
-            double rmse = Math.sqrt(sum / targets.length);
-            if (Double.isFinite(rmse) && (best == null || rmse < best.rmse))
-                best = new Fit(entry, rmse, targets.length);
-        }
-        return Optional.ofNullable(best);
+        return entries.stream().map(entry -> new Fit(entry,
+                        FormulaError.measure(entry.formula, x, targets, units).rmse(), targets.length))
+                .filter(fit -> Double.isFinite(fit.rmse)).min(Comparator.comparingDouble(Fit::rmse));
     }
 
     public Optional<Entry> bestKnown() {
@@ -94,7 +85,7 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
 
         Book(double[][] x, double[] y, GroupedFormulaSearch.Domain domain, DoubleUnaryOperator units) {
             this.x = x;
-            this.y = y;
+            this.y = java.util.Arrays.stream(y).map(units).toArray();
             this.units = units;
             for (int j = 0; j < x[0].length; j++) {
                 double[] lo = x[0], hi = x[0];
@@ -127,20 +118,23 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
             return worst;
         }
 
-        void offer(String stage, ScientificFormula f, double validation) {
-            offer(stage, f, validation, 0);
+        /** Internal validation labels are already present in x and y. */
+        Entry offer(String stage, ScientificFormula f, double validation) {
+            return record(stage, f, validation, FormulaError.measure(f, x, y, units));
         }
 
-        void offer(String stage, ScientificFormula f, double validation, int additionalRows) {
-            double sum = additionalRows == 0 ? 0 : validation * validation * additionalRows;
-            for (int i = 0; i < x.length; i++) {
-                double delta = units.applyAsDouble(f.applyAsDouble(x[i])) - units.applyAsDouble(y[i]);
-                sum += delta * delta;
-            }
-            double loss = Math.sqrt(sum / (x.length + additionalRows));
-            if (!Double.isFinite(loss)) return;
+        /** Pool disjoint validation observations exactly once. */
+        Entry offer(String stage, ScientificFormula f, FormulaError validation) {
+            return record(stage, f, validation.rmse(), FormulaError.measure(f, x, y, units).plus(validation));
+        }
+
+        private Entry record(String stage, ScientificFormula f, double validation, FormulaError error) {
+            double loss = error.rmse();
+            if (!Double.isFinite(loss)) return null;
             minimum = Math.min(minimum, loss);
-            history.add(new Entry(stage, f, loss, validation, stress(f), minimum));
+            var entry = new Entry(stage, f, loss, validation, stress(f), minimum);
+            history.add(entry);
+            return entry;
         }
 
         FormulaLeaders snapshot() { return new FormulaLeaders(history); }

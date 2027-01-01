@@ -41,8 +41,9 @@ public final class FinalistSelection {
     }
 
     private static Errors errors(double fit, double validation, int n, int m) {
-        return new Errors(Math.sqrt(fit / n), Math.sqrt(validation / m),
-                Math.sqrt((fit + validation) / ((long) n + m)));
+        var train = new FormulaError(fit, n);
+        var held = new FormulaError(validation, m);
+        return new Errors(train.rmse(), held.rmse(), train.plus(held).rmse());
     }
 
     private static double[] score(ScientificFormula a, ScientificFormula b, Domain domain,
@@ -54,10 +55,8 @@ public final class FinalistSelection {
             if (deadline.stopRequested()) throw new java.util.concurrent.CancellationException("Incomplete comparison");
             domain.check(x[i]);
             if (!Double.isFinite(y[i])) throw new IllegalArgumentException("Nonfinite observation");
-            double da = units.applyAsDouble(a.applyAsDouble(x[i])) - y[i];
-            double db = units.applyAsDouble(b.applyAsDouble(x[i])) - y[i];
-            loss[0] += da * da;
-            loss[1] += db * db;
+            loss[0] += FormulaError.squared(a, x[i], y[i], units);
+            loss[1] += FormulaError.squared(b, x[i], y[i], units);
         }
         return loss;
     }
