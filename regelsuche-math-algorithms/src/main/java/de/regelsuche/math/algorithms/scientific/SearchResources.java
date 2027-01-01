@@ -14,6 +14,10 @@ public final class SearchResources {
             ManagementFactory.getThreadMXBean() instanceof com.sun.management.ThreadMXBean bean ? bean : null;
     private static final com.sun.management.OperatingSystemMXBean OS =
             ManagementFactory.getOperatingSystemMXBean() instanceof com.sun.management.OperatingSystemMXBean bean ? bean : null;
+    static {
+        EquationSearchDeadline.registerAllocationProbe(SearchResources::exhausted);
+    }
+
     private final long limit;
     private final long start = allocated();
     private final long cpu = cpuTime();

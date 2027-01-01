@@ -19,6 +19,18 @@ class SearchResourcesTest {
         assertEquals(0,flow.fit(x,y).bestKnown().orElseThrow().knownRmse());
     }
 
+    @Test void existingDeadlineObservesOnlyItsCallingThreadsCurrentScope() throws InterruptedException {
+        var before = EquationSearchDeadline.unlimited();
+        assertFalse(before.stopRequested());
+        var other = new java.util.concurrent.atomic.AtomicBoolean();
+        var thread = new Thread(() -> other.set(SearchResources.within(0, before::stopRequested)));
+        thread.start();
+        thread.join();
+        assertTrue(other.get());
+        assertEquals(EquationSearchDiagnostics.Termination.CANCELLED, before.termination());
+        assertFalse(EquationSearchDeadline.unlimited().stopRequested());
+    }
+
     @Test void expandedCountCrossesIntWithoutTruncation() {
         var f = ScientificFormula.input(0);
         for (int i=0;i<50;i++) f = f.add(f);

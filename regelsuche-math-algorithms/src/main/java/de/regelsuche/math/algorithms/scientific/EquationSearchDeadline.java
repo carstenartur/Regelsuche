@@ -2,6 +2,7 @@ package de.regelsuche.math.algorithms.scientific;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
 
 /**
@@ -14,6 +15,14 @@ import java.util.function.LongSupplier;
  * any external hard limit. This runtime control is separate from deterministic search settings.
  */
 public final class EquationSearchDeadline {
+    // Browser fits use deadlines without ever loading the JVM management classes.
+    // The installed probe reads the calling thread's current scope on every check.
+    private static volatile BooleanSupplier allocationStop = () -> false;
+
+    static void registerAllocationProbe(BooleanSupplier probe) {
+        allocationStop = Objects.requireNonNull(probe);
+    }
+
     private final long maximumNanos;
     private final LongSupplier clock;
     private final long started;
@@ -67,7 +76,7 @@ public final class EquationSearchDeadline {
     /** Observes interruption without clearing it, including for an unlimited invocation. */
     public boolean stopRequested() {
         if (termination() != EquationSearchDiagnostics.Termination.COMPLETED) return true;
-        if (Thread.currentThread().isInterrupted() || SearchResources.exhausted()) cancel();
+        if (Thread.currentThread().isInterrupted() || allocationStop.getAsBoolean()) cancel();
         else if (concurrent != null && concurrent.stopRequested()) stop(concurrent.termination());
         else if (limited() && clock.getAsLong() - started >= maximumNanos) {
             stop(EquationSearchDiagnostics.Termination.TIME_LIMIT);
