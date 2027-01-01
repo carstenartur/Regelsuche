@@ -1,5 +1,6 @@
 package de.regelsuche.formellabor;
 
+import de.regelsuche.math.algorithms.design.PowerSearch;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
 import de.regelsuche.math.algorithms.scientific.FormulaConstant;
 import de.regelsuche.math.algorithms.scientific.FormulaLanguage;
@@ -18,6 +19,26 @@ public final class BrowserFit {
     private static final int LEGACY_MODELS = (1 << 6) - 1;
 
     private BrowserFit() {}
+
+    /** The runner owns the curve. Search instances see only their own ten responses. */
+    @JSExport
+    public static String solarReplay(Float64Array volts, Float64Array amps) {
+        double[] v = volts.copyToJavaArray();
+        double[] i = amps.copyToJavaArray();
+        if (v.length != i.length || v.length < 10) throw new IllegalArgumentException();
+        StringBuilder rows = new StringBuilder();
+        for (PowerSearch.Method method : PowerSearch.Method.values()) {
+            PowerSearch search = new PowerSearch(v, 10, method);
+            rows.append(method.name());
+            for (int j = 0; j < 10; j++) {
+                int k = search.next();
+                search.observe(i[k]);
+                rows.append(' ').append(k);
+            }
+            rows.append('\n');
+        }
+        return rows.toString();
+    }
 
     @JSExport
     public static String compareFits(Float64Array xy) {
