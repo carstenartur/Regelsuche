@@ -3689,3 +3689,25 @@ Bei OptimalPV bleibt Hybrid im Mittel hinter der bisherigen adaptiven Suche.
 
 **Folgerung.** Beide Varianten beibehalten. Die Wahl des Spannungsrasters
 beeinflusst die Rangfolge. Ein Vorteil beim Energieertrag ist offen.
+
+## Steuerung durch begrenzte Rückkopplung
+
+**Hypothese.** Eine Suche über kurze affine Regeln mit einer zusätzlichen
+Schaltschwelle kann die Folgekosten eines Eingriffs berücksichtigen.
+
+**Umsetzungsstand.** FeedbackSearch minimiert im Java-Mathematikkern die
+Summe aus Schritt- und Endkosten über einen endlichen Prognosehorizont.
+Das aufrufende Modell liefert unveränderliche Zustände, Merkmale und
+zulässige Stellintervalle. Jeder Kandidat simuliert den vollständigen
+Horizont. Gleiche Kosten lassen die bisherige Regel unverändert.
+
+**Befund.** Im Tanktest kostet die verzögerte Füllung 0,75 statt 6
+bei durchgehend geschlossenem Ventil. 246 Regeln benötigen bei vier
+Schritten genau 984 Übergänge. Reproduktion mit Java 25 und Maven
+über `mvn -pl regelsuche-math-algorithms -am -Dtest=FeedbackSearchTest -Dsurefire.failIfNoSpecifiedTests=false test`.
+
+**Folgerung.** Der Test belegt die Rückkopplung und die Budgetzählung.
+Stabilität, Hardwarefreigabe und Nutzen an einer Anlage bleiben offen.
+
+- [`FeedbackSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/dynamics/FeedbackSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/dynamics/FeedbackSearch.java | public final class FeedbackSearch { -->
+- [`FeedbackSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/dynamics/FeedbackSearchTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/dynamics/FeedbackSearchTest.java | class FeedbackSearchTest { -->
