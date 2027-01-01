@@ -40,7 +40,8 @@ class CompositionSearchTest {
         var engine = search().build();
         var result = engine.discover(x, y);
         assertEquals("composition", result.run().result().best().orElseThrow().model().family());
-        assertTrue(result.costs().stream().anyMatch(e -> e.procedure().equals("COMPOSITION") && e.calls() == 1));
+        assertTrue(result.costs().stream().anyMatch(e -> e.procedure().equals("COMPOSITION") && e.calls() == 1
+                && e.generated() == 1 && e.admitted() == 1 && e.validated() == 1 && e.winner()));
         var stored = literal(0);
         var recovered = engine.recover(stored, x, y);
         assertTrue(recovered.replaced());

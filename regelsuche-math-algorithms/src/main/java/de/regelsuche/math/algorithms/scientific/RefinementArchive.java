@@ -35,7 +35,7 @@ final class RefinementArchive {
         var slice = deadline.limited()
                 ? new EquationSearchDeadline(deadline.remainingNanos() / 3, () -> -deadline.remainingNanos(), deadline)
                 : deadline;
-        return SearchCosts.measure("GRAPH", () -> GraphSearch.discover(work.graph(), x, y, slice));
+        return SearchCosts.measure("GRAPH", () -> register("GRAPH", GraphSearch.discover(work.graph(), x, y, slice)));
     }
 
     List<EquationModel> compositions(List<EquationModel> seeds, List<EquationModel> additional,
@@ -49,10 +49,10 @@ final class RefinementArchive {
                     if (CompositionSearch.matches(model.evaluator(), fitX, fitY, 1e-7)) return List.of();
                 }
             }
-            List<EquationModel> models = CompositionSearch.fit(work.composition(), fitX, fitY, deadline);
+            List<EquationModel> models = register("COMPOSITION", CompositionSearch.fit(work.composition(), fitX, fitY, deadline));
             if (!models.isEmpty() || !lateGraph || deadline.stopRequested()) return models;
-            if (search.composition().trials() == 0) return GraphSearch.discover(work.graph(), fitX, fitY, deadline);
-            return SearchCosts.measure("GRAPH", () -> GraphSearch.discover(work.graph(), fitX, fitY, deadline));
+            if (search.composition().trials() == 0) return register("GRAPH", GraphSearch.discover(work.graph(), fitX, fitY, deadline));
+            return SearchCosts.measure("GRAPH", () -> register("GRAPH", GraphSearch.discover(work.graph(), fitX, fitY, deadline)));
         });
     }
 
@@ -94,5 +94,10 @@ final class RefinementArchive {
             var result = search.refineWithinBudget(entry.formula(), x, y, plan.enabled(), deadline);
             entries.put(entry.formula().tree(), result);
         }
+    }
+
+    private static List<EquationModel> register(String name, List<EquationModel> models) {
+        SearchCosts.emitted(name, models);
+        return models;
     }
 }

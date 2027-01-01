@@ -46,9 +46,14 @@ public record SearchBudget(Optional<Duration> cpu, CpuScope scope, Optional<Dura
         };
     }
 
-    EquationSearchDeadline start() {
-        var time = wall.map(value -> new EquationSearchDeadline(value.toNanos(), System::nanoTime, null))
-                .orElseGet(EquationSearchDeadline::unlimited);
+    /** Start a shared cooperative deadline for a multi-stage search. */
+    public EquationSearchDeadline start() {
+        return start(null);
+    }
+
+    EquationSearchDeadline start(EquationSearchDeadline parent) {
+        var time = wall.map(value -> new EquationSearchDeadline(value.toNanos(), System::nanoTime, parent))
+                .orElseGet(() -> parent == null ? EquationSearchDeadline.unlimited() : parent);
         return cpu.map(value -> new EquationSearchDeadline(value.toNanos(), cpuClock(), time)).orElse(time);
     }
 }

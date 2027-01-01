@@ -44,9 +44,14 @@ public final class GroupedFormulaSearch {
             }
         }
 
+        /** Conservative check for an arbitrary portable formula, including intermediate values. */
+        public boolean accepts(ScientificFormula formula) {
+            return FormulaDomain.finiteOn(formula, lower, upper);
+        }
+
         ScientificFormula certify(SymbolicFit fit) {
             var formula = fit.formula();
-            if (FormulaTreeOps.nodes(formula.tree()) > 1024 || !FormulaDomain.finiteOn(formula, lower, upper))
+            if (FormulaTreeOps.nodes(formula.tree()) > 1024 || !accepts(formula))
                 throw new ArithmeticException("Uncertified prediction range");
             return formula;
         }
@@ -82,10 +87,16 @@ public final class GroupedFormulaSearch {
 
     static final class Study {
         final Sample data;
+        final EquationSearchDeadline deadline;
         final List<Fold> folds = new ArrayList<>();
         final List<Trial> trials = new ArrayList<>();
 
         Study(double[][] x, double[] y, long[] groups, Domain domain, long seed) {
+            this(x, y, groups, domain, seed, null);
+        }
+
+        Study(double[][] x, double[] y, long[] groups, Domain domain, long seed, EquationSearchDeadline deadline) {
+            this.deadline = deadline;
             if (x.length != y.length || x.length != groups.length)
                 throw new IllegalArgumentException("Mismatched training rows");
             for (int i = 0; i < x.length; i++) {
@@ -119,7 +130,10 @@ public final class GroupedFormulaSearch {
             }
         }
 
+        boolean stopped() { return deadline != null && deadline.stopRequested(); }
+
         void evaluate(Recipe recipe) {
+            if (stopped()) return;
             // A later ensemble may reuse these exact fold fits. Never share a fit across folds.
             var fitted = new IdentityHashMap<Sample, SymbolicFit>();
             Recipe frozen = new Recipe(recipe.name, sample -> fitted.computeIfAbsent(sample, recipe.fit));
@@ -128,6 +142,7 @@ public final class GroupedFormulaSearch {
             double loss = 0;
             try {
                 for (int f = 0; f < folds.size(); f++) {
+                    if (stopped()) return;
                     var fold = folds.get(f);
                     var formula = data.domain.certify(frozen.fit.apply(fold.train));
                     for (int i : fold.held) {

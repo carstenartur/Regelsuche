@@ -29,6 +29,11 @@ public final class AdaptiveFormulaSearch {
     public static Result fit(double[][] x, double[] y, long[] groups, Domain domain, long seed, int extraBlocks) {
         if (extraBlocks < 0 || extraBlocks > 6) throw new IllegalArgumentException("Expected 0 to 6 extra blocks");
         var study = new Study(x, y, groups, domain, seed);
+        populate(study, y, extraBlocks);
+        return study.finish();
+    }
+
+    static void populate(Study study, double[] y, int extraBlocks) {
         study.surfaces();
         var local = new Path(Family.LOCAL);
         var hinge = new Path(Family.HINGE);
@@ -39,6 +44,7 @@ public final class AdaptiveFormulaSearch {
             if (next.priority() == 0) break;
             next.advance(study);
         }
+        if (study.stopped()) return;
         var best = study.ranked().getFirst();
         var blend = complementary(study.trials, y);
         Recipe combined = best.recipe();
@@ -53,7 +59,6 @@ public final class AdaptiveFormulaSearch {
         }
         study.evaluate(new Recipe("joint-sparse/" + source.name(), sample ->
                 compact(sample, source.fit().apply(sample))));
-        return study.finish();
     }
 
     private static final class Path {
