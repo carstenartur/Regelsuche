@@ -15,10 +15,12 @@ import java.util.Locale;
  * Each subsequent line names one operation and its process CPU slice in ms.
  * Operations run in written order, at most once each. The overall limit includes
  * refits and scoring. Deadlines stop generation. Finalizing previously scored
- * candidates is mandatory. Never use these scores as forecasts.
+ * candidates is mandatory. REFIT removes shrinkage from active adaptive bases.
+ * COMBINE fits across them. EXPAND searches a polynomial basis, also mixed with
+ * adaptive terms when present. Never use these scores as forecasts.
  */
 public record SearchFlow(long milliseconds, List<Step> steps) {
-    public enum Operation { ADAPTIVE, STRUCTURE, LEARNED, SYMBOLIC }
+    public enum Operation { ADAPTIVE, STRUCTURE, LEARNED, SYMBOLIC, REFIT, COMBINE, EXPAND }
     public record Step(Operation operation, long milliseconds) {
         public Step {
             java.util.Objects.requireNonNull(operation);
@@ -36,8 +38,14 @@ public record SearchFlow(long milliseconds, List<Step> steps) {
         if (steps.isEmpty()) throw new IllegalArgumentException("Missing operation");
         var seen = EnumSet.noneOf(Operation.class);
         for (Step step : steps) {
+            if (needsBasis(step.operation) && !seen.contains(Operation.ADAPTIVE))
+                throw new IllegalArgumentException(step.operation + " requires a preceding adaptive step");
             if (!seen.add(step.operation)) throw new IllegalArgumentException("Repeated " + step.operation);
         }
+    }
+
+    private static boolean needsBasis(Operation op) {
+        return op == Operation.REFIT || op == Operation.COMBINE;
     }
 
     public static SearchFlow parse(String source) {
@@ -55,9 +63,18 @@ public record SearchFlow(long milliseconds, List<Step> steps) {
         return new SearchFlow(Long.parseLong(header[2]), steps);
     }
 
-    /** Isolate one declared operation without modifying its budget or the original plan. */
+    /** Preserve any earlier source of terms, including the optional mixed dictionary for EXPAND. */
     public SearchFlow only(Operation operation) {
-        return new SearchFlow(milliseconds, steps.stream().filter(s -> s.operation == operation).toList());
+        Step adaptive = null;
+        for (Step step : steps) {
+            if (step.operation == operation) {
+                boolean usesTerms = needsBasis(operation) || operation == Operation.EXPAND;
+                return new SearchFlow(milliseconds, usesTerms && adaptive != null
+                        ? List.of(adaptive, step) : List.of(step));
+            }
+            if (step.operation == Operation.ADAPTIVE) adaptive = step;
+        }
+        throw new IllegalArgumentException("Absent operation");
     }
 
     private static ScientificSearch search(long ms) {
@@ -80,7 +97,8 @@ public record SearchFlow(long milliseconds, List<Step> steps) {
         var data = new Sample(x, y, new Domain(box.lo(), box.hi()));
         var book = new FormulaLeaders.Book(x, y, data.domain(), v -> v);
         admit(book.offer("mean", ScientificFormula.literal(Arrays.stream(y).average().orElseThrow()), Double.NaN));
-        for (var step : steps) execute(step, data, total, book);
+        var terms = new TermSearch(data, (name, f) -> admit(book.offer(name, f, Double.NaN)));
+        for (var step : steps) execute(step, data, total, book, terms);
         var leaders = book.snapshot();
         if (SearchTrace.active()) explain(leaders);
         return leaders;
@@ -90,7 +108,8 @@ public record SearchFlow(long milliseconds, List<Step> steps) {
         if (e != null) SearchTrace.record("flow/" + e.stage(), "ADMITTED", e.formula(), e.knownRmse());
     }
 
-    private static void execute(Step step, Sample data, EquationSearchDeadline total, FormulaLeaders.Book book) {
+    private static void execute(Step step, Sample data, EquationSearchDeadline total,
+                                FormulaLeaders.Book book, TermSearch terms) {
         String stage = "flow/" + step.operation;
         if (total.stopRequested()) {
             SearchTrace.record(stage, "SKIPPED", null, Double.NaN);
@@ -104,8 +123,11 @@ public record SearchFlow(long milliseconds, List<Step> steps) {
                 var study = new Study(data, slice);
                 AdaptiveFormulaSearch.populate(study, data.y(), 3);
                 // Full-sample recipes already contain their cached fits.
-                study.refits(study.ranked(), () -> false, (s, f) -> admit(book.offer(s.family(), f, Double.NaN)));
+                study.refits(study.ranked(), () -> false, (s, f) -> admit(book.offer(s.family(), f, Double.NaN)), terms);
             }
+            case REFIT -> terms.refit(slice);
+            case COMBINE -> terms.combine(slice);
+            case EXPAND -> terms.expand(slice);
             case STRUCTURE -> ApproximateStructure.fit(data, slice, f -> admit(book.offer("structure", f, Double.NaN)));
             case LEARNED -> {
                 var report = LearnedStructureSearch.discover(new Study(data, slice), 20270101L,

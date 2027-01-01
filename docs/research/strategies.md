@@ -3908,5 +3908,19 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 **Folgerung.** Der Verlust an der Übergabe ist behoben. Die Messung belegt weder eine allgemeine Verringerung der Gesamtkomplexität noch eine höhere Trefferquote. Nie erzeugte Lösungen bleiben außerhalb der Verlustbilanz.
 
 - [Aufbau, Grenzen und Messwerte](../../research/benchmarks/architecture-flow/README.md)
-- [`SearchFlow.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchFlow.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchFlow.java | public record SearchFlow(long milliseconds, List<Step> steps) { -->
+- [`SearchFlow.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchFlow.java#L22) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchFlow.java | public record SearchFlow(long milliseconds, List<Step> steps) { -->
 - [`SearchFlowTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchFlowTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchFlowTest.java | class SearchFlowTest { -->
+
+## Koeffizienten und Termvorrat im beschreibenden Suchplan
+
+**Hypothese.** Das erneute Anpassen der aktiven Terme ohne Strafterm, ihre gemeinsame Auswahl und zusätzliche Potenzprodukte senken den Fehler, ohne frühere Sieger aus dem Archiv zu entfernen.
+
+**Umsetzungsstand.** Die Operationen refit, combine und expand nutzen das gemeinsame Ergebnisarchiv. SearchTrace prüft externe Vergleichsformeln nachträglich auf Fehler, Größe und Bereich. Prognoseaufrufe und vorhandene Pläne bleiben unverändert.
+
+**Befund.** Auf 59 weiteren Vollreihen mit je 45 CPU-Sekunden erzielt der neue Plan gegenüber dem früheren Plan 51 Verbesserungen und acht Gleichstände. Bei höchstens bisheriger Siegergröße bleiben 42 Verbesserungen und 17 Gleichstände. Gegen vier explizite Referenzen ergeben sich 31 Siege, 25 Gleichstände und drei Niederlagen. Gegen die jeweils beste von elf Methoden einschließlich Bäumen bleibt ein Sieg bei 33 Gleichständen und 25 Niederlagen.
+
+**Folgerung.** Die drei überlegenen Referenzpolynome überschreiten in der geprüften Darstellung die Knotengrenze. Das ist keine Garantie für das Auffinden gleichwertiger kompakterer Formeln. Die häufig längeren Sieger und die Beschränkung auf bekannte Zielwerte erfordern eine eigene Prüfung der Prognose.
+
+- [Messprotokoll, Einzelergebnisse und Grenzen](../../research/benchmarks/architecture-flow/series59/README.md)
+- [`TermSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TermSearch.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TermSearch.java | final class TermSearch { -->
+- [`TermSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TermSearchTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TermSearchTest.java | class TermSearchTest { -->

@@ -57,6 +57,29 @@ public final class SearchTrace {
     public ScientificFormula formula(int id) { return formulas.get(id - 1); }
     public double replay(int id, double... row) { return formula(id).applyAsDouble(row); }
 
+    /** Compare a supplied witness after the search without changing either the trace or the archive.
+     * The caller supplies the original, fully labelled observations in fitting units. The gate
+     * is the one used by the adaptive and term stages. It is not a global grammar restriction.
+     * Empty history means no matching trace ID, not algebraic inequivalence. */
+    public record Witness(double rmse, int nodes, String gate, List<Event> history) {
+        public Witness {
+            history = List.copyOf(history);
+        }
+    }
+
+    public Witness examine(ScientificFormula f, double[][] x, double[] y) {
+        if (x.length == 0 || x.length != y.length) throw new IllegalArgumentException("Expected paired rows");
+        for (int i = 0; i < x.length; i++) {
+            if (x[i].length != x[0].length || !Double.isFinite(y[i])) throw new IllegalArgumentException("Invalid row");
+        }
+        var box = ExactReplay.bounds(x);
+        var domain = new GroupedFormulaSearch.Domain(box.lo(), box.hi());
+        var reason = domain.rejection(f);
+        var id = ids.get(f.portableTree().isPresent() ? f.tree() : f);
+        return new Witness(FormulaError.measure(f, x, y, v -> v).rmse(), FormulaTreeOps.nodes(f.tree()),
+                reason == null ? "ACCEPTABLE" : reason, id == null ? List.of() : history(id));
+    }
+
     static boolean active() { return ACTIVE.isBound(); }
 
     static void record(String stage, String reason, ScientificFormula f, double score) {

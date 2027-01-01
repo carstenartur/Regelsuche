@@ -57,10 +57,14 @@ public final class GroupedFormulaSearch {
             return FormulaDomain.finiteOn(formula, lower, upper);
         }
 
+        String rejection(ScientificFormula formula) {
+            if (FormulaTreeOps.nodes(formula.tree()) > 1024) return "NODE_LIMIT";
+            return accepts(formula) ? null : "DOMAIN";
+        }
+
         ScientificFormula certify(SymbolicFit fit) {
             var formula = fit.formula();
-            if (FormulaTreeOps.nodes(formula.tree()) > 1024 || !accepts(formula))
-                throw new ArithmeticException("Uncertified prediction range");
+            if (rejection(formula) != null) throw new ArithmeticException("Uncertified prediction range");
             return formula;
         }
     }
@@ -191,6 +195,11 @@ public final class GroupedFormulaSearch {
 
         /** Refit every ranked recipe on the identical sample, certify once and send it to the caller's archive. */
         void refits(List<Trial> ranked, BooleanSupplier stop, BiConsumer<Score, ScientificFormula> retain) {
+            refits(ranked, stop, retain, null);
+        }
+
+        void refits(List<Trial> ranked, BooleanSupplier stop, BiConsumer<Score, ScientificFormula> retain,
+                    TermSearch terms) {
             for (Trial trial : ranked) {
                 if (stop.getAsBoolean()) {
                     SearchTrace.record(trial.recipe.name, "REFIT_BUDGET", null, trial.score.validationRmse);
@@ -198,7 +207,9 @@ public final class GroupedFormulaSearch {
                 }
                 ScientificFormula formula;
                 try {
-                    formula = data.domain.certify(trial.recipe.fit.apply(data));
+                    var fit = trial.recipe.fit.apply(data);
+                    formula = data.domain.certify(fit);
+                    if (terms != null) terms.remember(trial.recipe.name, formula, fit);
                 } catch (ArithmeticException rejected) {
                     SearchTrace.record(trial.recipe.name, "REFIT_REJECTED", null, trial.score.validationRmse);
                     continue;

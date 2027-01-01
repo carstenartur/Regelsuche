@@ -84,7 +84,7 @@ def transfers(operation, events, details):
     return {operation.lower() + '_' + k: v for k, v in counts.items()}
 
 
-def trace(root, dataset, pool, selected):
+def trace(root, dataset, pool, selected, plan=("ADAPTIVE", "STRUCTURE", "LEARNED", "SYMBOLIC")):
     """Match both event streams one-to-one, including repeated candidates."""
     path = root / 'rs'
     ids = {}
@@ -119,7 +119,7 @@ def trace(root, dataset, pool, selected):
                     outcomes.append((name, key, float(score), reason))
     if len(admitted) != len(pool) or len(outcomes) != len(pool):
         raise ValueError(f'{dataset}: {len(pool)} rows, {len(admitted)} admitted, {len(outcomes)} decisions')
-    if (list(stages) != ['ADAPTIVE', 'STRUCTURE', 'LEARNED', 'SYMBOLIC'] or
+    if (list(stages) != list(plan) or
             any(seq not in (['START', 'DONE'], ['START', 'BUDGET'], ['SKIPPED']) for seq in stages.values())):
         raise ValueError(f'{dataset}: unexpected search plan {dict(stages)}')
     for i, (entry, admission, decision) in enumerate(zip(pool, admitted, outcomes)):
