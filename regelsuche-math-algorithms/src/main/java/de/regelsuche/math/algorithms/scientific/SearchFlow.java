@@ -44,7 +44,7 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
         return new SearchFlow(milliseconds, steps, new FormulaLanguage(operators, Set.of(), Set.of()), bindings, operationLimit);
     }
 
-    public enum Operation { ADAPTIVE, STRUCTURE, LEARNED, SYMBOLIC, REFIT, COMBINE, EXPAND, POLYNOMIAL, PARTITION, SHARE, MERGE, LOCAL;
+    public enum Operation { ADAPTIVE, STRUCTURE, LEARNED, SYMBOLIC, REFIT, COMBINE, EXPAND, POLYNOMIAL, PARTITION, SHARE, MERGE, LOCAL, ABSTRACT;
         boolean compression() { return this == SHARE || this == MERGE || this == LOCAL; }
     }
     public record Step(Operation operation, long milliseconds) {
@@ -67,6 +67,7 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
         if (steps.isEmpty() && bindings.stream().allMatch(Binding::watch)) throw new IllegalArgumentException("Missing operation");
         var seen = EnumSet.noneOf(Operation.class);
         for (Step step : steps) {
+            if (seen.contains(Operation.ABSTRACT)) throw new IllegalArgumentException("abstract must run last");
             if (needsBasis(step.operation) && !seen.contains(Operation.ADAPTIVE))
                 throw new IllegalArgumentException(step.operation + " requires a preceding adaptive step");
             if (!seen.add(step.operation)) throw new IllegalArgumentException("Repeated " + step.operation);
@@ -87,6 +88,7 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
         Step partition = null;
         for (Step step : steps) {
             if (step.operation == operation) {
+                if (operation == Operation.ABSTRACT) return this;
                 if (operation.compression() && partition != null)
                     return new SearchFlow(milliseconds, List.of(partition, step), language, bindings, operationLimit);
                 boolean usesTerms = needsBasis(operation) || operation == Operation.EXPAND;
@@ -162,6 +164,7 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
             case REFIT -> terms.refit(slice);
             case COMBINE -> terms.combine(slice);
             case EXPAND -> terms.expand(slice);
+            case ABSTRACT -> book.abstractWinner(slice);
             case SHARE, MERGE, LOCAL -> compression.run(step.operation, slice, book.snapshot().bestKnown().orElseThrow(),
                     (name, f) -> admit(book.offer(name, f, Double.NaN)));
             case PARTITION -> PartitionPlan.run(data, slice, language, operationLimit,

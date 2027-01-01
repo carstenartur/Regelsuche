@@ -164,6 +164,16 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
             return entry;
         }
 
+        /** Update the export only. Fit, evaluator, ordering and trace identity are unchanged. */
+        void abstractWinner(EquationSearchDeadline clock) {
+            var entry = snapshot().bestKnown().orElseThrow();
+            var source = ParameterDiscovery.discover(entry.formula, clock);
+            if (source != null) {
+                history.set(history.indexOf(entry), new Entry(entry.stage, entry.formula.withDefinitions(source),
+                        entry.knownRmse, entry.validationRmse, entry.stress, entry.runningMinimum));
+            }
+        }
+
         boolean isEmpty() { return history.isEmpty(); }
         FormulaLeaders snapshot() { return new FormulaLeaders(history); }
     }

@@ -18,6 +18,11 @@ import java.util.Set;
 
 /** Compile declarations and operations together. A rule proposes both sides, never a proof of equality. */
 final class SearchProgram {
+    private record Definition(int arity, ScientificFormula body) {}
+    private final Map<String, Definition> functions = new HashMap<>();
+    private boolean functionBody;
+    private static final java.util.regex.Pattern DEF = java.util.regex.Pattern.compile(
+            "def ([a-zA-Z]\\w*) \\(([a-zA-Z]\\w*(?: [a-zA-Z]\\w*)*) : Real\\) : Real := (.+)");
     private final ExpressionParser parser = new ExpressionParser();
     private final Map<String, ScientificFormula> locals = new HashMap<>();
     private final ArrayList<SearchFlow.Binding> bindings = new ArrayList<>();
@@ -60,6 +65,7 @@ final class SearchProgram {
                     for (int i = 1; i < words.length; i++) allowed.add(FormulaOperator.valueOf(words[i].toUpperCase(Locale.ROOT)));
                     language = new FormulaLanguage(allowed, Set.of(), Set.of());
                 }
+                case "def" -> define(line);
                 case "let", "rule" -> declare(line, words[0]);
                 case "offer", "watch" -> {
                     if (words.length < 2) throw new IllegalArgumentException(line);
@@ -70,6 +76,26 @@ final class SearchProgram {
             }
         }
         return new SearchFlow(Long.parseLong(budget.split("\\s+")[1]), steps, language, bindings, limit == null ? 1024 : limit);
+    }
+
+    private void define(String line) {
+        var match = DEF.matcher(line);
+        if (!match.matches() || functions.size() >= 128) throw new IllegalArgumentException("Invalid definition");
+        String name = match.group(1);
+        String[] params = match.group(2).split(" ");
+        if (params.length > ScientificFormula.MAX_INPUTS || functions.containsKey(name) || locals.containsKey(name)
+                || name.equals("split") || name.startsWith("f64_") || name.matches("x\\d+")
+                || java.util.Arrays.stream(Op.values()).anyMatch(op -> op.key.equalsIgnoreCase(name)))
+            throw new IllegalArgumentException("Invalid function " + name);
+        // No dynamic capture or recursion. Compile once with parameter indices as the only inputs.
+        var scope = new SearchProgram();
+        scope.functionBody = true;
+        scope.functions.putAll(functions);
+        for (int i = 0; i < params.length; i++) {
+            if (params[i].startsWith("f64_") || scope.locals.put(params[i], ScientificFormula.input(i)) != null)
+                throw new IllegalArgumentException("Invalid parameter " + params[i]);
+        }
+        functions.put(name, new Definition(params.length, scope.term(parser.parseTerm(match.group(3)))));
     }
 
     private void declare(String line, String kind) {
@@ -88,7 +114,7 @@ final class SearchProgram {
         var parts = line.substring(4).split(" : Real := ", 2);
         String name = parts[0];
         if (parts.length != 2 || !name.matches("[a-zA-Z]\\w*") || name.matches("x\\d+")
-                || name.startsWith("f64_") || locals.containsKey(name)) throw new IllegalArgumentException(line);
+                || name.startsWith("f64_") || functions.containsKey(name) || locals.containsKey(name)) throw new IllegalArgumentException(line);
         locals.put(name, term(parser.parseTerm(parts[1])));
     }
 
@@ -105,7 +131,7 @@ final class SearchProgram {
                 return ScientificFormula.literal(d);
             }
             if (locals.containsKey(v.name())) return locals.get(v.name());
-            if (v.name().matches("x[0-9]{1,8}")) return ScientificFormula.input(Integer.parseInt(v.name().substring(1)));
+            if (!functionBody && v.name().matches("x[0-9]{1,8}")) return ScientificFormula.input(Integer.parseInt(v.name().substring(1)));
         }
         if (expr instanceof BinaryExpr b) {
             Op op = switch (b.operator()) {
@@ -117,6 +143,12 @@ final class SearchProgram {
                 default -> throw new IllegalArgumentException("Unsupported operator");
             };
             return bounded(term(b.left()).binary(op, term(b.right())));
+        }
+        if (expr instanceof FunctionExpr fn && functions.containsKey(fn.name())) {
+            var def = functions.get(fn.name());
+            if (fn.arguments().size() != def.arity) throw new IllegalArgumentException("Bad arity for " + fn.name());
+            var args = fn.arguments().stream().map(this::term).toArray(ScientificFormula[]::new);
+            return bounded(def.body.withInputs(args));
         }
         if (expr instanceof FunctionExpr fn && fn.name().equals("split") && fn.arguments().size() == 4) {
             var a = fn.arguments();

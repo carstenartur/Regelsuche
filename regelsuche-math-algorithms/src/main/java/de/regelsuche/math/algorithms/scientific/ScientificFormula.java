@@ -47,6 +47,7 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     // Retain the source partition before lowering it to arithmetic. No parser of display strings.
     record Split(ScientificFormula input, ScientificFormula boundary, ScientificFormula low, ScientificFormula high) {}
     final Split split;
+    private final String factoredSource;
     private final Expr tree;
     private final ToDoubleFunction<double[]> evaluate;
     private final int operations;
@@ -70,6 +71,13 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
 
     private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth,
             int directOperations, boolean treeEvaluator, Optional<ScientificNativeProgram> nativeDescription, Split split) {
+        this(tree, evaluate, operations, depth, directOperations, treeEvaluator, nativeDescription, split, null);
+    }
+
+    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth,
+            int directOperations, boolean treeEvaluator, Optional<ScientificNativeProgram> nativeDescription,
+            Split split, String factoredSource) {
+        this.factoredSource = factoredSource;
         this.split = split;
         this.tree = tree;
         this.evaluate = evaluate;
@@ -269,7 +277,14 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     }
 
     /** Export a bounded portable expression as a replayable search with bit-exact literals. */
-    public String searchSource() { return SharedFormula.compile(this).source(); }
+    public String searchSource() {
+        return factoredSource != null ? factoredSource : SharedFormula.compile(this).source();
+    }
+
+    ScientificFormula withDefinitions(String source) {
+        return new ScientificFormula(tree, evaluate, operations, depth, directOperations, treeEvaluator,
+                nativeDescription, split, source);
+    }
 
     /** Execute each distinct portable subtree once per row. The original tree remains inspectable. */
     public ScientificFormula shared() {

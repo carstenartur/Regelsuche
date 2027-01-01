@@ -10,7 +10,7 @@ import java.util.Map;
 
 /** Topological binary64 program. Identical subtrees share a slot; no algebraic reassociation. */
 final class SharedFormula {
-    private record Slot(ScientificFormula.Op op, int left, int right, double literal) {}
+    record Slot(ScientificFormula.Op op, int left, int right, double literal) {}
     private final Map<Expr, Integer> index = new HashMap<>();
     private final List<Slot> code = new ArrayList<>();
     private int operations;
@@ -47,16 +47,23 @@ final class SharedFormula {
     }
 
     int width() { return code.stream().filter(s -> s.op == null).mapToInt(s -> s.left + 1).max().orElse(0); }
+    List<Slot> slots() { return List.copyOf(code); }
     int nodes() { return code.size(); }
     int operations() { return operations; }
 
-    String source() {
+    String source() { return source("", Map.of(), new java.util.BitSet()); }
+
+    String source(String definitions, Map<Integer, String> calls, java.util.BitSet fused) {
         var out = new StringBuilder("search replay : Search := by\n  budget 37000\n");
         if (operations > 1024) out.append("  limit ").append(operations).append('\n');
+        out.append(definitions);
         for (int i = 0; i < code.size(); i++) {
+            if (fused.get(i)) continue;
             var s = code.get(i);
             out.append("  let t").append(i).append(" : Real := ");
-            if (s.op == null) {
+            if (calls.containsKey(i)) {
+                out.append(calls.get(i));
+            } else if (s.op == null) {
                 if (s.left >= 0) out.append('x').append(s.left);
                 else out.append("f64_").append(Long.toHexString(Double.doubleToRawLongBits(s.literal)));
             } else if (s.op.symbol.equals(s.op.key)) {
