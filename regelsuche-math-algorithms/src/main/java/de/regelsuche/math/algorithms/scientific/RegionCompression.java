@@ -40,7 +40,7 @@ final class RegionCompression {
             enabled.clear();
         }
         enabled.add(op);
-        if (source.portableTree().isEmpty() || source.depth() > 128 || source.operationCount() > 8192) {
+        if (source.portableTree().isEmpty()) {
             SearchTrace.record(stage, "UNSUPPORTED", source, Double.NaN);
             return;
         }
@@ -48,10 +48,10 @@ final class RegionCompression {
         int[] rows = IntStream.range(0, values.length).toArray();
         cuts.clear();
         var proposal = rewrite(source, rows);
-        if (enabled.contains(Operation.MERGE) && rows.length <= 2048) {
+        if (enabled.contains(Operation.MERGE)) {
             for (int j = 0; j < data.x()[0].length && !clock.stopRequested(); j++) {
-                var alternative = coalesce(rows, j, proposal.operationCount());
-                if (alternative != null && alternative.operationCount() < proposal.operationCount()
+                var alternative = coalesce(rows, j, proposal.boundedOperationCount());
+                if (alternative != null && alternative.compareSize(proposal) < 0
                         && rejection(alternative, rows) == null) proposal = alternative;
             }
         }
@@ -66,17 +66,16 @@ final class RegionCompression {
             return;
         }
         proposal = proposal.shared();
-        if (proposal.operationCount() >= accepted.operationCount()) {
-            SearchTrace.record(stage, "NO_REDUCTION", proposal, proposal.operationCount(), source);
+        if (proposal.compareSize(accepted) >= 0) {
+            SearchTrace.record(stage, "NO_REDUCTION", proposal, proposal.boundedOperationCount(), source);
             return;
         }
-        SearchTrace.record(stage, "BIT_EXACT", proposal, accepted.operationCount() - proposal.operationCount(), accepted);
+        SearchTrace.record(stage, "BIT_EXACT", proposal, accepted.boundedOperationCount() - proposal.boundedOperationCount(), accepted);
         accepted = proposal;
         retain.accept(stage, proposal);
     }
 
     private String rejection(ScientificFormula f, int[] rows) {
-        if (f.depth() > 128 || f.operationCount() > 8192) return "REPRESENTATION_LIMIT";
         if (!language.allows(f)) return "GRAMMAR";
         var shared = f.shared();
         if (shared.directOperationCount() > limit) return "OPERATION_LIMIT";
@@ -94,33 +93,60 @@ final class RegionCompression {
         return Double.doubleToRawLongBits(a) == Double.doubleToRawLongBits(b);
     }
 
+    private record Visit(ScientificFormula formula, int[] rows) {}
+    private record Join(int axis, double threshold, int[] low, int[] high) {}
+
     private ScientificFormula rewrite(ScientificFormula original, int[] rows) {
-        if (rows.length == 0 || clock.stopRequested() || original.operationCount() == 0) return original;
-        if (enabled.contains(Operation.MERGE) && constant(rows)) return ScientificFormula.literal(values[rows[0]]);
-        if (enabled.contains(Operation.LOCAL)) {
-            var line = affine(rows);
-            if (line != null && line.operationCount() < original.operationCount()) return line;
+        var todo = new java.util.ArrayDeque<Object>();
+        var done = new java.util.ArrayDeque<ScientificFormula>();
+        todo.push(new Visit(original,rows));
+        while (!todo.isEmpty()) {
+            if (clock.stopRequested()) return original;
+            var step = todo.pop();
+            if (step instanceof Join task) {
+                var b = done.pop();
+                var a = done.pop();
+                if (enabled.contains(Operation.MERGE) && matches(a,task.high)) done.push(a);
+                else if (enabled.contains(Operation.MERGE) && matches(b,task.low)) done.push(b);
+                else {
+                    double lo = Arrays.stream(task.low).mapToDouble(i -> data.x()[i][task.axis]).max().orElseThrow();
+                    double hi = Arrays.stream(task.high).mapToDouble(i -> data.x()[i][task.axis]).min().orElseThrow();
+                    done.push(join(task.axis,lo,hi,task.threshold,a,b));
+                }
+                continue;
+            }
+            Visit visit = (Visit)step;
+            var f = visit.formula;
+            int[] group = visit.rows;
+            if (group.length == 0 || f.boundedOperationCount() == 0) { done.push(f); continue; }
+            if (enabled.contains(Operation.MERGE) && constant(group)) {
+                done.push(ScientificFormula.literal(values[group[0]]));
+                continue;
+            }
+            if (enabled.contains(Operation.LOCAL)) {
+                var line = affine(group);
+                if (line != null && line.compareSize(f) < 0) { done.push(line); continue; }
+            }
+            var split = f.split;
+            if (split == null || !(split.input().tree() instanceof VariableExpr v)
+                    || !(split.boundary().tree() instanceof FunctionExpr t) || !ScientificFormula.isLiteral(t)) {
+                done.push(f);
+                continue;
+            }
+            int j = Integer.parseInt(v.name().substring(1));
+            double threshold = ScientificFormula.literalValue(t);
+            int[] low = Arrays.stream(group).filter(i -> data.x()[i][j] <= threshold).toArray();
+            int[] high = Arrays.stream(group).filter(i -> data.x()[i][j] > threshold).toArray();
+            if (low.length == 0 || high.length == 0) {
+                if (enabled.contains(Operation.MERGE)) todo.push(new Visit(low.length==0 ? split.high() : split.low(),group));
+                else done.push(f);
+            } else {
+                todo.push(new Join(j,threshold,low,high));
+                todo.push(new Visit(split.high(),high));
+                todo.push(new Visit(split.low(),low));
+            }
         }
-        var split = original.split;
-        if (split == null || !(split.input().tree() instanceof VariableExpr v)
-                || !(split.boundary().tree() instanceof FunctionExpr t) || !ScientificFormula.isLiteral(t)) return original;
-        int j = Integer.parseInt(v.name().substring(1));
-        double threshold = ScientificFormula.literalValue(t);
-        int[] low = Arrays.stream(rows).filter(i -> data.x()[i][j] <= threshold).toArray();
-        int[] high = Arrays.stream(rows).filter(i -> data.x()[i][j] > threshold).toArray();
-        if (low.length == 0 || high.length == 0) {
-            if (!enabled.contains(Operation.MERGE)) return original;
-            return rewrite(low.length == 0 ? split.high() : split.low(), rows);
-        }
-        var a = rewrite(split.low(), low);
-        var b = rewrite(split.high(), high);
-        if (enabled.contains(Operation.MERGE)) {
-            if (matches(a, high)) return a;
-            if (matches(b, low)) return b;
-        }
-        double lo = Arrays.stream(low).mapToDouble(i -> data.x()[i][j]).max().orElseThrow();
-        double hi = Arrays.stream(high).mapToDouble(i -> data.x()[i][j]).min().orElseThrow();
-        return join(j, lo, hi, threshold, a, b);
+        return done.pop();
     }
 
     private boolean constant(int[] rows) {
@@ -190,7 +216,7 @@ final class RegionCompression {
             if (Double.isFinite(c)) {
                 var f = m == 1 ? x : x.multiply(slope);
                 if (c != 0) f = f.add(ScientificFormula.literal(c));
-                if (matches(f, rows) && language.allows(f) && (best == null || f.operationCount() < best.operationCount()))
+                if (matches(f, rows) && language.allows(f) && (best == null || f.boundedOperationCount() < best.boundedOperationCount()))
                     best = f;
             }
             if (best == null) {

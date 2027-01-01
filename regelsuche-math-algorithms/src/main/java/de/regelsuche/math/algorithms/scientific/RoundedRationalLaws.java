@@ -36,7 +36,7 @@ final class RoundedRationalLaws {
             ScientificFormula formula = formula(terms, a);
             if (formula != null && matches(formula, x, y, radius)) {
                 models.putIfAbsent(formula.expression(), new EquationModel(FAMILY, formula.expression(),
-                        formula.operationCount() + 1, 0, formula));
+                        formula.boundedOperationCount() + 1, 0, formula));
             }
         }
         return List.copyOf(models.values());

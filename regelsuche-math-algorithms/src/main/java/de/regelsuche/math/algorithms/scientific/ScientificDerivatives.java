@@ -73,7 +73,7 @@ public final class ScientificDerivatives {
         var work = new CertificateWork(limits, cancellation);
         try {
             work.cells(32L * MAX_OUTPUT_NODES);
-            if (source.operationCount() > MAX_INPUT_NODES || source.depth() > MAX_DEPTH)
+            if (source.boundedOperationCount() > MAX_INPUT_NODES || source.depth() > MAX_DEPTH)
                 return stopped(Status.RESOURCE_LIMIT, work, "SOURCE_STRUCTURE_LIMIT");
             ScientificFormula checked;
             try {
@@ -91,7 +91,7 @@ public final class ScientificDerivatives {
             work.charge(16L * MAX_INPUT_NODES * MAX_INPUT_NODES);
             var first = differentiator.differentiateWithAssumptions(original, "x0");
             ScientificFormula velocity = adapter.toScientific(first.formula(), 0, new int[]{MAX_OUTPUT_NODES});
-            int firstNodes = Math.addExact(Math.multiplyExact(velocity.operationCount(), 2), 1);
+            int firstNodes = Math.addExact(Math.multiplyExact(velocity.boundedOperationCount(), 2), 1);
             work.charge(16L * firstNodes * firstNodes);
             var second = differentiator.differentiateWithAssumptions(first.formula(), "x0");
             ScientificFormula acceleration = adapter.toScientific(second.formula(), 0, new int[]{MAX_OUTPUT_NODES});
@@ -205,7 +205,7 @@ public final class ScientificDerivatives {
         }
 
         boolean finite(ScientificFormula formula) {
-            work.charge(2L * formula.operationCount() + 1);
+            work.charge(2L * formula.boundedOperationCount() + 1);
             return FormulaDomain.finiteOn(formula, new double[]{lower}, new double[]{upper});
         }
         private void visit(int depth, int[] remaining) {

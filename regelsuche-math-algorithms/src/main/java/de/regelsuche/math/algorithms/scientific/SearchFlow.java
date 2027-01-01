@@ -19,14 +19,14 @@ import java.util.Set;
  * COMBINE fits across them. EXPAND searches a polynomial basis, also mixed with
  * adaptive terms when present. PARTITION grows piecewise constant models.
  * SHARE, MERGE and LOCAL cumulatively simplify the current winner on the given rows.
- * They may change values between observations. The operation limit applies to
- * explicit offers, PARTITION and compression proposals. Other sources
- * retain their individual size gates. Never use these scores as forecasts.
+ * They may change values between observations. An optional direct-operation limit
+ * applies at admission to the flow archive, including imported candidates.
+ * Individual generators may have their own search budgets. Never use these scores as forecasts.
  */
 public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage language, List<Binding> bindings,
                          int operationLimit) {
     public SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage language, List<Binding> bindings) {
-        this(milliseconds, steps, language, bindings, 1024);
+        this(milliseconds, steps, language, bindings, Integer.MAX_VALUE);
     }
 
     public record Binding(String name, ScientificFormula formula, boolean watch) {
@@ -78,6 +78,11 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
         return op == Operation.REFIT || op == Operation.COMBINE;
     }
 
+    /** Optional caller policy for direct operations in each admitted formula. */
+    public SearchFlow withOperationLimit(int limit) {
+        return new SearchFlow(milliseconds,steps,language,bindings,limit);
+    }
+
     public static SearchFlow parse(String source) {
         return SearchProgram.parse(source);
     }
@@ -112,7 +117,8 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
     }
 
     public FormulaLeaders fit(double[][] x, double[] y, TransferLibrary library) {
-        return fit(x, y, search(milliseconds).budget().start(), library);
+        return SearchResources.within(Long.MAX_VALUE,
+                () -> fit(x, y, search(milliseconds).budget().start(), library));
     }
 
     FormulaLeaders fit(double[][] x, double[] y, EquationSearchDeadline total) {
@@ -128,7 +134,7 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
         }
         var box = ExactReplay.bounds(x);
         var data = new Sample(x, y, new Domain(box.lo(), box.hi()));
-        var book = new FormulaLeaders.Book(x, y, data.domain(), v -> v, language);
+        var book = new FormulaLeaders.Book(x, y, data.domain(), v -> v, language,operationLimit);
         admit(book.offer("mean", ScientificFormula.literal(Arrays.stream(y).average().orElseThrow()), Double.NaN));
         for (var binding : bindings) {
             var f = binding.formula();
@@ -143,6 +149,7 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
         var terms = new TermSearch(data, (name, f) -> admit(book.offer(name, f, Double.NaN)));
         var compression = new RegionCompression(data, language, operationLimit);
         for (var step : steps) execute(step, data, total, book, terms, compression, library);
+        if (SearchResources.exhausted()) SearchTrace.record("resources","ALLOCATION_LIMIT",null,SearchResources.remaining());
         var leaders = book.snapshot();
         if (SearchTrace.active()) explain(leaders);
         return leaders;
@@ -197,7 +204,7 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
             case REWRITE -> {
                 var best = book.snapshot().bestKnown().orElseThrow().formula();
                 var f = ObservedRewrite.reduce(best,data.x(),slice::stopRequested);
-                SearchTrace.record("rewrite",f == best ? "UNCHANGED" : "ROW_EQUIVALENT",f,f.operationCount(),best);
+                SearchTrace.record("rewrite",f == best ? "UNCHANGED" : "ROW_EQUIVALENT",f,f.boundedOperationCount(),best);
                 if (f != best) checkedOffer(book,data,"rewrite",f);
             }
             case ABSTRACT -> book.abstractWinner(slice);

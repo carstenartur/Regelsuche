@@ -107,7 +107,7 @@ final class TransferFit {
         double baseline = error(folds,x,y,new Recipe(1,null));
         double loss = error(folds,x,y,new Recipe(1,body));
         double gain = baseline > 0 && Double.isFinite(baseline) ? Math.max(-1,1-loss/baseline) : 0;
-        return new Score(gain, body.operationCount()*Math.min(24,3*x[0].length)*y.length);
+        return new Score(gain, body.boundedOperationCount()*Math.min(24,3*x[0].length)*y.length);
     }
 
     static List<Recipe> menu(List<TransferLibrary.Family> families) {

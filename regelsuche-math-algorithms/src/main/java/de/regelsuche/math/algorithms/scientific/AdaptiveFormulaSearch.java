@@ -161,7 +161,7 @@ public final class AdaptiveFormulaSearch {
         var impacts = new ArrayList<Coefficient>();
         for (int i = 0; i < fit.terms.size(); i++) {
             var term = fit.terms.get(i);
-            var col = SparseAdditiveSearch.column(sample.x(), "", term.operationCount(), term);
+            var col = SparseAdditiveSearch.column(sample.x(), "", term.boundedOperationCount(), term);
             if (col != null) impacts.add(new Coefficient(term, Math.abs(fit.weights[i]) * col.scale()));
         }
         impacts.sort((a, b) -> Double.compare(b.value, a.value));

@@ -121,7 +121,7 @@ final class ParameterDiscovery {
     }
 
     static String discover(ScientificFormula f, EquationSearchDeadline clock) {
-        if (f.portableTree().isEmpty() || f.depth() > 128 || f.operationCount() > 8192) {
+        if (f.portableTree().isEmpty()) {
             SearchTrace.record(STAGE, "UNSUPPORTED", f, Double.NaN);
             return null;
         }
@@ -130,7 +130,7 @@ final class ParameterDiscovery {
         var program = new ParameterDiscovery(dag);
         int gain = 0;
         int inlineGain = 0;
-        for (int i = 0; i < 32 && !clock.stopRequested(); i++) {
+        for (int i = 0; !clock.stopRequested(); i++) {
             Match match = program.best(clock);
             if (match == null || clock.stopRequested()) break;
             program.replace(match, "f" + i);
@@ -141,7 +141,7 @@ final class ParameterDiscovery {
         if (gain > 0 && !clock.stopRequested()) {
             String result = program.source(dag);
             if (result.length() < original.length()
-                    && SearchFlow.parse(result).bindings().getFirst().formula().tree().equals(f.tree())
+                    && SharedFormula.compile(SearchFlow.parse(result).bindings().getFirst().formula()).slots().equals(dag.slots())
                     && !clock.stopRequested()) {
                 SearchTrace.record(STAGE, "SAVED_INLINE_SYMBOLS", f, inlineGain);
                 SearchTrace.record(STAGE, "SAVED_SYMBOLS", f, gain);

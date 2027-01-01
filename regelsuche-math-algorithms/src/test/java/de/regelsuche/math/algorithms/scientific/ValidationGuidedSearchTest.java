@@ -17,10 +17,10 @@ class ValidationGuidedSearchTest {
     @Test void constants() {
         for (double v : new double[]{Math.PI/2, -Math.E, Math.sqrt(7), Math.log(11), 2./3}) {
             var f = ValidationGuidedSearch.normalize(v);
-            assertTrue(f.operationCount()>0);
+            assertTrue(f.boundedOperationCount()>0);
             assertEquals(v,f.applyAsDouble(x[0]),1e-14);
         }
-        assertEquals(0, ValidationGuidedSearch.normalize(3.14159).operationCount());
+        assertEquals(0, ValidationGuidedSearch.normalize(3.14159).boundedOperationCount());
     }
     @Test void identities() {
         var a = input(0).multiply(literal(3));

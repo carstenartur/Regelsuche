@@ -56,7 +56,7 @@ final class SymbolicCoefficientRecovery {
         var candidate = rebuild(formula.tree(), false);
         if (candidate.tree().equals(formula.tree())) return null;
         return new EquationModel("symbolic_coefficients_" + raw.family(), candidate.expression(),
-                candidate.operationCount() + 1, raw.fittedParameterCount(), candidate);
+                candidate.boundedOperationCount() + 1, raw.fittedParameterCount(), candidate);
     }
 
     private static ScientificFormula rebuild(Expr node, boolean exponent) {

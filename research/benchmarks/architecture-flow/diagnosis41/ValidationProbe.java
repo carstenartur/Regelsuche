@@ -15,7 +15,7 @@ public final class ValidationProbe {
         var result = new LinkedHashMap<String,FormulaLeaders.Entry>();
         for (var e : plan.fit(x,y,lib).entries()) result.merge(e.stage(),e,(a,b) ->
                 a.knownRmse() < b.knownRmse() || (a.knownRmse() == b.knownRmse() &&
-                a.formula().operationCount() <= b.formula().operationCount()) ? a : b);
+                a.formula().compareSize(b.formula()) <= 0) ? a : b);
         return result;
     }
 

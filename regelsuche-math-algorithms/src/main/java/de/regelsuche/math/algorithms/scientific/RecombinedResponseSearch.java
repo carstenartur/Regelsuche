@@ -146,7 +146,7 @@ final class RecombinedResponseSearch {
         var weight = ScientificFormula.literal(fit.linear().slopes()[0]);
         var formula = structure.product() ? response.add(weight.multiply(left.multiply(right)))
                 : response.add(weight.multiply(left)).add(ScientificFormula.literal(fit.linear().slopes()[1]).multiply(right));
-        return new EquationModel("recombined_response", formula.expression(), formula.operationCount() + 1,
+        return new EquationModel("recombined_response", formula.expression(), formula.boundedOperationCount() + 1,
                 fit.linear().slopes().length + 3, formula);
     }
 }

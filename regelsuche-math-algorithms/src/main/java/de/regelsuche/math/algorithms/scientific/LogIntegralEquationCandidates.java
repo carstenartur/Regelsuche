@@ -296,7 +296,7 @@ public final class LogIntegralEquationCandidates implements EquationCandidatePro
         private int compare(Candidate left, Candidate right) {
             int result = Double.compare(Math.max(1e-24, left.screeningNmse()), Math.max(1e-24, right.screeningNmse()));
             if (result == 0) result = Double.compare(Math.max(1e-24, left.fittingNmse()), Math.max(1e-24, right.fittingNmse()));
-            if (result == 0) result = Integer.compare(left.formula().operationCount(), right.formula().operationCount());
+            if (result == 0) result = Integer.compare(left.formula().boundedOperationCount(), right.formula().boundedOperationCount());
             if (result == 0) {
                 prep(FormulaTreeOps.nodes(left.formula().tree()) + FormulaTreeOps.nodes(right.formula().tree()));
                 result = left.formula().expression().compareTo(right.formula().expression());

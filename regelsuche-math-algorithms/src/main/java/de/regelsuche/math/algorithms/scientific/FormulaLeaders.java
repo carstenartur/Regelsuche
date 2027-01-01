@@ -45,12 +45,12 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
         return entries.stream().map(entry -> new Fit(entry,
                         FormulaError.measure(entry.formula, x, targets, units).rmse(), targets.length))
                 .filter(fit -> Double.isFinite(fit.rmse)).min(Comparator.comparingDouble(Fit::rmse)
-                        .thenComparingInt(fit -> fit.candidate.formula.operationCount()));
+                        .thenComparing((a,b) -> a.candidate.formula.compareSize(b.candidate.formula)));
     }
 
     public Optional<Entry> bestKnown() {
         return entries.stream().min(Comparator.comparingDouble(Entry::knownRmse)
-                .thenComparingInt(e -> e.formula.operationCount()));
+                .thenComparing((a,b) -> a.formula.compareSize(b.formula)));
     }
 
     public Optional<Entry> bestValidation() {
@@ -64,7 +64,7 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
         if (!Double.isFinite(tolerance) || tolerance < 0) throw new IllegalArgumentException("Invalid tolerance");
         return bestKnown().flatMap(best -> entries.stream()
                 .filter(e -> e.knownRmse <= best.knownRmse * (1 + tolerance))
-                .min(Comparator.<Entry>comparingInt(e -> e.formula.operationCount())
+                .min(Comparator.comparing(Entry::formula,ScientificFormula::compareSize)
                         .thenComparingDouble(Entry::knownRmse)));
     }
 
@@ -73,7 +73,7 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
         if (!Double.isFinite(allowance) || allowance < 0) throw new IllegalArgumentException("Invalid allowance");
         return bestKnown().flatMap(best -> entries.stream()
                 .filter(e -> e.knownRmse <= best.knownRmse + allowance)
-                .min(Comparator.comparingInt((Entry e) -> e.formula.operationCount())
+                .min(Comparator.comparing(Entry::formula,ScientificFormula::compareSize)
                         .thenComparingDouble(Entry::knownRmse)));
     }
 
@@ -93,6 +93,7 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
         private final double[] y;
         private final DoubleUnaryOperator units;
         private final FormulaLanguage language;
+        private final int limit;
         private double minimum = Double.POSITIVE_INFINITY;
 
         Book(double[][] x, double[] y, GroupedFormulaSearch.Domain domain, DoubleUnaryOperator units) {
@@ -101,6 +102,12 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
 
         Book(double[][] x, double[] y, GroupedFormulaSearch.Domain domain, DoubleUnaryOperator units,
              FormulaLanguage language) {
+            this(x,y,domain,units,language,Integer.MAX_VALUE);
+        }
+
+        Book(double[][] x, double[] y, GroupedFormulaSearch.Domain domain, DoubleUnaryOperator units,
+             FormulaLanguage language, int limit) {
+            this.limit = limit;
             this.language = language;
             this.x = x;
             this.y = java.util.Arrays.stream(y).map(units).toArray();
@@ -152,6 +159,10 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
         }
 
         private Entry record(String stage, ScientificFormula f, double validation, double loss) {
+            if (f.directOperationCount() > limit) {
+                SearchTrace.record(stage,"OPERATION_LIMIT",f,f.directOperationCount());
+                return null;
+            }
             if (!language.allows(f)) {
                 SearchTrace.record(stage, "GRAMMAR", f, loss);
                 return null;

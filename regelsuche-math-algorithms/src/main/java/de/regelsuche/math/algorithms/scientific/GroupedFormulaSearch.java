@@ -62,7 +62,6 @@ public final class GroupedFormulaSearch {
         }
 
         String rejection(ScientificFormula formula) {
-            if (FormulaTreeOps.nodes(formula.tree()) > 1024) return "NODE_LIMIT";
             return accepts(formula) ? null : "DOMAIN";
         }
 

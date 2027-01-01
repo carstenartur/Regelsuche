@@ -67,7 +67,7 @@ public final class EquationSearchDeadline {
     /** Observes interruption without clearing it, including for an unlimited invocation. */
     public boolean stopRequested() {
         if (termination() != EquationSearchDiagnostics.Termination.COMPLETED) return true;
-        if (Thread.currentThread().isInterrupted()) cancel();
+        if (Thread.currentThread().isInterrupted() || SearchResources.exhausted()) cancel();
         else if (concurrent != null && concurrent.stopRequested()) stop(concurrent.termination());
         else if (limited() && clock.getAsLong() - started >= maximumNanos) {
             stop(EquationSearchDiagnostics.Termination.TIME_LIMIT);

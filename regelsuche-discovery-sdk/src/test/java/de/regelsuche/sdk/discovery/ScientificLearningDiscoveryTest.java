@@ -80,7 +80,7 @@ class ScientificLearningDiscoveryTest {
             assertTrue(checked.obligations().isEmpty());
             assertFalse(ScientificFormulaConstraints.verify(formula, policy.box(), policy.requirements(),
                     checked, policy.limits()).valid());
-            var model = new EquationModel("unary", formula.expression(), formula.operationCount() + 1, 0, formula);
+            var model = new EquationModel("unary", formula.expression(), formula.boundedOperationCount() + 1, 0, formula);
             var search = new EquationSearchResult(1, 3, 1, 1, List.of(new RankedEquation(model, 0, 0, 0)),
                     Optional.empty(), Optional.empty());
             var selected = RegelsucheDiscovery.selectConstrainedEquations(search, policy);
@@ -119,7 +119,7 @@ class ScientificLearningDiscoveryTest {
 
     private static ScientificLawArchive.Entry entry(String id, ScientificFormula formula) {
         return new ScientificLawArchive.Entry(id, List.of(ScientificLawArchive.Unit.ANONYMOUS),
-                new EquationModel("prior", formula.expression(), formula.operationCount() + 1, 0, formula));
+                new EquationModel("prior", formula.expression(), formula.boundedOperationCount() + 1, 0, formula));
     }
     private static double[][] rows() {
         double[][] rows = new double[64][1];

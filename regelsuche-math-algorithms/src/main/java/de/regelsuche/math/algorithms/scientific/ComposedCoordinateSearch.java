@@ -172,8 +172,8 @@ final class ComposedCoordinateSearch {
                         && existing.first() == second && existing.second() == first) return;
             }
         }
-        int operations = factor.operationCount() + columns.get(first).formula().operationCount();
-        if (second >= 0) operations += 2 + columns.get(second).formula().operationCount();
+        int operations = factor.boundedOperationCount() + columns.get(first).formula().boundedOperationCount();
+        if (second >= 0) operations += 2 + columns.get(second).formula().boundedOperationCount();
         double merit = Math.min(1, gain) - ROUND_OFF * operations;
         if (shortlist.size() == MAX_REFITS && merit <= shortlist.getLast().merit()) return;
         shortlist.add(new Hypothesis(factor, link, first, second, merit));
@@ -217,7 +217,7 @@ final class ComposedCoordinateSearch {
             case EXPANDED -> "expanded_coordinate";
         };
         var free = new EquationModel(family, formula.expression(),
-                formula.operationCount() + 1, terms.size() + 1, formula);
+                formula.boundedOperationCount() + 1, terms.size() + 1, formula);
         if (mode != Mode.GREEDY) {
             RationalCoordinateFit.variants(terms, values, target.values(), fit, family, restore,
                     fixed -> alternative.accept(free, fixed));

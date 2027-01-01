@@ -299,7 +299,7 @@ final class InnerCoordinateSearch {
         var formula = weights.shift(fit.fit.intercept(), term);
         if (!matches(formula)) { trace.fitRejected(); return false; }
         var model = new EquationModel("inner_coordinate", formula.expression(),
-                formula.operationCount() + 1, weights.parameters, formula);
+                formula.boundedOperationCount() + 1, weights.parameters, formula);
         if (found.putIfAbsent(model.expression(), model) == null) trace.accepted();
         else trace.duplicate();
         return true;

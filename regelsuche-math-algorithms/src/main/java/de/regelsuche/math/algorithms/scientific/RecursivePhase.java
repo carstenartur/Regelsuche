@@ -15,7 +15,7 @@ final class RecursivePhase {
     static void search(Run r) {
         for (var coordinate:r.basis) {
             if (r.loss<=1e-23) return;
-            if (r.d==1 && coordinate.operationCount()>0) continue;
+            if (r.d==1 && coordinate.boundedOperationCount()>0) continue;
             if (!r.pay(30L*r.n)) return;
             double[] time=new double[r.n];
             if (!r.pay((long)r.n*FormulaTreeOps.nodes(coordinate.tree()))) return;
@@ -286,7 +286,7 @@ final class RecursivePhase {
         var s=solver.periodic(trace.phase());
         if (s==null) return true;
         double[] p={0,1,s.omega(),s.phase(),s.beta(),s.rate(),s.shift()};
-        if (r.d>1 && coordinate.operationCount()==0) {
+        if (r.d>1 && coordinate.boundedOperationCount()==0) {
             surface(r,coordinate,s,axis,mid,scale);
             if (r.loss<1e-23) return false;
         }

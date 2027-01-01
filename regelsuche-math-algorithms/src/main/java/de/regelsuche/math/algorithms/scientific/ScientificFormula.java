@@ -50,31 +50,31 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     private final String factoredSource;
     private final Expr tree;
     private final ToDoubleFunction<double[]> evaluate;
-    private final int operations;
+    private final long operations;
     private final int depth;
     private final int directOperations;
     private final boolean treeEvaluator;
     private final Optional<ScientificNativeProgram> nativeDescription;
 
-    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth) {
-        this(tree, evaluate, operations, depth, operations, true);
+    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, long operations, int depth) {
+        this(tree, evaluate, operations, depth, (int)Math.min(Integer.MAX_VALUE,operations), true);
     }
 
-    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth, int directOperations, boolean treeEvaluator) {
+    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, long operations, int depth, int directOperations, boolean treeEvaluator) {
         this(tree, evaluate, operations, depth, directOperations, treeEvaluator, Optional.empty());
     }
 
-    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth,
+    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, long operations, int depth,
             int directOperations, boolean treeEvaluator, Optional<ScientificNativeProgram> nativeDescription) {
         this(tree, evaluate, operations, depth, directOperations, treeEvaluator, nativeDescription, null);
     }
 
-    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth,
+    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, long operations, int depth,
             int directOperations, boolean treeEvaluator, Optional<ScientificNativeProgram> nativeDescription, Split split) {
         this(tree, evaluate, operations, depth, directOperations, treeEvaluator, nativeDescription, split, null);
     }
 
-    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth,
+    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, long operations, int depth,
             int directOperations, boolean treeEvaluator, Optional<ScientificNativeProgram> nativeDescription,
             Split split, String factoredSource) {
         this.factoredSource = factoredSource;
@@ -217,6 +217,10 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     public ScientificFormula sqrt() { return unary(Op.SQRT); }
 
     // Expanded counts are descriptive only. A compact graph can denote more than 2^31 operations.
+    private static long size(long left, long right) {
+        return left >= Long.MAX_VALUE-right ? Long.MAX_VALUE : left+right+1;
+    }
+
     private static int size(int left, int right) {
         return (int)Math.min(Integer.MAX_VALUE, (long)left + right + 1);
     }
@@ -295,16 +299,56 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     public ScientificFormula shared() {
         var program = SharedFormula.compile(this);
 
-        return new ScientificFormula(tree, program::evaluate, operations, depth, program.operations(), true, Optional.empty(), split);
+        var shared = new ScientificFormula(tree, program::evaluate, operations, depth, program.operations(), true, Optional.empty(), split);
+        shared.deepPlan = program;
+        return shared;
     }
 
     /** Scalar operations executed by the current predictor, including explicit local reuse. */
     public int directOperationCount() { return directOperations; }
 
-    /** Number of arithmetic or Math calls if occurrences are evaluated as a tree. */
-    public int operationCount() { return operations; }
+    /** Exact expanded cost. Only overflow of the fast long counter needs arbitrary precision. */
+    public java.math.BigInteger exactOperationCount() {
+        if (operations < Long.MAX_VALUE) return java.math.BigInteger.valueOf(operations);
+        var code = SharedFormula.compile(tree).slots();
+        var counts = new java.math.BigInteger[code.size()];
+        for (int i=0; i<counts.length; i++) {
+            var s = code.get(i);
+            if (s.op() == null) counts[i] = java.math.BigInteger.ZERO;
+            else {
+                counts[i] = counts[s.left()].add(java.math.BigInteger.ONE);
+                if (!s.op().symbol.equals(s.op().key)) counts[i] = counts[i].add(counts[s.right()]);
+            }
+        }
+        return counts[counts.length-1];
+    }
 
-    @Override public double applyAsDouble(double[] inputs) { return evaluate.applyAsDouble(inputs); }
+    int compareSize(ScientificFormula other) {
+        if (operations == Long.MAX_VALUE && other.operations == Long.MAX_VALUE)
+            return exactOperationCount().compareTo(other.exactOperationCount());
+        return Long.compare(operations,other.operations);
+    }
+
+    /** Expanded count as long, throwing rather than truncating on overflow. */
+    public long operationCountLong() {
+        return operations == Long.MAX_VALUE ? exactOperationCount().longValueExact() : operations;
+    }
+
+    /** For bounded legacy budgets and fixed-width model metadata only. */
+    public int boundedOperationCount() { return (int)Math.min(Integer.MAX_VALUE,operations); }
+
+    /** @deprecated Use exactOperationCount for comparisons or operationCountLong for checked conversion. */
+    @Deprecated
+    public int operationCount() { return boundedOperationCount(); }
+
+    private volatile SharedFormula deepPlan;
+
+    @Override public double applyAsDouble(double[] inputs) {
+        if (!treeEvaluator || (depth <= 64 && operations <= 1024)) return evaluate.applyAsDouble(inputs);
+        var plan = deepPlan;
+        if (plan == null) deepPlan = plan = SharedFormula.compile(this);
+        return plan.evaluate(inputs);
+    }
 
     /**
      * Inspect alternative representations using only the supplied training rows.

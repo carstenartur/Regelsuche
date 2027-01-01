@@ -27,7 +27,7 @@ final class FormulaRangeProbe {
             if (x[lo][j] == x[hi][j]) continue;
             double step = .2*x[hi][j] - .2*x[lo][j];
             for (int end : new int[]{lo,hi}) {
-                if (!spend.test(2L*f.operationCount()+3)) return false;
+                if (!spend.test(2L*f.boundedOperationCount()+3)) return false;
                 var row = x[end].clone();
                 row[j] += end == lo ? -step : step;
                 if (!Double.isFinite(row[j])) return false;

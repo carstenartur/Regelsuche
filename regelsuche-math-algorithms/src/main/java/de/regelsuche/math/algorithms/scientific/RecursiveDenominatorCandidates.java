@@ -56,7 +56,7 @@ public final class RecursiveDenominatorCandidates implements EquationCandidatePr
         }
 
         Atom atom(int j,ScientificFormula f) {
-            if (!spend(16L*(1+2*f.operationCount()))) return null;
+            if (!spend(16L*(1+2*f.boundedOperationCount()))) return null;
             double[] v=new double[16];
             for (int i=0;i<16;i++) {
                 v[i]=f.applyAsDouble(x[i*y.length/16]);
@@ -129,7 +129,7 @@ public final class RecursiveDenominatorCandidates implements EquationCandidatePr
                 var bottom=literal(1).add(literal(p[3]).multiply(tree)).add(literal(p[4]).multiply(w.f));
                 var f=top.divide(bottom);
                 if (!ScientificFormulaFit.assessStructure(f,x[0].length,y.length,budget).eligible()
-                        || !spend((2L*f.operationCount()+4)*y.length)) continue;
+                        || !spend((2L*f.boundedOperationCount()+4)*y.length)) continue;
                 for (int i=0;i<y.length;i++) {
                     if (!matches(f.applyAsDouble(x[i]),y[i])) { valid=false; break; }
                 }
@@ -139,7 +139,7 @@ public final class RecursiveDenominatorCandidates implements EquationCandidatePr
                 if (f.depth()+2>budget.maxDepth()) {
                     var reordered=literal(1).add(literal(p[4]).multiply(w.f)).add(literal(p[3]).multiply(tree));
                     f=top.divide(reordered);
-                    if (f.depth()+2>budget.maxDepth() || !spend((2L*f.operationCount()+4)*y.length)) return;
+                    if (f.depth()+2>budget.maxDepth() || !spend((2L*f.boundedOperationCount()+4)*y.length)) return;
                     for (int i=0;i<y.length;i++) if (!matches(f.applyAsDouble(x[i]),y[i])) return;
                     if (!FormulaRangeProbe.accepts(f,x,y,this::spend)) return;
                 }

@@ -146,6 +146,6 @@ final class ModulatedHarmonicFit {
             parameters++;
         }
         var formula = trend.add(wave);
-        models.add(new EquationModel("modulated_harmonic", formula.expression(), 1 + formula.operationCount(), parameters, formula));
+        models.add(new EquationModel("modulated_harmonic", formula.expression(), 1 + formula.boundedOperationCount(), parameters, formula));
     }
 }

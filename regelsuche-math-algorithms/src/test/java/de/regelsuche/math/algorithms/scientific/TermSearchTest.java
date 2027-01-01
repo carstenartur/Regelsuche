@@ -29,7 +29,7 @@ class TermSearchTest {
         var f = ScientificFormula.input(0);
         assertEquals("DOMAIN", trace.examine(f.log(), x, y).gate());
         for (int i = 0; i < 10; i++) f = f.add(f);
-        assertEquals("NODE_LIMIT", trace.examine(f, x, y).gate());
+        assertEquals("ACCEPTABLE", trace.examine(f, x, y).gate());
         assertThrows(IllegalArgumentException.class, () -> trace.examine(ScientificFormula.input(0), x, new double[1]));
     }
 

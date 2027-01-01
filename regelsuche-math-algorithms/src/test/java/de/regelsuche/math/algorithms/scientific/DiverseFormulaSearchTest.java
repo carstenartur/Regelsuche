@@ -38,7 +38,7 @@ class DiverseFormulaSearchTest {
             for (var angle : List.of(b.add(a), a.subtract(b), b.subtract(a))) {
                 for (var f : List.of(angle.sin(), angle.cos())) {
                     var y = values(f);
-                    var proposal = solver.search(x, y, y, f.operationCount(), List.of(f), 4, true,
+                    var proposal = solver.search(x, y, y, f.boundedOperationCount(), List.of(f), 4, true,
                             EquationSearchDeadline.unlimited()).proposal();
                     proposal.ifPresent(g -> assertArrayEquals(y, values(g), 1e-13));
                 }

@@ -33,7 +33,7 @@ public final class JointTreeFit {
 
     /** Levenberg-Marquardt with central differences and QR on the augmented Jacobian. */
     public static ScientificFormula fit(ScientificFormula f,double[][] x,double[] y,EquationSearchDeadline clock) {
-        if(f.portableTree().isEmpty() || f.operationCount()>34 || y.length<12)return f;
+        if(f.portableTree().isEmpty() || f.boundedOperationCount()>34 || y.length<12)return f;
         int d=x[0].length;
         var params=new ArrayList<Double>();
         build(f.tree(),d,null,null,params,false);

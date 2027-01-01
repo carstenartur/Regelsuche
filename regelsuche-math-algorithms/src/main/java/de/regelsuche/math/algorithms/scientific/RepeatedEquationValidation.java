@@ -357,7 +357,7 @@ public final class RepeatedEquationValidation {
                 formula = formula.add(ScientificFormula.literal(slopes[j]).multiply(ScientificFormula.input(j)));
             }
         }
-        return Optional.of(new EquationModel("linear", formula.expression(), formula.operationCount() + 1,
+        return Optional.of(new EquationModel("linear", formula.expression(), formula.boundedOperationCount() + 1,
                 width + 1, formula));
     }
 }

@@ -86,7 +86,7 @@ public final class BudgetedReconstruction {
         long now = clock.getAsLong();
         if (now >= until) return;
         if (best == null || error < best.error() * 0.9 ||
-                error <= best.error() * 1.02 && f.operationCount() < best.formula().operationCount())
+                error <= best.error() * 1.02 && f.boundedOperationCount() < best.formula().boundedOperationCount())
             best = new Proposal(f, path, error, now - start);
     }
 

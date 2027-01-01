@@ -39,7 +39,7 @@ public final class RealFormulaEvaluation {
     public static Result evaluate(ScientificFormula formula, double[] point) {
         for (double coordinate : point)
             if (!Double.isFinite(coordinate)) throw new IllegalArgumentException("nonfinite coordinate");
-        if (formula.portableTree().isEmpty() || formula.depth()>128 || formula.operationCount()>1024)
+        if (formula.portableTree().isEmpty() || formula.depth()>128 || formula.boundedOperationCount()>1024)
             return UNSUPPORTED;
         Result result = at(formula.tree(), point);
         if (result.status() != Status.RANGE) return result;

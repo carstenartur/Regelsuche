@@ -55,7 +55,7 @@ class DepthSearchTest {
         var config = search().graph(plan).allowedOperators(FormulaOperator.SIN).build();
         var y = Arrays.stream(X).mapToDouble(r -> Math.sin(Math.sin(Math.sin(Math.sin(Math.sin(r[2])))))).toArray();
         var found = config.graphProposal(X, y).formula().orElseThrow();
-        assertEquals(5, found.operationCount());
+        assertEquals(5, found.boundedOperationCount());
         assertTrue(CompositionSearch.matches(found, X, y, 1e-12));
     }
 
@@ -65,7 +65,7 @@ class DepthSearchTest {
         var config = search().build();
         var result = GraphSearch.propose(config, X, y, EquationSearchDeadline.unlimited(), trace);
         assertTrue(trace.finalists > 1);
-        assertEquals(1, result.formula().orElseThrow().operationCount());
+        assertEquals(1, result.formula().orElseThrow().boundedOperationCount());
         for (int j : new int[]{1, 2}) {
             double[] corrupted = y.clone();
             corrupted[ValidationDesign.split(X)[j][0]] += 1;

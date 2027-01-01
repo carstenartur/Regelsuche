@@ -25,7 +25,7 @@ public final class RealFormulaNormalization {
         if (deadline.stopRequested() || x.length < 10 || x.length != y.length
                 || x[0] == null || x[0].length < 1 || x[0].length > MAX_INPUTS
                 || original.portableTree().isEmpty() || original.depth() > 48
-                || original.operationCount() > 300) return Optional.empty();
+                || original.boundedOperationCount() > 300) return Optional.empty();
         int columns = x[0].length;
         for (var row : x) {
             if (deadline.stopRequested() || row == null || row.length != columns) return Optional.empty();

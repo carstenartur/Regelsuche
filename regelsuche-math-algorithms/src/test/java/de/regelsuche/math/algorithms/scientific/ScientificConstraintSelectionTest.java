@@ -168,7 +168,7 @@ class ScientificConstraintSelectionTest {
                 4, models, new IterationLimits(work, 20_000, 10_000));
     }
     private static EquationModel model(ScientificFormula formula) {
-        return new EquationModel("test", formula.expression(), formula.operationCount() + 1, 0, formula);
+        return new EquationModel("test", formula.expression(), formula.boundedOperationCount() + 1, 0, formula);
     }
     private static ScientificFormula deepFormula() {
         var formula = input(0);

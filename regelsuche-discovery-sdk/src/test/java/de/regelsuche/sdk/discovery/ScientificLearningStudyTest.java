@@ -138,7 +138,7 @@ class ScientificLearningStudyTest {
             var fragment = motif(inner, motif, irrelevant);
             var formula = parent == 0 ? fragment.add(y) : fragment.multiply(fragment).add(y);
             entries.add(new ScientificLawArchive.Entry("source-" + irrelevant + "-" + motif + "-" + parent, UNITS,
-                    new EquationModel("prior", formula.expression(), formula.operationCount() + 1, 0, formula)));
+                    new EquationModel("prior", formula.expression(), formula.boundedOperationCount() + 1, 0, formula)));
         }
         return RegelsucheDiscovery.learnEquationFragments(new ScientificLawArchive(entries),
                 ScientificFragmentArchive.Limits.standard()).archive();

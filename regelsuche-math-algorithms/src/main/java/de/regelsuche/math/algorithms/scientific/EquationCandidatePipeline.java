@@ -66,7 +66,7 @@ final class EquationCandidatePipeline {
         var seen = new HashSet<Expr>();
         return evidence.stream().flatMap(model -> model.archiveFormula().stream())
                 .filter(formula -> FormulaTreeOps.withinBounds(formula, columns, budget))
-                .sorted(Comparator.comparingInt(ScientificFormula::operationCount))
+                .sorted(ScientificFormula::compareSize)
                 .filter(formula -> seen.add(formula.tree()))
                 .limit(Math.min(256, 2L * budget.maxPopulation())).toList();
     }
@@ -79,9 +79,7 @@ final class EquationCandidatePipeline {
         stage.proposed();
         if (!FormulaTreeOps.withinBounds(f, columns, budget)) {
             stage.invalidFormula();
-            // Never hash an unbounded rejected tree in the debugger.
-            SearchTrace.record(source, "INVALID_TREE", f != null && f.depth() <= 128 && f.operationCount() <= 8192
-                    ? f : null, Double.NaN);
+            SearchTrace.record(source, "INVALID_TREE", f, f == null ? Double.NaN : f.depth());
         } else if (!SearchGrammar.current().allows(f)) {
             stage.invalidFormula();
             SearchTrace.record(source, "GRAMMAR", f, Double.NaN);

@@ -225,7 +225,9 @@ public record EquationSearchRequest(SearchProfile profile, Map<SearchCapability,
     private static void leader(JsonWriter out, String key, java.util.Optional<FormulaLeaders.Entry> candidate) {
         candidate.ifPresentOrElse(e -> out.object(key, item -> {
             item.property("formula", e.formula().expression()).property("stage", e.stage())
-                    .property("operations", e.formula().operationCount()).property("knownRmse", e.knownRmse());
+                    .property("operations", e.formula().boundedOperationCount()).property("knownRmse", e.knownRmse());
+            if (e.formula().boundedOperationCount() == Integer.MAX_VALUE)
+                item.property("exactOperations", e.formula().exactOperationCount().toString());
             if (Double.isFinite(e.validationRmse())) item.property("validationRmse", e.validationRmse());
             else item.nullProperty("validationRmse");
             if (Double.isFinite(e.stress())) item.property("stress", e.stress());

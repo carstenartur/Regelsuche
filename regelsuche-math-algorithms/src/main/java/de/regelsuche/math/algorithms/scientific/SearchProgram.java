@@ -97,7 +97,7 @@ final class SearchProgram {
                 default -> throw new IllegalArgumentException(line);
             }
         }
-        return new SearchFlow(Long.parseLong(budget.split("\\s+")[1]), steps, language, bindings, limit == null ? 1024 : limit);
+        return new SearchFlow(Long.parseLong(budget.split("\\s+")[1]), steps, language, bindings, limit == null ? Integer.MAX_VALUE : limit);
     }
 
     private void define(String line) {

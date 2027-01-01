@@ -32,7 +32,7 @@ final class ExactObservedPolynomial {
                     || !matches(coefficients, x, targets, col, folds[2])) continue;
             ScientificFormula formula = formula(coefficients, col);
             models.add(new EquationModel("observed_exact_polynomial", formula.expression(),
-                    formula.operationCount() + 1, 0, formula));
+                    formula.boundedOperationCount() + 1, 0, formula));
         }
         return models;
     }

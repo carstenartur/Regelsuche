@@ -319,7 +319,7 @@ public final class ShiftedFactorCandidates implements EquationCandidateProvider.
             if (Math.abs(p[8])>1e-11) value=value.add(literal(p[8]));
             var f=restore.apply(value);
             if (!ScientificFormulaFit.assessStructure(f,d,y.length,budget).eligible()
-                    || !spend((2L*f.operationCount()+4)*y.length)) return;
+                    || !spend((2L*f.boundedOperationCount()+4)*y.length)) return;
             double[] errors=new double[y.length-n];
             double[] baseline=new double[errors.length];
             double center=median(Arrays.copyOf(y,n));

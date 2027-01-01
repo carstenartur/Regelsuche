@@ -183,7 +183,7 @@ public final class RobustEquationFit {
             for (int j = 0; j < terms.size(); j++) {
                 formula = formula.add(ScientificFormula.literal(coefficients[j + 1]).multiply(terms.get(j)));
             }
-            return Optional.of(new EquationModel(family, formula.expression(), formula.operationCount() + 1,
+            return Optional.of(new EquationModel(family, formula.expression(), formula.boundedOperationCount() + 1,
                     coefficients.length, formula));
         }
     }

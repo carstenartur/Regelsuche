@@ -35,7 +35,7 @@ public final class TraceProbe {
              var ids = new PrintWriter(path + ".ids", StandardCharsets.UTF_8);
              var log = new PrintWriter(path + ".events", StandardCharsets.UTF_8)) {
             for (var e : leaders.entries()) {
-                pool.println(e.stage() + "\t" + e.knownRmse() + "\t" + e.formula().operationCount() + "\t" + text(e.formula()));
+                pool.println(e.stage() + "\t" + e.knownRmse() + "\t" + e.formula().exactOperationCount() + "\t" + text(e.formula()));
             }
             int max = 0;
             for (var e : trace.events()) {
@@ -48,6 +48,6 @@ public final class TraceProbe {
         var best = leaders.bestKnown().orElseThrow();
         Files.writeString(Path.of(path + ".pred"), Arrays.toString(Arrays.stream(x)
                 .mapToDouble(best.formula()::applyAsDouble).toArray()));
-        System.out.println(name + " " + best.knownRmse() + " " + best.formula().operationCount());
+        System.out.println(name + " " + best.knownRmse() + " " + best.formula().exactOperationCount());
     }
 }

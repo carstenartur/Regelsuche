@@ -20,7 +20,7 @@ public final class ExactStructureSearch {
     private static void register(TreeMap<Double,ScientificFormula> table, ScientificFormula f) {
         double v = f.applyAsDouble(new double[0]);
         if (Double.isFinite(v) && v > 1e-6 && v < 1e4)
-            table.merge(v, f, (a,b) -> a.operationCount() <= b.operationCount() ? a : b);
+            table.merge(v, f, (a,b) -> a.boundedOperationCount() <= b.boundedOperationCount() ? a : b);
     }
 
     private static TreeMap<Double,ScientificFormula> constants() {
@@ -54,7 +54,7 @@ public final class ExactStructureSearch {
         // including small roundoff from the least-squares fit.
         if (Math.abs(v-Math.rint(v*1e6)/1e6)<=64*Math.ulp(v)) return literal(v);
         var simple = ValidationGuidedSearch.normalize(v);
-        if (simple.operationCount()>0 && Math.abs(simple.applyAsDouble(new double[0])-v)<=64*Math.ulp(v))
+        if (simple.boundedOperationCount()>0 && Math.abs(simple.applyAsDouble(new double[0])-v)<=64*Math.ulp(v))
             return simple;
         double tol = 64*Math.ulp(v);
         var e = TABLE.ceilingEntry(Math.abs(v)-tol);
@@ -243,7 +243,7 @@ public final class ExactStructureSearch {
             candidate=StructureSearch.jointHint(x,y,text,clock);
         if(candidate==null && abs && !clock.stopRequested())
             candidate=StructureSearch.signedHint(x,y,text,clock);
-        if(candidate==null || candidate.operationCount()>f.operationCount()+6 || candidate.tree().equals(f.tree()))
+        if(candidate==null || candidate.boundedOperationCount()>f.boundedOperationCount()+6 || candidate.tree().equals(f.tree()))
             return null;
         for(int i=0;i<y.length;i++) {
             double v=candidate.applyAsDouble(x[i]);
@@ -256,7 +256,7 @@ public final class ExactStructureSearch {
             List<ScientificFormula> trees,Options flags,EquationSearchDeadline clock) {
         EquationCandidateContext.checkObservations(x,y);
         if(y.length<10 || clock.stopRequested() || incumbent.portableTree().isEmpty()
-                || incumbent.operationCount()>32) return Optional.empty();
+                || incumbent.boundedOperationCount()>32) return Optional.empty();
         int d=x[0].length;
         if(flags.algebraic && flags.powers) {
             var recovered=revisit(incumbent,x,y,clock);
@@ -266,7 +266,7 @@ public final class ExactStructureSearch {
             }
         }
         var normalized=rewrite(incumbent.tree(),d,flags);
-        if (!normalized.tree().equals(incumbent.tree()) && normalized.operationCount()<=48
+        if (!normalized.tree().equals(incumbent.tree()) && normalized.boundedOperationCount()<=48
                 && faithful(incumbent,normalized,x) && !clock.stopRequested())
             return Optional.of(new Proposal(normalized,"rewrite"));
         if(!flags.nonlinear || y.length<20) return Optional.empty();
@@ -342,14 +342,14 @@ public final class ExactStructureSearch {
         var seeds=new ArrayList<ScientificFormula>();
         seeds.add(incumbent);
         for(var t:trees) if(seeds.size()<2 && t.portableTree().isPresent() &&
-                t.operationCount()<=18 && !t.tree().equals(incumbent.tree())) seeds.add(t);
+                t.boundedOperationCount()<=18 && !t.tree().equals(incumbent.tree())) seeds.add(t);
         for(var seed:seeds) {
             if(clock.stopRequested())break;
             var fitted=fit(seed,x,y,clock);
             var proposed=rewrite(fitted.tree(),d,flags);
             double check=loss(proposed,x,y,1);
             if(check<score && check<1e-21 && loss(proposed,x,y,0)<1e-21
-                    && proposed.operationCount()<=incumbent.operationCount()+8 && !clock.stopRequested()) {
+                    && proposed.boundedOperationCount()<=incumbent.boundedOperationCount()+8 && !clock.stopRequested()) {
                 best=new Proposal(proposed,"joint");
                 score=check;
             }

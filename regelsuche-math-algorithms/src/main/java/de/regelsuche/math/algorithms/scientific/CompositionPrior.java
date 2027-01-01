@@ -44,7 +44,7 @@ public final class CompositionPrior {
         for (var formula : successes) {
             if (++formulas > MAX_FORMULAS) throw new IllegalArgumentException("too many prior formulas");
             if (!usable(formula)) continue;
-            operations += formula.operationCount();
+            operations += formula.boundedOperationCount();
             if (operations > MAX_OPERATIONS) throw new IllegalArgumentException("too many prior operations");
             visit(formula, (parent, child) -> {
                 counts[child]++;
@@ -72,11 +72,11 @@ public final class CompositionPrior {
         if (isEmpty() || !usable(formula)) return 0;
         double total = visit(formula, (parent, child) ->
                 frequency[child] + (parent < 0 ? 0 : conditional[parent][child]));
-        return total / (2 * formula.operationCount() - 1);
+        return total / (2 * formula.boundedOperationCount() - 1);
     }
 
     private static boolean usable(ScientificFormula formula) {
-        int n = Objects.requireNonNull(formula, "formula").operationCount();
+        int n = Objects.requireNonNull(formula, "formula").boundedOperationCount();
         return n > 0 && n <= 8192 && formula.portableTree().isPresent();
     }
 

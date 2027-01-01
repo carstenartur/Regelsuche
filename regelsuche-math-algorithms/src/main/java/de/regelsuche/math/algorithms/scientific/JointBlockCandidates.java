@@ -139,7 +139,7 @@ public final class JointBlockCandidates implements EquationCandidateProvider.Sin
                 atoms.put(op,list);
                 for (int j=0;j<width;j++) {
                     var f=op.apply(input(j));
-                    if (!spend(N*(2L*f.operationCount()+2))) return;
+                    if (!spend(N*(2L*f.boundedOperationCount()+2))) return;
                     double[] a=new double[N];
                     boolean ok=true;
                     for (int i=0;i<N;i++) {
@@ -222,7 +222,7 @@ public final class JointBlockCandidates implements EquationCandidateProvider.Sin
             if (link) f=f.tanh();
             if (f.depth()+2>budget.maxDepth()
                     || !ScientificFormulaFit.assessStructure(f,x[0].length,y.length,budget).eligible()
-                    || !spend((2L*f.operationCount()+4)*y.length)) return;
+                    || !spend((2L*f.boundedOperationCount()+4)*y.length)) return;
             for (int i=0;i<y.length;i++) if (!matches(f.applyAsDouble(x[i]),y[i])) return;
             if (FormulaRangeProbe.accepts(f,x,y,this::spend)) answer=f;
         }

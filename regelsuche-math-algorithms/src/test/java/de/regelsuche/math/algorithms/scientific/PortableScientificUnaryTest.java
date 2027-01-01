@@ -64,7 +64,7 @@ class PortableScientificUnaryTest {
     @Test void stableRewritesCannotConvertAnUndefinedInputToAFiniteUnaryValue() {
         var logarithm = input(0).exp().multiply(input(1)).log();
         for (var formula : List.of(logarithm.atan(), logarithm.sign())) {
-            var model = new EquationModel("unary", formula.expression(), formula.operationCount() + 1, 0, formula);
+            var model = new EquationModel("unary", formula.expression(), formula.boundedOperationCount() + 1, 0, formula);
             assertTrue(Double.isNaN(model.predict(new double[]{800, 0})));
             assertNull(StableFormulaCandidates.variant(model));
             assertTrue(StableFormulaCandidates.fit(List.of(model), new double[][]{{0, 1}}, new double[]{0}).isEmpty());

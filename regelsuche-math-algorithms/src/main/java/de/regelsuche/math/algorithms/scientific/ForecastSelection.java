@@ -87,7 +87,7 @@ public final class ForecastSelection {
     static List<Assessment> assess(List<FormulaLeaders.Entry> entries, double[][] x, double[] y,
                                    DoubleUnaryOperator units, EquationSearchDeadline deadline) {
         var metrics = entries.stream().map(e -> new Scores(e.validationRmse(), e.knownRmse(),
-                e.formula().operationCount(), e.formula())).toList();
+                e.formula().boundedOperationCount(), e.formula())).toList();
         return assess(metrics, y, i -> {
             var f = entries.get(i).formula();
             var z = new double[y.length];

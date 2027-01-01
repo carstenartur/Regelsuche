@@ -76,7 +76,7 @@ class FormulaDomainTest {
     }
 
     @Test void customEvaluatorsCannotInheritACertificateFromTheDisplayedTree() {
-        var overridden = X.withDirectEvaluator(row -> Double.NaN, X.operationCount());
+        var overridden = X.withDirectEvaluator(row -> Double.NaN, X.boundedOperationCount());
         assertFalse(covers(overridden, 0, 1));
         assertFalse(covers(overridden.sin().add(ONE), 0, 1));
         assertFalse(covers(ONE.multiply(overridden), 0, 1));

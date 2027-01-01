@@ -291,7 +291,7 @@ public final class ContinuousWaveSearch {
             }
             double offset = simplify(b[0], compact ? Math.max(1e-11, Math.min(.13, 4*se)) : 0);
             if (offset != 0) formula = formula.add(literal(offset));
-            int size = formula.operationCount() + extra;
+            int size = formula.boundedOperationCount() + extra;
             if (ops <= 5 && size >= ops && f.error > .3*baseline) return;
             double error = 0;
             for (int i = 0; i < n; i++) {
@@ -431,8 +431,8 @@ public final class ContinuousWaveSearch {
             if (!(err < best && err <= .02*variance)) return;
             var f = scaled(m,b == null ? a.f : a.f.multiply(b.f));
             if (offset != 0) f = f.add(literal(offset));
-            if (ops <= 5 && f.operationCount() >= ops && err > .3*baseline) return;
-            double score = err*Math.exp(f.operationCount()*Math.log(n)/n);
+            if (ops <= 5 && f.boundedOperationCount() >= ops && err > .3*baseline) return;
+            double score = err*Math.exp(f.boundedOperationCount()*Math.log(n)/n);
             if (score < best && FormulaDomain.finiteOn(f,lo,hi)) {
                 best = score;
                 result = new Proposal(f,"warped");

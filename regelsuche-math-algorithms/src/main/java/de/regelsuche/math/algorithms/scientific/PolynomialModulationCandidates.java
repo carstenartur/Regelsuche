@@ -202,7 +202,7 @@ public final class PolynomialModulationCandidates implements EquationCandidatePr
             work.reserve(128L * (candidates.size() + 1));
             candidates.add(new Candidate(formula, score, phases.length, degree, envelope));
             candidates.sort(Comparator.comparingDouble(Candidate::fittingNmse)
-                    .thenComparingInt(c -> c.formula().operationCount()).thenComparing(c -> c.formula().expression()));
+                    .thenComparingInt(c -> c.formula().boundedOperationCount()).thenComparing(c -> c.formula().expression()));
             if (candidates.size() > proposalLimit) candidates.removeLast();
         }
     }

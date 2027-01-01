@@ -57,7 +57,7 @@ public final class SymbolicRefinement {
     static Optional<Edit> suggest(ScientificFormula model, double[][] x,
                                   LongSupplier clock, long deadline, Domain domain) {
         if (x.length < 10 || model.portableTree().isEmpty() || model.depth() > 64
-                || model.operationCount() > 500) return Optional.empty();
+                || model.boundedOperationCount() > 500) return Optional.empty();
         var search = new SymbolicRefinement(x, clock, deadline, domain);
         if (search.done()) return Optional.empty();
         var candidate = search.rewrite(model.tree());

@@ -127,6 +127,6 @@ public final class RegularizedResponseSurfaces {
         }
         if (scale != 1) formula = formula.multiply(literal(scale));
         for (double[] row : x) if (!Double.isFinite(formula.applyAsDouble(row))) return;
-        models.put(family, new EquationModel(family, formula.expression(), formula.operationCount() + 1, count + 1, formula));
+        models.put(family, new EquationModel(family, formula.expression(), formula.boundedOperationCount() + 1, count + 1, formula));
     }
 }

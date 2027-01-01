@@ -57,7 +57,7 @@ class PartitionPlanTest {
         assertThrows(IllegalArgumentException.class, () -> pool.simplestWithinAbsolute(Double.NaN));
     }
 
-    @Test void largerTreesRequireExplicitOptIn() {
+    @Test void largerTreesAllowExplicitOptOut() {
         var x = IntStream.range(0, 160).mapToObj(i -> new double[]{i}).toArray(double[][]::new);
         var y = IntStream.range(0, 160).asDoubleStream().toArray();
         var plan = SearchFlow.parse(HEADER + "limit 8192\n" + RUN);
@@ -67,8 +67,8 @@ class PartitionPlanTest {
         assertEquals(0, best.knownRmse());
         assertTrue(best.formula().directOperationCount() > 1024);
         assertEquals("ACCEPTABLE", trace.diagnose(best.formula(), plan, pool, x,y).sharedGate());
-        assertEquals("OPERATION_LIMIT", trace.diagnose(best.formula(), plan.language(), pool, x,y).sharedGate());
+        assertEquals("ACCEPTABLE", trace.diagnose(best.formula(), plan.language(), pool, x,y).sharedGate());
         assertEquals(0, SearchFlow.parse(best.formula().searchSource()).fit(x,y).bestKnown().orElseThrow().knownRmse());
-        assertTrue(SearchFlow.parse(HEADER + RUN).fit(x,y).bestKnown().orElseThrow().knownRmse() > 0);
+        assertTrue(SearchFlow.parse(HEADER + RUN).withOperationLimit(1024).fit(x,y).bestKnown().orElseThrow().knownRmse() > 0);
     }
 }

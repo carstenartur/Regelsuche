@@ -65,8 +65,8 @@ public final class TransferLibrary {
             var f = new Family(bodies.getFirst(), Integer.parseInt(fields[0]), Double.parseDouble(fields[1]),
                     Integer.parseInt(fields[2]));
             if (f.support < 2 || !Double.isFinite(f.gain) || Math.abs(f.gain) > 1 || f.cost <= 0 ||
-                    SharedFormula.compile(f.body).width() > 8 || f.body.operationCount() < 2 ||
-                    f.body.operationCount() > 12 || !declaration(f.body).equals(fields[3]))
+                    SharedFormula.compile(f.body).width() > 8 || f.body.boundedOperationCount() < 2 ||
+                    f.body.boundedOperationCount() > 12 || !declaration(f.body).equals(fields[3]))
                 throw new IllegalArgumentException("Invalid family");
             list.add(f);
         }
@@ -81,7 +81,7 @@ public final class TransferLibrary {
             if (!names.add(e.id)) throw new IllegalArgumentException("Duplicate training series");
             TransferFit.check(e.x,e.y);
             for (var f : SearchProgram.templates(e.program)) {
-                if (f.operationCount() > 12) continue;
+                if (f.boundedOperationCount() > 12) continue;
                 var shape = common(f.tree(), f.tree(), new int[1]);
                 if (SharedFormula.compile(shape).width() > 8) continue;
                 forms.put(shape.expression(), shape);
@@ -93,7 +93,7 @@ public final class TransferLibrary {
         var candidates = new java.util.TreeMap<String,ScientificFormula>();
         for (var left : forms.values()) for (var right : forms.values()) {
             var body = common(left.tree(),right.tree(),new int[1]);
-            if (body.operationCount() < 2) continue;
+            if (body.boundedOperationCount() < 2) continue;
             String key = body.expression();
             var ids = support.computeIfAbsent(key, k -> new HashSet<>());
             ids.addAll(owners.get(left.expression()));
@@ -121,7 +121,7 @@ public final class TransferLibrary {
     public List<Family> select(FormulaLanguage language, int budget) {
         var chosen = new ArrayList<Family>();
         for (var family : families) {
-            int work = family.body.operationCount();
+            int work = family.body.boundedOperationCount();
             if (family.gain > 0 && work <= budget && language.allows(family.body)) {
                 chosen.add(family);
                 budget -= work;

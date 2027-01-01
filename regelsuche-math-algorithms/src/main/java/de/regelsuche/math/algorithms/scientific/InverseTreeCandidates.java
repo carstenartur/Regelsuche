@@ -94,7 +94,7 @@ public final class InverseTreeCandidates implements EquationCandidateProvider.Si
                 }
                 return;
             }
-            if (!spend(16L*(1+2*f.operationCount()))) return;
+            if (!spend(16L*(1+2*f.boundedOperationCount()))) return;
             double[] values=new double[16];
             for (int i=0;i<16;i++) {
                 values[i]=f.applyAsDouble(x[i*y.length/16]);
@@ -190,13 +190,13 @@ public final class InverseTreeCandidates implements EquationCandidateProvider.Si
                 forms.add(horner(v,u,p[0],p[2],p[1],p[3],p[5],p[4]));
             }
             forms.sort(java.util.Comparator.comparingInt(ScientificFormula::depth)
-                    .thenComparingInt(ScientificFormula::operationCount));
+                    .thenComparing(ScientificFormula::compareSize));
             for (var form:forms) {
                 var f=path.restore.apply(form);
                 alternatives++;
                 if (f.depth()+2>budget.maxDepth()
                         || !ScientificFormulaFit.assessStructure(f,x[0].length,y.length,budget).eligible()) continue;
-                if (!spend((2L*f.operationCount()+4)*y.length)) return;
+                if (!spend((2L*f.boundedOperationCount()+4)*y.length)) return;
                 boolean valid=true;
                 for (int i=0;i<y.length;i++) {
                     if (!matches(f.applyAsDouble(x[i]),y[i])) { valid=false; break; }

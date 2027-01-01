@@ -11,7 +11,8 @@ class GraphReplayTest {
         var plan = SearchFlow.parse(s.append("offer a2000").toString());
         var f = plan.bindings().getFirst().formula();
         assertEquals(2000,f.directOperationCount());
-        assertEquals(Integer.MAX_VALUE,f.operationCount());
+        assertEquals(java.math.BigInteger.ONE.shiftLeft(2000).subtract(java.math.BigInteger.ONE),f.exactOperationCount());
+        assertThrows(ArithmeticException.class,f::operationCountLong);
         assertEquals(0,f.applyAsDouble(new double[]{1}));
         assertEquals(0,SearchFlow.parse(f.searchSource()).bindings().getFirst().formula().applyAsDouble(new double[]{2}));
         assertTrue(FormulaDomain.finiteOn(f,new double[]{-5},new double[]{5}));

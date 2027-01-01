@@ -20,6 +20,13 @@ public final class SearchTrace {
     public record Event(long step, String stage, String reason, int id, int parent, double score) {}
 
     private static final ScopedValue<SearchTrace> ACTIVE = ScopedValue.newInstance();
+    private final List<SearchResources.Usage> usage = new ArrayList<>();
+
+    /** Sampled before the breakpoint callback, one snapshot per event. */
+    public SearchResources.Usage usage(long step) {
+        return usage.get(Math.toIntExact(step-1));
+    }
+
     private final Map<Object, Integer> ids = new HashMap<>();
     private final List<ScientificFormula> formulas = new ArrayList<>();
     private final List<Event> events = new ArrayList<>();
@@ -39,7 +46,7 @@ public final class SearchTrace {
 
     private static Object key(ScientificFormula f) {
         if (f.portableTree().isEmpty()) return f;
-        return f.depth() > 64 || f.operationCount() > 1024 ? SharedFormula.compile(f).slots() : f.tree();
+        return f.depth() > 64 || f.boundedOperationCount() > 1024 ? SharedFormula.compile(f).slots() : f.tree();
     }
 
     /** Register a reference without feeding it into search. */
@@ -81,7 +88,7 @@ public final class SearchTrace {
         var domain = new GroupedFormulaSearch.Domain(box.lo(), box.hi());
         var reason = domain.rejection(f);
         var id = ids.get(key(f));
-        return new Witness(FormulaError.measure(f, x, y, v -> v).rmse(), FormulaTreeOps.nodes(f.tree()),
+        return new Witness(FormulaError.measure(f.portableTree().isPresent() ? f.shared() : f, x, y, v -> v).rmse(), FormulaTreeOps.nodes(f.tree()),
                 reason == null ? "ACCEPTABLE" : reason, id == null ? List.of() : history(id));
     }
 
@@ -112,10 +119,12 @@ public final class SearchTrace {
 
     private void finish(java.util.Queue<Event> queue, List<Event> batch, List<Decision> result) {
         var winner = batch.stream().filter(e -> e.reason.equals("SELECTED")).findFirst().orElseThrow();
-        int cost = formula(winner.id).operationCount();
+        var cost = formula(winner.id).exactOperationCount();
         for (var e : batch) {
             var a = queue.remove();
-            int difference = formula(e.id).operationCount() - cost;
+            int difference = formula(e.id).exactOperationCount().subtract(cost)
+                    .max(java.math.BigInteger.valueOf(Integer.MIN_VALUE))
+                    .min(java.math.BigInteger.valueOf(Integer.MAX_VALUE)).intValue();
             double gap = e.score - winner.score;
             String reason = e == winner ? "SELECTED" : gap > 0 ? "HIGHER_RMSE" : "TIE_BREAK";
             if (a.id != e.id || a.score != e.score || !a.stage.equals(e.stage) || e.parent != winner.id
@@ -133,7 +142,7 @@ public final class SearchTrace {
 
     public Diagnosis diagnose(ScientificFormula f, FormulaLanguage language, FormulaLeaders archive,
                               double[][] x, double[] y) {
-        return diagnose(f, language, archive, x, y, 1024);
+        return diagnose(f, language, archive, x, y, Integer.MAX_VALUE);
     }
 
     /** Evaluate eligibility for an explicit offer under the plan's operator and size constraints. */
@@ -171,6 +180,7 @@ public final class SearchTrace {
         var e = new Event(trace.events.size() + 1L, stage, reason, f == null ? 0 : trace.watch(f),
                 parent == null ? 0 : trace.watch(parent), score);
         trace.events.add(e);
+        trace.usage.add(SearchResources.usage());
         if (trace.condition.test(e)) trace.breakpoint.accept(trace.events());
     }
 }

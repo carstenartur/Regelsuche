@@ -23,7 +23,7 @@ class PortableSparseDictionaryTest {
                 var restored = ScientificFormula.fromPortableTree(formula.portableTree().orElseThrow(), dimensions);
                 var evaluators = new ArrayList<ToDoubleFunction<double[]>>();
                 evaluators.add(restored);
-                if (formula.operationCount() > 0) {
+                if (formula.boundedOperationCount() > 0) {
                     var plan = ScientificEvaluationPlan.prepare(formula).orElseThrow();
                     evaluators.add(plan);
                     evaluators.add(plan.newEvaluator());

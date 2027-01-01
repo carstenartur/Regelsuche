@@ -189,6 +189,6 @@ final class TranslatedResponseSearch {
     private static void add(List<EquationModel> output, String family, ScientificFormula normalized,
                             double scale, int parameters) {
         var formula = scale == 1 ? normalized : literal(scale).multiply(normalized);
-        output.add(new EquationModel(family, formula.expression(), formula.operationCount() + 1, parameters, formula));
+        output.add(new EquationModel(family, formula.expression(), formula.boundedOperationCount() + 1, parameters, formula));
     }
 }

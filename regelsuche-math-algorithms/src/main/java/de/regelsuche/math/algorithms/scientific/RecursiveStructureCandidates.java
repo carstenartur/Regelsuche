@@ -108,7 +108,7 @@ public final class RecursiveStructureCandidates implements EquationCandidateProv
         }
 
         void screen(ScientificFormula f) {
-            if (!reserve(2L * f.operationCount() + 4)
+            if (!reserve(2L * f.boundedOperationCount() + 4)
                     || !ScientificFormulaFit.assessStructure(f, d, y.length, budget).eligible()) return;
             screened++;
             double err = 0;
@@ -133,7 +133,7 @@ public final class RecursiveStructureCandidates implements EquationCandidateProv
         // An intercept and a small dictionary, with explicit domain checks before QR.
         void fit(double[] target, List<ScientificFormula> basis, UnaryOperator<ScientificFormula> inverse) {
             if (basis.size() + 2 >= y.length || basis.size() >= 48 || !finite(target)) return;
-            if (!reserve(2 + basis.stream().mapToLong(f -> 2L * f.operationCount() + 2).sum())) return;
+            if (!reserve(2 + basis.stream().mapToLong(f -> 2L * f.boundedOperationCount() + 2).sum())) return;
             var cols = new double[1 + basis.size()][y.length];
             Arrays.fill(cols[0], 1);
             for (int j = 0; j < basis.size(); j++) {

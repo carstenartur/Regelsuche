@@ -40,7 +40,7 @@ final class PartitionPlan {
             this.depth = depth;
             mean = Arrays.stream(rows).mapToDouble(i -> data.y()[i]).average().orElseThrow();
             if (rows.length == 1) singletons++;
-            if (depth >= 36 || Arrays.stream(rows).allMatch(i -> data.y()[i] == mean)) return;
+            if (Arrays.stream(rows).allMatch(i -> data.y()[i] == mean)) return;
             for (int j = 0; j < data.x()[0].length && !clock.stopRequested(); j++) consider(rows, j);
             if (order != null) pending.add(this);
         }
@@ -74,9 +74,19 @@ final class PartitionPlan {
         }
 
         ScientificFormula emit() {
-            if (left == null) return ScientificFormula.literal(mean);
-            return ScientificFormula.split(ScientificFormula.input(axis), ScientificFormula.literal(threshold),
-                    left.emit(), right.emit());
+            var pendingNodes = new java.util.ArrayDeque<Node>();
+            var results = new java.util.IdentityHashMap<Node,ScientificFormula>();
+            pendingNodes.push(this);
+            while (!pendingNodes.isEmpty()) {
+                var node = pendingNodes.peek();
+                if (node.left == null) results.put(node,ScientificFormula.literal(node.mean));
+                else if (!results.containsKey(node.left)) { pendingNodes.push(node.left); continue; }
+                else if (!results.containsKey(node.right)) { pendingNodes.push(node.right); continue; }
+                else results.put(node,ScientificFormula.split(ScientificFormula.input(node.axis),
+                        ScientificFormula.literal(node.threshold),results.get(node.left),results.get(node.right)));
+                pendingNodes.pop();
+            }
+            return results.get(this);
         }
     }
 
@@ -92,7 +102,7 @@ final class PartitionPlan {
     private void grow(int limit, BiConsumer<String, ScientificFormula> retain) {
         var root = new Node(IntStream.range(0, data.y().length).boxed().toArray(Integer[]::new), 0);
         // Each split expands to 15 operations, at most ten after sharing its selector.
-        int max = 8192 / 15;
+        int max = data.y().length - 1;
         for (int i = 1; i <= max && !pending.isEmpty() && !clock.stopRequested(); i++) {
             var n = pending.remove();
             n.expand();

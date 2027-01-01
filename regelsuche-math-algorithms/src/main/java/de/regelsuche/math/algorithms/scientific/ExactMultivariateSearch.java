@@ -73,7 +73,7 @@ final class ExactMultivariateSearch {
             if (!matches(terms, coefficients, y, rows)) return null;
         }
         ScientificFormula formula = formula(terms, coefficients);
-        return new EquationModel("observed_exact_multivariate", formula.expression(), formula.operationCount()+1, 0, formula);
+        return new EquationModel("observed_exact_multivariate", formula.expression(), formula.boundedOperationCount()+1, 0, formula);
     }
 
     private static boolean matches(List<Term> terms, ExactRational[] coeff, ExactRational[] y, int[] rows) {

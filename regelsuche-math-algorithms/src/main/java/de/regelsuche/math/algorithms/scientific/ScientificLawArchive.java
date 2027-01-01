@@ -183,7 +183,7 @@ public record ScientificLawArchive(List<Entry> entries) {
                     COLUMN.matcher(source.expression()).replaceAll(m -> substitutions[Integer.parseInt(m.group(1))].expression()));
             ToDoubleFunction<double[]> evaluator = formula.<ToDoubleFunction<double[]>>map(f -> f)
                     .orElseGet(() -> row -> predict(row, new double[axes.length]));
-            int extraWork = Arrays.stream(substitutions).mapToInt(ScientificFormula::operationCount).sum();
+            int extraWork = Arrays.stream(substitutions).mapToInt(ScientificFormula::boundedOperationCount).sum();
             int complexity = (int) Math.min(Integer.MAX_VALUE, (long) source.complexity() + extraWork);
             return new EquationModel(source.family(), expression, complexity, source.fittedParameterCount(), evaluator);
         }

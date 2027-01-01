@@ -18,7 +18,7 @@ class StableFormulaDiscoveryTest {
         var u = ScientificFormula.input(0);
         var v = ScientificFormula.input(1);
         var formula = v.exp().multiply(u.sin()).log().divide(v);
-        var source = new EquationModel("independent_source", formula.expression(), formula.operationCount() + 1,
+        var source = new EquationModel("independent_source", formula.expression(), formula.boundedOperationCount() + 1,
                 0, formula);
         var prior = new EquationSearchResult(2, 0, 0, 0,
                 List.of(new RankedEquation(source, 0, 0, 0)), Optional.empty(), Optional.empty());

@@ -14,10 +14,14 @@ final class ObservedRewrite {
     }
 
     static ScientificFormula reduce(ScientificFormula original, double[][] x, BooleanSupplier stop) {
-        if (original.portableTree().isEmpty() || original.depth() > 128 || original.operationCount() > 8192)
+        if (original.portableTree().isEmpty())
             return original;
         var slots = SharedFormula.compile(original).slots();
-        if ((long)x.length * (slots.size() + x[0].length) > 2_000_000) return original;
+        long estimate = (8L*x.length+96)*(slots.size()+(long)x[0].length);
+        if (!SearchResources.fits(estimate)) {
+            SearchTrace.record("rewrite","MEMORY",original,estimate);
+            return original;
+        }
         var cheapest = new HashMap<Column,ScientificFormula>();
         for (int j = 0; j < x[0].length; j++) {
             int k = j;
@@ -40,10 +44,10 @@ final class ObservedRewrite {
             var candidate = s.op().key.equals(s.op().symbol) ? forms[a].unary(s.op()) : forms[a].binary(s.op(),forms[b]);
             if (Arrays.stream(v).allMatch(d -> Double.compare(d,v[0]) == 0)) candidate = ScientificFormula.literal(v[0]);
             forms[i] = cheapest.merge(new Column(v),candidate,
-                    (l,r) -> l.operationCount() <= r.operationCount() ? l : r);
+                    (l,r) -> l.compareSize(r) <= 0 ? l : r);
         }
         var result = forms[forms.length-1].shared();
-        if (result.operationCount() >= original.operationCount() ||
+        if (result.compareSize(original) >= 0 ||
                 result.directOperationCount() > original.directOperationCount()) return original;
         for (var row : x) {
             if (stop.getAsBoolean() || Double.compare(original.applyAsDouble(row),result.applyAsDouble(row)) != 0)

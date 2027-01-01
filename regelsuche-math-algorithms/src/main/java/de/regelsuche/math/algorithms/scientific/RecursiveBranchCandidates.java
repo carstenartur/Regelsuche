@@ -131,7 +131,7 @@ public final class RecursiveBranchCandidates implements EquationCandidateProvide
         }
 
         void atom(ScientificFormula f) {
-            if (!spend(n*(2L*f.operationCount()+1))) return;
+            if (!spend(n*(2L*f.boundedOperationCount()+1))) return;
             var v=new double[n];
             for (int i=0;i<n;i++) {
                 v[i]=f.applyAsDouble(x[i*y.length/n]);
@@ -421,7 +421,7 @@ public final class RecursiveBranchCandidates implements EquationCandidateProvide
             }
             f=m.target.restore.apply(f);
             if (!ScientificFormulaFit.assessStructure(f,d,y.length,budget).eligible()
-                    || !spend((2L*f.operationCount()+4)*y.length)) return;
+                    || !spend((2L*f.boundedOperationCount()+4)*y.length)) return;
             for (int i=0;i<y.length;i++) {
                 double pred=f.applyAsDouble(x[i]);
                 if (!Double.isFinite(pred) || Math.abs(pred-y[i])>1e-7*(Math.min(1,scale)+Math.abs(y[i]))) return;

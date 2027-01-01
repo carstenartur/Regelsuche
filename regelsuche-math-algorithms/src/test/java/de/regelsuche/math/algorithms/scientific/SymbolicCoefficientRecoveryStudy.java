@@ -16,7 +16,7 @@ public final class SymbolicCoefficientRecoveryStudy {
             for (double perturbation : new double[]{1e-10, -1e-10, 1e-8}) {
                 var expected = formula(family, 0);
                 var fitted = formula(family, perturbation);
-                var raw = new EquationModel("control", fitted.expression(), fitted.operationCount() + 1, 4, fitted);
+                var raw = new EquationModel("control", fitted.expression(), fitted.boundedOperationCount() + 1, 4, fitted);
                 var candidate = SymbolicCoefficientRecovery.variant(raw);
                 double[][] x = new double[48][2];
                 double[] y = new double[x.length];

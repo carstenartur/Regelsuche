@@ -36,7 +36,7 @@ public final class FormulaWitness {
     }
 
     public int operations() {
-        return code.stream().mapToInt(ScientificFormula::operationCount).sum();
+        return code.stream().mapToInt(ScientificFormula::boundedOperationCount).sum();
     }
 
     public double evaluate(double[] row) {

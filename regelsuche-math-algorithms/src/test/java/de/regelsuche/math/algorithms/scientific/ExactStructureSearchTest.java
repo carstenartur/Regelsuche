@@ -18,10 +18,10 @@ class ExactStructureSearchTest {
         for(double v:new double[]{(1+Math.sqrt(5))/2, Math.PI/Math.sqrt(2),
                 -Math.log(3)/Math.log(10),Math.sqrt(3)+Math.PI}) {
             var f=ExactStructureSearch.recognize(v);
-            assertTrue(f.operationCount()>0);
+            assertTrue(f.boundedOperationCount()>0);
             assertEquals(v,f.applyAsDouble(X[0]),2e-14);
         }
-        assertEquals(0,ExactStructureSearch.recognize(1.618034).operationCount());
+        assertEquals(0,ExactStructureSearch.recognize(1.618034).boundedOperationCount());
     }
     @Test void positiveBase() {
         var f=input(0).exp().pow(literal(Math.log(7)));
@@ -86,7 +86,7 @@ class ExactStructureSearchTest {
     }
     @Test void preserveMeasuredDecimal() {
         for(double v:new double[]{24.3,1.57,Math.nextDown(.34),-3.03})
-            assertEquals(0,ExactStructureSearch.recognize(v).operationCount());
+            assertEquals(0,ExactStructureSearch.recognize(v).boundedOperationCount());
     }
     @Test void integerGridProjection() {
         var x=IntStream.range(1,21).mapToObj(i->new double[]{i}).toArray(double[][]::new);

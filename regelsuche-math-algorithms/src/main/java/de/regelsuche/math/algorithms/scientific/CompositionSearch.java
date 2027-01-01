@@ -122,7 +122,7 @@ final class CompositionSearch {
         var search = search(config, x, y, deadline);
         var f = search.best;
         if (f == null || deadline.stopRequested()) return List.of();
-        return List.of(new EquationModel("composition", f.expression(), f.operationCount() + 1, 0, f));
+        return List.of(new EquationModel("composition", f.expression(), f.boundedOperationCount() + 1, 0, f));
     }
 
     /** The archived model is never used to generate terms. Confirm one locked candidate only. */
@@ -204,7 +204,7 @@ final class CompositionSearch {
         if (!seedPairs() || !plan.uses(SHARED_TERMS)) return;
         var roots = List.copyOf(bank);
         for (Term t : roots) {
-            if (t.formula.operationCount() == 0) continue;
+            if (t.formula.boundedOperationCount() == 0) continue;
             if (done() || bank.size() >= BANK) return;
             if (!shared.contains(t)) shared.add(t);
             for (var op : functions) add(t.formula.unary(op));
@@ -261,7 +261,7 @@ final class CompositionSearch {
     }
 
     private boolean permitted(ScientificFormula f) {
-        return f.depth() <= maxDepth && f.operationCount() * 2 + 1 <= maxNodes && language.allows(f);
+        return f.depth() <= maxDepth && f.boundedOperationCount() * 2 + 1 <= maxNodes && language.allows(f);
     }
 
     private void prioritize() {

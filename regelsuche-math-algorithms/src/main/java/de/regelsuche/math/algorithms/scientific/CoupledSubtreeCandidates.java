@@ -85,7 +85,7 @@ public final class CoupledSubtreeCandidates implements EquationCandidateProvider
         }
 
         void branch(ScientificFormula f) {
-            if (branches.size() >= WIDTH || !spend(SAMPLE*(2L*f.operationCount()+1))) return;
+            if (branches.size() >= WIDTH || !spend(SAMPLE*(2L*f.boundedOperationCount()+1))) return;
             var v = new double[SAMPLE];
             for (int i=0; i<SAMPLE; i++) v[i] = f.applyAsDouble(x[i*y.length/SAMPLE]);
             double norm = normalize(v);
@@ -167,7 +167,7 @@ public final class CoupledSubtreeCandidates implements EquationCandidateProvider
 
         void screen(ScientificFormula f) {
             if (!spend(0) || !ScientificFormulaFit.assessStructure(f,x[0].length,y.length,budget).eligible()
-                    || !spend((2L*f.operationCount()+4)*y.length)) return;
+                    || !spend((2L*f.boundedOperationCount()+4)*y.length)) return;
             for (int i=0; i<y.length; i++) {
                 double v = f.applyAsDouble(x[i]);
                 if (!Double.isFinite(v) || Math.abs(v-y[i]) > 1e-7*(Math.min(1,scale)+Math.abs(y[i]))) return;

@@ -314,7 +314,7 @@ final class ProjectedCoordinateSearch {
             }
         }
         var model = new EquationModel(family, formula.expression(),
-                formula.operationCount() + 1, parameters, formula);
+                formula.boundedOperationCount() + 1, parameters, formula);
         var previous = laws.putIfAbsent(model.expression(), model);
         if (reportModels) {
             if (previous == null) trace.accepted();

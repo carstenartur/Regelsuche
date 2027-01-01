@@ -39,7 +39,7 @@ class TransferLibraryTest {
         var v = ScientificFormula.input(0);
         var square = v.multiply(v);
         var reduced = ObservedRewrite.reduce(square,new double[][]{{0},{1}},() -> false);
-        assertEquals(0,reduced.operationCount());
+        assertEquals(0,reduced.boundedOperationCount());
         assertEquals(2,reduced.applyAsDouble(new double[]{2}));
         assertSame(square,ObservedRewrite.reduce(square,x,() -> false));
         assertSame(square,ObservedRewrite.reduce(square,x,() -> true));

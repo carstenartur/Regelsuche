@@ -47,7 +47,8 @@ final class TermSearch {
 
     void expand(EquationSearchDeadline limit) {
         int p = data.x()[0].length;
-        int cap = Math.min(3000, 4_000_000 / data.y().length);
+        long available = Math.min(SearchResources.remaining(),Runtime.getRuntime().maxMemory());
+        int cap = (int)Math.min(Integer.MAX_VALUE-1,available / (128L + 8L*data.y().length));
         var powers = new ArrayList<ScientificFormula>();
         for (int degree = 1; degree <= (p <= 2 ? 10 : 5) && !limit.stopRequested(); degree++) {
             enumerate(powers, p, 0, degree, null, cap + 1);
@@ -55,7 +56,7 @@ final class TermSearch {
                 SearchTrace.record("power", "DICTIONARY_LIMIT", powers.removeLast(), cap);
                 break;
             }
-            if (powers.size() <= 100) fit("power/all" + degree, powers, null);
+            if (!limit.stopRequested()) fit("power/all" + degree, powers, null);
         }
         select("power", powers, limit);
         if (!terms.isEmpty() && !limit.stopRequested()) {
@@ -76,6 +77,11 @@ final class TermSearch {
     }
 
     private void fit(String stage, List<ScientificFormula> basis, ScientificFormula parent) {
+        long estimate = 32L*basis.size()*(data.y().length+(long)basis.size());
+        if (!SearchResources.fits(estimate)) {
+            SearchTrace.record(stage,"MEMORY",null,estimate,parent);
+            return;
+        }
         ScientificFormula f;
         try {
             f = SymbolicFit.fit(data.x(), data.y(), basis, 0).formula();
@@ -139,7 +145,7 @@ final class TermSearch {
             columns[j] = v;
         }
         var chosen = new ArrayList<ScientificFormula>();
-        int max = Math.min(96, residual.length - 1);
+        int max = Math.min(pool.size(), residual.length - 1);
         for (int k = 1; k <= max && !limit.stopRequested(); k++) {
             int index = best(columns, residual);
             if (index < 0) {

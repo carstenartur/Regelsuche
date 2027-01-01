@@ -64,7 +64,7 @@ final class ResidualRules {
     }
 
     private Direction direction(ScientificFormula term) {
-        var col = SparseAdditiveSearch.column(data.x(), "", term.operationCount(), term);
+        var col = SparseAdditiveSearch.column(data.x(), "", term.boundedOperationCount(), term);
         if (col == null) return null;
         double[] unit = col.values();
         double mean = Arrays.stream(unit).average().orElseThrow();

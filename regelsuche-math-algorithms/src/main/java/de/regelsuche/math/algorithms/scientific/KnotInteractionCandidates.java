@@ -192,14 +192,14 @@ public final class KnotInteractionCandidates implements EquationCandidateProvide
         }
 
         private boolean eligible(ScientificFormula formula) {
-            if (!reserve(structuralWork(formula.operationCount()))) return false;
+            if (!reserve(structuralWork(formula.boundedOperationCount()))) return false;
             return ScientificFormulaFit.assessStructure(formula, context.featureCount(), x.length, context.budget()).eligible();
         }
 
         /** Reserve before assembling a trial AST, including entirely ineligible pair scans. */
         private boolean eligible(Product product) {
-            long operations = product.first().formula().operationCount() + product.second().formula().operationCount() + 2L;
-            for (var term : terms) operations += term.operationCount() + 1L;
+            long operations = product.first().formula().boundedOperationCount() + product.second().formula().boundedOperationCount() + 2L;
+            for (var term : terms) operations += term.boundedOperationCount() + 1L;
             if (!reserve(structuralWork(operations))) return false;
             return ScientificFormulaFit.assessStructure(structure(product), context.featureCount(), x.length, context.budget()).eligible();
         }
@@ -247,7 +247,7 @@ public final class KnotInteractionCandidates implements EquationCandidateProvide
                 if (!Double.isFinite(coefficient)) return null;
                 if (coefficient != 0) formula = formula.add(ScientificFormula.literal(coefficient).multiply(allTerms.get(i)));
             }
-            if (!reserve((long) x.length * (formula.operationCount() + 1))) return null;
+            if (!reserve((long) x.length * (formula.boundedOperationCount() + 1))) return null;
             for (var row : x) if (!Double.isFinite(formula.applyAsDouble(row))) return null;
             return formula;
         }

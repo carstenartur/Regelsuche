@@ -189,7 +189,7 @@ public final class WaveSearch {
                     var f=scaled(m,a.f);
                     if(b!=null)f=f.add(scaled(k,b.f));
                     if(off!=0)f=f.add(literal(off));
-                    double score=err*Math.exp(f.operationCount()*Math.log(n)/n);
+                    double score=err*Math.exp(f.boundedOperationCount()*Math.log(n)/n);
                     if(!(score<best))return;
                     double actual=0;
                     for(int i=0;i<n;i++){double e=y[i]-f.applyAsDouble(x[i]);actual+=e*e;}
@@ -234,7 +234,7 @@ public final class WaveSearch {
                 if(err>=best)return;
             }
             var term=scaled(m,f);
-            double score=err*Math.exp(term.operationCount()*Math.log(n)/n);
+            double score=err*Math.exp(term.boundedOperationCount()*Math.log(n)/n);
             if(score<best){best=score;result=new Proposal(term,type);}
         }
         void envelopes(int j) {
@@ -362,7 +362,7 @@ public final class WaveSearch {
 
     private Proposal validateWave(double[][] x,double[] y,Proposal result,int ops,double loss) {
         int n=y.length,d=x[0].length;
-        if(result!=null && ops<=5 && result.formula.operationCount()>=ops) {
+        if(result!=null && ops<=5 && result.formula.boundedOperationCount()>=ops) {
             double err=0;
             for(int i=0;i<n;i++) {
                 double e=y[i]-result.formula.applyAsDouble(x[i]);

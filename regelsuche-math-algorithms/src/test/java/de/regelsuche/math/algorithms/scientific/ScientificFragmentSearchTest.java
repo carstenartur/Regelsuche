@@ -110,6 +110,6 @@ class ScientificFragmentSearchTest {
 
     private static ScientificLawArchive.Entry entry(String id, ScientificFormula formula) {
         return new ScientificLawArchive.Entry(id, List.of(ScientificLawArchive.Unit.ANONYMOUS),
-                new EquationModel("prior", formula.expression(), formula.operationCount(), 0, formula));
+                new EquationModel("prior", formula.expression(), formula.boundedOperationCount(), 0, formula));
     }
 }

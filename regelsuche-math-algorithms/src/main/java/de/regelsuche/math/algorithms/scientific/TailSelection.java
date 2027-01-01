@@ -56,7 +56,7 @@ public record TailSelection(EquationModel original, EquationModel selected, int 
         int invalid=0;
         double peak=0,order=0;
         var tree=m.archiveFormula().filter(f->f.portableTree().isPresent()
-                && f.depth()<=128 && f.operationCount()<=1024);
+                && f.depth()<=128 && f.boundedOperationCount()<=1024);
         for (var ray:probes) {
             double a=tree.isPresent() ? RealFormulaEvaluation.evaluate(tree.get(),ray.near()).value()
                     .orElse(Double.NaN) : m.predict(ray.near());
@@ -109,8 +109,8 @@ public record TailSelection(EquationModel original, EquationModel selected, int 
                 checks+=2;
                 if (Double.compare(m.predict(row),f.applyAsDouble(row))!=0) { same=false; break; }
             }
-            if (same && f.operationCount()+1<m.complexity()) {
-                var replacement=new EquationModel(m.family(),f.expression(),1+f.operationCount(),
+            if (same && f.boundedOperationCount()+1<m.complexity()) {
+                var replacement=new EquationModel(m.family(),f.expression(),1+f.boundedOperationCount(),
                         m.fittedParameterCount(),f,java.util.Optional.empty());
                 return new TailSelection(m,replacement,checks,1,Reason.REWRITE);
             }

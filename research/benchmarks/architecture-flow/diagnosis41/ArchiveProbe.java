@@ -47,7 +47,7 @@ public final class ArchiveProbe {
         try (var out = new PrintWriter("rs/"+name+".tsv",StandardCharsets.UTF_8)) {
             for (var entry : leaders.entries()) {
                 var f = entry.formula();
-                out.println(entry.stage()+"\t"+entry.knownRmse()+"\t"+f.operationCount()+"\t"+
+                out.println(entry.stage()+"\t"+entry.knownRmse()+"\t"+f.exactOperationCount()+"\t"+
                         Arrays.toString(Arrays.stream(t).mapToDouble(f::applyAsDouble).toArray())+"\t"+text(f));
             }
             if (out.checkError()) throw new IOException("Incomplete archive");

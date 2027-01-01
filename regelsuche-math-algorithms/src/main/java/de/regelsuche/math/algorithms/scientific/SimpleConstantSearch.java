@@ -85,7 +85,7 @@ final class SimpleConstantSearch {
         ScientificFormula original = model.formula().orElseThrow();
         ScientificFormula bound = bindTree(original.tree(), false);
         if (original.tree().equals(bound.tree())) return null;
-        return new EquationModel(model.family(), bound.expression(), bound.operationCount() + 1, bound);
+        return new EquationModel(model.family(), bound.expression(), bound.boundedOperationCount() + 1, bound);
     }
 
     private static ScientificFormula bindTree(Expr node, boolean isExponent) {

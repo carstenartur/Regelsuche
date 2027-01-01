@@ -4021,3 +4021,16 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 
 - [`SharedFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedFormula.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedFormula.java | final class SharedFormula { -->
 - [`GraphReplayTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphReplayTest.java#L6) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphReplayTest.java | class GraphReplayTest { -->
+
+## Gemessene Ressourcen und exakte Komplexität
+
+**Hypothese.** Der Verzicht auf pauschale Größenfilter lässt mehr vollständige Modelle zu. Wie oft diese Modelle ohne fremde Hilfe gefunden werden, muss getrennt geprüft werden.
+
+**Umsetzungsstand.** SearchFlow lässt standardmäßig alle technisch adressierbaren Graphen zu. Eine positive Grenze für direkt ausgeführte Operationen und die Sprache bleiben konfigurierbar. Die Suchfrist und ein optionales Budget für tatsächlich allokierte Bytes beenden die Erzeugung kooperativ. Die Spur ordnet jedem gemeldeten Ereignis CPU-Zeit, Allokation und Heapbelegung zu. Die ausgeschriebene Größe wird intern mit long und bei Überlauf exakt mit BigInteger ermittelt. operationCount bleibt als veraltete int-Schnittstelle bestehen. Größenbeschränkte Metadaten und lokale Generatorbudgets nutzen explizit boundedOperationCount.
+
+**Befund.** Geprüft sind ein Suchabbruch bei erschöpftem Allokationsbudget, der Erhalt des Mittelwerts, ein Baum mit 600 Blättern und die Unterscheidung der Größen 2^200 und 2^201 bei identischer Vorhersage. Die 2.000 Selbstsubtraktionen aus dem ersten Graphversuch haben exakt 2^2000 − 1 ausgeschriebene Operationen.
+
+**Folgerung.** Heapbelegung und kumulierte Allokation sind verschiedene Größen. Eine Obergrenze des Prozesses bleibt für nicht unterbrechbare Arbeit notwendig. Suchstrategien wie die Zahl der Polynomgrade bleiben von der Zulassung fertiger Graphen getrennt.
+
+- [`SearchResources.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchResources.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchResources.java | public final class SearchResources { -->
+- [`SearchResourcesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchResourcesTest.java#L6) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchResourcesTest.java | class SearchResourcesTest { -->

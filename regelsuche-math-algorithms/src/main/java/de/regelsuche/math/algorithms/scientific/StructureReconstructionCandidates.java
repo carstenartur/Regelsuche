@@ -97,7 +97,7 @@ public final class StructureReconstructionCandidates implements EquationCandidat
 
         void screen(ScientificFormula formula) {
             if (!ScientificFormulaFit.assessStructure(formula, x[0].length, y.length, budget).eligible()
-                    || !reserve(2L * formula.operationCount() + 6)) return;
+                    || !reserve(2L * formula.boundedOperationCount() + 6)) return;
             screened++;
             double error = 0;
             for (int i = 0; i < y.length; i++) {
@@ -113,7 +113,7 @@ public final class StructureReconstructionCandidates implements EquationCandidat
 
         double[] solve(List<ScientificFormula> terms, double[] target) {
             if (terms.size() > 48 || terms.size() + 2 >= y.length) return null;
-            long charge = terms.stream().mapToLong(t -> 2L * t.operationCount() + 1).sum();
+            long charge = terms.stream().mapToLong(t -> 2L * t.boundedOperationCount() + 1).sum();
             if (!reserve(charge)) return null;
             double[][] cols = new double[terms.size()][y.length];
             for (int j = 0; j < terms.size(); j++) {

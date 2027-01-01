@@ -32,7 +32,7 @@ final class CompositionBeam {
             // Bound recursion and expansion of shared subtrees during selection.
             // Treat opaque and unusually large programs as distinct without expanding them.
             boolean fresh = true;
-            if (formula.depth() <= 64 && formula.operationCount() <= 1024 && formula.portableTree().isPresent()) {
+            if (formula.depth() <= 64 && formula.boundedOperationCount() <= 1024 && formula.portableTree().isPresent()) {
                 key.setLength(0);
                 appendShape(core(formula.tree()), key);
                 fresh = shapes.add(key.toString());

@@ -131,7 +131,7 @@ public final class LearnedSearchPolicy {
     public Optional<Solution> search(double[][] x,double[] y,ScientificFormula prior,
             EquationSearchDeadline clock,String omit) {
         if(x.length<8 || x[0].length>4 || clock.stopRequested())return Optional.empty();
-        if(prior!=null && TransformSearch.matches(prior,x,y) && prior.operationCount()<=5)return Optional.empty();
+        if(prior!=null && TransformSearch.matches(prior,x,y) && prior.boundedOperationCount()<=5)return Optional.empty();
         var paths=omit.equals("policy")?new ArrayList<>(List.of(Path.values())):order(x,y);
         if(!omit.equals("regions") && x[0].length==2 && y.length>=24) {
             var e=RegionalLaws.estimate(x,y,0,1,clock);
@@ -145,7 +145,7 @@ public final class LearnedSearchPolicy {
             if(clock.stopRequested())break;
             if(omit.equals(p.name()) || (fits && p!=Path.SHIFTED_POWER && p!=Path.EXPONENTIAL))continue;
             var f=solve(p,x,y,prior,clock);
-            if(f!=null && (!fits || f.operationCount()+3<prior.operationCount()) && !clock.stopRequested())
+            if(f!=null && (!fits || f.boundedOperationCount()+3<prior.boundedOperationCount()) && !clock.stopRequested())
                 return Optional.of(new Solution(f,p));
         }
         return Optional.empty();

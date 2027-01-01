@@ -102,7 +102,7 @@ public final class IslandSearch {
         }
         if (expression.length()<=400 && expression.indexOf('.')>=0) {
             var simple=jointHint(x,y,expression,limit);
-            if (simple!=null && (!sparse || simple.operationCount()<=4 && !expression.contains("/")
+            if (simple!=null && (!sparse || simple.boundedOperationCount()<=4 && !expression.contains("/")
                     && !expression.contains("exp") && !expression.contains("log") && !expression.contains("sin")
                     && !expression.contains("cos") && !expression.contains("sqrt"))) {
                 boolean same=true;
@@ -129,7 +129,7 @@ public final class IslandSearch {
     // Refit parameters on two folds and score the third. The structure was
     // screened on all rows, so this measures parameter stability only.
     private boolean stable(ScientificFormula f) {
-        if (y.length<18 || f.operationCount()>14) return false;
+        if (y.length<18 || f.boundedOperationCount()>14) return false;
         for (int k=0;k<3;k++) {
             int n=y.length-(y.length+2-k)/3;
             var rows=new double[n][];
@@ -148,13 +148,13 @@ public final class IslandSearch {
                 loss+=error(v,i);
                 base+=error(prior[i],i);
             }
-            if (!(loss*(1+.04*f.operationCount())<.7*base)) return false;
+            if (!(loss*(1+.04*f.boundedOperationCount())<.7*base)) return false;
         }
         return true;
     }
 
     private void consider(ScientificFormula f,String stage) {
-        if (f==null || exact || limit.stopRequested() || f.operationCount()>35) return;
+        if (f==null || exact || limit.stopRequested() || f.boundedOperationCount()>35) return;
         double loss=0;
         boolean matches=true;
         for (int i=0;i<y.length;i++) {
@@ -163,7 +163,7 @@ public final class IslandSearch {
             matches &= Math.abs(v-y[i])<=1e-11*Math.abs(y[i])+1e-280;
             loss+=error(v,i);
         }
-        loss*=1+.04*f.operationCount();
+        loss*=1+.04*f.boundedOperationCount();
         if (!matches && !(loss<best && loss<.005*y.length)) return;
         if (!FormulaDomain.finiteOn(f,low,high)) return;
         if (!matches) {
@@ -182,7 +182,7 @@ public final class IslandSearch {
     }
 
     private void enter(ArrayList<Parent> group,ScientificFormula t) {
-        if (exact || limit.stopRequested() || t.operationCount()>22 || t.depth()>10) return;
+        if (exact || limit.stopRequested() || t.boundedOperationCount()>22 || t.depth()>10) return;
         double u=0;
         double[] v=predictions;
         for (int i=0;i<x.length;i++) {
@@ -199,7 +199,7 @@ public final class IslandSearch {
         }
         double slope=cov/var,offset=b-u*slope;
         if (!Double.isFinite(slope+offset) || slope==0) return;
-        double penalty=1+.01*t.operationCount();
+        double penalty=1+.01*t.boundedOperationCount();
         double cutoff=group.size()==width ? group.getLast().loss : Double.POSITIVE_INFINITY;
         double loss=0;
         for (int i=0;i<x.length;i++) {

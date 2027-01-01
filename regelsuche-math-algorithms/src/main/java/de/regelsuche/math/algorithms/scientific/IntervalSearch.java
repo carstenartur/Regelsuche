@@ -320,7 +320,7 @@ public final class IntervalSearch {
                 }
                 if(!(sse<=bound*2 && weighted<=model.loss*(1+Math.min(.5,6.64*k/(n-k)))+variance*1e-22))continue;
                 var f=tape.build(tape.size-1,variant.values);
-                int complexity=f.operationCount();
+                int complexity=f.boundedOperationCount();
                 if(ops<=5 && complexity>=ops && sse>.3*loss)continue;
                 double penalty=((complexity+variant.cost)*Math.log(n)+m.penalty)/n;
                 double score=Math.max(variance*1e-25,.65*sse+.35*weighted)*Math.exp(penalty);
@@ -339,7 +339,7 @@ public final class IntervalSearch {
         }
 
         void trial(ScientificFormula f,String stage) {
-            if(f.operationCount()>35 || f.depth()>28 || deadline.stopRequested())return;
+            if(f.boundedOperationCount()>35 || f.depth()>28 || deadline.stopRequested())return;
             Tape t;
             try { t=new Tape(f,d); } catch(IllegalArgumentException ex) { return; }
             if(t.count==0 || 3*t.count>=n)return;
@@ -412,7 +412,7 @@ public final class IntervalSearch {
         // Partial out the intercept while selecting an atom. The recursion
         // is bounded independently of the nesting of the supplied formula.
         void extend(ScientificFormula parent,int depth) {
-            if(depth==0 || parent.operationCount()>18 || deadline.stopRequested())return;
+            if(depth==0 || parent.boundedOperationCount()>18 || deadline.stopRequested())return;
             double[] r=new double[n];
             double avg=0,ss=0;
             for(int i=0;i<n;i++) {
@@ -568,9 +568,9 @@ public final class IntervalSearch {
         if(limit.stopRequested() || run.best==null)return null;
         var proposed=run.best.formula;
         if(!trees.isEmpty() && proposed.tree().equals(trees.getFirst().tree()))return null;
-        if(proposed.operationCount()>operations+2 && run.best.score>.25*loss)return null;
-        if(run.best.score>variance*1e-20 && (proposed.operationCount()==0
-                || proposed.operationCount()>14 || !conservative(proposed.tree())))return null;
+        if(proposed.boundedOperationCount()>operations+2 && run.best.score>.25*loss)return null;
+        if(run.best.score>variance*1e-20 && (proposed.boundedOperationCount()==0
+                || proposed.boundedOperationCount()>14 || !conservative(proposed.tree())))return null;
         return run.best;
     }
 }

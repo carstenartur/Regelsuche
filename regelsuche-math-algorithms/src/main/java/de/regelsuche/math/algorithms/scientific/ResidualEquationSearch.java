@@ -143,6 +143,6 @@ final class ResidualEquationSearch {
     }
 
     private static void add(List<Column> columns, double[][] x, ScientificFormula formula) {
-        SparseAdditiveSearch.add(columns, x, formula.expression(), 1 + 2 * formula.operationCount(), formula);
+        SparseAdditiveSearch.add(columns, x, formula.expression(), 1 + 2 * formula.boundedOperationCount(), formula);
     }
 }

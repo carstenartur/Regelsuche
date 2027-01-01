@@ -64,7 +64,7 @@ final class RefinementArchive {
     }
 
     private static boolean eligible(ScientificFormula f) {
-        return f.portableTree().isPresent() && f.depth() <= 64 && f.operationCount() <= 500
+        return f.portableTree().isPresent() && f.depth() <= 64 && f.boundedOperationCount() <= 500
                 && FormulaTreeOps.nodes(f.tree()) <= 1024;
     }
 

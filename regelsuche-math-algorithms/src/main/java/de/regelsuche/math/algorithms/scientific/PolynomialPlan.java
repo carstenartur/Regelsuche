@@ -52,11 +52,14 @@ final class PolynomialPlan {
     static void run(Sample sample, EquationSearchDeadline deadline, BiConsumer<String, ScientificFormula> retain) {
         var axes = coordinates(sample.x());
         var columns = new ArrayList<Column>();
-        int cap = Math.min(800, 1_000_000 / sample.y().length);
+        // The dense QR workspace holds columns of length rows + columns and a triangular factor.
+        long bytes = Math.min(SearchResources.remaining(),Runtime.getRuntime().maxMemory());
+        int n = sample.y().length;
+        int cap = (int)Math.min(Integer.MAX_VALUE, Math.sqrt(bytes/32.0 + 0.25*n*n) - 0.5*n);
         for (int degree = 1; degree <= 5 && !deadline.stopRequested(); degree++) {
             String stage = "polynomial/" + degree;
             extend(columns, axes, new int[degree], 0, null, cap);
-            if (columns.size() > cap) {
+            if (columns.size() > cap || !SearchResources.fits(32L*columns.size()*(n+(long)columns.size()))) {
                 SearchTrace.record(stage, "COLUMN_LIMIT", null, cap);
                 break;
             }
@@ -79,9 +82,7 @@ final class PolynomialPlan {
             SearchTrace.record(stage, "TREE_NODES", formula, FormulaTreeOps.nodes(formula.tree()));
             SearchTrace.record(stage, "SHARED_NODES", formula, SharedFormula.compile(formula).nodes());
             SearchTrace.record(stage, "SHARED_OPS", formula, formula.directOperationCount());
-            if (formula.directOperationCount() > 1024) {
-                SearchTrace.record(stage, "OPERATION_LIMIT", formula, formula.directOperationCount());
-            } else if (!sample.domain().accepts(formula)) {
+            if (!sample.domain().accepts(formula)) {
                 SearchTrace.record(stage, "DOMAIN", formula, Double.NaN);
             } else retain.accept(stage, formula);
         }

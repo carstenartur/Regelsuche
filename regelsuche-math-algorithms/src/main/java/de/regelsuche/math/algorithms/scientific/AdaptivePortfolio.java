@@ -309,7 +309,7 @@ public final class AdaptivePortfolio implements EquationCandidateProvider.Single
         if (!work.candidate()) return Optional.empty();
         int parameters=assessment.parameterCount();
         var model=new EquationModel("original_portfolio_v1",proposal.expression(),
-                Math.max(1,proposal.operationCount()+parameters),parameters,proposal);
+                Math.max(1,proposal.boundedOperationCount()+parameters),parameters,proposal);
         originals.put(proposal,model);
         return Optional.of(model);
     }

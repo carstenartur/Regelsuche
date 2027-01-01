@@ -53,7 +53,7 @@ class ParameterDiscoveryTest {
         assertTrue(trace.events().stream().anyMatch(e -> e.reason().equals("SAVED_SYMBOLS") && e.score() > 0));
         assertTrue(factored.searchSource().contains("def f0 "));
         assertTrue(factored.searchSource().length() < f.searchSource().length());
-        assertEquals(f.operationCount(), factored.operationCount());
+        assertEquals(f.boundedOperationCount(), factored.boundedOperationCount());
         assertEquals(f.directOperationCount(), factored.directOperationCount());
         assertEquals(factored.searchSource(), plan.fit(x,y).bestKnown().orElseThrow().formula().searchSource());
         var replay = SearchFlow.parse(factored.searchSource()).bindings().getFirst().formula();

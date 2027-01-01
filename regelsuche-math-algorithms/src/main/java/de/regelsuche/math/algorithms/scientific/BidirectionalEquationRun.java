@@ -28,7 +28,7 @@ final class BidirectionalEquationRun {
     private record Candidate(ScientificFormula formula, double error) {}
     private static final Comparator<Candidate> ORDER = Comparator
             .comparingDouble((Candidate c) -> Math.max(1e-24, c.error))
-            .thenComparingInt(c -> c.formula.operationCount()).thenComparing(c -> c.formula.expression());
+            .thenComparingInt(c -> c.formula.boundedOperationCount()).thenComparing(c -> c.formula.expression());
 
     private final EquationCandidateContext context;
     private final Limits limits;
@@ -101,7 +101,7 @@ final class BidirectionalEquationRun {
             if (term != null) factors.add(term);
         }
         // Fitting-only native/archived seeds share the same index with newly enumerated terms.
-        context.seeds().stream().sorted(Comparator.comparingInt(ScientificFormula::operationCount))
+        context.seeds().stream().sorted(ScientificFormula::compareSize)
                 .limit(Math.min(24, limits.maxForward() / 4)).forEach(this::addForward);
         if (context.seeds().size() > Math.min(24, limits.maxForward() / 4)) limitReasons.add("SEED_FRONTIER");
         for (var operation : UNARY) for (var axis : axes) addForward(operation.apply(axis));
@@ -120,7 +120,7 @@ final class BidirectionalEquationRun {
         // Trigonometric/rational factors can be inverted without introducing ambiguous asin/acos branches.
         for (var term : first) {
             if (factors.size() >= 16) { limitReasons.add("FACTOR_FRONTIER"); break; }
-            if (!factors.contains(term) && term.formula().operationCount() <= 2) factors.add(term);
+            if (!factors.contains(term) && term.formula().boundedOperationCount() <= 2) factors.add(term);
         }
         forward.forEach(index::add);
         if (index.bucketDrops() > 0) {
@@ -206,7 +206,7 @@ final class BidirectionalEquationRun {
         if (predicted == null) return;
         double error = normalizedError(predicted, y);
         if (!Double.isFinite(error) || error > .05) return;
-        var bucket = archive.computeIfAbsent(formula.operationCount(), ignored -> new ArrayList<>());
+        var bucket = archive.computeIfAbsent(formula.boundedOperationCount(), ignored -> new ArrayList<>());
         var candidate = new Candidate(formula, error);
         bucket.add(candidate);
         bucket.sort(ORDER);
