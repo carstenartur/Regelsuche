@@ -77,17 +77,27 @@ final class TransferFit {
     }
 
     private static double error(List<Fold> folds, double[][] x, double[] y, Recipe recipe) {
+        return error(folds,x,y,recipe,null);
+    }
+
+    private static double error(List<Fold> folds, double[][] x, double[] y, Recipe recipe,
+                                List<ForecastTrace.Fold> audit) {
         double sum = 0;
         for (var fold : folds) {
+            double local = 0;
             try {
                 var model = fit(fold.x,fold.y,recipe);
                 for (int i : fold.validation) {
                     double d = model.applyAsDouble(x[i]) - y[i];
                     sum += d*d;
+                    local += d*d;
                 }
             } catch (ArithmeticException ex) {
-                return Double.POSITIVE_INFINITY;
+                local = Double.POSITIVE_INFINITY;
+                sum = local;
             }
+            if (audit != null) audit.add(new ForecastTrace.Fold(
+                    Arrays.stream(fold.validation).boxed().toList(),local));
         }
         return Double.isFinite(sum) ? sum : Double.POSITIVE_INFINITY;
     }
@@ -108,18 +118,41 @@ final class TransferFit {
     }
 
     static ScientificFormula choose(double[][] x, double[] y, List<TransferLibrary.Family> families) {
+        return select(x,y,families,null);
+    }
+
+    static ForecastTrace trace(double[][] x, double[] y, List<TransferLibrary.Family> families) {
+        var entries = new ArrayList<ForecastTrace.Candidate>();
+        var model = select(x,y,families,entries);
+        int selected = IntStream.range(0,entries.size())
+                .filter(i -> entries.get(i).decision() == ForecastTrace.Decision.SELECTED).findFirst().orElseThrow();
+        return new ForecastTrace(model,selected,entries);
+    }
+
+    private static ScientificFormula select(double[][] x, double[] y, List<TransferLibrary.Family> families,
+                                             List<ForecastTrace.Candidate> audit) {
         check(x,y);
         var folds = folds(x,y);
         var recipes = menu(families);
-        Recipe best = recipes.getFirst();
-        double min = Double.POSITIVE_INFINITY;
-        for (var r : recipes) {
-            double loss = error(folds,x,y,r);
-            if (loss < min) {
-                best = r;
-                min = loss;
-            }
+        int best = 0;
+        var losses = new double[recipes.size()];
+        var details = new ArrayList<List<ForecastTrace.Fold>>();
+        for (int i = 0; i < recipes.size(); i++) {
+            var log = audit == null ? null : new ArrayList<ForecastTrace.Fold>();
+            losses[i] = error(folds,x,y,recipes.get(i),log);
+            if (audit != null) details.add(log);
+            if (losses[i] < losses[best]) best = i;
         }
-        return fit(x,y,best);
+        if (audit != null) for (int i = 0; i < recipes.size(); i++) {
+            var r = recipes.get(i);
+            String name = r.body == null ? List.of("mean","linear-ridge","quadratic-ridge").get(r.degree)
+                    : TransferLibrary.declaration(r.body);
+            var reason = i == best ? ForecastTrace.Decision.SELECTED :
+                    folds.isEmpty() ? ForecastTrace.Decision.NO_VALIDATION_GROUPS :
+                    !Double.isFinite(losses[i]) ? ForecastTrace.Decision.NUMERIC_FAILURE :
+                    losses[i] == losses[best] ? ForecastTrace.Decision.TIE_ORDER : ForecastTrace.Decision.HIGHER_ERROR;
+            audit.add(new ForecastTrace.Candidate(name,losses[i],details.get(i),reason));
+        }
+        return fit(x,y,recipes.get(best));
     }
 }

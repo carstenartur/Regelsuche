@@ -21,6 +21,11 @@ final class SearchProgram {
     private record Definition(int arity, ScientificFormula body) {}
     private final Map<String, Definition> functions = new HashMap<>();
     private boolean functionBody;
+    private final int inputWidth;
+
+    private SearchProgram() { this(Integer.MAX_VALUE); }
+
+    SearchProgram(int inputWidth) { this.inputWidth = inputWidth; }
     private static final java.util.regex.Pattern DEF = java.util.regex.Pattern.compile(
             "def ([a-zA-Z]\\w*) \\(([a-zA-Z]\\w*(?: [a-zA-Z]\\w*)*) : Real\\) : Real := (.+)");
     private final ExpressionParser parser = new ExpressionParser();
@@ -37,6 +42,16 @@ final class SearchProgram {
             result.add(scope.functions.get(line.split(" ")[1]).body());
         });
         return result;
+    }
+
+    /** Compile one diagnostic assignment. Replace only previously defined names by scratch slots. */
+    ScientificFormula witnessTerm(String line, int column) {
+        if (line.length() > 4096) throw new IllegalArgumentException("Witness line too long");
+        if (line.startsWith("offer ")) return term(parser.parseTerm(line.substring(6)));
+        if (!line.startsWith("let ")) throw new IllegalArgumentException("Expected let or offer");
+        declare(line, "let");
+        String name = line.substring(4,line.indexOf(" : Real := "));
+        return locals.put(name, ScientificFormula.input(column));
     }
 
     static SearchFlow parse(String source) {
@@ -141,7 +156,11 @@ final class SearchProgram {
                 return ScientificFormula.literal(d);
             }
             if (locals.containsKey(v.name())) return locals.get(v.name());
-            if (!functionBody && v.name().matches("x[0-9]{1,8}")) return ScientificFormula.input(Integer.parseInt(v.name().substring(1)));
+            if (!functionBody && v.name().matches("x[0-9]{1,8}")) {
+                int column = Integer.parseInt(v.name().substring(1));
+                if (column >= inputWidth) throw new IllegalArgumentException("Undefined input");
+                return ScientificFormula.input(column);
+            }
         }
         if (expr instanceof BinaryExpr b) {
             Op op = switch (b.operator()) {

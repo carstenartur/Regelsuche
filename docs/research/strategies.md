@@ -3994,3 +3994,17 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 - [Protokoll und Messwerte](../../research/benchmarks/architecture-flow/transfer54/README.md)
 - [`TransferLibrary.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransferLibrary.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransferLibrary.java | public final class TransferLibrary { -->
 - [`TransferLibraryTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TransferLibraryTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TransferLibraryTest.java | class TransferLibraryTest { -->
+
+## Ausdrucksfähigkeit und Auswahl in den 41 Vorhersagelücken
+
+**Hypothese.** Der größere Suchplan erzeugt bereits konkurrenzfähige Formeln, die das Vorhersagemenü aus acht Optionen nicht berücksichtigt. Eine Auswahl nach innerem Gruppenfehler könnte sie identifizieren.
+
+**Umsetzungsstand.** explainPrediction protokolliert Falten, Fehler und Gleichstände im selben Auswahlpfad. FormulaWitness führt externe let-Ausdrücke einzeln mit der vorhandenen Sprache aus. Die normale Aufnahmeprüfung bleibt getrennt. Ein Messprogramm prüft zusätzlich die Suchstufen in drei inneren Falten.
+
+**Befund.** In 16 Fällen lässt sich die übersetzte Referenz als Gesamtformel anbieten. In 25 greift eine Größengrenze. Das Sucharchiv enthält in 29 der 41 Fälle eine auf Prüfwerten bessere Formel und einmal eine gleich gute. Die gruppierte Auswahl gewinnt einmal gegen die jeweils beste Referenz. Auf allen 54 Aufgaben stehen gegenüber #1870 21 Verbesserungen 21 Rückschritten gegenüber.
+
+**Folgerung.** Weder die Größenlimits noch eine fehlende Funktion erklären allein die Niederlagen. Die Treffer im Archiv sind eine nachträgliche Diagnose. Suchstufen sind über Falten hinweg keine stabilen Modellidentitäten. Den experimentellen Selektor nicht als Standard aktivieren.
+
+- [Einzelentscheidungen und Grenzen](../../research/benchmarks/architecture-flow/diagnosis41/README.md)
+- [`FormulaWitness.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaWitness.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaWitness.java | public final class FormulaWitness { -->
+- [`ForecastTraceTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ForecastTraceTest.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ForecastTraceTest.java | class ForecastTraceTest { -->

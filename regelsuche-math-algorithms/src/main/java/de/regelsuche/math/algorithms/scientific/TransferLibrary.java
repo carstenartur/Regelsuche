@@ -130,6 +130,11 @@ public final class TransferLibrary {
         return List.copyOf(chosen);
     }
 
+    /** Same selection as predictModel, retaining grouped out-of-fold losses and tie decisions. */
+    public ForecastTrace explainPrediction(double[][] x, double[] y) {
+        return TransferFit.trace(x,y,select(FormulaLanguage.unrestricted(),18));
+    }
+
     /** Refit the model selected on inner groups. No test inputs or labels are needed. */
     public ScientificFormula predictModel(double[][] x, double[] y) {
         return TransferFit.choose(x, y, select(FormulaLanguage.unrestricted(), 18));
