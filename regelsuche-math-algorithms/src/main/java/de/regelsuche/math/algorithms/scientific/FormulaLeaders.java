@@ -68,6 +68,15 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
                         .thenComparingDouble(Entry::knownRmse)));
     }
 
+    /** Shortest tree within an absolute error allowance in target units, even for an exact winner. */
+    public Optional<Entry> simplestWithinAbsolute(double allowance) {
+        if (!Double.isFinite(allowance) || allowance < 0) throw new IllegalArgumentException("Invalid allowance");
+        return bestKnown().flatMap(best -> entries.stream()
+                .filter(e -> e.knownRmse <= best.knownRmse + allowance)
+                .min(Comparator.comparingInt((Entry e) -> e.formula.operationCount())
+                        .thenComparingDouble(Entry::knownRmse)));
+    }
+
     /** Least endpoint movement among models within 10% of the best validation RMSE. */
     public Optional<Entry> robust() {
         return bestValidation().flatMap(best -> entries.stream()

@@ -177,6 +177,15 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     public ScientificFormula multiply(ScientificFormula right) { return binary(Op.MULTIPLY, right); }
     public ScientificFormula divide(ScientificFormula right) { return binary(Op.DIVIDE, right); }
     public ScientificFormula pow(ScientificFormula right) { return binary(Op.POWER, right); }
+    /** Piecewise selection on finite inputs. Both arms are evaluated and must be finite.
+     * Lower to ordinary operations so the language, serialization and costs stay inspectable. */
+    public static ScientificFormula split(ScientificFormula value, ScientificFormula threshold,
+                                          ScientificFormula low, ScientificFormula high) {
+        var half = literal(0.5);
+        var side = value.subtract(threshold).sign().subtract(half).sign().multiply(half);
+        return half.subtract(side).multiply(low).add(half.add(side).multiply(high));
+    }
+
     public ScientificFormula sin() { return unary(Op.SIN); }
     public ScientificFormula cos() { return unary(Op.COS); }
     public ScientificFormula tan() { return unary(Op.TAN); }

@@ -17,9 +17,16 @@ import java.util.Set;
  * refits and scoring. Deadlines stop generation. Finalizing previously scored
  * candidates is mandatory. REFIT removes shrinkage from active adaptive bases.
  * COMBINE fits across them. EXPAND searches a polynomial basis, also mixed with
- * adaptive terms when present. Never use these scores as forecasts.
+ * adaptive terms when present. PARTITION grows piecewise constant models.
+ * The operation limit applies to explicit offers and PARTITION. Other sources
+ * retain their individual size gates. Never use these scores as forecasts.
  */
-public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage language, List<Binding> bindings) {
+public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage language, List<Binding> bindings,
+                         int operationLimit) {
+    public SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage language, List<Binding> bindings) {
+        this(milliseconds, steps, language, bindings, 1024);
+    }
+
     public record Binding(String name, ScientificFormula formula, boolean watch) {
         public Binding {
             java.util.Objects.requireNonNull(name);
@@ -32,10 +39,10 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
     }
 
     public SearchFlow withOperators(Set<FormulaOperator> operators) {
-        return new SearchFlow(milliseconds, steps, new FormulaLanguage(operators, Set.of(), Set.of()), bindings);
+        return new SearchFlow(milliseconds, steps, new FormulaLanguage(operators, Set.of(), Set.of()), bindings, operationLimit);
     }
 
-    public enum Operation { ADAPTIVE, STRUCTURE, LEARNED, SYMBOLIC, REFIT, COMBINE, EXPAND, POLYNOMIAL }
+    public enum Operation { ADAPTIVE, STRUCTURE, LEARNED, SYMBOLIC, REFIT, COMBINE, EXPAND, POLYNOMIAL, PARTITION }
     public record Step(Operation operation, long milliseconds) {
         public Step {
             java.util.Objects.requireNonNull(operation);
@@ -49,6 +56,7 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
 
     public SearchFlow {
         checkTime(milliseconds);
+        if (operationLimit < 1 || operationLimit > 8192) throw new IllegalArgumentException("Expected limit 1..8192");
         steps = List.copyOf(steps);
         bindings = List.copyOf(bindings);
         java.util.Objects.requireNonNull(language);
@@ -76,7 +84,7 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
             if (step.operation == operation) {
                 boolean usesTerms = needsBasis(operation) || operation == Operation.EXPAND;
                 return new SearchFlow(milliseconds, usesTerms && adaptive != null
-                        ? List.of(adaptive, step) : List.of(step), language, bindings);
+                        ? List.of(adaptive, step) : List.of(step), language, bindings, operationLimit);
             }
             if (step.operation == Operation.ADAPTIVE) adaptive = step;
         }
@@ -110,8 +118,8 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
             if (SharedFormula.compile(f).width() > x[0].length) throw new IllegalArgumentException("Unknown column");
             if (binding.watch()) SearchTrace.record(stage, "WATCH", f, Double.NaN);
             else if (total.stopRequested()) SearchTrace.record(stage, "SKIPPED", f, Double.NaN);
-            else if (f.directOperationCount() > 1024) SearchTrace.record(stage, "OPERATION_LIMIT", f, f.directOperationCount());
-            else if (!data.domain().accepts(f)) SearchTrace.record(stage, "DOMAIN", f, Double.NaN);
+            else if (f.directOperationCount() > operationLimit) SearchTrace.record(stage, "OPERATION_LIMIT", f, f.directOperationCount());
+            else if (!data.domain().accepts(f, operationLimit)) SearchTrace.record(stage, "DOMAIN", f, Double.NaN);
             else admit(book.offer(stage, f, Double.NaN));
         }
         var terms = new TermSearch(data, (name, f) -> admit(book.offer(name, f, Double.NaN)));
@@ -145,6 +153,8 @@ public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage la
             case REFIT -> terms.refit(slice);
             case COMBINE -> terms.combine(slice);
             case EXPAND -> terms.expand(slice);
+            case PARTITION -> PartitionPlan.run(data, slice, language, operationLimit,
+                    (name, f) -> admit(book.offer(name, f, Double.NaN)));
             case POLYNOMIAL -> PolynomialPlan.run(data, slice, (name, f) -> admit(book.offer(name, f, Double.NaN)));
             case STRUCTURE -> ApproximateStructure.fit(data, slice, f -> admit(book.offer("structure", f, Double.NaN)));
             case LEARNED -> {

@@ -57,6 +57,10 @@ public final class GroupedFormulaSearch {
             return FormulaDomain.finiteOn(formula, lower, upper);
         }
 
+        boolean accepts(ScientificFormula f, int limit) {
+            return FormulaDomain.finiteOn(f, lower, upper, -Double.MAX_VALUE, Double.MAX_VALUE, limit);
+        }
+
         String rejection(ScientificFormula formula) {
             if (FormulaTreeOps.nodes(formula.tree()) > 1024) return "NODE_LIMIT";
             return accepts(formula) ? null : "DOMAIN";

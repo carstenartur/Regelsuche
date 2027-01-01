@@ -52,6 +52,7 @@ final class SharedFormula {
 
     String source() {
         var out = new StringBuilder("search replay : Search := by\n  budget 37000\n");
+        if (operations > 1024) out.append("  limit ").append(operations).append('\n');
         for (int i = 0; i < code.size(); i++) {
             var s = code.get(i);
             out.append("  let t").append(i).append(" : Real := ");

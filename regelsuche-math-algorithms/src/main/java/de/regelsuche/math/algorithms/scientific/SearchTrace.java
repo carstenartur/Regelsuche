@@ -128,6 +128,16 @@ public final class SearchTrace {
 
     public Diagnosis diagnose(ScientificFormula f, FormulaLanguage language, FormulaLeaders archive,
                               double[][] x, double[] y) {
+        return diagnose(f, language, archive, x, y, 1024);
+    }
+
+    /** Evaluate eligibility for an explicit offer under the plan's operator and size constraints. */
+    public Diagnosis diagnose(ScientificFormula f, SearchFlow flow, FormulaLeaders archive, double[][] x, double[] y) {
+        return diagnose(f, flow.language(), archive, x, y, flow.operationLimit());
+    }
+
+    private Diagnosis diagnose(ScientificFormula f, FormulaLanguage language, FormulaLeaders archive,
+                               double[][] x, double[] y, int limit) {
         var witness = examine(f, x, y);
         var best = archive.bestOn(x, y, v -> v).orElseThrow();
         String gate;
@@ -137,8 +147,8 @@ public final class SearchTrace {
         else {
             var shared = f.shared();
             var box = ExactReplay.bounds(x);
-            if (shared.directOperationCount() > 1024) gate = "OPERATION_LIMIT";
-            else gate = new GroupedFormulaSearch.Domain(box.lo(), box.hi()).accepts(shared) ? "ACCEPTABLE" : "DOMAIN";
+            if (shared.directOperationCount() > limit) gate = "OPERATION_LIMIT";
+            else gate = new GroupedFormulaSearch.Domain(box.lo(), box.hi()).accepts(shared, limit) ? "ACCEPTABLE" : "DOMAIN";
         }
         int id = ids.getOrDefault(f.portableTree().isPresent() ? f.tree() : f, 0);
         var observations = witness.history.stream().filter(e -> e.id == id && !e.reason.equals("WATCH")).toList();

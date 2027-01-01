@@ -37,6 +37,7 @@ final class SearchProgram {
             throw new IllegalArgumentException("Invalid search header");
         String budget = shortForm ? header.replaceFirst("fit\\s+all", "budget") : lines.hasNext() ? lines.next() : "";
         if (!budget.matches("budget\\s+\\d+")) throw new IllegalArgumentException("Missing budget");
+        Integer limit = null;
         while (lines.hasNext()) {
             String line = lines.next();
             if (shortForm) line = "run " + line;
@@ -44,6 +45,10 @@ final class SearchProgram {
                 throw new IllegalArgumentException("Program too large");
             String[] words = line.split("\\s+");
             switch (words[0]) {
+                case "limit" -> {
+                    if (words.length != 2 || limit != null) throw new IllegalArgumentException(line);
+                    limit = Integer.valueOf(words[1]);
+                }
                 case "run" -> {
                     if (words.length != 3) throw new IllegalArgumentException(line);
                     steps.add(new SearchFlow.Step(SearchFlow.Operation.valueOf(words[1].toUpperCase(Locale.ROOT)),
@@ -64,7 +69,7 @@ final class SearchProgram {
                 default -> throw new IllegalArgumentException(line);
             }
         }
-        return new SearchFlow(Long.parseLong(budget.split("\\s+")[1]), steps, language, bindings);
+        return new SearchFlow(Long.parseLong(budget.split("\\s+")[1]), steps, language, bindings, limit == null ? 1024 : limit);
     }
 
     private void declare(String line, String kind) {
@@ -112,6 +117,10 @@ final class SearchProgram {
                 default -> throw new IllegalArgumentException("Unsupported operator");
             };
             return bounded(term(b.left()).binary(op, term(b.right())));
+        }
+        if (expr instanceof FunctionExpr fn && fn.name().equals("split") && fn.arguments().size() == 4) {
+            var a = fn.arguments();
+            return bounded(ScientificFormula.split(term(a.get(0)), term(a.get(1)), term(a.get(2)), term(a.get(3))));
         }
         if (expr instanceof FunctionExpr fn && fn.arguments().size() == 1) {
             Op op = Op.valueOf(fn.name().toUpperCase(Locale.ROOT));
