@@ -46,10 +46,15 @@ public record SearchBudget(Optional&lt;Duration&gt; cpu, CpuScope scope, Optiona
         };
     }
 
-    EquationSearchDeadline start() {
-<span class="fc" id="L50">        var time = wall.map(value -&gt; new EquationSearchDeadline(value.toNanos(), System::nanoTime, null))</span>
-<span class="fc" id="L51">                .orElseGet(EquationSearchDeadline::unlimited);</span>
-<span class="fc" id="L52">        return cpu.map(value -&gt; new EquationSearchDeadline(value.toNanos(), cpuClock(), time)).orElse(time);</span>
+    /** Start a shared cooperative deadline for a multi-stage search. */
+    public EquationSearchDeadline start() {
+<span class="fc" id="L51">        return start(null);</span>
+    }
+
+    EquationSearchDeadline start(EquationSearchDeadline parent) {
+<span class="fc" id="L55">        var time = wall.map(value -&gt; new EquationSearchDeadline(value.toNanos(), System::nanoTime, parent))</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">                .orElseGet(() -&gt; parent == null ? EquationSearchDeadline.unlimited() : parent);</span>
+<span class="fc" id="L57">        return cpu.map(value -&gt; new EquationSearchDeadline(value.toNanos(), cpuClock(), time)).orElse(time);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

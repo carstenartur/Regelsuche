@@ -3574,7 +3574,7 @@ Der [gepaarte Nachtest auf 512 öffentlichen Aufgaben](operator-selection-202612
 
 **Folgerung.** Nur für hochgenaue Daten als Zusatzversuch einsetzen. Ein kürzeres Restfenster brachte weitere symbolische Lösungen, kostete bei strenger Fristwertung aber numerische Treffer.
 
-- [`ScientificSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java#L217) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java | public CompositionResult recover(ScientificFormula original, double[][] x, double[] y) { -->
+- [`ScientificSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java#L221) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java | public CompositionResult recover(ScientificFormula original, double[][] x, double[] y) { -->
 - [`RefinementArchive.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RefinementArchive.java#L41) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RefinementArchive.java | List<EquationModel> compositions(List<EquationModel> seeds, List<EquationModel> additional, -->
 - [`CompositionPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionPlan.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionPlan.java | public record CompositionPlan(Set<Strategy> strategies, CompositionPrior prior, int trials, int width, -->
 - [`CompositionSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionSearch.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionSearch.java | final class CompositionSearch { -->
@@ -3586,7 +3586,7 @@ Der [gepaarte Nachtest auf 512 öffentlichen Aufgaben](operator-selection-202612
 - [`CompositionPriorTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CompositionPriorTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CompositionPriorTest.java | class CompositionPriorTest { -->
 - [`PortfolioWindow.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PortfolioWindow.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PortfolioWindow.java | public final class PortfolioWindow { -->
 - [`PortfolioWindowTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortfolioWindowTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortfolioWindowTest.java | class PortfolioWindowTest { -->
-- [`ScientificSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java#L202) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java | public GraphProposal graphProposal(double[][] x, double[] y) { -->
+- [`ScientificSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java#L206) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java | public GraphProposal graphProposal(double[][] x, double[] y) { -->
 - [`GraphPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphPlan.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphPlan.java | public record GraphPlan(int capacity, int featureWidth, GraphPrior prior, boolean neutralStart, -->
 - [`GraphProposal.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphProposal.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphProposal.java | public record GraphProposal(Optional<ScientificFormula> formula, int nodes, int duplicates, -->
 - [`GraphSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphSearch.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphSearch.java | final class GraphSearch { -->
@@ -3792,6 +3792,20 @@ Entscheidend bleibt ihre Prüfung an extern zurückgehaltenen Messreihen.
 - [`AdaptiveFormulaSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveFormulaSearch.java#L22) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveFormulaSearch.java | public final class AdaptiveFormulaSearch { -->
 - [`ResidualRules.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualRules.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualRules.java | final class ResidualRules { -->
 - [`AdaptiveFormulaSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveFormulaSearchTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveFormulaSearchTest.java | class AdaptiveFormulaSearchTest { -->
+
+## Gemeinsame Vorhersageauswahl bei Messrauschen
+
+**Hypothese.** Eine Anpassung an verrauschte Ziele und eine getrennte Auswahl in Einsatz-Einheiten verbessern die adaptive Suche unter demselben Prozesszeitlimit.
+
+**Umsetzungsstand.** Optionale, bereichsgeprüfte Auswahl mit gemeinsamem Zeitlimit und Reserve für die abschließende Anpassung. Graph- und Kompositionskandidaten werden bei der Herkunftserfassung registriert.
+
+**Befund.** Im [Vergleich](../../research/benchmarks/predictive-portfolio/README.md) mit Adaptive verbessert sich der RMSE bei acht von 13 bekannten und einer von drei zusätzlichen Messreihen. Der Median über alle 16 beträgt +0,33 % bei höherem mittlerem Verbrauch.
+
+**Folgerung.** Beide Wege erhalten. Vor einer Standardumstellung den Vorteil auf neuen unabhängigen Zeitfenstern nachweisen.
+
+- [`PredictivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PredictivePortfolio.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PredictivePortfolio.java | public final class PredictivePortfolio { -->
+- [`ApproximateStructure.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ApproximateStructure.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ApproximateStructure.java | final class ApproximateStructure { -->
+- [`PredictivePortfolioTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PredictivePortfolioTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PredictivePortfolioTest.java | class PredictivePortfolioTest { -->
 
 ## Gruppenprüfung auf dreizehn Messreihen
 

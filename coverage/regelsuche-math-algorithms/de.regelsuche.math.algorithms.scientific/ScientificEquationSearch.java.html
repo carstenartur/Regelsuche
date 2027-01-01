@@ -187,14 +187,14 @@ public final class ScientificEquationSearch {
 <span class="fc" id="L187">        var initial = config.options(requested);</span>
 <span class="fc" id="L188">        int features = validateMeasurements(measurements, targets, seriesIds, initial);</span>
 <span class="fc" id="L189">        var sample = sampledObservations(measurements, targets, seriesIds, features, initial);</span>
-<span class="pc bpc" id="L190" title="2 of 4 branches missed.">        var plan = config.plan(sample.fitX(), sample.fitY(), seriesIds != null, sample.experiment() != null, false);</span>
+<span class="pc bpc" id="L190" title="1 of 4 branches missed.">        var plan = config.plan(sample.fitX(), sample.fitY(), seriesIds != null, sample.experiment() != null, false);</span>
 <span class="fc" id="L191">        var combined = new ArrayList&lt;&gt;(providers);</span>
 <span class="fc" id="L192">        combined.addAll(SearchRegistry.providers(plan.enabled()));</span>
 <span class="fc" id="L193">        providers = List.copyOf(combined);</span>
 <span class="fc bfc" id="L194" title="All 4 branches covered.">        boolean pipeline = !providers.isEmpty() || plan.enabled().contains(SearchCapability.RECURSIVE_SEARCH);</span>
 <span class="fc" id="L195">        var work = DiscoveryWork.split(config, pipeline, sample.fitY().length);</span>
 <span class="fc" id="L196">        var options = work.pipeline().options(plan.enabled());</span>
-<span class="pc bpc" id="L197" title="1 of 2 branches missed.">        validateProviders(features, providers, options, seriesIds != null);</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">        validateProviders(features, providers, options, seriesIds != null);</span>
 <span class="fc bfc" id="L198" title="All 4 branches covered.">        var diagnostics = new SearchDiagnostics(deadline.limited() || !providers.isEmpty()</span>
 <span class="fc bfc" id="L199" title="All 2 branches covered.">                || plan.enabled().contains(SearchCapability.SEARCH_DIAGNOSTICS));</span>
 <span class="pc bpc" id="L200" title="1 of 2 branches missed.">        var control = plan.enabled().contains(SearchCapability.MULTI_COORDINATE_LAWS)</span>

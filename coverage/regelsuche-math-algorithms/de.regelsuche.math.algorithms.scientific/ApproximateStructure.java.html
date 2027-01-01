@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ApproximateStructure.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ApproximateStructure.java</span></div><h1>ApproximateStructure.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Sample;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Enumerate shallow expression trees with a shared inner node. Fit scale and
+ * offset by least squares instead of requiring pointwise exact agreement. */
+final class ApproximateStructure {
+    private ApproximateStructure() {}
+
+    static SymbolicFit fit(Sample data, EquationSearchDeadline deadline) {
+<span class="fc" id="L13">        var roots = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc bfc" id="L14" title="All 2 branches covered.">        for (int i = 0; i &lt; data.x()[0].length; i++) {</span>
+<span class="fc" id="L15">            var a = ScientificFormula.input(i);</span>
+<span class="fc" id="L16">            roots.add(a);</span>
+<span class="pc bpc" id="L17" title="1 of 2 branches missed.">            for (int j = 0; j &lt; i; j++) {</span>
+<span class="nc" id="L18">                var b = ScientificFormula.input(j);</span>
+<span class="nc" id="L19">                roots.add(a.add(b));</span>
+<span class="nc" id="L20">                roots.add(a.subtract(b));</span>
+<span class="nc" id="L21">                roots.add(a.multiply(b));</span>
+            }
+        }
+<span class="fc" id="L24">        double best = Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L25">        ScientificFormula winner = null;</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (var root : roots) {</span>
+<span class="fc" id="L27">            var sin = root.sin();</span>
+<span class="fc" id="L28">            var exp = root.exp();</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">            for (var f : List.of(root, sin, root.cos(), root.tanh(), exp, root.abs(), root.sqrt(),</span>
+<span class="fc" id="L30">                    root.log(), root.multiply(sin), root.multiply(exp), sin.multiply(exp))) {</span>
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return null;</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">                if (!data.domain().accepts(f)) continue;</span>
+<span class="fc" id="L33">                double error = residual(data, f);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">                if (error &lt; best) {</span>
+<span class="fc" id="L35">                    best = error;</span>
+<span class="fc" id="L36">                    winner = f;</span>
+                }
+<span class="fc" id="L38">            }</span>
+<span class="fc" id="L39">        }</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        return winner == null ? null : SymbolicFit.fit(data.x(), data.y(), List.of(winner), 0);</span>
+    }
+
+    // Centered online covariance avoids a QR decomposition per proposed term.
+    private static double residual(Sample data, ScientificFormula f) {
+<span class="fc" id="L45">        double mx = 0, my = 0, xx = 0, xy = 0, yy = 0;</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (int i = 0; i &lt; data.y().length; i++) {</span>
+<span class="fc" id="L47">            double x = f.applyAsDouble(data.x()[i]);</span>
+<span class="fc" id="L48">            double y = data.y()[i];</span>
+<span class="fc" id="L49">            double dx = x - mx, dy = y - my;</span>
+<span class="fc" id="L50">            mx += dx / (i + 1);</span>
+<span class="fc" id="L51">            my += dy / (i + 1);</span>
+<span class="fc" id="L52">            xx += dx * (x - mx);</span>
+<span class="fc" id="L53">            xy += dx * (y - my);</span>
+<span class="fc" id="L54">            yy += dy * (y - my);</span>
+        }
+<span class="pc bpc" id="L56" title="3 of 6 branches missed.">        return xx &gt; 0 &amp;&amp; Double.isFinite(xx) &amp;&amp; Double.isFinite(xy)</span>
+<span class="pc" id="L57">                ? Math.max(0, yy - xy / xx * xy) : Double.POSITIVE_INFINITY;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

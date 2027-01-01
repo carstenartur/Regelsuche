@@ -35,7 +35,7 @@ final class RefinementArchive {
 <span class="pc bpc" id="L35" title="1 of 2 branches missed.">        var slice = deadline.limited()</span>
 <span class="nc" id="L36">                ? new EquationSearchDeadline(deadline.remainingNanos() / 3, () -&gt; -deadline.remainingNanos(), deadline)</span>
 <span class="fc" id="L37">                : deadline;</span>
-<span class="fc" id="L38">        return SearchCosts.measure(&quot;GRAPH&quot;, () -&gt; GraphSearch.discover(work.graph(), x, y, slice));</span>
+<span class="fc" id="L38">        return SearchCosts.measure(&quot;GRAPH&quot;, () -&gt; register(&quot;GRAPH&quot;, GraphSearch.discover(work.graph(), x, y, slice)));</span>
     }
 
     List&lt;EquationModel&gt; compositions(List&lt;EquationModel&gt; seeds, List&lt;EquationModel&gt; additional,
@@ -49,10 +49,10 @@ final class RefinementArchive {
 <span class="fc bfc" id="L49" title="All 2 branches covered.">                    if (CompositionSearch.matches(model.evaluator(), fitX, fitY, 1e-7)) return List.of();</span>
 <span class="fc" id="L50">                }</span>
 <span class="fc" id="L51">            }</span>
-<span class="fc" id="L52">            List&lt;EquationModel&gt; models = CompositionSearch.fit(work.composition(), fitX, fitY, deadline);</span>
+<span class="fc" id="L52">            List&lt;EquationModel&gt; models = register(&quot;COMPOSITION&quot;, CompositionSearch.fit(work.composition(), fitX, fitY, deadline));</span>
 <span class="pc bpc" id="L53" title="1 of 6 branches missed.">            if (!models.isEmpty() || !lateGraph || deadline.stopRequested()) return models;</span>
-<span class="fc bfc" id="L54" title="All 2 branches covered.">            if (search.composition().trials() == 0) return GraphSearch.discover(work.graph(), fitX, fitY, deadline);</span>
-<span class="fc" id="L55">            return SearchCosts.measure(&quot;GRAPH&quot;, () -&gt; GraphSearch.discover(work.graph(), fitX, fitY, deadline));</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            if (search.composition().trials() == 0) return register(&quot;GRAPH&quot;, GraphSearch.discover(work.graph(), fitX, fitY, deadline));</span>
+<span class="fc" id="L55">            return SearchCosts.measure(&quot;GRAPH&quot;, () -&gt; register(&quot;GRAPH&quot;, GraphSearch.discover(work.graph(), fitX, fitY, deadline)));</span>
         });
     }
 
@@ -95,5 +95,10 @@ final class RefinementArchive {
 <span class="fc" id="L95">            entries.put(entry.formula().tree(), result);</span>
 <span class="fc" id="L96">        }</span>
 <span class="fc" id="L97">    }</span>
+
+    private static List&lt;EquationModel&gt; register(String name, List&lt;EquationModel&gt; models) {
+<span class="fc" id="L100">        SearchCosts.emitted(name, models);</span>
+<span class="fc" id="L101">        return models;</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
