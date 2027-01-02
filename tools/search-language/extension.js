@@ -123,16 +123,20 @@ async function toggleBreakpoint(server) {
     });
 }
 
-async function debug() {
+async function debug(server) {
     const doc = vscode.window.activeTextEditor?.document;
     if (!vscode.workspace.isTrusted || doc?.languageId !== language) return;
     if (doc.uri.scheme !== 'file' || (doc.isDirty && !(await doc.save())))
         return vscode.window.showWarningMessage('Zum Debuggen das Programm als lokale Datei speichern.');
-    const [data] = await vscode.window.showOpenDialog({canSelectMany:false, filters:{Messwerte:['csv']},
-        title:'Messwerte für Regelsuche auswählen'}) || [];
-    if (!data || data.scheme !== 'file') return;
+    const parameters = [];
+    for (const [option, title] of await server.request('inputs', doc.getText())) {
+        const [file] = await vscode.window.showOpenDialog({canSelectMany:false, filters:{Messwerte:['csv']}, title}) || [];
+        if (!file || file.scheme !== 'file') return;
+        if (option) parameters.push(option);
+        parameters.push(file.fsPath);
+    }
     const terminal = vscode.window.createTerminal({name:'Regelsuche', shellPath:java,
-        shellArgs:['-cp', jar, 'SearchConsole', doc.uri.fsPath, data.fsPath]});
+        shellArgs:['-cp', jar, 'SearchConsole', doc.uri.fsPath, ...parameters]});
     terminals.add(terminal);
     terminal.show();
 }
@@ -180,7 +184,7 @@ exports.activate = context => {
         api.registerDocumentSymbolProvider(language, provider),
         api.registerDocumentFormattingEditProvider(language, provider),
         vscode.commands.registerCommand('regelsuche.toggleBreakpoint', () => toggleBreakpoint(server)),
-        vscode.commands.registerCommand('regelsuche.debug', debug)
+        vscode.commands.registerCommand('regelsuche.debug', () => debug(server))
     );
     vscode.workspace.textDocuments.forEach(check);
 };

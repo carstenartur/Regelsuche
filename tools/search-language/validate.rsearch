@@ -1,0 +1,8 @@
+search checked : Search := by
+    budget 3000
+    let shapes := structure data 750
+    let candidates := polynomial shapes 750
+    let decision := validate candidates
+    watch decision
+    breakpoint
+    return decision

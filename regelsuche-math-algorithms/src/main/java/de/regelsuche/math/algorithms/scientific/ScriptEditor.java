@@ -93,7 +93,7 @@ final class ScriptEditor {
             return switch (parts[0]) {
                 case "watch" -> variables(scope, "", null);
                 case "plot" -> variables(scope, "Plot", null);
-                case "return" -> variables(scope, "Formula", null);
+                case "return" -> variables(scope, "Result", null);
                 default -> List.of();
             };
         }
@@ -148,6 +148,7 @@ final class ScriptEditor {
             String type = args[i];
             String example = switch (type) {
                 case "Millis" -> "1000";
+                case "Degree" -> "135";
                 case "Column" -> "0";
                 case "Count" -> "5";
                 case "Order" -> "error";

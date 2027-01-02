@@ -3,7 +3,7 @@
 Der [Editor für VS Code](../tools/search-language/README.md) startet im
 vertrauenswürdigen Arbeitsbereich einen lokalen Java-Prozess. Während des
 Tippens liest er ausschließlich übergebene Quelltexte. Die Suchsitzung läuft
-erst nach Auswahl einer CSV-Datei in einer zweiten JVM. So verbraucht eine
+erst auf expliziten Start in einer zweiten JVM. So verbraucht eine
 Vervollständigung kein CPU-Budget der Suche.
 
 ## Weg einer Anfrage

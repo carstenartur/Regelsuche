@@ -4128,3 +4128,62 @@ automatischen Auswahl lässt sich daraus noch nicht ableiten.
 - [`ScriptInverse.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScriptInverse.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScriptInverse.java | final class ScriptInverse { -->
 - [`ScriptEditor.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScriptEditor.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScriptEditor.java | final class ScriptEditor { -->
 - [`ScriptIterationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptIterationTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptIterationTest.java | class ScriptIterationTest { -->
+
+### Freigabe mit Messgrenzen
+
+**Hypothese.** Individuelle Fehlergrenzen, Kürzung und Übereinstimmung an
+weiteren Eingaben senken falsche Freigaben um mindestens 30 Prozent bei
+gleich vielen richtigen Entscheidungen und gleichem CPU-Limit.
+
+**Umsetzungsstand.** Die DSL trennt `validate` und `accepted`. Eine
+gesonderte Bestätigung erhält erst nach der Auswahl weitere Messwerte.
+
+**Befund.** In 100 ERBench-Aufgaben sinkt die Zahl falscher numerischer
+Freigaben von 97 auf fünf. Beide Arme erzielen drei numerische und null
+symbolische Treffer. Auf 30 Temperaturkurven sinkt die Zahl falscher
+Freigaben von 14 auf eine, die richtiger Freigaben von 16 auf zehn.
+
+**Folgerung.** Das Ziel ist auf den Sensoren verfehlt. Keine automatische
+Umstellung. Bei einer erneuten Prüfung müssen Enthaltungen mitgezählt werden.
+
+- [Blindprotokoll, Entscheidungen und Einzelergebnisse](../../research/benchmarks/uncertainty/README.md)
+- [`FormulaValidation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaValidation.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaValidation.java | public final class FormulaValidation { -->
+- [`FormulaValidationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FormulaValidationTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FormulaValidationTest.java | class FormulaValidationTest { -->
+
+### Gekoppelte Speicher
+
+**Hypothese.** Eine Bilanzvorgabe senkt den Fehler der freien Vorhersage
+bei gleichem CPU-Budget auf zwei unabhängigen Aufgabentypen um zehn Prozent.
+
+**Umsetzungsstand.** Gekoppelte Flussraten werden gemeinsam geschätzt.
+Die DSL bietet `reservoir` und `thermal` für zwei gemessene Speicher.
+
+**Befund.** Bei je zwölf synthetischen Zeitreihen sinkt der mittlere RMSE
+gegenüber getrennten linearen Anpassungen um 35,2 und 40,4 Prozent. Vier
+Wasserreihen verschlechtern sich.
+
+**Folgerung.** Ein Vergleich mit offener Modellsuche auf realen
+Zeitreihen bleibt erforderlich.
+
+- [Versuch, Zeitschritte und Grenzen](balanced-flows.md)
+- [`BalancedFlows.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/BalancedFlows.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/BalancedFlows.java | public final class BalancedFlows { -->
+- [`BalancedFlowsTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/BalancedFlowsTest.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/BalancedFlowsTest.java | class BalancedFlowsTest { -->
+
+### Erzeugende Funktionen mit Substitution
+
+**Hypothese.** Eine vorgegebene implizite Gleichung bestimmt 100 weitere
+Koeffizienten ohne erneute Anpassung.
+
+**Umsetzungsstand.** Exakte Koeffizientenrechnung mit Substitutionen und
+Zyklenindizes. Die DSL stellt `graphs` und `trees` bereit.
+
+**Befund.** Bei A381961 und A000081 stimmen jeweils die 100 Koeffizienten
+der Grade 36 bis 135 mit einer unabhängigen Rechnung überein.
+
+**Folgerung.** Die Leistung betrifft die Auswertung vorgegebener Gleichungen.
+Das Erkennen solcher Gleichungen aus Folgengliedern bleibt offen.
+
+- [Gleichungen und Kontrollrechnungen](implicit-series.md)
+- [`ImplicitSeries.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ImplicitSeries.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ImplicitSeries.java | public final class ImplicitSeries { -->
+- [`ImplicitSeriesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ImplicitSeriesTest.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ImplicitSeriesTest.java | class ImplicitSeriesTest { -->
+- [`ScriptResearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptResearchTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptResearchTest.java | class ScriptResearchTest { -->

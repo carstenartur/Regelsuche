@@ -26,3 +26,9 @@ top	Archive Count	Archive	Behält die ersten Formeln des Archivs in der aktuelle
 filter	Archive Threshold	Archive	Behält Formeln bis zum angegebenen maximalen RMSE.
 apply	Dataset Formula	Dataset	Erzeugt einen Datensatz mit den Vorhersagen als Zielwerten.
 inverse	Dataset Formula Column Number Number	Dataset	Kehrt die Formel je Zeile für eine Eingabespalte im angegebenen Intervall um.
+validate	Measured	Validation	Prüft Vorschläge anhand individueller Fehlergrenzen und zusätzlicher Eingaben ohne Zielwerte.
+accepted	Validation	Formula	Liefert die freigegebene Formel. Bei Enthaltung bricht der Schritt ab.
+reservoir	Dataset	Formula	Passt zwei gekoppelte Wasserspeicher an und liefert den nächsten zweiten Bestand.
+thermal	Dataset	Formula	Passt zwei Wärmespeicher mit umkehrbarem Austausch an.
+graphs	Degree	Series	Berechnet A381961 bis einschließlich des angegebenen Index (0 bis 256).
+trees	Degree	Series	Berechnet A000081 bis einschließlich des angegebenen Index (0 bis 256).

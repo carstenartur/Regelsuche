@@ -1,0 +1,9 @@
+search reservoir : Search := by
+    budget 5000
+    let model := reservoir data
+    let fitted := predict data model
+    let errors := residuals data model
+    plot fitted
+    plot errors
+    breakpoint
+    return model

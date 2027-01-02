@@ -78,7 +78,7 @@ keiner gemeinsamen Obergrenze.
 - `union` verlangt dieselbe Zielvariable. `offer` bewertet eine portable
   Formel neu. `best` minimiert den Fehler auf den übergebenen Zeilen.
   `simplest` bevorzugt die kleinste Formel innerhalb von fünf Prozent
-  des besten Fehlers. `return` erwartet eine Formel.
+  des besten Fehlers. `return` erwartet eine Formel, einen Prüfbericht oder eine exakte Reihe.
 - Die [Befehlsliste](../tools/search-language/commands.tsv) enthält die
   Signaturen und Kurzbeschreibungen. Der Modultest vergleicht sie mit
   `SearchScript.commands()`. Die bisherigen Programme mit `run` oder
@@ -183,3 +183,57 @@ Netzwerkzugriff. Beobachtungen erscheinen einzeln, die Referenz ist grau.
 Die horizontale Achse zeigt die gewählte Eingabespalte, sonst die erste
 Spalte. Bei mehr als 4 000 Beobachtungen wird die Darstellung ausgedünnt.
 Die Lückenzahl zählt alle Zeilen. Grafiken können Messdaten enthalten.
+
+## Forschungsprogramme
+
+Die [vier ausführbaren Beispiele](../tools/search-language/README.md#messunsicherheit-bilanz-und-zählfolgen)
+verwenden dieselben Java-Operationen wie die API. `plan.resultType()` nennt
+den Rückgabetyp. `session.run()` und `session.output()` unterstützen alle
+Ergebnisse. Für eine Formel bleiben `finish()`, `result()` und `fit(x, y)`
+verfügbar. Der Speicherstand enthält auch Messgrenzen, zusätzliche Eingaben,
+Prüfprotokolle und exakte Reihen. Sitzungen mit Messgrenzen oder ohne
+Eingabedaten verwenden RSC 2. Der Leser akzeptiert weiterhin RSC 1.
+
+### Formelprüfung
+
+`let decision := validate candidates` prüft ein Archiv auf den ursprünglichen
+Messwerten. Im Modus `--validate` stehen in jeder Messzeile zuerst die
+Eingaben, danach der Zielwert und seine absolute Fehlergrenze. Die zweite
+Datei enthält erreichbare zusätzliche Eingaben und je eine erwartete
+Fehlergrenze. Diese Datei enthält keine Zielwerte. Jede Grenze gilt als
+absolute Schranke in der Einheit der Messung.
+
+`return decision` liefert auch bei Enthaltung den Status und das Protokoll.
+Bei Widerspruch kann `nextProbe` die Zeile mit der größten Trennung vorschlagen
+(Zählung ab null, −1 ohne Vorschlag). `let f := accepted decision` verlangt
+eine Freigabe und scheitert andernfalls. Diese Prüfung ist empirisch. Eine
+unabhängige Abschlussprüfung muss die Auswahl festhalten und weitere
+Messungen außerhalb der Sprache nutzen.
+
+```java
+var bounds = new SearchScript.Evidence(radii, probes, probeRadii);
+var session = plan.debug(x, y, TransferLibrary.empty(), bounds);
+var decision = (FormulaValidation.Report) session.run();
+var confirmed = decision.confirm(lockedX, lockedY, lockedRadii, deadline);
+```
+
+Der [Blindvergleich](../research/benchmarks/uncertainty/README.md)
+zeigt die Kosten der Enthaltung. Die Prüfung bleibt optional.
+
+### Speicherbilanzen
+
+`reservoir data` und `thermal data` erwarten gleich lange Zeitschritte.
+Eine Zeile enthält die beiden Speicherstände, den äußeren Antrieb und als
+Ziel den zweiten Stand im nächsten Schritt. Er muss mit der nächsten Zeile
+übereinstimmen. Beide Operationen schätzen die gemeinsame Dynamik. Als
+Formel liefern sie den nächsten Wert des zweiten Speichers. Die API
+`BalancedFlows.pair` legt auch die erste Gleichung und die Flüsse offen.
+[Bilanz, Modellannahmen und Versuche](research/balanced-flows.md)
+
+### Ganzzahlige Folgen
+
+`graphs 135` und `trees 135` berechnen die Koeffizienten von Index 0 bis
+einschließlich 135. Zulässig sind Grade bis 256. Für Programme ohne
+Messdaten genügt `plan.debug()`. Die Werte in `SearchScript.Series` bleiben
+als `BigInteger` exakt. Die Diagramme verwenden Gleitkommazahlen.
+[Zyklenindizes und unabhängige Kontrollrechnungen](research/implicit-series.md)

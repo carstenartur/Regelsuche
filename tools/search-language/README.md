@@ -3,7 +3,7 @@
 Die Erweiterung öffnet Suchprogramme mit der Endung `.rsearch`. In einem
 vertrauenswürdigen Arbeitsbereich startet sie für die Sprachfunktionen Java 25.
 VS Code verwendet `JAVA_HOME` oder den Befehl `java` im Suchpfad. Die Suche
-selbst startet erst über das Kontextmenü nach Auswahl der Messdaten.
+selbst startet erst über das Kontextmenü. Die benötigten Dateien bestimmt der Compiler.
 
 ## Aus dem Checkout starten
 
@@ -18,7 +18,7 @@ code --extensionDevelopmentPath="$PWD/tools/search-language" "$PWD/tools/search-
 ```
 
 Zum dauerhaften Gebrauch den Ordner `tools/search-language` einschließlich des
-erzeugten `regelsuche.jar` als `carstenartur.regelsuche-search-language-0.2.0`
+erzeugten `regelsuche.jar` als `carstenartur.regelsuche-search-language-0.3.0`
 in das Erweiterungsverzeichnis von VS Code kopieren. Anschließend das Fenster
 neu laden. Nach Änderungen des Java-Codes die Befehle erneut ausführen und
 das JAR aktualisieren.
@@ -27,7 +27,7 @@ das JAR aktualisieren.
 
 1. [inverse.rsearch](inverse.rsearch) öffnen. Das Programm sortiert die
    Kandidaten nach Fehler und betrachtet bis zu vier davon.
-2. „Regelsuche – Suchprogramm mit CSV im Terminal debuggen“ im Kontextmenü
+2. „Regelsuche – Suchprogramm im Terminal debuggen“ im Kontextmenü
    wählen und [sample.csv](sample.csv) öffnen.
 3. Im Terminal `continue` eingeben. Die Schleife hält beim ersten Kandidaten.
    Den Pfad hinter `Plot` mit gedrückter Strg-Taste anklicken, unter macOS
@@ -47,7 +47,7 @@ Messwerten die Dateien anschließend löschen.
 In [residual.rsearch](residual.rsearch) sucht die erste Stufe ein Polynom. Die zweite sucht ein stückweise konstantes Modell auf den Residuen. Erst nach der Addition und einer Bewertung auf den ursprünglichen Zielen kann `union` beide Wege vergleichen. Der so ermittelte Fehler gilt für die bekannten Zeilen. Unabhängige Messwerte für die Abschlussprüfung bleiben außerhalb des Programms.
 
 - Hinter `let name := ` zeigt die Vervollständigung Befehle mit Signatur und Kurzbeschreibung an. Mit **Strg+Leertaste** lässt sie sich manuell öffnen. **Tab** springt zwischen den eingesetzten Argumenten.
-- Bei Argumenten erscheinen passende, vorher gebundene Variablen. Hinter `return` stehen Formeln zur Auswahl. Hinter `refit` stehen Archive mit adaptiver Termbasis.
+- Bei Argumenten erscheinen passende, vorher gebundene Variablen. Hinter `return` stehen Formeln, Prüfberichte und Reihen zur Auswahl. Hinter `refit` stehen Archive mit adaptiver Termbasis.
 - Den Mauszeiger über einen Befehl oder einen Variablennamen bewegen, um die Signatur oder den Typ zu lesen. **F12** öffnet die Definition, **Umschalt+F12** die Verwendungsliste, **F2** benennt eine Variable und ihre Verwendungen um.
 - Die Gliederung führt zu den Bindungen. „Dokument formatieren“ berücksichtigt die Einrückungseinstellungen des Editors.
 - Zum Ausprobieren `union base scored` in `union base extra` ändern. Der Editor meldet die verschiedenen Zielwerte. Diesen Test vor dem Ausführen rückgängig machen.
@@ -102,3 +102,24 @@ in benannte Archivschritte. Für den Transfer die Bibliothek als drittes Argumen
 nach Programm und CSV-Datei angeben. Ohne Bibliothek hat diese Stufe keine Familien.
 Die letzte Zeile liefert den beschreibenden Sieger. Der historische Versuch
 exportierte zusätzlich alle Einträge und wertete neue Eingaben separat aus.
+
+## Messunsicherheit, Bilanz und Zählfolgen
+
+| Programm | Dateien in der Reihenfolge des Öffnens | Ergebnis |
+| --- | --- | --- |
+| [validate.rsearch](validate.rsearch) | [measured.csv](measured.csv), [probes.csv](probes.csv) | Prüfbericht mit möglicher Enthaltung |
+| [reservoir.rsearch](reservoir.rsearch) | [reservoir.csv](reservoir.csv) | Bestand des zweiten Wasserspeichers nach einem Zeitschritt |
+| [thermal.rsearch](thermal.rsearch) | [thermal.csv](thermal.csv) | Zweiter Wärmespeicher bei umkehrbarem Austausch |
+| [series.rsearch](series.rsearch) | Keine | Exakte Koeffizienten von A381961 und Diagramme beider Folgen |
+
+Die CSV-Beispiele enthalten synthetische Werte. Die
+[Sprachbeschreibung](../../docs/search-script.md#forschungsprogramme)
+erläutert die Spalten und die Grenzen der Aussagekraft.
+
+```sh
+cd tools/search-language
+java -cp regelsuche.jar SearchConsole validate.rsearch --validate measured.csv probes.csv
+java -cp regelsuche.jar SearchConsole reservoir.rsearch reservoir.csv
+java -cp regelsuche.jar SearchConsole thermal.rsearch thermal.csv
+java -cp regelsuche.jar SearchConsole series.rsearch
+```

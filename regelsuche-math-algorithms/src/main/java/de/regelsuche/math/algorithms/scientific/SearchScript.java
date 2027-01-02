@@ -11,7 +11,7 @@ import java.util.Map;
  * Keep evaluation labels outside this program. Existing run-based plans use {@link SearchFlow}.
  */
 public final class SearchScript {
-    public enum Type { Dataset, Residuals, Predictions, Formula, Archive, Real }
+    public enum Type { Dataset, Residuals, Predictions, Formula, Archive, Real, Validation, Series }
     public record Instruction(int line, String target, String command, List<String> inputs,
                               long milliseconds, Type type, String dataset) {
         public Instruction { inputs = List.copyOf(inputs); }
@@ -29,9 +29,37 @@ public final class SearchScript {
     public List<Instruction> instructions() { return instructions; }
     public static SearchScript parse(String source) { return new Compiler().compile(source); }
 
+    public Type resultType() { return instructions.getLast().type(); }
+
+    boolean needsData() { return instructions.stream().anyMatch(i -> i.inputs().contains("data")); }
+    boolean needsEvidence() { return instructions.stream().anyMatch(i -> i.command().equals("validate")); }
+
+    public SearchSession debug() { return debug(new double[0][], new double[0]); }
+
+    public SearchSession debug(double[][] x, double[] y, TransferLibrary library, Evidence evidence) {
+        return new SearchSession(this, x, y, library, evidence);
+    }
+
+    /** Per-observation radii and feasible unlabelled measurement sites. Evaluation labels stay outside the session. */
+    public static final class Evidence {
+        final double[] radii;
+        final double[][] probes;
+        final double[] uncertainty;
+
+        public Evidence(double[] radii, double[][] probes, double[] uncertainty) {
+            this.radii = radii.clone();
+            this.probes = java.util.Arrays.stream(probes).map(double[]::clone).toArray(double[][]::new);
+            this.uncertainty = uncertainty.clone();
+        }
+    }
+
+    public record Series(List<java.math.BigInteger> coefficients) {
+        public Series { coefficients = List.copyOf(coefficients); }
+    }
+
     public SearchSession debug(double[][] x, double[] y) { return debug(x, y, TransferLibrary.empty()); }
     public SearchSession debug(double[][] x, double[] y, TransferLibrary library) {
-        return new SearchSession(this, x, y, library);
+        return debug(x, y, library, null);
     }
     public ScientificFormula fit(double[][] x, double[] y) { return debug(x, y).finish(); }
     /**
@@ -86,13 +114,21 @@ public final class SearchScript {
             case "Source" -> actual.type == Type.Archive || accepts("Dataset", actual);
             case "Basis" -> actual.basis;
             case "Dataset" -> actual.type == Type.Dataset || actual.type == Type.Residuals;
-            case "Plot" -> accepts("Dataset", actual) || actual.type == Type.Predictions;
+            case "Plot" -> accepts("Dataset", actual) || actual.type == Type.Predictions || actual.type == Type.Series;
+            case "Measured" -> actual.type == Type.Archive && actual.dataset.equals("data");
+            case "Result" -> actual.type == Type.Formula || actual.type == Type.Validation || actual.type == Type.Series;
             default -> actual.type.name().equals(expected);
         };
     }
 
     private record Signature(Type result, String... inputs) {}
     private static final Map<String, Signature> FUNCTIONS = Map.ofEntries(
+            Map.entry("validate", new Signature(Type.Validation, "Measured")),
+            Map.entry("accepted", new Signature(Type.Formula, "Validation")),
+            Map.entry("reservoir", new Signature(Type.Formula, "Dataset")),
+            Map.entry("thermal", new Signature(Type.Formula, "Dataset")),
+            Map.entry("graphs", new Signature(Type.Series, "Degree")),
+            Map.entry("trees", new Signature(Type.Series, "Degree")),
             Map.entry("best", new Signature(Type.Formula, "Archive")),
             Map.entry("simplest", new Signature(Type.Formula, "Archive")),
             Map.entry("add", new Signature(Type.Formula, "Formula", "Formula")),
@@ -174,7 +210,7 @@ public final class SearchScript {
                     var symbol = lookup(tokens.getLast());
                     require(!returned || outer == null, "return inside loop");
                     if (tokens.getFirst().equals("plot")) require(accepts("Plot", symbol), "expected plottable data");
-                    require(!returned || symbol.type == Type.Formula, "expected Formula");
+                    require(!returned || accepts("Result", symbol), "expected Formula, Validation or Series");
                     code.add(new Instruction(line, "", tokens.getFirst(), List.of(tokens.getLast()), 0, symbol.type, symbol.dataset));
                 }
                 case "let" -> assign(tokens);
@@ -211,6 +247,10 @@ public final class SearchScript {
             require(args.size() == signature.inputs.length, "wrong argument count for " + command);
             for (int i = 0; i < args.size(); i++) argument(signature.inputs[i], args.get(i));
             if (command.equals("inverse")) require(number(args.get(3)) < number(args.get(4)), "expected increasing bounds");
+            if (signature.result == Type.Series) {
+                bind(name, command, args, 0, new Symbol(Type.Series, "", false));
+                return;
+            }
             var first = lookup(args.getFirst());
             boolean union = command.equals("union");
             if (union) require(first.dataset.equals(lookup(args.getLast()).dataset), "different targets in union");
@@ -221,6 +261,7 @@ public final class SearchScript {
 
         private void argument(String expected, String token) {
             boolean valid = switch (expected) {
+                case "Degree" -> token.matches("[0-9]{1,3}") && Integer.parseInt(token) <= ImplicitSeries.MAX_DEGREE;
                 case "Order" -> token.equals("error") || token.equals("complexity");
                 case "Column", "Count" -> token.matches("[0-9]{1,9}") && (expected.equals("Column") || Integer.parseInt(token) > 0);
                 case "Threshold", "Number" -> expected.equals("Threshold") ? number(token) >= 0 : Double.isFinite(number(token));

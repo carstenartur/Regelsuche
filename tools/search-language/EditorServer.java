@@ -31,6 +31,15 @@ public final class EditorServer {
                 for (var item : document.occurrences())
                     row(out, "token", item.line(), item.start(), item.name(), item.detail(), item.definition());
             }
+            case "inputs" -> {
+                var script = SearchScript.parse(source);
+                if (script.needsEvidence()) {
+                    row(out, "--validate", "Messwerte mit Fehlergrenzen auswählen");
+                    row(out, "", "Zusätzliche Eingaben mit Fehlergrenzen auswählen");
+                } else if (script.needsData()) {
+                    row(out, "", "Messwerte für Regelsuche auswählen");
+                }
+            }
             case "complete" -> {
                 for (var item : ScriptEditor.complete(source))
                     row(out, item.kind(), item.name(), item.detail(), item.snippet());

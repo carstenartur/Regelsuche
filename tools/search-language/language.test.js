@@ -109,3 +109,11 @@ test('VS Code uses Java locations, validates renames and exposes links only on d
     assert.equal(graphOptions.enableScripts, false);
     assert.match(webview.html, /data:image\/svg\+xml;base64,PHN2Zy8\+/);
 });
+
+test('the Java compiler tells the debugger which input files to request', async () => {
+    assert.deepEqual(await server.request('inputs', read('series.rsearch')), []);
+    const evidence = await server.request('inputs', read('validate.rsearch'));
+    assert.deepEqual(evidence.map(row => row[0]), ['--validate', '']);
+    for (const program of ['thermal.rsearch', 'reservoir.rsearch'])
+        assert.equal((await server.request('inputs', read(program))).length, 1);
+});

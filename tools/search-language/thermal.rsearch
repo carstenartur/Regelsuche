@@ -1,0 +1,9 @@
+search thermal : Search := by
+    budget 5000
+    let model := thermal data
+    let fitted := predict data model
+    let errors := residuals data model
+    plot fitted
+    plot errors
+    breakpoint
+    return model

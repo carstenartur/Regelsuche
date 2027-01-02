@@ -3,7 +3,7 @@
   "displayName": "Regelsuche",
   "description": "Suchprogramme für Regelsuche schreiben, prüfen und navigieren.",
   "publisher": "carstenartur",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/carstenartur/Regelsuche.git", "directory": "tools/search-language" },
   "engines": { "vscode": "^1.85.0" },
@@ -23,7 +23,7 @@
       "enablement": "editorLangId == regelsuche && !editorReadonly"
     }, {
       "command": "regelsuche.debug",
-      "title": "Regelsuche – Suchprogramm mit CSV im Terminal debuggen",
+      "title": "Regelsuche – Suchprogramm im Terminal debuggen",
       "enablement": "editorLangId == regelsuche && isWorkspaceTrusted"
     }],
     "menus": {

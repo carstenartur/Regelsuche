@@ -23,7 +23,8 @@ public final class SearchSession {
     private int pc;
     private int iteration;
     private long spent;
-    private ScientificFormula result;
+    private Object result;
+    private final SearchScript.Evidence evidence;
 
     private static LongSupplier clock() {
         if (ManagementFactory.getOperatingSystemMXBean() instanceof com.sun.management.OperatingSystemMXBean bean
@@ -31,19 +32,33 @@ public final class SearchSession {
         throw new UnsupportedOperationException("process CPU clock unavailable");
     }
 
-    SearchSession(SearchScript script, double[][] x, double[] y, TransferLibrary library) {
+    SearchSession(SearchScript script, double[][] x, double[] y, TransferLibrary library, SearchScript.Evidence evidence) {
         long start = CPU.getAsLong();
         this.script = script;
         this.library = Objects.requireNonNull(library);
-        if (x.length == 0 || x.length != y.length) throw new IllegalArgumentException("Expected paired rows");
+        this.evidence = evidence;
+        checkInputs(script, x, evidence);
+        if (x.length != y.length) throw new IllegalArgumentException("Expected paired rows");
         this.x = Arrays.stream(x).map(double[]::clone).toArray(double[][]::new);
         for (var row : this.x) {
             if (row.length != x[0].length || row.length == 0) throw new IllegalArgumentException("Invalid width");
             for (double v : row) finite(v);
         }
         for (double v : y) finite(v);
-        values.put("data", y.clone());
+        if (x.length > 0) values.put("data", y.clone());
         spent = CPU.getAsLong() - start;
+    }
+
+    private static void checkInputs(SearchScript script, double[][] x, SearchScript.Evidence evidence) {
+        if (x.length == 0 && (evidence != null || script.needsData()))
+            throw new IllegalArgumentException("Expected paired rows");
+        if (evidence != null) {
+            if (evidence.radii.length != x.length) throw new IllegalArgumentException("Expected one radius per row");
+            for (double v : evidence.radii) CoefficientMeasurement.checkError(v);
+            FormulaValidation.validate(evidence.probes, evidence.uncertainty, x[0].length);
+        } else if (script.needsEvidence()) {
+            throw new IllegalArgumentException("Missing measurement radii and probes");
+        }
     }
 
     private SearchSession(SearchScript script, Checkpoint snapshot) {
@@ -55,6 +70,8 @@ public final class SearchSession {
             throw new IllegalArgumentException("Changed executed prefix or budget");
         x = snapshot.x;
         library = snapshot.library;
+        evidence = snapshot.evidence;
+        checkInputs(script, x, evidence);
         spent = snapshot.spent;
         values.putAll(snapshot.values);
     }
@@ -67,6 +84,7 @@ public final class SearchSession {
         final int iteration;
         final double[][] x;
         final TransferLibrary library;
+        final SearchScript.Evidence evidence;
         final Map<String,Object> values;
         final long spent;
 
@@ -79,6 +97,7 @@ public final class SearchSession {
                     List.copyOf(session.script.instructions().subList(0, session.loopEnd() + 1));
             x = session.x;
             library = session.library;
+            evidence = session.evidence;
             values = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(session.values));
             spent = session.spent;
         }
@@ -94,7 +113,8 @@ public final class SearchSession {
     /** Restore a trusted local checkpoint, allowing edits to the unexecuted suffix. */
     public static SearchSession restore(SearchScript target, byte[] bytes) throws java.io.IOException {
         var state = ScriptState.decode(target, bytes);
-        var session = target.debug(state.x(), (double[]) state.values().get("data"), state.library());
+        var session = target.debug(state.x(), (double[]) state.values().getOrDefault("data", new double[0]),
+                state.library(), state.evidence());
         session.values.clear();
         session.values.putAll(state.values());
         session.pc = state.position();
@@ -115,7 +135,8 @@ public final class SearchSession {
     public Optional<Instruction> next() {
         return result == null ? Optional.of(script.instructions().get(pc)) : Optional.empty();
     }
-    public Optional<ScientificFormula> result() { return Optional.ofNullable(result); }
+    public Optional<ScientificFormula> result() { return result instanceof ScientificFormula f ? Optional.of(f) : Optional.empty(); }
+    public Optional<Object> output() { return Optional.ofNullable(result); }
     public List<String> names() { return List.copyOf(values.keySet()); }
 
     /** A fresh vector for a prediction, residual or target column. Archives expose only immutable scores. */
@@ -130,6 +151,11 @@ public final class SearchSession {
 
     /** A local SVG for the current binding. Names originate in the checked grammar. */
     public String plot(String name) {
+        if (values.get(name) instanceof SearchScript.Series series) {
+            double[] ys = series.coefficients().stream().mapToDouble(java.math.BigInteger::doubleValue).toArray();
+            double[] xs = java.util.stream.IntStream.range(0, ys.length).asDoubleStream().toArray();
+            return new ScriptPlot().draw(name, "Index n", xs, ys, "", new double[0]);
+        }
         if (!(values.get(name) instanceof double[] v)) throw new IllegalArgumentException("Expected a visible series");
         var source = script.instructions().subList(0, pc).reversed().stream()
                 .filter(i -> i.target().equals(name)).findFirst().orElse(null);
@@ -162,6 +188,12 @@ public final class SearchSession {
     }
 
     public ScientificFormula finish() {
+        if (script.resultType() != SearchScript.Type.Formula) throw new IllegalStateException("Use run() for " + script.resultType());
+        return (ScientificFormula) run();
+    }
+
+    /** Return the declared Formula, Validation report or exact Series. */
+    public Object run() {
         while (result == null) step();
         return result;
     }
@@ -202,7 +234,7 @@ public final class SearchSession {
 
     private void execute(Instruction i, EquationSearchDeadline limit) {
         switch (i.command()) {
-            case "return" -> result = (ScientificFormula) values.get(i.inputs().getFirst());
+            case "return" -> result = values.get(i.inputs().getFirst());
             case "for" -> {
                 var entries = candidates(i);
                 if (entries.isEmpty()) pc = loopEnd();
@@ -221,8 +253,8 @@ public final class SearchSession {
 
     private Object evaluate(Instruction i, EquationSearchDeadline limit) {
         var left = values.get(i.inputs().getFirst());
-        if (values.get(i.dataset()) instanceof double[] data && i.milliseconds() > 0) requireComplete(data);
-        if (left instanceof double[] data && !i.command().equals("inverse")) requireComplete(data);
+        if (i.milliseconds() > 0) requireComplete((double[])values.get(i.dataset()));
+        else if (left instanceof double[] data && !i.command().equals("inverse")) requireComplete(data);
         if (i.milliseconds() > 0) {
             var op = SearchFlow.Operation.valueOf(i.command().toUpperCase(Locale.ROOT));
             var step = new SearchFlow.Step(op, i.milliseconds());
@@ -231,6 +263,7 @@ public final class SearchSession {
         }
         var right = values.get(i.inputs().getLast());
         return switch (i.command()) {
+            case "validate", "accepted", "graphs", "trees", "thermal", "reservoir" -> research(i, left, limit);
             case "sort", "top", "filter" -> ((ScriptArchive) left).select(i.command(), i.inputs().getLast());
             case "best" -> ((ScriptArchive) left).leaders().bestKnown().orElseThrow(SearchSession::empty).formula();
             case "simplest" -> ((ScriptArchive) left).leaders().simplest().orElseThrow(SearchSession::empty).formula();
@@ -240,6 +273,26 @@ public final class SearchSession {
             case "rmse" -> finite(FormulaError.measure((ScientificFormula) right, x, (double[]) left, v -> v).rmse());
             case "inverse" -> ScriptInverse.solve(x, (double[]) left, (ScientificFormula) values.get(i.inputs().get(1)), i.inputs(), limit);
             case "apply", "predict", "residuals" -> vector((double[]) left, (ScientificFormula) right, i.command().equals("residuals"), limit);
+            default -> throw new AssertionError(i.command());
+        };
+    }
+
+    private Object research(Instruction i, Object value, EquationSearchDeadline limit) {
+        Runnable guard = () -> {
+            if (limit.stopRequested()) throw new IllegalStateException("Budget exhausted at line " + i.line());
+        };
+        return switch (i.command()) {
+            case "validate" -> FormulaValidation.check(((ScriptArchive)value).leaders().entries().stream()
+                    .map(FormulaLeaders.Entry::formula).toList(), x, (double[])values.get("data"), evidence.radii,
+                    evidence.probes, evidence.uncertainty, limit);
+            case "accepted" -> {
+                var report = (FormulaValidation.Report) value;
+                yield report.formula().orElseThrow(() -> new IllegalArgumentException("No accepted model: " + report.status()));
+            }
+            case "reservoir" -> BalancedFlows.reservoir(x, (double[])value, guard);
+            case "thermal" -> BalancedFlows.thermal(x, (double[])value, guard);
+            case "graphs" -> new SearchScript.Series(ImplicitSeries.planarSquares(Integer.parseInt(i.inputs().getFirst()), guard));
+            case "trees" -> new SearchScript.Series(ImplicitSeries.rootedTrees(Integer.parseInt(i.inputs().getFirst()), guard));
             default -> throw new AssertionError(i.command());
         };
     }

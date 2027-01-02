@@ -1,0 +1,8 @@
+search enumeration : Search := by
+    budget 10000
+    let rooted := trees 135
+    let squares := graphs 135
+    plot rooted
+    plot squares
+    breakpoint
+    return squares
