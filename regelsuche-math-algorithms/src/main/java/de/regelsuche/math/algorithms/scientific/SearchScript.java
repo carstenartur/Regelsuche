@@ -34,6 +34,31 @@ public final class SearchScript {
         return new SearchSession(this, x, y, library);
     }
     public ScientificFormula fit(double[][] x, double[] y) { return debug(x, y).finish(); }
+    /**
+     * Lower a linear sequence ending in best and return to the original Java execution engine.
+     * This optional batch path uses SearchFlow budget finalization and omits the debugger.
+     * A fork, watch, breakpoint, repeated operation or residual pass keeps the full interpreter.
+     */
+    public java.util.Optional<SearchFlow> asFlow() {
+        int n = instructions.size();
+        if (n < 3) return java.util.Optional.empty();
+        var steps = new ArrayList<SearchFlow.Step>();
+        var seen = java.util.EnumSet.noneOf(SearchFlow.Operation.class);
+        String previous = "data";
+        for (var i : instructions.subList(0, n - 2)) {
+            if (i.milliseconds() == 0 || !i.inputs().getFirst().equals(previous)
+                    || seen.contains(SearchFlow.Operation.ABSTRACT)) return java.util.Optional.empty();
+            var op = SearchFlow.Operation.valueOf(i.command().toUpperCase(Locale.ROOT));
+            if (!seen.add(op)) return java.util.Optional.empty();
+            steps.add(new SearchFlow.Step(op, i.milliseconds()));
+            previous = i.target();
+        }
+        var pick = instructions.get(n - 2);
+        if (!pick.command().equals("best") || !pick.inputs().getFirst().equals(previous)
+                || !instructions.getLast().inputs().getFirst().equals(pick.target())) return java.util.Optional.empty();
+        return java.util.Optional.of(new SearchFlow(milliseconds, steps));
+    }
+
 
     private record Symbol(Type type, String dataset, boolean basis) {}
     private record Signature(Type result, Type... inputs) {}

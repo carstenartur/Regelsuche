@@ -88,3 +88,33 @@ In die DSL gehören austauschbare Abläufe wie die Wahl der Suchstufen, die
 Restfehlerkorrektur und die Auswahl aus mehreren Archiven. Die numerische
 Anpassung, die Prüfung der Definitionsbereiche, die Budgetkontrolle und die
 Trennung der Auswertungsdaten bleiben im Java-Kern.
+
+## Speichern und Weiterarbeiten
+
+`session.save()` liefert ein Byte-Array. `SearchSession.restore(plan, bytes)`
+setzt in einer neuen JVM am nächsten Befehl fort. Position, bisherige Befehle,
+Verbrauch, Messwerte, Transferbibliothek, Formelgraphen, aktive Basen und Archive
+bleiben erhalten. Die Konsole zeigt [ein vollständiges Beispiel](../tools/search-language/README.md#debugger-im-terminal).
+Die Spur der Kandidatenentscheidungen beginnt nach dem Laden neu.
+
+Das lokale Format RSC 1 speichert Zielwerte und Eingaben im Klartext als
+Binärdaten. Nur eigene vertrauenswürdige Speicherstände laden. Die Prüfsumme
+erkennt Übertragungsfehler. Sie authentifiziert die Datei nicht. Das Format
+begrenzt die Datei auf 32 MiB, die Zahl der Formelreferenzen und Rechenschritte
+zusammen auf 500 000 und die Tiefe der gespeicherten Gebietsteilungen auf 256.
+Einzelne Texte sind durch das UTF-Format von DataOutput auf 65 535 Bytes begrenzt.
+Native Auswerter ohne portablen Formelbaum benötigen einen Speicherpunkt im
+Arbeitsspeicher. Schreibfehler lassen die laufende Sitzung bestehen.
+
+## Direkte Ausführung einfacher Pläne
+
+`plan.asFlow()` liefert für eine unverzweigte Kette unterschiedlicher Suchschritte
+mit abschließendem `best` und `return` den dazugehörigen Java-Plan. Dieser Weg
+eignet sich für Stapelläufe ohne Haltepunkte. Es gelten die Abschlussregeln von
+`SearchFlow.fit` für Zeitlimits. Für eine Verzweigung, wiederholte Befehle oder
+Beobachtungspunkte ist das Optional leer. `plan.fit` und `plan.debug` führen
+immer das interpretierte Programm aus.
+
+Die [Vergleichsstudie](../research/benchmarks/typed-search/README.md) misst
+den Interpreter, die direkte Ausführung und das Teilen von Zwischenergebnissen
+getrennt.

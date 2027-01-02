@@ -33,3 +33,39 @@ Die statische Prüfung berücksichtigt Bindungen, Typen, Argumentanzahl, Herkunf
 | `Millis` | Eine bis sieben Ziffern mit Wert 1 bis 3.600.000 |
 
 Neue Operationen erhalten einen Eintrag in diesem Katalog. Damit stehen Vorschläge, Hilfetext und Argumentprüfung zur Verfügung. Beim Einführen neuer Typen oder Regeln für die Herkunft von Zielwerten auch [language.js](language.js) und [language.test.js](language.test.js) ergänzen. Die Tests laufen offline ab Node 20 mit `node --test tools/search-language/language.test.js`. Sie prüfen die Sprachfunktionen und die Einbindung mit einer simulierten Editor-API. Für den visuellen Test das Beispiel im Entwicklungsfenster öffnen.
+
+## Debugger im Terminal
+
+Mit JDK 25 im Checkout und einem Klassenpfad `CP` für das gebaute Mathematikmodul
+einschließlich seiner Abhängigkeiten startet der Java-Quelltext direkt.
+
+```sh
+d=tools/search-language
+java -cp "$CP" "$d/SearchConsole.java" "$d/residual.rsearch" "$d/sample.csv"
+```
+
+Die CSV-Datei enthält pro Zeile eine Beobachtung ohne Kopfzeile. Rechts steht
+die Zielgröße, davor stehen durch Komma getrennte Eingaben mit Dezimalpunkt.
+`continue` führt bis zum nächsten Haltepunkt aus. `print r` zeigt die Residuen,
+`step` führt einen Befehl aus, `vars` zeigt alle Werte, `trace` die bisherigen
+Kandidatenentscheidungen der laufenden Sitzung. `break 9` schaltet den Halt
+vor Zeile 9 um. `finish` führt bis zur Rückgabe aus.
+
+Am ersten Haltepunkt mit `save fit.rsc` eine neue Datei erstellen und mit
+`quit` beenden. Im noch offenen Teil der Quelldatei beispielsweise `partition r`
+durch `structure r` ersetzen. Die folgende Sitzung setzt nach dem Haltepunkt fort.
+
+```sh
+java -cp "$CP" "$d/SearchConsole.java" "$d/residual.rsearch" --resume fit.rsc
+```
+
+Lokale Speicherstände enthalten die Trainingsdaten. Nur vertrauenswürdige eigene
+Dateien laden. Das Format ist auf portable Formeln beschränkt. Weitere Details
+stehen in der [Sprachbeschreibung](../../docs/search-script.md).
+
+[archive.rsearch](archive.rsearch) überträgt die 15 Stufen aus dem
+[früheren Java-Versuch](../../research/benchmarks/architecture-flow/graph54/ArchiveProbe.java)
+in benannte Archivschritte. Für den Transfer die Bibliothek als drittes Argument
+nach Programm und CSV-Datei angeben. Ohne Bibliothek hat diese Stufe keine Familien.
+Die letzte Zeile liefert den beschreibenden Sieger. Der historische Versuch
+exportierte zusätzlich alle Einträge und wertete neue Eingaben separat aus.
