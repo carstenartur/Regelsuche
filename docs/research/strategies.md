@@ -4013,7 +4013,7 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 
 **Hypothese.** Die Größe eines ausgeschriebenen Ausdrucks überschätzt die Kosten bei Wiederverwendung.
 
-**Umsetzungsstand.** Die Übersetzung verarbeitet Eingabeknoten nach Objektidentität und fasst gleiche Operationsschritte über ihre bereits bekannten Operanden zusammen. Auswertung, Import, Sprachfilter und Intervallprüfung benötigen keine rekursive Entfaltung. Der beschreibende int-Zähler sättigt bei Integer.MAX_VALUE. Explizite positive Operationsgrenzen bleiben möglich.
+**Umsetzungsstand.** Die Übersetzung verarbeitet Eingabeknoten nach Objektidentität und fasst gleiche Operationsschritte über ihre bereits bekannten Operanden zusammen. Auswertung, Graphimport, Sprachfilter und Intervallprüfung benötigen keine rekursive Entfaltung. Der separate Archivimport prüft weiterhin höchstens 1.024 ausgeschriebene Knoten und Tiefe 64. Der beschreibende int-Zähler sättigt bei Integer.MAX_VALUE. Explizite positive Operationsgrenzen bleiben möglich.
 
 **Befund.** Der Regressionstest führt 2.000 aufeinander aufbauende Selbstsubtraktionen in 2.000 Operationen aus und prüft Export, Import und Intervallprüfung. Die ausgeschriebene Größe überschreitet den int-Bereich.
 

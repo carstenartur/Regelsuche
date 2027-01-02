@@ -89,4 +89,17 @@ class StructureValidationTest {
                 .filter(s -> s.status() == StructureValidation.Status.ELIGIBLE)
                 .mapToDouble(StructureValidation.Score::total).min().orElseThrow());
     }
+
+    @Test void subMillisecondSlicesUseOnlyTheMenu() {
+        var x = IntStream.range(0,30).mapToObj(i -> new double[]{i}).toArray(double[][]::new);
+        var y = IntStream.range(0,30).mapToDouble(i -> 2*i+1).toArray();
+        for (int budget = 1; budget <= 3; budget++) {
+            var plan = new SearchFlow(budget,PLAN.steps(),PLAN.language(),List.of(),PLAN.operationLimit());
+            var result = StructureValidation.select(plan,x,y,TransferLibrary.empty(),
+                    ignored -> fail("No budget for a search slice"));
+            assertEquals(3,result.winner().errors().size());
+            assertEquals(StructureValidation.Status.ELIGIBLE,result.winner().status());
+            assertTrue(result.winner().key().stage().startsWith("menu/"));
+        }
+    }
 }

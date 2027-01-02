@@ -77,8 +77,9 @@ public final class StructureValidation {
         TransferFit.check(x,y);
         if (!plan.bindings().isEmpty()) throw new IllegalArgumentException("Expected an unbound predictive plan");
         var folds = TransferFit.folds(x,y);
-        boolean search = !folds.isEmpty() && folds.stream().allMatch(f -> f.y().length >= 8);
-        var slice = search ? new SearchFlow(plan.milliseconds()/(folds.size()+1),plan.steps(),
+        var sliceMillis = plan.milliseconds() / (folds.size() + 1);
+        boolean search = sliceMillis > 0 && !folds.isEmpty() && folds.stream().allMatch(f -> f.y().length >= 8);
+        var slice = search ? new SearchFlow(sliceMillis,plan.steps(),
                 plan.language(),List.of(),plan.operationLimit()) : null;
         var menu = TransferFit.menu(library.select(plan.language(),18));
         if (folds.isEmpty()) menu = menu.subList(0,1);

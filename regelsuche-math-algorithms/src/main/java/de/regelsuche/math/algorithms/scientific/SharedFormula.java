@@ -10,7 +10,9 @@ import java.util.Map;
 
 /** Topological binary64 program. Identical subtrees share a slot; no algebraic reassociation. */
 final class SharedFormula {
-    record Slot(ScientificFormula.Op op, int left, int right, double literal) {}
+    record Slot(ScientificFormula.Op op, int left, int right, long literalBits) {
+        double literal() { return Double.longBitsToDouble(literalBits); }
+    }
     private final List<Slot> code = new ArrayList<>();
     private int operations;
 
@@ -48,13 +50,15 @@ final class SharedFormula {
     private static Slot readySlot(Expr node, Map<Expr,Integer> ids, java.util.Deque<Expr> stack) {
         if (node instanceof VariableExpr v) {
             if (!v.name().matches("x(0|[1-9][0-9]*)")) throw new IllegalArgumentException("Unknown input");
-            return new Slot(null,Integer.parseInt(v.name().substring(1)),-1,0);
+            int index = Integer.parseInt(v.name().substring(1));
+            if (index == Integer.MAX_VALUE) throw new IllegalArgumentException("Input width exceeds int range");
+            return new Slot(null,index,-1,0);
         }
         if (!(node instanceof FunctionExpr fn)) throw new IllegalArgumentException("Unsupported node");
         if (ScientificFormula.isLiteral(fn)) {
             double value = ScientificFormula.literalValue(fn);
             if (!ScientificFormula.literalTree(value).equals(fn)) throw new IllegalArgumentException("Malformed literal");
-            return new Slot(null,-1,-1,value);
+            return new Slot(null,-1,-1,Double.doubleToRawLongBits(value));
         }
         var op = ScientificFormula.operation(fn);
         int arity = op.symbol.equals(op.key) ? 1 : 2;
@@ -72,7 +76,7 @@ final class SharedFormula {
         var values = new ScientificFormula[code.size()];
         for (int i = 0; i < values.length; i++) {
             var s = code.get(i);
-            if (s.op == null) values[i] = s.left < 0 ? ScientificFormula.literal(s.literal) : inputs[s.left];
+            if (s.op == null) values[i] = s.left < 0 ? ScientificFormula.literal(s.literal()) : inputs[s.left];
             else values[i] = s.op.symbol.equals(s.op.key) ? values[s.left].unary(s.op)
                     : values[s.left].binary(s.op,values[s.right]);
         }
@@ -98,7 +102,7 @@ final class SharedFormula {
                 out.append(calls.get(i));
             } else if (s.op == null) {
                 if (s.left >= 0) out.append('x').append(s.left);
-                else out.append("f64_").append(Long.toHexString(Double.doubleToRawLongBits(s.literal)));
+                else out.append("f64_").append(Long.toHexString(s.literalBits));
             } else if (s.op.symbol.equals(s.op.key)) {
                 out.append(s.op.key).append("(t").append(s.left).append(')');
             } else {
@@ -114,7 +118,7 @@ final class SharedFormula {
         double[] slots = new double[code.size()];
         for (int i = 0; i < slots.length; i++) {
             var step = code.get(i);
-            if (step.op == null) slots[i] = step.left < 0 ? step.literal : row[step.left];
+            if (step.op == null) slots[i] = step.left < 0 ? step.literal() : row[step.left];
             else slots[i] = step.op.evaluate(slots[step.left], slots[step.right]);
         }
         return slots[slots.length - 1];

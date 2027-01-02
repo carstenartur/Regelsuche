@@ -369,8 +369,23 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
         return treeEvaluator ? Optional.of(tree) : Optional.empty();
     }
 
-    /** Rebuilds the supported measurement expression language, including literal binary64 bit patterns. */
+    /** Validate the archive format before compiling. Repeated edges count as separate tree nodes. */
     public static ScientificFormula fromPortableTree(Expr root, int columns) {
+        checkArchiveSize(root, 64, 1024);
+        return fromGraph(root, columns);
+    }
+
+    private static int checkArchiveSize(Expr node, int depth, int remaining) {
+        if (depth < 0 || remaining <= 0) throw new IllegalArgumentException("formula exceeds the archive bounds");
+        remaining--;
+        if (node instanceof FunctionExpr function) {
+            for (var child : function.arguments()) remaining = checkArchiveSize(child, depth - 1, remaining);
+        }
+        return remaining;
+    }
+
+    /** Rebuild a shared search graph without expanding it into the bounded archive format. */
+    public static ScientificFormula fromGraph(Expr root, int columns) {
         if (columns < 1 || columns > ScientificFormula.MAX_INPUTS) throw new IllegalArgumentException("expected one to sixteen source columns");
         var program = SharedFormula.compile(root);
         if (program.width() > columns) throw new IllegalArgumentException("Unknown input");
