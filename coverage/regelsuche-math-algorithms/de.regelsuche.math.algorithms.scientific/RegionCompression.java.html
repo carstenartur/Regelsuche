@@ -233,12 +233,12 @@ final class RegionCompression {
 <span class="pc bpc" id="L233" title="1 of 2 branches missed.">            if (Double.isFinite(c)) {</span>
 <span class="pc bpc" id="L234" title="1 of 2 branches missed.">                var f = m == 1 ? x : x.multiply(slope);</span>
 <span class="fc bfc" id="L235" title="All 2 branches covered.">                if (c != 0) f = f.add(ScientificFormula.literal(c));</span>
-<span class="pc bpc" id="L236" title="4 of 8 branches missed.">                if (matches(f, rows) &amp;&amp; language.allows(f) &amp;&amp; (best == null || f.boundedOperationCount() &lt; best.boundedOperationCount()))</span>
+<span class="pc bpc" id="L236" title="3 of 8 branches missed.">                if (matches(f, rows) &amp;&amp; language.allows(f) &amp;&amp; (best == null || f.boundedOperationCount() &lt; best.boundedOperationCount()))</span>
 <span class="fc" id="L237">                    best = f;</span>
             }
 <span class="fc bfc" id="L239" title="All 2 branches covered.">            if (best == null) {</span>
 <span class="fc" id="L240">                var f = x.subtract(ScientificFormula.literal(a)).multiply(slope).add(ScientificFormula.literal(values[lo]));</span>
-<span class="pc bpc" id="L241" title="2 of 4 branches missed.">                if (matches(f, rows) &amp;&amp; language.allows(f)) best = f;</span>
+<span class="fc bfc" id="L241" title="All 4 branches covered.">                if (matches(f, rows) &amp;&amp; language.allows(f)) best = f;</span>
             }
         }
 <span class="fc" id="L244">        return best;</span>

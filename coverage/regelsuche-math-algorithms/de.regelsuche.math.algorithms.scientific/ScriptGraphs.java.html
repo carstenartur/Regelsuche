@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScriptGraphs.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ScriptGraphs.java</span></div><h1>ScriptGraphs.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+
+/** Preserve formula identity across archives, adaptive bases and region compression. */
+final class ScriptGraphs {
+    private static final int DEPTH = 256;
+    private static final int NODES = 500_000;
+    private ScriptGraphs() {}
+
+    static final class Writer {
+        private final DataOutputStream out;
+<span class="fc" id="L17">        private final IdentityHashMap&lt;ScientificFormula,Integer&gt; ids = new IdentityHashMap&lt;&gt;();</span>
+        private int nodes;
+<span class="fc" id="L19">        Writer(DataOutputStream out) { this.out = out; }</span>
+
+        // An add command builds a fresh parent over two possibly shared evaluators.
+        // Flattening it would change the direct cost and the compression tie-break.
+        void addition(ScientificFormula f) throws IOException {
+<span class="pc bpc" id="L24" title="2 of 4 branches missed.">            if (++nodes &gt; NODES || ids.put(f, ids.size()) != null) throw new IOException(&quot;Unexpected addition&quot;);</span>
+<span class="fc" id="L25">        }</span>
+
+<span class="fc" id="L27">        void formula(ScientificFormula f) throws IOException { write(f, 0); }</span>
+
+        private void write(ScientificFormula f, int depth) throws IOException {
+<span class="fc bfc" id="L30" title="All 2 branches covered.">            if (f == null) { out.writeInt(-1); return; }</span>
+<span class="fc" id="L31">            var old = ids.get(f);</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">            if (old != null) { out.writeInt(old); return; }</span>
+<span class="pc bpc" id="L33" title="2 of 4 branches missed.">            if (depth &gt; DEPTH || ++nodes &gt; NODES) throw new IOException(&quot;Formula limit&quot;);</span>
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">            if (f.portableTree().isEmpty()) throw new IOException(&quot;Native evaluator requires an in-memory checkpoint&quot;);</span>
+<span class="fc" id="L35">            out.writeInt(ids.size());</span>
+<span class="fc" id="L36">            ids.put(f, ids.size());</span>
+<span class="fc" id="L37">            out.writeInt(f.directOperationCount());</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">            out.writeBoolean(f.split != null);</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            if (f.split == null) {</span>
+<span class="fc" id="L40">                var graph = SharedFormula.compile(f);</span>
+<span class="pc bpc" id="L41" title="1 of 4 branches missed.">                if (f.directOperationCount() != f.boundedOperationCount() &amp;&amp; f.directOperationCount() != graph.operations())</span>
+<span class="nc" id="L42">                    throw new IOException(&quot;Mixed native costs require an in-memory checkpoint&quot;);</span>
+<span class="fc" id="L43">                var slots = graph.slots();</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">                if (slots.size() &gt; NODES - nodes) throw new IOException(&quot;Graph limit&quot;);</span>
+<span class="fc" id="L45">                nodes += slots.size();</span>
+<span class="fc" id="L46">                out.writeInt(slots.size());</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">                for (var s : slots) {</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">                    out.writeUTF(s.op() == null ? &quot;&quot; : s.op().name());</span>
+<span class="fc" id="L49">                    out.writeInt(s.left());</span>
+<span class="fc" id="L50">                    out.writeInt(s.right());</span>
+<span class="fc" id="L51">                    out.writeLong(s.literalBits());</span>
+<span class="fc" id="L52">                }</span>
+<span class="fc" id="L53">            } else {</span>
+<span class="fc" id="L54">                write(f.split.input(), depth + 1);</span>
+<span class="fc" id="L55">                write(f.split.boundary(), depth + 1);</span>
+<span class="fc" id="L56">                write(f.split.low(), depth + 1);</span>
+<span class="fc" id="L57">                write(f.split.high(), depth + 1);</span>
+            }
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">            out.writeBoolean(f.definitionSource() != null);</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">            if (f.definitionSource() != null) out.writeUTF(f.definitionSource());</span>
+<span class="fc" id="L61">        }</span>
+    }
+
+    static final class Reader {
+        private final DataInputStream in;
+        private final int width;
+<span class="fc" id="L67">        private final ArrayList&lt;ScientificFormula&gt; formulas = new ArrayList&lt;&gt;();</span>
+        private int nodes;
+<span class="fc" id="L69">        Reader(DataInputStream in, int width) { this.in = in; this.width = width; }</span>
+
+        ScientificFormula addition(ScientificFormula a, ScientificFormula b) throws IOException {
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">            if (++nodes &gt; NODES) throw new IOException(&quot;Formula limit&quot;);</span>
+<span class="fc" id="L73">            var sum = a.add(b);</span>
+<span class="fc" id="L74">            formulas.add(sum);</span>
+<span class="fc" id="L75">            return sum;</span>
+        }
+
+<span class="fc" id="L78">        ScientificFormula formula() throws IOException { return required(0); }</span>
+<span class="fc" id="L79">        ScientificFormula optional() throws IOException { return read(0); }</span>
+
+        private ScientificFormula required(int depth) throws IOException {
+<span class="fc" id="L82">            var f = read(depth);</span>
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">            if (f == null) throw new IOException(&quot;Missing expression&quot;);</span>
+<span class="fc" id="L84">            return f;</span>
+        }
+
+        private ScientificFormula read(int depth) throws IOException {
+<span class="fc" id="L88">            int id = in.readInt();</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            if (id == -1) return null;</span>
+<span class="pc bpc" id="L90" title="3 of 6 branches missed.">            if (id &lt; 0 || id &gt; formulas.size() || depth &gt; DEPTH) throw new IOException(&quot;Formula reference&quot;);</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">            if (id &lt; formulas.size()) {</span>
+<span class="fc" id="L92">                var existing = formulas.get(id);</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">                if (existing == null) throw new IOException(&quot;Cyclic expression&quot;);</span>
+<span class="fc" id="L94">                return existing;</span>
+            }
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">            if (++nodes &gt; NODES) throw new IOException(&quot;Formula limit&quot;);</span>
+<span class="fc" id="L97">            formulas.add(null);</span>
+<span class="fc" id="L98">            int direct = in.readInt();</span>
+<span class="fc" id="L99">            int child = depth + 1;</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">            var f = in.readBoolean() ? ScientificFormula.split(required(child), required(child),</span>
+<span class="fc" id="L101">                    required(child), required(child)) : graph();</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            if (f.directOperationCount() != direct) f = f.shared();</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">            if (f.directOperationCount() != direct) throw new IOException(&quot;Unrepresentable direct cost&quot;);</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">            if (in.readBoolean()) f = f.withDefinitions(in.readUTF());</span>
+<span class="fc" id="L105">            formulas.set(id, f);</span>
+<span class="fc" id="L106">            return f;</span>
+        }
+
+        private ScientificFormula graph() throws IOException {
+<span class="fc" id="L110">            int count = in.readInt();</span>
+<span class="pc bpc" id="L111" title="2 of 4 branches missed.">            if (count &lt; 1 || count &gt; NODES - nodes) throw new IOException(&quot;Graph limit&quot;);</span>
+<span class="fc" id="L112">            nodes += count;</span>
+<span class="fc" id="L113">            var slots = new ArrayList&lt;ScientificFormula&gt;(count);</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">            for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L115">                String name = in.readUTF();</span>
+<span class="fc" id="L116">                int left = in.readInt();</span>
+<span class="fc" id="L117">                int right = in.readInt();</span>
+<span class="fc" id="L118">                long bits = in.readLong();</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">                if (name.isEmpty()) {</span>
+<span class="pc bpc" id="L120" title="2 of 4 branches missed.">                    if (left &lt; -1 || left &gt;= width) throw new IOException(&quot;Column outside data&quot;);</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">                    slots.add(left == -1 ? ScientificFormula.literal(Double.longBitsToDouble(bits)) : ScientificFormula.input(left));</span>
+                } else {
+<span class="fc" id="L123">                    var op = ScientificFormula.Op.valueOf(name);</span>
+<span class="fc" id="L124">                    var a = slots.get(left);</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">                    slots.add(op.key.equals(op.symbol) ? a.unary(op) : a.binary(op, slots.get(right)));</span>
+                }
+            }
+<span class="fc" id="L128">            return slots.getLast();</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

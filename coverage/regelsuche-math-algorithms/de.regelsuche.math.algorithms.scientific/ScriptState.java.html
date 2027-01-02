@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScriptState.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ScriptState.java</span></div><h1>ScriptState.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.zip.CRC32;
+
+/** Versioned, bounded checkpoints for trusted local files. CRC detects accidental damage only. */
+<span class="fc" id="L17">record ScriptState(double[][] x, TransferLibrary library, Map&lt;String,Object&gt; values, int position, long spent) {</span>
+    private static final int MAGIC = 0x52534301;
+    private static final int LIMIT = 32 * 1024 * 1024;
+
+    private static int checksum(byte[] bytes, int length) {
+<span class="fc" id="L22">        var crc = new CRC32();</span>
+<span class="fc" id="L23">        crc.update(bytes, 0, length);</span>
+<span class="fc" id="L24">        return (int) crc.getValue();</span>
+    }
+
+    private static String instruction(SearchScript.Instruction i) {
+<span class="fc" id="L28">        return i.line() + &quot;|&quot; + i.target() + &quot;|&quot; + i.command() + &quot;|&quot; + String.join(&quot; &quot;, i.inputs())</span>
+<span class="fc" id="L29">                + &quot;|&quot; + i.milliseconds() + &quot;|&quot; + i.type() + &quot;|&quot; + i.dataset();</span>
+    }
+
+    static byte[] encode(SearchSession.Checkpoint s) throws IOException {
+<span class="fc" id="L33">        var buf = new ByteArrayOutputStream();</span>
+<span class="fc" id="L34">        try (var out = new DataOutputStream(buf)) {</span>
+<span class="fc" id="L35">            out.writeInt(MAGIC);</span>
+<span class="fc" id="L36">            out.writeLong(s.budget);</span>
+<span class="fc" id="L37">            out.writeLong(s.spent);</span>
+<span class="fc" id="L38">            out.writeInt(s.prefix.size());</span>
+<span class="fc" id="L39">            out.writeUTF(s.library.serialize());</span>
+<span class="fc" id="L40">            out.writeInt(s.x.length);</span>
+<span class="fc" id="L41">            out.writeInt(s.x[0].length);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            for (double[] row : s.x) vector(out, row);</span>
+<span class="fc" id="L43">            vector(out, (double[]) s.values.get(&quot;data&quot;));</span>
+<span class="fc" id="L44">            var graphs = new ScriptGraphs.Writer(out);</span>
+<span class="fc" id="L45">            var ids = new IdentityHashMap&lt;TermSearch.Basis,Integer&gt;();</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">            for (var i : s.prefix) {</span>
+<span class="fc" id="L47">                out.writeUTF(instruction(i));</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">                if (i.target().isEmpty()) continue;</span>
+<span class="pc bpc" id="L49" title="1 of 5 branches missed.">                switch (s.values.get(i.target())) {</span>
+<span class="fc" id="L50">                    case ScientificFormula f -&gt; {</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">                        if (i.command().equals(&quot;add&quot;)) graphs.addition(f);</span>
+<span class="fc" id="L52">                        else graphs.formula(f);</span>
+<span class="fc" id="L53">                    }</span>
+<span class="fc" id="L54">                    case double[] v -&gt; vector(out, v);</span>
+<span class="fc" id="L55">                    case Double d -&gt; out.writeDouble(d);</span>
+<span class="fc" id="L56">                    case ScriptArchive a -&gt; writeArchive(out, graphs, ids, a);</span>
+<span class="nc" id="L57">                    default -&gt; throw new IOException(&quot;Unknown variable type&quot;);</span>
+                }
+<span class="fc" id="L59">            }</span>
+<span class="fc" id="L60">            out.writeInt(0);</span>
+        }
+<span class="fc" id="L62">        byte[] bytes = buf.toByteArray();</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        if (bytes.length &gt; LIMIT) throw new IOException(&quot;Checkpoint too large&quot;);</span>
+<span class="fc" id="L64">        ByteBuffer.wrap(bytes).putInt(bytes.length - 4, checksum(bytes, bytes.length - 4));</span>
+<span class="fc" id="L65">        return bytes;</span>
+    }
+
+    private static void vector(DataOutputStream out, double[] values) throws IOException {
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        for (double value : values) out.writeDouble(value);</span>
+<span class="fc" id="L70">    }</span>
+
+    private static void writeArchive(DataOutputStream out, ScriptGraphs.Writer graphs,
+            IdentityHashMap&lt;TermSearch.Basis,Integer&gt; ids, ScriptArchive archive) throws IOException {
+<span class="fc" id="L74">        out.writeInt(archive.leaders().entries().size());</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        for (var e : archive.leaders().entries()) {</span>
+<span class="fc" id="L76">            out.writeUTF(e.stage());</span>
+<span class="fc" id="L77">            graphs.formula(e.formula());</span>
+<span class="fc" id="L78">            out.writeDouble(e.knownRmse());</span>
+<span class="fc" id="L79">            out.writeDouble(e.validationRmse());</span>
+<span class="fc" id="L80">            out.writeDouble(e.stress());</span>
+<span class="fc" id="L81">            out.writeDouble(e.runningMinimum());</span>
+<span class="fc" id="L82">        }</span>
+<span class="fc" id="L83">        out.writeInt(archive.bases().size());</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (var b : archive.bases()) {</span>
+<span class="fc" id="L85">            Integer id = ids.get(b);</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">            out.writeInt(id == null ? ids.size() : id);</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">            if (id != null) continue;</span>
+<span class="fc" id="L88">            ids.put(b, ids.size());</span>
+<span class="fc" id="L89">            out.writeUTF(b.stage());</span>
+<span class="fc" id="L90">            graphs.formula(b.original());</span>
+<span class="fc" id="L91">            out.writeInt(b.terms().size());</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            for (var term : b.terms()) graphs.formula(term);</span>
+<span class="fc" id="L93">        }</span>
+<span class="fc" id="L94">        var state = archive.compression();</span>
+<span class="fc bfc" id="L95" title="All 4 branches covered.">        for (var op : SearchFlow.Operation.values()) if (op.compression()) out.writeBoolean(state.enabled().contains(op));</span>
+<span class="fc" id="L96">        graphs.formula(state.source());</span>
+<span class="fc" id="L97">        graphs.formula(state.accepted());</span>
+<span class="fc" id="L98">    }</span>
+
+    static ScriptState decode(SearchScript script, byte[] bytes) throws IOException {
+<span class="fc" id="L101">        int n = bytes.length - 4;</span>
+<span class="pc bpc" id="L102" title="2 of 6 branches missed.">        if (n &lt; 32 || bytes.length &gt; LIMIT || checksum(bytes, n) != ByteBuffer.wrap(bytes).getInt(n))</span>
+<span class="fc" id="L103">            throw new IOException(&quot;Incomplete or corrupt checkpoint&quot;);</span>
+<span class="fc" id="L104">        try (var in = new DataInputStream(new ByteArrayInputStream(bytes, 0, n))) {</span>
+<span class="pc bpc" id="L105" title="1 of 4 branches missed.">            if (in.readInt() != MAGIC || in.readLong() != script.milliseconds()) throw new IOException(&quot;Version or budget mismatch&quot;);</span>
+<span class="fc" id="L106">            long spent = in.readLong();</span>
+<span class="fc" id="L107">            int pc = in.readInt();</span>
+<span class="pc bpc" id="L108" title="3 of 6 branches missed.">            if (pc &lt; 0 || pc &gt;= script.instructions().size() || spent &lt; 0) throw new IOException(&quot;Invalid position&quot;);</span>
+<span class="fc" id="L109">            var library = TransferLibrary.parse(in.readUTF());</span>
+<span class="fc" id="L110">            int rows = in.readInt();</span>
+<span class="fc" id="L111">            int width = in.readInt();</span>
+<span class="pc bpc" id="L112" title="3 of 6 branches missed.">            if (rows &lt; 1 || width &lt; 1 || rows &gt; in.available() / 8L / (width + 1L)) throw new IOException(&quot;Invalid dimensions&quot;);</span>
+<span class="fc" id="L113">            var x = new double[rows][];</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">            for (int j = 0; j &lt; rows; j++) x[j] = vector(in, width);</span>
+<span class="fc" id="L115">            var values = new LinkedHashMap&lt;String,Object&gt;();</span>
+<span class="fc" id="L116">            values.put(&quot;data&quot;, vector(in, rows));</span>
+<span class="fc" id="L117">            var graphs = new ScriptGraphs.Reader(in, width);</span>
+<span class="fc" id="L118">            var bases = new ArrayList&lt;TermSearch.Basis&gt;();</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            for (var i : script.instructions().subList(0, pc)) {</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">                if (!in.readUTF().equals(instruction(i))) throw new IOException(&quot;Changed executed instruction at line &quot; + i.line());</span>
+<span class="pc bpc" id="L121" title="1 of 7 branches missed.">                if (!i.target().isEmpty()) values.put(i.target(), switch (i.type()) {</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">                    case Formula -&gt; i.command().equals(&quot;add&quot;)</span>
+<span class="fc" id="L123">                            ? graphs.addition((ScientificFormula) values.get(i.inputs().getFirst()),</span>
+<span class="fc" id="L124">                                    (ScientificFormula) values.get(i.inputs().getLast()))</span>
+<span class="fc" id="L125">                            : graphs.formula();</span>
+<span class="fc" id="L126">                    case Predictions, Residuals -&gt; vector(in, rows);</span>
+<span class="fc" id="L127">                    case Real -&gt; in.readDouble();</span>
+<span class="fc" id="L128">                    case Archive -&gt; readArchive(in, graphs, bases);</span>
+<span class="nc" id="L129">                    default -&gt; throw new IOException(&quot;Unknown variable type&quot;);</span>
+                });
+<span class="fc" id="L131">            }</span>
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">            if (in.available() != 0) throw new IOException(&quot;Trailing checkpoint bytes&quot;);</span>
+<span class="fc" id="L133">            return new ScriptState(x, library, values, pc, spent);</span>
+<span class="nc" id="L134">        } catch (IllegalArgumentException | IndexOutOfBoundsException error) {</span>
+<span class="nc" id="L135">            throw new IOException(&quot;Invalid checkpoint&quot;, error);</span>
+        }
+    }
+
+    private static double[] vector(DataInputStream in, int n) throws IOException {
+<span class="pc bpc" id="L140" title="1 of 2 branches missed.">        if (n &gt; in.available() / 8) throw new IOException(&quot;Incomplete vector&quot;);</span>
+<span class="fc" id="L141">        var values = new double[n];</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) values[i] = in.readDouble();</span>
+<span class="fc" id="L143">        return values;</span>
+    }
+
+    private static int count(DataInputStream in) throws IOException {
+<span class="fc" id="L147">        int n = in.readInt();</span>
+<span class="pc bpc" id="L148" title="2 of 4 branches missed.">        if (n &lt; 0 || n &gt; in.available() / 4) throw new IOException(&quot;Invalid count&quot;);</span>
+<span class="fc" id="L149">        return n;</span>
+    }
+
+    private static ScriptArchive readArchive(DataInputStream in, ScriptGraphs.Reader graphs,
+                                            ArrayList&lt;TermSearch.Basis&gt; ids) throws IOException {
+<span class="fc" id="L154">        int size = count(in);</span>
+<span class="fc" id="L155">        var entries = new ArrayList&lt;FormulaLeaders.Entry&gt;();</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        for (int j = 0; j &lt; size; j++) {</span>
+<span class="fc" id="L157">            entries.add(new FormulaLeaders.Entry(in.readUTF(), graphs.formula(), in.readDouble(),</span>
+<span class="fc" id="L158">                    in.readDouble(), in.readDouble(), in.readDouble()));</span>
+        }
+<span class="fc" id="L160">        var bases = new ArrayList&lt;TermSearch.Basis&gt;();</span>
+<span class="fc" id="L161">        int length = count(in);</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        for (int j = 0; j &lt; length; j++) {</span>
+<span class="fc" id="L163">            int id = in.readInt();</span>
+<span class="pc bpc" id="L164" title="1 of 2 branches missed.">            if (id == ids.size()) {</span>
+<span class="fc" id="L165">                String stage = in.readUTF();</span>
+<span class="fc" id="L166">                var f = graphs.formula();</span>
+<span class="fc" id="L167">                var terms = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">                for (int k = count(in); k &gt; 0; k--) terms.add(graphs.formula());</span>
+<span class="fc" id="L169">                ids.add(new TermSearch.Basis(stage, f, terms));</span>
+            }
+<span class="fc" id="L171">            bases.add(ids.get(id));</span>
+        }
+<span class="fc" id="L173">        var ops = EnumSet.noneOf(SearchFlow.Operation.class);</span>
+<span class="fc bfc" id="L174" title="All 6 branches covered.">        for (var op : SearchFlow.Operation.values()) if (op.compression() &amp;&amp; in.readBoolean()) ops.add(op);</span>
+<span class="fc" id="L175">        var state = new RegionCompression.State(ops, graphs.optional(), graphs.optional());</span>
+<span class="fc" id="L176">        return new ScriptArchive(new FormulaLeaders(entries), bases, state);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

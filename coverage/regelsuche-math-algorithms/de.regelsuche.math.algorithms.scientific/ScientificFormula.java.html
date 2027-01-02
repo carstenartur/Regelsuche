@@ -290,64 +290,66 @@ public final class ScientificFormula implements ToDoubleFunction&lt;double[]&gt;
 <span class="fc bfc" id="L290" title="All 2 branches covered.">        return factoredSource != null ? factoredSource : SharedFormula.compile(this).source();</span>
     }
 
+<span class="fc" id="L293">    String definitionSource() { return factoredSource; }</span>
+
     ScientificFormula withDefinitions(String source) {
-<span class="fc" id="L294">        return new ScientificFormula(tree, evaluate, operations, depth, directOperations, treeEvaluator,</span>
+<span class="fc" id="L296">        return new ScientificFormula(tree, evaluate, operations, depth, directOperations, treeEvaluator,</span>
                 nativeDescription, split, source);
     }
 
     /** Execute each distinct portable subtree once per row. The original tree remains inspectable. */
     public ScientificFormula shared() {
-<span class="fc" id="L300">        var program = SharedFormula.compile(this);</span>
+<span class="fc" id="L302">        var program = SharedFormula.compile(this);</span>
 
-<span class="fc" id="L302">        var shared = new ScientificFormula(tree, program::evaluate, operations, depth, program.operations(), true, Optional.empty(), split);</span>
-<span class="fc" id="L303">        shared.deepPlan = program;</span>
-<span class="fc" id="L304">        return shared;</span>
+<span class="fc" id="L304">        var shared = new ScientificFormula(tree, program::evaluate, operations, depth, program.operations(), true, Optional.empty(), split);</span>
+<span class="fc" id="L305">        shared.deepPlan = program;</span>
+<span class="fc" id="L306">        return shared;</span>
     }
 
     /** Scalar operations executed by the current predictor, including explicit local reuse. */
-<span class="fc" id="L308">    public int directOperationCount() { return directOperations; }</span>
+<span class="fc" id="L310">    public int directOperationCount() { return directOperations; }</span>
 
     /** Exact expanded cost. Only overflow of the fast long counter needs arbitrary precision. */
     public java.math.BigInteger exactOperationCount() {
-<span class="fc bfc" id="L312" title="All 2 branches covered.">        if (operations &lt; Long.MAX_VALUE) return java.math.BigInteger.valueOf(operations);</span>
-<span class="fc" id="L313">        var code = SharedFormula.compile(tree).slots();</span>
-<span class="fc" id="L314">        var counts = new java.math.BigInteger[code.size()];</span>
-<span class="fc bfc" id="L315" title="All 2 branches covered.">        for (int i=0; i&lt;counts.length; i++) {</span>
-<span class="fc" id="L316">            var s = code.get(i);</span>
-<span class="fc bfc" id="L317" title="All 2 branches covered.">            if (s.op() == null) counts[i] = java.math.BigInteger.ZERO;</span>
+<span class="fc bfc" id="L314" title="All 2 branches covered.">        if (operations &lt; Long.MAX_VALUE) return java.math.BigInteger.valueOf(operations);</span>
+<span class="fc" id="L315">        var code = SharedFormula.compile(tree).slots();</span>
+<span class="fc" id="L316">        var counts = new java.math.BigInteger[code.size()];</span>
+<span class="fc bfc" id="L317" title="All 2 branches covered.">        for (int i=0; i&lt;counts.length; i++) {</span>
+<span class="fc" id="L318">            var s = code.get(i);</span>
+<span class="fc bfc" id="L319" title="All 2 branches covered.">            if (s.op() == null) counts[i] = java.math.BigInteger.ZERO;</span>
             else {
-<span class="fc" id="L319">                counts[i] = counts[s.left()].add(java.math.BigInteger.ONE);</span>
-<span class="pc bpc" id="L320" title="1 of 2 branches missed.">                if (!s.op().symbol.equals(s.op().key)) counts[i] = counts[i].add(counts[s.right()]);</span>
+<span class="fc" id="L321">                counts[i] = counts[s.left()].add(java.math.BigInteger.ONE);</span>
+<span class="pc bpc" id="L322" title="1 of 2 branches missed.">                if (!s.op().symbol.equals(s.op().key)) counts[i] = counts[i].add(counts[s.right()]);</span>
             }
         }
-<span class="fc" id="L323">        return counts[counts.length-1];</span>
+<span class="fc" id="L325">        return counts[counts.length-1];</span>
     }
 
     int compareSize(ScientificFormula other) {
-<span class="pc bpc" id="L327" title="1 of 4 branches missed.">        if (operations == Long.MAX_VALUE &amp;&amp; other.operations == Long.MAX_VALUE)</span>
-<span class="fc" id="L328">            return exactOperationCount().compareTo(other.exactOperationCount());</span>
-<span class="fc" id="L329">        return Long.compare(operations,other.operations);</span>
+<span class="pc bpc" id="L329" title="1 of 4 branches missed.">        if (operations == Long.MAX_VALUE &amp;&amp; other.operations == Long.MAX_VALUE)</span>
+<span class="fc" id="L330">            return exactOperationCount().compareTo(other.exactOperationCount());</span>
+<span class="fc" id="L331">        return Long.compare(operations,other.operations);</span>
     }
 
     /** Expanded count as long, throwing rather than truncating on overflow. */
     public long operationCountLong() {
-<span class="pc bpc" id="L334" title="1 of 2 branches missed.">        return operations == Long.MAX_VALUE ? exactOperationCount().longValueExact() : operations;</span>
+<span class="pc bpc" id="L336" title="1 of 2 branches missed.">        return operations == Long.MAX_VALUE ? exactOperationCount().longValueExact() : operations;</span>
     }
 
     /** For bounded legacy budgets and fixed-width model metadata only. */
-<span class="fc" id="L338">    public int boundedOperationCount() { return (int)Math.min(Integer.MAX_VALUE,operations); }</span>
+<span class="fc" id="L340">    public int boundedOperationCount() { return (int)Math.min(Integer.MAX_VALUE,operations); }</span>
 
     /** @deprecated Use exactOperationCount for comparisons or operationCountLong for checked conversion. */
     @Deprecated
-<span class="nc" id="L342">    public int operationCount() { return boundedOperationCount(); }</span>
+<span class="nc" id="L344">    public int operationCount() { return boundedOperationCount(); }</span>
 
     private volatile SharedFormula deepPlan;
 
     @Override public double applyAsDouble(double[] inputs) {
-<span class="fc bfc" id="L347" title="All 6 branches covered.">        if (!treeEvaluator || (depth &lt;= 64 &amp;&amp; operations &lt;= 1024)) return evaluate.applyAsDouble(inputs);</span>
-<span class="fc" id="L348">        var plan = deepPlan;</span>
-<span class="fc bfc" id="L349" title="All 2 branches covered.">        if (plan == null) deepPlan = plan = SharedFormula.compile(this);</span>
-<span class="fc" id="L350">        return plan.evaluate(inputs);</span>
+<span class="fc bfc" id="L349" title="All 6 branches covered.">        if (!treeEvaluator || (depth &lt;= 64 &amp;&amp; operations &lt;= 1024)) return evaluate.applyAsDouble(inputs);</span>
+<span class="fc" id="L350">        var plan = deepPlan;</span>
+<span class="fc bfc" id="L351" title="All 2 branches covered.">        if (plan == null) deepPlan = plan = SharedFormula.compile(this);</span>
+<span class="fc" id="L352">        return plan.evaluate(inputs);</span>
     }
 
     /**
@@ -361,61 +363,61 @@ public final class ScientificFormula implements ToDoubleFunction&lt;double[]&gt;
      */
     public RecoveryAlternatives.Report recoveryAlternatives(double[][] samples, double[] targets,
             List&lt;RecoveryAlternatives.TinyTerm&gt; tiny, java.util.function.LongSupplier clock, long deadline) {
-<span class="fc" id="L364">        return RecoveryAlternatives.inspect(this, samples, targets, tiny, clock, deadline);</span>
+<span class="fc" id="L366">        return RecoveryAlternatives.inspect(this, samples, targets, tiny, clock, deadline);</span>
     }
 
     /** Exact syntax of a predictor evaluated solely by this expression. An opaque optimized evaluator cannot be transported. */
     public Optional&lt;Expr&gt; portableTree() {
-<span class="fc bfc" id="L369" title="All 2 branches covered.">        return treeEvaluator ? Optional.of(tree) : Optional.empty();</span>
+<span class="fc bfc" id="L371" title="All 2 branches covered.">        return treeEvaluator ? Optional.of(tree) : Optional.empty();</span>
     }
 
     /** Validate the archive format before compiling. Repeated edges count as separate tree nodes. */
     public static ScientificFormula fromPortableTree(Expr root, int columns) {
-<span class="fc" id="L374">        checkArchiveSize(root, 64, 1024);</span>
-<span class="fc" id="L375">        return fromGraph(root, columns);</span>
+<span class="fc" id="L376">        checkArchiveSize(root, 64, 1024);</span>
+<span class="fc" id="L377">        return fromGraph(root, columns);</span>
     }
 
     private static int checkArchiveSize(Expr node, int depth, int remaining) {
-<span class="fc bfc" id="L379" title="All 4 branches covered.">        if (depth &lt; 0 || remaining &lt;= 0) throw new IllegalArgumentException(&quot;formula exceeds the archive bounds&quot;);</span>
-<span class="fc" id="L380">        remaining--;</span>
-<span class="fc bfc" id="L381" title="All 2 branches covered.">        if (node instanceof FunctionExpr function) {</span>
-<span class="fc bfc" id="L382" title="All 2 branches covered.">            for (var child : function.arguments()) remaining = checkArchiveSize(child, depth - 1, remaining);</span>
+<span class="fc bfc" id="L381" title="All 4 branches covered.">        if (depth &lt; 0 || remaining &lt;= 0) throw new IllegalArgumentException(&quot;formula exceeds the archive bounds&quot;);</span>
+<span class="fc" id="L382">        remaining--;</span>
+<span class="fc bfc" id="L383" title="All 2 branches covered.">        if (node instanceof FunctionExpr function) {</span>
+<span class="fc bfc" id="L384" title="All 2 branches covered.">            for (var child : function.arguments()) remaining = checkArchiveSize(child, depth - 1, remaining);</span>
         }
-<span class="fc" id="L384">        return remaining;</span>
+<span class="fc" id="L386">        return remaining;</span>
     }
 
     /** Rebuild a shared search graph without expanding it into the bounded archive format. */
     public static ScientificFormula fromGraph(Expr root, int columns) {
-<span class="pc bpc" id="L389" title="1 of 4 branches missed.">        if (columns &lt; 1 || columns &gt; ScientificFormula.MAX_INPUTS) throw new IllegalArgumentException(&quot;expected one to sixteen source columns&quot;);</span>
-<span class="fc" id="L390">        var program = SharedFormula.compile(root);</span>
-<span class="fc bfc" id="L391" title="All 2 branches covered.">        if (program.width() &gt; columns) throw new IllegalArgumentException(&quot;Unknown input&quot;);</span>
-<span class="fc" id="L392">        var inputs = new ScientificFormula[columns];</span>
-<span class="fc bfc" id="L393" title="All 2 branches covered.">        for (int i = 0; i &lt; columns; i++) inputs[i] = input(i);</span>
-<span class="fc" id="L394">        return program.substitute(inputs).shared();</span>
+<span class="pc bpc" id="L391" title="1 of 4 branches missed.">        if (columns &lt; 1 || columns &gt; ScientificFormula.MAX_INPUTS) throw new IllegalArgumentException(&quot;expected one to sixteen source columns&quot;);</span>
+<span class="fc" id="L392">        var program = SharedFormula.compile(root);</span>
+<span class="fc bfc" id="L393" title="All 2 branches covered.">        if (program.width() &gt; columns) throw new IllegalArgumentException(&quot;Unknown input&quot;);</span>
+<span class="fc" id="L394">        var inputs = new ScientificFormula[columns];</span>
+<span class="fc bfc" id="L395" title="All 2 branches covered.">        for (int i = 0; i &lt; columns; i++) inputs[i] = input(i);</span>
+<span class="fc" id="L396">        return program.substitute(inputs).shared();</span>
     }
 
     ScientificFormula withInputs(ScientificFormula[] inputs) {
-<span class="fc" id="L398">        return SharedFormula.compile(tree).substitute(inputs);</span>
+<span class="fc" id="L400">        return SharedFormula.compile(tree).substitute(inputs);</span>
     }
 
     /** Human-readable expression; execution always uses the typed structure. */
     public String expression() {
-<span class="pc bpc" id="L403" title="2 of 6 branches missed.">        if (treeEvaluator &amp;&amp; (depth &gt; 128 || operations &gt; 8192)) return searchSource();</span>
-<span class="fc" id="L404">        return display(tree);</span>
+<span class="pc bpc" id="L405" title="2 of 6 branches missed.">        if (treeEvaluator &amp;&amp; (depth &gt; 128 || operations &gt; 8192)) return searchSource();</span>
+<span class="fc" id="L406">        return display(tree);</span>
     }
 
     private static String display(Expr tree) {
-<span class="fc bfc" id="L408" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) return variable.name();</span>
-<span class="fc" id="L409">        FunctionExpr function = (FunctionExpr) tree;</span>
-<span class="fc bfc" id="L410" title="All 2 branches covered.">        if (isLiteral(function)) {</span>
-<span class="fc" id="L411">            String literal = Double.toString(literalValue(function));</span>
+<span class="fc bfc" id="L410" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) return variable.name();</span>
+<span class="fc" id="L411">        FunctionExpr function = (FunctionExpr) tree;</span>
+<span class="fc bfc" id="L412" title="All 2 branches covered.">        if (isLiteral(function)) {</span>
+<span class="fc" id="L413">            String literal = Double.toString(literalValue(function));</span>
             // The sign of a negative power base must stay inside the exponentiation.
-<span class="fc bfc" id="L413" title="All 2 branches covered.">            return literal.startsWith(&quot;-&quot;) ? &quot;(&quot; + literal + &quot;)&quot; : literal;</span>
+<span class="fc bfc" id="L415" title="All 2 branches covered.">            return literal.startsWith(&quot;-&quot;) ? &quot;(&quot; + literal + &quot;)&quot; : literal;</span>
         }
-<span class="fc" id="L415">        var op = operation(function);</span>
-<span class="fc" id="L416">        var left = display(function.argument());</span>
-<span class="fc bfc" id="L417" title="All 2 branches covered.">        if (function.arguments().size() == 1) return op.symbol + &quot;(&quot; + left + &quot;)&quot;;</span>
-<span class="fc" id="L418">        return &quot;(&quot; + left + op.symbol + display(function.arguments().get(1)) + &quot;)&quot;;</span>
+<span class="fc" id="L417">        var op = operation(function);</span>
+<span class="fc" id="L418">        var left = display(function.argument());</span>
+<span class="fc bfc" id="L419" title="All 2 branches covered.">        if (function.arguments().size() == 1) return op.symbol + &quot;(&quot; + left + &quot;)&quot;;</span>
+<span class="fc" id="L420">        return &quot;(&quot; + left + op.symbol + display(function.arguments().get(1)) + &quot;)&quot;;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

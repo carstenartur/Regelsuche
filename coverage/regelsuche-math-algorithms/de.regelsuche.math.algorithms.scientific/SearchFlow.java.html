@@ -26,8 +26,8 @@ import java.util.Set;
 public record SearchFlow(long milliseconds, List&lt;Step&gt; steps, FormulaLanguage language, List&lt;Binding&gt; bindings,
                          int operationLimit) {
     public SearchFlow(long milliseconds, List&lt;Step&gt; steps, FormulaLanguage language, List&lt;Binding&gt; bindings) {
-<span class="nc" id="L29">        this(milliseconds, steps, language, bindings, Integer.MAX_VALUE);</span>
-<span class="nc" id="L30">    }</span>
+<span class="fc" id="L29">        this(milliseconds, steps, language, bindings, Integer.MAX_VALUE);</span>
+<span class="fc" id="L30">    }</span>
 
     public record Binding(String name, ScientificFormula formula, boolean watch) {
 <span class="fc" id="L33">        public Binding {</span>
@@ -37,15 +37,15 @@ public record SearchFlow(long milliseconds, List&lt;Step&gt; steps, FormulaLangu
     }
 
     public SearchFlow(long milliseconds, List&lt;Step&gt; steps) {
-<span class="nc" id="L40">        this(milliseconds, steps, FormulaLanguage.unrestricted(), List.of());</span>
-<span class="nc" id="L41">    }</span>
+<span class="fc" id="L40">        this(milliseconds, steps, FormulaLanguage.unrestricted(), List.of());</span>
+<span class="fc" id="L41">    }</span>
 
     public SearchFlow withOperators(Set&lt;FormulaOperator&gt; operators) {
 <span class="fc" id="L44">        return new SearchFlow(milliseconds, steps, new FormulaLanguage(operators, Set.of(), Set.of()), bindings, operationLimit);</span>
     }
 
 <span class="fc" id="L47">    public enum Operation { ADAPTIVE, STRUCTURE, LEARNED, SYMBOLIC, REFIT, COMBINE, EXPAND, POLYNOMIAL, PARTITION, SHARE, MERGE, LOCAL, TRANSFER, REWRITE, ABSTRACT;</span>
-<span class="pc bpc" id="L48" title="2 of 6 branches missed.">        boolean compression() { return this == SHARE || this == MERGE || this == LOCAL; }</span>
+<span class="fc bfc" id="L48" title="All 6 branches covered.">        boolean compression() { return this == SHARE || this == MERGE || this == LOCAL; }</span>
     }
     public record Step(Operation operation, long milliseconds) {
 <span class="fc" id="L51">        public Step {</span>

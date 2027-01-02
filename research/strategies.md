@@ -4083,3 +4083,27 @@ Steuerung benötigen getrennte Messungen. Die Standardauswahl bleibt erhalten.
 - [`SearchScript.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchScript.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchScript.java | public final class SearchScript { -->
 - [`SearchSession.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchSession.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchSession.java | public final class SearchSession { -->
 - [`SearchScriptTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchScriptTest.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchScriptTest.java | class SearchScriptTest { -->
+
+### Residuenprogramme und gemeinsame Zwischenstände
+
+**Hypothese.** Eine zweite Suche auf den Residuen kann bei denselben
+Suchoperationen bessere Vorhersagen liefern. Ein gemeinsamer Zwischenstand
+spart wiederholte Arbeit beim Vergleich mehrerer Korrekturen.
+
+**Umsetzungsstand.** Die Konsole speichert portable Zustände einschließlich
+Termbasen und Gebietsteilungen. Lineare Programme mit abschließendem Minimum
+lassen sich in einen SearchFlow übersetzen. Der Interpreter bleibt verfügbar.
+
+**Befund.** In drei Reihen mit gleichem CPU-Limit stimmen alle 230 100 Werte
+der fünf Java- und DSL-Paare bitgenau überein. Die Residuenpartition gewinnt
+86 von 100 synthetischen Blindaufgaben und 28 von 54 bekannten Vergleichen.
+Die interpretierte Steuerung braucht im Versuch 9,74 % mehr CPU-Zeit.
+Gemeinsame Zwischenstände sparen gegenüber vollständigen Neustarts 26,60 %
+und 29,91 %. Die manuelle Wiederverwendung in Java erzielt ähnliche Zeiten.
+
+**Folgerung.** Die Suchreihenfolge und die Kombination der Restfehler eignen
+sich als veränderbare Programme. Für einen automatischen Strategiewechsel
+reichen die gemischten Ergebnisse nicht aus.
+
+- [Protokoll, Vergleichsverfahren und Messreihen](../../research/benchmarks/typed-search/README.md)
+- [`ScriptStateTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptStateTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptStateTest.java | class ScriptStateTest { -->
