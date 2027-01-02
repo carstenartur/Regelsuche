@@ -71,11 +71,27 @@ public final class SearchSession {
             prefix = List.copyOf(session.script.instructions().subList(0, session.pc));
             x = session.x;
             library = session.library;
-            values = Map.copyOf(session.values);
+            values = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(session.values));
             spent = session.spent;
         }
 
         public SearchSession resume(SearchScript target) { return new SearchSession(target, this); }
+    }
+
+    /** Local binary checkpoint including training data. Native evaluators stay in memory. */
+    public byte[] save() throws java.io.IOException {
+        return ScriptState.encode(checkpoint());
+    }
+
+    /** Restore a trusted local checkpoint, allowing edits to the unexecuted suffix. */
+    public static SearchSession restore(SearchScript target, byte[] bytes) throws java.io.IOException {
+        var state = ScriptState.decode(target, bytes);
+        var session = target.debug(state.x(), (double[]) state.values().get("data"), state.library());
+        session.values.clear();
+        session.values.putAll(state.values());
+        session.pc = state.position();
+        session.spent = state.spent();
+        return session;
     }
 
     public Checkpoint checkpoint() {

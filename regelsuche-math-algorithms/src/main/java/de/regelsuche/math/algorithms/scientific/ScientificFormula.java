@@ -290,6 +290,8 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
         return factoredSource != null ? factoredSource : SharedFormula.compile(this).source();
     }
 
+    String definitionSource() { return factoredSource; }
+
     ScientificFormula withDefinitions(String source) {
         return new ScientificFormula(tree, evaluate, operations, depth, directOperations, treeEvaluator,
                 nativeDescription, split, source);

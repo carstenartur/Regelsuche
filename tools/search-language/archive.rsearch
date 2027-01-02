@@ -1,0 +1,20 @@
+# ArchiveProbe.PLAN (graph54), with explicit accumulated archives
+search full : Search := by
+    budget 37000
+    let a := adaptive data 12500
+    let b := refit a 1000
+    let c := combine b 3000
+    let d := expand c 7000
+    let e := structure d 5500
+    let f := learned e 7000
+    let g := symbolic f 10000
+    let h := polynomial g 9000
+    let i := partition h 9000
+    let j := share i 3000
+    let k := merge j 3000
+    let l := local k 5000
+    let m := transfer l 3000
+    let n := rewrite m 4000
+    let o := abstract n 6000
+    let winner := best o
+    return winner
