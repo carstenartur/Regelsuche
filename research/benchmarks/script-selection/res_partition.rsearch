@@ -1,0 +1,9 @@
+search res_partition : Search := by
+  budget 4000
+  let first := structure data 1500
+  let base := best first
+  let errors := residuals data base
+  let extra := partition errors 1500
+  let correction := best extra
+  let model := add base correction
+  return model

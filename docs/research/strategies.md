@@ -4107,3 +4107,109 @@ reichen die gemischten Ergebnisse nicht aus.
 
 - [Protokoll, Vergleichsverfahren und Messreihen](../../research/benchmarks/typed-search/README.md)
 - [`ScriptStateTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptStateTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptStateTest.java | class ScriptStateTest { -->
+
+### Kandidaten einzeln untersuchen
+
+**Hypothese.** Der Vergleich einer Formel mit ihren Vorwärtswerten, Residuen
+und bedingten Umkehrwerten erleichtert die Diagnose ungeeigneter Kandidaten.
+
+**Umsetzungsstand.** Die DSL bietet sortierte und gefilterte Archive, lokale
+Schleifen und grafische Haltepunkte. Der Editor nutzt die Typprüfung des
+Java-Compilers. Die Inversion setzt einen vorgegebenen monotonen Ast voraus.
+
+**Befund.** Der Test speichert und lädt vor jeder Anweisung, prüft die Identität
+des jeweiligen Kandidaten und vergleicht die Umkehrung der Vorhersagen mit den
+Eingaben. Kontrollen decken leere Auswahlen, ungültige Intervalle und Polstellen ab.
+
+**Folgerung.** Die Darstellung dient der Diagnose. Ein Gewinn bei der
+automatischen Auswahl lässt sich daraus noch nicht ableiten.
+
+- [Befehle, Grenzen und Beispiel](../search-script.md#kandidaten-untersuchen-und-umkehren)
+- [`ScriptInverse.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScriptInverse.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScriptInverse.java | final class ScriptInverse { -->
+- [`ScriptEditor.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScriptEditor.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScriptEditor.java | final class ScriptEditor { -->
+- [`ScriptIterationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptIterationTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptIterationTest.java | class ScriptIterationTest { -->
+
+### Freigabe mit Messgrenzen
+
+**Hypothese.** Individuelle Fehlergrenzen, Kürzung und Übereinstimmung an
+weiteren Eingaben senken falsche Freigaben um mindestens 30 Prozent bei
+gleich vielen richtigen Entscheidungen und gleichem CPU-Limit.
+
+**Umsetzungsstand.** Die DSL trennt `validate` und `accepted`. Eine
+gesonderte Bestätigung erhält erst nach der Auswahl weitere Messwerte.
+
+**Befund.** In 100 ERBench-Aufgaben sinkt die Zahl falscher numerischer
+Freigaben von 97 auf fünf. Beide Arme erzielen drei numerische und null
+symbolische Treffer. Auf 30 Temperaturkurven sinkt die Zahl falscher
+Freigaben von 14 auf eine, die richtiger Freigaben von 16 auf zehn.
+
+**Folgerung.** Das Ziel ist auf den Sensoren verfehlt. Keine automatische
+Umstellung. Bei einer erneuten Prüfung müssen Enthaltungen mitgezählt werden.
+
+- [Blindprotokoll, Entscheidungen und Einzelergebnisse](../../research/benchmarks/uncertainty/README.md)
+- [`FormulaValidation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaValidation.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaValidation.java | public final class FormulaValidation { -->
+- [`FormulaValidationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FormulaValidationTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FormulaValidationTest.java | class FormulaValidationTest { -->
+
+### Gekoppelte Speicher
+
+**Hypothese.** Eine Bilanzvorgabe senkt den Fehler der freien Vorhersage
+bei gleichem CPU-Budget auf zwei unabhängigen Aufgabentypen um zehn Prozent.
+
+**Umsetzungsstand.** Gekoppelte Flussraten werden gemeinsam geschätzt.
+Die DSL bietet `reservoir` und `thermal` für zwei gemessene Speicher.
+
+**Befund.** Bei je zwölf synthetischen Zeitreihen sinkt der mittlere RMSE
+gegenüber getrennten linearen Anpassungen um 35,2 und 40,4 Prozent. Vier
+Wasserreihen verschlechtern sich.
+
+**Folgerung.** Ein Vergleich mit offener Modellsuche auf realen
+Zeitreihen bleibt erforderlich.
+
+- [Versuch, Zeitschritte und Grenzen](balanced-flows.md)
+- [`BalancedFlows.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/BalancedFlows.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/BalancedFlows.java | public final class BalancedFlows { -->
+- [`BalancedFlowsTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/BalancedFlowsTest.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/BalancedFlowsTest.java | class BalancedFlowsTest { -->
+
+### Erzeugende Funktionen mit Substitution
+
+**Hypothese.** Eine vorgegebene implizite Gleichung bestimmt 100 weitere
+Koeffizienten ohne erneute Anpassung.
+
+**Umsetzungsstand.** Exakte Koeffizientenrechnung mit Substitutionen und
+Zyklenindizes. Die DSL stellt `graphs` und `trees` bereit.
+
+**Befund.** Bei A381961 und A000081 stimmen jeweils die 100 Koeffizienten
+der Grade 36 bis 135 mit einer unabhängigen Rechnung überein.
+
+**Folgerung.** Die Leistung betrifft die Auswertung vorgegebener Gleichungen.
+Das Erkennen solcher Gleichungen aus Folgengliedern bleibt offen.
+
+- [Gleichungen und Kontrollrechnungen](implicit-series.md)
+- [`ImplicitSeries.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ImplicitSeries.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ImplicitSeries.java | public final class ImplicitSeries { -->
+- [`ImplicitSeriesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ImplicitSeriesTest.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ImplicitSeriesTest.java | class ImplicitSeriesTest { -->
+- [`ScriptResearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptResearchTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptResearchTest.java | class ScriptResearchTest { -->
+
+### Gemeinsame Archivstrategie und Auswahl von Suchprogrammen
+
+**Hypothese.** Eine innere Prüfmenge kann zwischen vorgegebenen
+Suchprogrammen besser entscheiden als der kleinste Anpassungsfehler.
+
+**Umsetzungsstand.** Die Archivabläufe in graph54, diagnosis41 und transfer54
+lesen ein gemeinsames DSL-Programm. Die Stufen, Zeitanteile und
+Operationsgrenzen stimmen mit den drei alten Plänen überein. ScriptSelection
+vergleicht DSL-Programme innerhalb eines gemeinsamen Prozess-CPU-Budgets.
+
+**Befund.** Auf 100 neuen synthetischen Aufgaben sinkt der Median des
+normierten Fehlers bei gleicher Obergrenze um 4,2 Prozent gegenüber einem
+festen Polynom. Der CPU-Verbrauch steigt auf das 9,7-Fache. Auf 100 weiteren
+Aufgaben gewinnt die innere Prüfung bei identischer Rechenarbeit 72-mal,
+verliert 13-mal und liegt 15-mal gleichauf. Dort wählt die Referenz nach
+Anpassungsfehler immer die Partition.
+
+**Folgerung.** Die automatische Wahl bleibt optional. Ein Vorteil bei
+identischem CPU-Verbrauch gegenüber einer guten festen Strategie ist offen.
+
+- [Protokoll und Einzelergebnisse](../../research/benchmarks/script-selection/README.md)
+- [Gemeinsames Archivprogramm](../../regelsuche-math-algorithms/src/main/resources/de/regelsuche/math/algorithms/scientific/archive.rsearch)
+- [`ScriptSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScriptSelection.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScriptSelection.java | public final class ScriptSelection { -->
+- [`ScriptSelectionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptSelectionTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptSelectionTest.java | class ScriptSelectionTest { -->
+- [`ArchiveProgramTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ArchiveProgramTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ArchiveProgramTest.java | class ArchiveProgramTest { -->

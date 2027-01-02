@@ -1,0 +1,5 @@
+search partition : Search := by
+  budget 4000
+  let pool := partition data 1500
+  let model := best pool
+  return model

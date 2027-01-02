@@ -48,10 +48,12 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
                         .thenComparing((a,b) -> a.candidate.formula.compareSize(b.candidate.formula)));
     }
 
-    public Optional<Entry> bestKnown() {
-        return entries.stream().min(Comparator.comparingDouble(Entry::knownRmse)
-                .thenComparing((a,b) -> a.formula.compareSize(b.formula)));
-    }
+    static final Comparator<Entry> BY_ERROR = Comparator.comparingDouble(Entry::knownRmse)
+            .thenComparing((a,b) -> a.formula.compareSize(b.formula));
+    static final Comparator<Entry> BY_SIZE = Comparator.comparing(Entry::formula, ScientificFormula::compareSize)
+            .thenComparingDouble(Entry::knownRmse);
+
+    public Optional<Entry> bestKnown() { return entries.stream().min(BY_ERROR); }
 
     public Optional<Entry> bestValidation() {
         return entries.stream().filter(e -> Double.isFinite(e.validationRmse))
@@ -64,8 +66,7 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
         if (!Double.isFinite(tolerance) || tolerance < 0) throw new IllegalArgumentException("Invalid tolerance");
         return bestKnown().flatMap(best -> entries.stream()
                 .filter(e -> e.knownRmse <= best.knownRmse * (1 + tolerance))
-                .min(Comparator.comparing(Entry::formula,ScientificFormula::compareSize)
-                        .thenComparingDouble(Entry::knownRmse)));
+                .min(BY_SIZE));
     }
 
     /** Shortest tree within an absolute error allowance in target units, even for an exact winner. */
@@ -73,8 +74,7 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
         if (!Double.isFinite(allowance) || allowance < 0) throw new IllegalArgumentException("Invalid allowance");
         return bestKnown().flatMap(best -> entries.stream()
                 .filter(e -> e.knownRmse <= best.knownRmse + allowance)
-                .min(Comparator.comparing(Entry::formula,ScientificFormula::compareSize)
-                        .thenComparingDouble(Entry::knownRmse)));
+                .min(BY_SIZE));
     }
 
     /** Least endpoint movement among models within 10% of the best validation RMSE. */

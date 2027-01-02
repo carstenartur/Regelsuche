@@ -1,0 +1,9 @@
+search res_structure : Search := by
+  budget 4000
+  let first := structure data 1500
+  let base := best first
+  let errors := residuals data base
+  let extra := structure errors 1500
+  let correction := best extra
+  let model := add base correction
+  return model
