@@ -18,6 +18,8 @@ Java computation plans.** Regelsuche is a Java 25 research workbench and SDK.
 It exposes the alternatives, assumptions and checks behind a result so that you
 can inspect how it was obtained and where its claim ends.
 
+[Write and debug typed search programs](docs/search-script.md) · [VS Code support](tools/search-language/README.md)
+
 ### Formellabor · From measurements to a formula
 
 [**Formellabor auf Deutsch**](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html) · [**Find a formula in English**](https://carstenartur.github.io/Regelsuche/demos/Regelsuche-Formellabor.html#en)

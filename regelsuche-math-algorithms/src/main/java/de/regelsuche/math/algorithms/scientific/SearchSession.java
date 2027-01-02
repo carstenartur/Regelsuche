@@ -1,0 +1,181 @@
+package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.scientific.SearchScript.Instruction;
+import java.lang.management.ManagementFactory;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.LongSupplier;
+
+/** Single-threaded debugger. A step is one command, including all of its candidate events.
+ * Only active execution consumes process CPU, not time at the debugger prompt. */
+public final class SearchSession {
+    private static final LongSupplier CPU = clock();
+    private final SearchScript script;
+    private final double[][] x;
+    private final TransferLibrary library;
+    private final Map<String,Object> values = new LinkedHashMap<>();
+    private int pc;
+    private long spent;
+    private ScientificFormula result;
+
+    private static LongSupplier clock() {
+        if (ManagementFactory.getOperatingSystemMXBean() instanceof com.sun.management.OperatingSystemMXBean bean
+                && bean.getProcessCpuTime() >= 0) return bean::getProcessCpuTime;
+        throw new UnsupportedOperationException("process CPU clock unavailable");
+    }
+
+    SearchSession(SearchScript script, double[][] x, double[] y, TransferLibrary library) {
+        long start = CPU.getAsLong();
+        this.script = script;
+        this.library = Objects.requireNonNull(library);
+        if (x.length == 0 || x.length != y.length) throw new IllegalArgumentException("Expected paired rows");
+        this.x = Arrays.stream(x).map(double[]::clone).toArray(double[][]::new);
+        for (var row : this.x) {
+            if (row.length != x[0].length || row.length == 0) throw new IllegalArgumentException("Invalid width");
+            for (double v : row) finite(v);
+        }
+        for (double v : y) finite(v);
+        values.put("data", y.clone());
+        spent = CPU.getAsLong() - start;
+    }
+
+    private SearchSession(SearchScript script, Checkpoint snapshot) {
+        this.script = script;
+        pc = snapshot.prefix.size();
+        if (script.milliseconds() != snapshot.budget || script.instructions().size() <= pc
+                || !script.instructions().subList(0, pc).equals(snapshot.prefix))
+            throw new IllegalArgumentException("Changed executed prefix or budget");
+        x = snapshot.x;
+        library = snapshot.library;
+        spent = snapshot.spent;
+        values.putAll(snapshot.values);
+    }
+
+    /** In-memory snapshots share immutable values, including non-portable evaluators. */
+    public static final class Checkpoint {
+        final long budget;
+        final List<Instruction> prefix;
+        final double[][] x;
+        final TransferLibrary library;
+        final Map<String,Object> values;
+        final long spent;
+
+        Checkpoint(SearchSession session) {
+            budget = session.script.milliseconds();
+            prefix = List.copyOf(session.script.instructions().subList(0, session.pc));
+            x = session.x;
+            library = session.library;
+            values = Map.copyOf(session.values);
+            spent = session.spent;
+        }
+
+        public SearchSession resume(SearchScript target) { return new SearchSession(target, this); }
+    }
+
+    public Checkpoint checkpoint() {
+        if (result != null) throw new IllegalStateException("Already returned");
+        return new Checkpoint(this);
+    }
+
+    public long spentNanos() { return spent; }
+    public long remainingNanos() { return Math.max(0, script.milliseconds() * 1_000_000L - spent); }
+    public Optional<Instruction> next() {
+        return result == null ? Optional.of(script.instructions().get(pc)) : Optional.empty();
+    }
+    public Optional<ScientificFormula> result() { return Optional.ofNullable(result); }
+    public List<String> names() { return List.copyOf(values.keySet()); }
+
+    /** A fresh vector for a prediction, residual or target column. Archives expose only immutable scores. */
+    public Object inspect(String name) {
+        return switch (values.get(name)) {
+            case null -> throw new IllegalArgumentException("Unavailable: " + name);
+            case double[] v -> v.clone();
+            case ScriptArchive a -> a.leaders();
+            default -> values.get(name);
+        };
+    }
+
+    /** Stops after an explicit breakpoint or immediately before a requested source line.
+     * Step once to leave a source breakpoint. */
+    public void runUntil(Set<Integer> lines) {
+        while (result == null && !lines.contains(script.instructions().get(pc).line())) {
+            if (step().command().equals("breakpoint")) break;
+        }
+    }
+
+    public ScientificFormula finish() {
+        while (result == null) step();
+        return result;
+    }
+
+    public Instruction step() {
+        var instruction = next().orElseThrow(() -> new IllegalStateException("Already returned"));
+        long start = CPU.getAsLong();
+        try {
+            var limit = new EquationSearchDeadline(remainingNanos(), CPU, null);
+            if (limit.stopRequested()) throw new IllegalStateException("Budget exhausted at line " + instruction.line());
+            SearchResources.within(Long.MAX_VALUE, () -> {
+                execute(instruction, limit);
+                return true;
+            });
+            pc++;
+            return instruction;
+        } finally {
+            spent += CPU.getAsLong() - start;
+        }
+    }
+
+    private void execute(Instruction i, EquationSearchDeadline limit) {
+        switch (i.command()) {
+            case "return" -> result = (ScientificFormula) values.get(i.inputs().getFirst());
+            case "watch" -> {
+                var value = values.get(i.inputs().getFirst());
+                SearchTrace.record("watch/" + i.inputs().getFirst(), "WATCH",
+                        value instanceof ScientificFormula f ? f : null, value instanceof Double d ? d : Double.NaN);
+            }
+            case "breakpoint" -> { }
+            default -> values.put(i.target(), evaluate(i, limit));
+        }
+    }
+
+    private Object evaluate(Instruction i, EquationSearchDeadline limit) {
+        var left = values.get(i.inputs().getFirst());
+        if (i.milliseconds() > 0) {
+            var op = SearchFlow.Operation.valueOf(i.command().toUpperCase(Locale.ROOT));
+            var step = new SearchFlow.Step(op, i.milliseconds());
+            return ScriptArchive.run(x, (double[]) values.get(i.dataset()),
+                    left instanceof ScriptArchive a ? a : null, step, limit, library);
+        }
+        var right = values.get(i.inputs().getLast());
+        return switch (i.command()) {
+            case "best" -> ((ScriptArchive) left).leaders().bestKnown().orElseThrow().formula();
+            case "simplest" -> ((ScriptArchive) left).leaders().simplest().orElseThrow().formula();
+            case "union" -> ((ScriptArchive) left).union((ScriptArchive) right);
+            case "add" -> ((ScientificFormula) left).add((ScientificFormula) right);
+            case "offer" -> ScriptArchive.offer(x, (double[]) left, (ScientificFormula) right);
+            case "rmse" -> finite(FormulaError.measure((ScientificFormula) right, x, (double[]) left, v -> v).rmse());
+            case "predict", "residuals" -> vector((double[]) left, (ScientificFormula) right, i.command().equals("residuals"));
+            default -> throw new AssertionError(i.command());
+        };
+    }
+
+    private double[] vector(double[] y, ScientificFormula f, boolean residual) {
+        double[] out = new double[y.length];
+        for (int j = 0; j < out.length; j++) {
+            double prediction = f.applyAsDouble(x[j]);
+            out[j] = finite(residual ? y[j] - prediction : prediction);
+        }
+        return out;
+    }
+
+    private static double finite(double value) {
+        if (!Double.isFinite(value)) throw new IllegalArgumentException("Nonfinite value");
+        return value;
+    }
+}

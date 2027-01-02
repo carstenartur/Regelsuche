@@ -185,6 +185,13 @@ public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessm
             }
         }
 
+        /** Continue on the very same rows. Already scored entries are neither rescored nor traced twice. */
+        void resume(FormulaLeaders prior) {
+            if (!history.isEmpty()) throw new IllegalStateException("Expected a fresh archive");
+            history.addAll(prior.entries());
+            minimum = history.getLast().runningMinimum();
+        }
+
         boolean isEmpty() { return history.isEmpty(); }
         FormulaLeaders snapshot() { return new FormulaLeaders(history); }
     }

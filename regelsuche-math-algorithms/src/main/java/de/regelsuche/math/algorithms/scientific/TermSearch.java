@@ -9,7 +9,9 @@ import java.util.function.BiConsumer;
 
 /** Invocation-local bases for descriptive fits. Do not feed fitted labels into forecasting. */
 final class TermSearch {
-    private record Basis(String stage, ScientificFormula original, List<ScientificFormula> terms) {}
+    record Basis(String stage, ScientificFormula original, List<ScientificFormula> terms) {
+        Basis { terms = List.copyOf(terms); }
+    }
 
     private final Sample data;
     private final BiConsumer<String, ScientificFormula> retain;
@@ -27,9 +29,15 @@ final class TermSearch {
             if (fit.weights[i] == 0) continue;
             var term = fit.terms.get(i);
             active.add(term);
-            terms.putIfAbsent(term.tree(), term);
         }
-        bases.add(new Basis(stage, original, active));
+        append(new Basis(stage, original, active));
+    }
+
+    List<Basis> snapshot() { return List.copyOf(bases); }
+
+    void append(Basis basis) {
+        bases.add(basis);
+        for (var term : basis.terms) terms.putIfAbsent(term.tree(), term);
     }
 
     void refit(EquationSearchDeadline limit) {

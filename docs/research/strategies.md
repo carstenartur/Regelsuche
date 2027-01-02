@@ -4061,3 +4061,25 @@ Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 - [Gepaarter Versuch auf 54 Tabellen](../../research/benchmarks/architecture-flow/structure54/README.md)
 - [`StructureValidation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureValidation.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureValidation.java | public final class StructureValidation { -->
 - [`StructureValidationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StructureValidationTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StructureValidationTest.java | class StructureValidationTest { -->
+
+### Suchprogramme mit benannten Zwischenwerten
+
+**Hypothese.** Eine explizite Verbindung der Suchstufen erlaubt mehrere
+Fortsetzungen derselben Anpassung und getrennte Analysen ihrer Restfehler.
+
+**Umsetzungsstand.** SearchScript prüft die Bindungen vor der Ausführung.
+SearchSession verwendet die Operationen von SearchFlow. Archive enthalten
+die adaptive Termbasis und den Stand der Regionskompression. Ein Haltepunkt
+erlaubt die Untersuchung aller bisher berechneten Variablen.
+
+**Befund.** Die Modultests prüfen die Weitergabe der Termbasis und vergleichen
+die Folge partition, share, merge, local mit dem direkten Java-Ablauf.
+Die Tests prüfen auch, dass eine Fortsetzung die vorherige Suche nicht ausführt.
+
+**Folgerung.** Prognosen auf unbekannten Eingaben und der Zeitaufwand der
+Steuerung benötigen getrennte Messungen. Die Standardauswahl bleibt erhalten.
+
+- [Anleitung und Beispiel](../search-script.md)
+- [`SearchScript.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchScript.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchScript.java | public final class SearchScript { -->
+- [`SearchSession.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchSession.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchSession.java | public final class SearchSession { -->
+- [`SearchScriptTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchScriptTest.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchScriptTest.java | class SearchScriptTest { -->

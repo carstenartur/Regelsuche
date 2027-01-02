@@ -1,0 +1,35 @@
+# Regelsuche in VS Code
+
+Die Erweiterung öffnet Suchprogramme mit der Endung `.rsearch`. Sie benötigt weder einen Build noch eine laufende JVM. Im Stammverzeichnis des Checkouts startet dieser Aufruf ein VS-Code-Entwicklungsfenster mit dem Beispielprogramm.
+
+```sh
+code --extensionDevelopmentPath="$PWD/tools/search-language" "$PWD/tools/search-language/residual.rsearch"
+```
+
+Zum dauerhaften Gebrauch lässt sich der Ordner `tools/search-language` als `carstenartur.regelsuche-search-language-0.1.0` in das lokale Erweiterungsverzeichnis von VS Code kopieren. Anschließend das Fenster neu laden.
+
+## Das Beispiel bearbeiten
+
+In [residual.rsearch](residual.rsearch) sucht die erste Stufe ein Polynom. Die zweite sucht ein stückweise konstantes Modell auf den Residuen. Erst nach der Addition und einer Bewertung auf den ursprünglichen Zielen kann `union` beide Wege vergleichen. Der so ermittelte Fehler gilt für die bekannten Zeilen. Unabhängige Messwerte für die Abschlussprüfung bleiben außerhalb des Programms.
+
+- Hinter `let name := ` zeigt die Vervollständigung Befehle mit Signatur und Kurzbeschreibung an. Mit **Strg+Leertaste** lässt sie sich manuell öffnen. **Tab** springt zwischen den eingesetzten Argumenten.
+- Bei Argumenten erscheinen passende, vorher gebundene Variablen. Hinter `return` stehen Formeln zur Auswahl. Hinter `refit` stehen Archive mit adaptiver Termbasis.
+- Den Mauszeiger über einen Befehl oder einen Variablennamen bewegen, um die Signatur oder den Typ zu lesen. **F12** öffnet die Definition, **Umschalt+F12** die Verwendungsliste, **F2** benennt eine Variable und ihre Verwendungen um.
+- Die Gliederung führt zu den Bindungen. „Dokument formatieren“ berücksichtigt die Einrückungseinstellungen des Editors.
+- Zum Ausprobieren `union base scored` in `union base extra` ändern. Der Editor meldet die verschiedenen Zielwerte. Diesen Test vor dem Ausführen rückgängig machen.
+- „Regelsuche – Haltepunkt vor dieser Zeile umschalten“ fügt per Kontextmenü eine eigene Zeile `breakpoint` ein oder entfernt sie wieder. Die Java-Sitzung `SearchScript.parse(source).debug(x, y)` verarbeitet die Haltepunkte. Die Erweiterung selbst startet keinen Prozess und greift auf keine Messdaten zu.
+
+Die statische Prüfung berücksichtigt Bindungen, Typen, Argumentanzahl, Herkunft der Zielwerte und Zeitangaben. Ob eine Suche mit konkreten Daten gelingt, prüft die Java-Laufzeit. Ältere Programme mit `fit all`, `run` oder mathematischen Deklarationen erhalten Syntaxfarben. Die typisierten Editorfunktionen gelten für die neue Syntax.
+
+## Befehlsvorrat pflegen
+
+[commands.tsv](commands.tsv) enthält je Zeile den Namen, die mit Leerzeichen getrennten Eingabetypen, den Ausgabetyp und einen deutschen Hilfetext. Die vier Felder sind mit Tabulatoren getrennt. Die Signaturen entsprechen `SearchScript.commands()`.
+
+| Typ im Katalog | Akzeptierte Eingabe |
+| --- | --- |
+| `Source` | Datensatz, Residuen oder Archiv |
+| `Basis` | Archiv mit adaptiver Termbasis |
+| `Dataset` | Datensatz oder Residuen |
+| `Millis` | Eine bis sieben Ziffern mit Wert 1 bis 3.600.000 |
+
+Neue Operationen erhalten einen Eintrag in diesem Katalog. Damit stehen Vorschläge, Hilfetext und Argumentprüfung zur Verfügung. Beim Einführen neuer Typen oder Regeln für die Herkunft von Zielwerten auch [language.js](language.js) und [language.test.js](language.test.js) ergänzen. Die Tests laufen offline ab Node 20 mit `node --test tools/search-language/language.test.js`. Sie prüfen die Sprachfunktionen und die Einbindung mit einer simulierten Editor-API. Für den visuellen Test das Beispiel im Entwicklungsfenster öffnen.
