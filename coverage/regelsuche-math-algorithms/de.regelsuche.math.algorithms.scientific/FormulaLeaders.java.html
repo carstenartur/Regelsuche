@@ -185,8 +185,15 @@ public record FormulaLeaders(List&lt;Entry&gt; entries, List&lt;ForecastSelectio
             }
 <span class="fc" id="L186">        }</span>
 
-<span class="fc" id="L188">        boolean isEmpty() { return history.isEmpty(); }</span>
-<span class="fc" id="L189">        FormulaLeaders snapshot() { return new FormulaLeaders(history); }</span>
+        /** Continue on the very same rows. Already scored entries are neither rescored nor traced twice. */
+        void resume(FormulaLeaders prior) {
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">            if (!history.isEmpty()) throw new IllegalStateException(&quot;Expected a fresh archive&quot;);</span>
+<span class="fc" id="L191">            history.addAll(prior.entries());</span>
+<span class="fc" id="L192">            minimum = history.getLast().runningMinimum();</span>
+<span class="fc" id="L193">        }</span>
+
+<span class="fc" id="L195">        boolean isEmpty() { return history.isEmpty(); }</span>
+<span class="fc" id="L196">        FormulaLeaders snapshot() { return new FormulaLeaders(history); }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SearchSession.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SearchSession.java</span></div><h1>SearchSession.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.scientific.SearchScript.Instruction;
+import java.lang.management.ManagementFactory;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.LongSupplier;
+
+/** Single-threaded debugger. A step is one command, including all of its candidate events.
+ * Only active execution consumes process CPU, not time at the debugger prompt. */
+public final class SearchSession {
+<span class="fc" id="L18">    private static final LongSupplier CPU = clock();</span>
+    private final SearchScript script;
+    private final double[][] x;
+    private final TransferLibrary library;
+<span class="fc" id="L22">    private final Map&lt;String,Object&gt; values = new LinkedHashMap&lt;&gt;();</span>
+    private int pc;
+    private long spent;
+    private ScientificFormula result;
+
+    private static LongSupplier clock() {
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">        if (ManagementFactory.getOperatingSystemMXBean() instanceof com.sun.management.OperatingSystemMXBean bean</span>
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">                &amp;&amp; bean.getProcessCpuTime() &gt;= 0) return bean::getProcessCpuTime;</span>
+<span class="nc" id="L30">        throw new UnsupportedOperationException(&quot;process CPU clock unavailable&quot;);</span>
+    }
+
+<span class="fc" id="L33">    SearchSession(SearchScript script, double[][] x, double[] y, TransferLibrary library) {</span>
+<span class="fc" id="L34">        long start = CPU.getAsLong();</span>
+<span class="fc" id="L35">        this.script = script;</span>
+<span class="fc" id="L36">        this.library = Objects.requireNonNull(library);</span>
+<span class="pc bpc" id="L37" title="1 of 4 branches missed.">        if (x.length == 0 || x.length != y.length) throw new IllegalArgumentException(&quot;Expected paired rows&quot;);</span>
+<span class="fc" id="L38">        this.x = Arrays.stream(x).map(double[]::clone).toArray(double[][]::new);</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        for (var row : this.x) {</span>
+<span class="pc bpc" id="L40" title="2 of 4 branches missed.">            if (row.length != x[0].length || row.length == 0) throw new IllegalArgumentException(&quot;Invalid width&quot;);</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            for (double v : row) finite(v);</span>
+        }
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        for (double v : y) finite(v);</span>
+<span class="fc" id="L44">        values.put(&quot;data&quot;, y.clone());</span>
+<span class="fc" id="L45">        spent = CPU.getAsLong() - start;</span>
+<span class="fc" id="L46">    }</span>
+
+<span class="fc" id="L48">    private SearchSession(SearchScript script, Checkpoint snapshot) {</span>
+<span class="fc" id="L49">        this.script = script;</span>
+<span class="fc" id="L50">        pc = snapshot.prefix.size();</span>
+<span class="pc bpc" id="L51" title="1 of 4 branches missed.">        if (script.milliseconds() != snapshot.budget || script.instructions().size() &lt;= pc</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">                || !script.instructions().subList(0, pc).equals(snapshot.prefix))</span>
+<span class="fc" id="L53">            throw new IllegalArgumentException(&quot;Changed executed prefix or budget&quot;);</span>
+<span class="fc" id="L54">        x = snapshot.x;</span>
+<span class="fc" id="L55">        library = snapshot.library;</span>
+<span class="fc" id="L56">        spent = snapshot.spent;</span>
+<span class="fc" id="L57">        values.putAll(snapshot.values);</span>
+<span class="fc" id="L58">    }</span>
+
+    /** In-memory snapshots share immutable values, including non-portable evaluators. */
+    public static final class Checkpoint {
+        final long budget;
+        final List&lt;Instruction&gt; prefix;
+        final double[][] x;
+        final TransferLibrary library;
+        final Map&lt;String,Object&gt; values;
+        final long spent;
+
+<span class="fc" id="L69">        Checkpoint(SearchSession session) {</span>
+<span class="fc" id="L70">            budget = session.script.milliseconds();</span>
+<span class="fc" id="L71">            prefix = List.copyOf(session.script.instructions().subList(0, session.pc));</span>
+<span class="fc" id="L72">            x = session.x;</span>
+<span class="fc" id="L73">            library = session.library;</span>
+<span class="fc" id="L74">            values = Map.copyOf(session.values);</span>
+<span class="fc" id="L75">            spent = session.spent;</span>
+<span class="fc" id="L76">        }</span>
+
+<span class="fc" id="L78">        public SearchSession resume(SearchScript target) { return new SearchSession(target, this); }</span>
+    }
+
+    public Checkpoint checkpoint() {
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">        if (result != null) throw new IllegalStateException(&quot;Already returned&quot;);</span>
+<span class="fc" id="L83">        return new Checkpoint(this);</span>
+    }
+
+<span class="nc" id="L86">    public long spentNanos() { return spent; }</span>
+<span class="fc" id="L87">    public long remainingNanos() { return Math.max(0, script.milliseconds() * 1_000_000L - spent); }</span>
+    public Optional&lt;Instruction&gt; next() {
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        return result == null ? Optional.of(script.instructions().get(pc)) : Optional.empty();</span>
+    }
+<span class="nc" id="L91">    public Optional&lt;ScientificFormula&gt; result() { return Optional.ofNullable(result); }</span>
+<span class="fc" id="L92">    public List&lt;String&gt; names() { return List.copyOf(values.keySet()); }</span>
+
+    /** A fresh vector for a prediction, residual or target column. Archives expose only immutable scores. */
+    public Object inspect(String name) {
+<span class="fc bfc" id="L96" title="All 4 branches covered.">        return switch (values.get(name)) {</span>
+<span class="fc" id="L97">            case null -&gt; throw new IllegalArgumentException(&quot;Unavailable: &quot; + name);</span>
+<span class="fc" id="L98">            case double[] v -&gt; v.clone();</span>
+<span class="fc" id="L99">            case ScriptArchive a -&gt; a.leaders();</span>
+<span class="fc" id="L100">            default -&gt; values.get(name);</span>
+        };
+    }
+
+    /** Stops after an explicit breakpoint or immediately before a requested source line.
+     * Step once to leave a source breakpoint. */
+    public void runUntil(Set&lt;Integer&gt; lines) {
+<span class="pc bpc" id="L107" title="1 of 4 branches missed.">        while (result == null &amp;&amp; !lines.contains(script.instructions().get(pc).line())) {</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            if (step().command().equals(&quot;breakpoint&quot;)) break;</span>
+        }
+<span class="fc" id="L110">    }</span>
+
+    public ScientificFormula finish() {
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        while (result == null) step();</span>
+<span class="fc" id="L114">        return result;</span>
+    }
+
+    public Instruction step() {
+<span class="fc" id="L118">        var instruction = next().orElseThrow(() -&gt; new IllegalStateException(&quot;Already returned&quot;));</span>
+<span class="fc" id="L119">        long start = CPU.getAsLong();</span>
+        try {
+<span class="fc" id="L121">            var limit = new EquationSearchDeadline(remainingNanos(), CPU, null);</span>
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">            if (limit.stopRequested()) throw new IllegalStateException(&quot;Budget exhausted at line &quot; + instruction.line());</span>
+<span class="fc" id="L123">            SearchResources.within(Long.MAX_VALUE, () -&gt; {</span>
+<span class="fc" id="L124">                execute(instruction, limit);</span>
+<span class="fc" id="L125">                return true;</span>
+            });
+<span class="fc" id="L127">            pc++;</span>
+<span class="fc" id="L128">            return instruction;</span>
+        } finally {
+<span class="fc" id="L130">            spent += CPU.getAsLong() - start;</span>
+        }
+    }
+
+    private void execute(Instruction i, EquationSearchDeadline limit) {
+<span class="fc bfc" id="L135" title="All 4 branches covered.">        switch (i.command()) {</span>
+<span class="fc" id="L136">            case &quot;return&quot; -&gt; result = (ScientificFormula) values.get(i.inputs().getFirst());</span>
+            case &quot;watch&quot; -&gt; {
+<span class="fc" id="L138">                var value = values.get(i.inputs().getFirst());</span>
+<span class="fc" id="L139">                SearchTrace.record(&quot;watch/&quot; + i.inputs().getFirst(), &quot;WATCH&quot;,</span>
+<span class="pc bpc" id="L140" title="1 of 4 branches missed.">                        value instanceof ScientificFormula f ? f : null, value instanceof Double d ? d : Double.NaN);</span>
+<span class="fc" id="L141">            }</span>
+<span class="fc" id="L142">            case &quot;breakpoint&quot; -&gt; { }</span>
+<span class="fc" id="L143">            default -&gt; values.put(i.target(), evaluate(i, limit));</span>
+        }
+<span class="fc" id="L145">    }</span>
+
+    private Object evaluate(Instruction i, EquationSearchDeadline limit) {
+<span class="fc" id="L148">        var left = values.get(i.inputs().getFirst());</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        if (i.milliseconds() &gt; 0) {</span>
+<span class="fc" id="L150">            var op = SearchFlow.Operation.valueOf(i.command().toUpperCase(Locale.ROOT));</span>
+<span class="fc" id="L151">            var step = new SearchFlow.Step(op, i.milliseconds());</span>
+<span class="fc" id="L152">            return ScriptArchive.run(x, (double[]) values.get(i.dataset()),</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">                    left instanceof ScriptArchive a ? a : null, step, limit, library);</span>
+        }
+<span class="fc" id="L155">        var right = values.get(i.inputs().getLast());</span>
+<span class="pc bpc" id="L156" title="1 of 8 branches missed.">        return switch (i.command()) {</span>
+<span class="fc" id="L157">            case &quot;best&quot; -&gt; ((ScriptArchive) left).leaders().bestKnown().orElseThrow().formula();</span>
+<span class="fc" id="L158">            case &quot;simplest&quot; -&gt; ((ScriptArchive) left).leaders().simplest().orElseThrow().formula();</span>
+<span class="fc" id="L159">            case &quot;union&quot; -&gt; ((ScriptArchive) left).union((ScriptArchive) right);</span>
+<span class="fc" id="L160">            case &quot;add&quot; -&gt; ((ScientificFormula) left).add((ScientificFormula) right);</span>
+<span class="fc" id="L161">            case &quot;offer&quot; -&gt; ScriptArchive.offer(x, (double[]) left, (ScientificFormula) right);</span>
+<span class="fc" id="L162">            case &quot;rmse&quot; -&gt; finite(FormulaError.measure((ScientificFormula) right, x, (double[]) left, v -&gt; v).rmse());</span>
+<span class="fc" id="L163">            case &quot;predict&quot;, &quot;residuals&quot; -&gt; vector((double[]) left, (ScientificFormula) right, i.command().equals(&quot;residuals&quot;));</span>
+<span class="nc" id="L164">            default -&gt; throw new AssertionError(i.command());</span>
+        };
+    }
+
+    private double[] vector(double[] y, ScientificFormula f, boolean residual) {
+<span class="fc" id="L169">        double[] out = new double[y.length];</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        for (int j = 0; j &lt; out.length; j++) {</span>
+<span class="fc" id="L171">            double prediction = f.applyAsDouble(x[j]);</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">            out[j] = finite(residual ? y[j] - prediction : prediction);</span>
+        }
+<span class="fc" id="L174">        return out;</span>
+    }
+
+    private static double finite(double value) {
+<span class="pc bpc" id="L178" title="1 of 2 branches missed.">        if (!Double.isFinite(value)) throw new IllegalArgumentException(&quot;Nonfinite value&quot;);</span>
+<span class="fc" id="L179">        return value;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

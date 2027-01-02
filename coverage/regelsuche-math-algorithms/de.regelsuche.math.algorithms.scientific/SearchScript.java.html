@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SearchScript.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SearchScript.java</span></div><h1>SearchScript.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Compiled, single-assignment search on labelled rows. All metrics are descriptive.
+ * Keep evaluation labels outside this program. Existing run-based plans use {@link SearchFlow}.
+ */
+public final class SearchScript {
+<span class="fc" id="L14">    public enum Type { Dataset, Residuals, Predictions, Formula, Archive, Real }</span>
+    public record Instruction(int line, String target, String command, List&lt;String&gt; inputs,
+                              long milliseconds, Type type, String dataset) {
+<span class="fc" id="L17">        public Instruction { inputs = List.copyOf(inputs); }</span>
+    }
+
+    private final long milliseconds;
+    private final List&lt;Instruction&gt; instructions;
+
+<span class="fc" id="L23">    private SearchScript(Compiler compiler) {</span>
+<span class="fc" id="L24">        milliseconds = compiler.budget;</span>
+<span class="fc" id="L25">        instructions = List.copyOf(compiler.code);</span>
+<span class="fc" id="L26">    }</span>
+
+<span class="fc" id="L28">    public long milliseconds() { return milliseconds; }</span>
+<span class="fc" id="L29">    public List&lt;Instruction&gt; instructions() { return instructions; }</span>
+<span class="fc" id="L30">    public static SearchScript parse(String source) { return new Compiler().compile(source); }</span>
+
+<span class="fc" id="L32">    public SearchSession debug(double[][] x, double[] y) { return debug(x, y, TransferLibrary.empty()); }</span>
+    public SearchSession debug(double[][] x, double[] y, TransferLibrary library) {
+<span class="fc" id="L34">        return new SearchSession(this, x, y, library);</span>
+    }
+<span class="fc" id="L36">    public ScientificFormula fit(double[][] x, double[] y) { return debug(x, y).finish(); }</span>
+
+<span class="fc" id="L38">    private record Symbol(Type type, String dataset, boolean basis) {}</span>
+<span class="fc" id="L39">    private record Signature(Type result, Type... inputs) {}</span>
+<span class="fc" id="L40">    private static final Map&lt;String, Signature&gt; FUNCTIONS = Map.of(</span>
+            &quot;best&quot;, new Signature(Type.Formula, Type.Archive),
+            &quot;simplest&quot;, new Signature(Type.Formula, Type.Archive),
+            &quot;add&quot;, new Signature(Type.Formula, Type.Formula, Type.Formula),
+            &quot;offer&quot;, new Signature(Type.Archive, Type.Dataset, Type.Formula),
+            &quot;union&quot;, new Signature(Type.Archive, Type.Archive, Type.Archive),
+            &quot;predict&quot;, new Signature(Type.Predictions, Type.Dataset, Type.Formula),
+            &quot;residuals&quot;, new Signature(Type.Residuals, Type.Dataset, Type.Formula),
+            &quot;rmse&quot;, new Signature(Type.Real, Type.Dataset, Type.Formula));
+
+    /** Canonical machine-readable signatures for editor parity checks. */
+    public static Map&lt;String,String&gt; commands() {
+<span class="fc" id="L52">        var result = new LinkedHashMap&lt;String,String&gt;();</span>
+<span class="fc" id="L53">        FUNCTIONS.forEach((name, sig) -&gt; result.put(name, String.join(&quot; &quot;,</span>
+<span class="fc" id="L54">                java.util.Arrays.stream(sig.inputs).map(Type::name).toList()) + &quot; -&gt; &quot; + sig.result));</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (var op : SearchFlow.Operation.values())</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            result.put(op.name().toLowerCase(Locale.ROOT), (SearchFlow.needsBasis(op) ? &quot;Basis&quot; : &quot;Source&quot;) + &quot; Millis -&gt; Archive&quot;);</span>
+<span class="fc" id="L57">        return Map.copyOf(result);</span>
+    }
+
+<span class="fc" id="L60">    private static final class Compiler {</span>
+<span class="fc" id="L61">        private final Map&lt;String, Symbol&gt; names = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L62">        private final List&lt;Instruction&gt; code = new ArrayList&lt;&gt;();</span>
+        private boolean header;
+        private long budget;
+        private int line;
+        private boolean returned;
+
+        SearchScript compile(String source) {
+<span class="fc" id="L69">            names.put(&quot;data&quot;, new Symbol(Type.Dataset, &quot;data&quot;, false));</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            for (String raw : source.lines().toList()) {</span>
+<span class="fc" id="L71">                line++;</span>
+<span class="fc" id="L72">                String text = raw.split(&quot;#&quot;, 2)[0].strip();</span>
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">                if (!text.isEmpty()) statement(text.replaceAll(&quot;\\s+&quot;, &quot; &quot;));</span>
+<span class="fc" id="L74">            }</span>
+<span class="fc" id="L75">            require(returned, &quot;missing return&quot;);</span>
+<span class="fc" id="L76">            return new SearchScript(this);</span>
+        }
+
+        private void statement(String text) {
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            require(!returned, &quot;statement after return&quot;);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            if (!header) {</span>
+<span class="fc" id="L82">                require(text.matches(&quot;search [A-Za-z]\\w* : Search := by&quot;), &quot;expected search name : Search := by&quot;);</span>
+<span class="fc" id="L83">                header = true;</span>
+<span class="fc" id="L84">                return;</span>
+            }
+<span class="fc" id="L86">            var tokens = List.of(text.split(&quot; &quot;));</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">            if (budget == 0) {</span>
+<span class="pc bpc" id="L88" title="2 of 4 branches missed.">                require(tokens.size() == 2 &amp;&amp; tokens.getFirst().equals(&quot;budget&quot;), &quot;expected budget in CPU milliseconds&quot;);</span>
+<span class="fc" id="L89">                budget = time(tokens.getLast());</span>
+<span class="fc" id="L90">                return;</span>
+            }
+<span class="pc bpc" id="L92" title="1 of 4 branches missed.">            switch (tokens.getFirst()) {</span>
+                case &quot;breakpoint&quot; -&gt; {
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">                    require(tokens.size() == 1, &quot;unexpected breakpoint argument&quot;);</span>
+<span class="fc" id="L95">                    code.add(new Instruction(line, &quot;&quot;, &quot;breakpoint&quot;, List.of(), 0, null, &quot;&quot;));</span>
+<span class="fc" id="L96">                }</span>
+                case &quot;watch&quot;, &quot;return&quot; -&gt; {
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">                    require(tokens.size() == 2, &quot;expected one name&quot;);</span>
+<span class="fc" id="L99">                    returned = tokens.getFirst().equals(&quot;return&quot;);</span>
+<span class="fc" id="L100">                    var symbol = lookup(tokens.getLast());</span>
+<span class="fc bfc" id="L101" title="All 4 branches covered.">                    require(!returned || symbol.type == Type.Formula, &quot;expected Formula&quot;);</span>
+<span class="fc" id="L102">                    code.add(new Instruction(line, &quot;&quot;, tokens.getFirst(), List.of(tokens.getLast()), 0, symbol.type, symbol.dataset));</span>
+<span class="fc" id="L103">                }</span>
+<span class="fc" id="L104">                case &quot;let&quot; -&gt; assign(tokens);</span>
+<span class="nc" id="L105">                default -&gt; throw error(&quot;expected let, watch, breakpoint or return&quot;);</span>
+            }
+<span class="fc" id="L107">        }</span>
+
+        private void assign(List&lt;String&gt; tokens) {
+<span class="pc bpc" id="L110" title="2 of 4 branches missed.">            require(tokens.size() &gt;= 5 &amp;&amp; tokens.get(2).equals(&quot;:=&quot;), &quot;expected let name := command arguments&quot;);</span>
+<span class="fc" id="L111">            String name = tokens.get(1);</span>
+<span class="pc bpc" id="L112" title="1 of 4 branches missed.">            require(name.matches(&quot;[A-Za-z]\\w*&quot;) &amp;&amp; !names.containsKey(name), &quot;invalid or duplicate name &quot; + name);</span>
+<span class="fc" id="L113">            String command = tokens.get(3);</span>
+<span class="fc" id="L114">            List&lt;String&gt; args = tokens.subList(4, tokens.size());</span>
+<span class="fc" id="L115">            var signature = FUNCTIONS.get(command);</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            if (signature == null) {</span>
+<span class="fc" id="L117">                search(name, command, args);</span>
+<span class="fc" id="L118">                return;</span>
+            }
+<span class="fc bfc" id="L120" title="All 2 branches covered.">            require(args.size() == signature.inputs.length, &quot;wrong argument count for &quot; + command);</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            for (int i = 0; i &lt; args.size(); i++) {</span>
+<span class="fc" id="L122">                Type actual = lookup(args.get(i)).type;</span>
+<span class="fc" id="L123">                Type expected = signature.inputs[i];</span>
+<span class="pc bpc" id="L124" title="3 of 6 branches missed.">                require(actual == expected || actual == Type.Residuals &amp;&amp; expected == Type.Dataset,</span>
+<span class="fc" id="L125">                        args.get(i) + &quot; must be &quot; + expected);</span>
+            }
+<span class="fc" id="L127">            var first = lookup(args.getFirst());</span>
+<span class="fc" id="L128">            boolean union = command.equals(&quot;union&quot;);</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">            if (union) require(first.dataset.equals(lookup(args.getLast()).dataset), &quot;different targets in union&quot;);</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">            String dataset = signature.result == Type.Residuals ? name : first.dataset;</span>
+<span class="pc bpc" id="L131" title="1 of 6 branches missed.">            boolean basis = union &amp;&amp; (first.basis || lookup(args.getLast()).basis);</span>
+<span class="fc" id="L132">            bind(name, command, args, 0, new Symbol(signature.result, dataset, basis));</span>
+<span class="fc" id="L133">        }</span>
+
+        private void search(String name, String command, List&lt;String&gt; args) {
+<span class="pc bpc" id="L136" title="2 of 4 branches missed.">            require(args.size() == 2 &amp;&amp; command.matches(&quot;[a-z]+&quot;), &quot;expected operation source milliseconds&quot;);</span>
+            SearchFlow.Operation op;
+<span class="fc" id="L138">            try { op = SearchFlow.Operation.valueOf(command.toUpperCase(Locale.ROOT)); }</span>
+<span class="fc" id="L139">            catch (IllegalArgumentException ex) { throw error(&quot;unknown operation &quot; + command); }</span>
+<span class="fc" id="L140">            var source = lookup(args.getFirst());</span>
+<span class="fc bfc" id="L141" title="All 6 branches covered.">            require(source.type == Type.Dataset || source.type == Type.Residuals || source.type == Type.Archive,</span>
+                    &quot;expected Dataset, Residuals or Archive&quot;);
+<span class="fc bfc" id="L143" title="All 4 branches covered.">            require(!SearchFlow.needsBasis(op) || source.basis, &quot;expected adaptive archive&quot;);</span>
+<span class="fc bfc" id="L144" title="All 4 branches covered.">            boolean basis = source.basis || op == SearchFlow.Operation.ADAPTIVE;</span>
+<span class="fc" id="L145">            bind(name, command, List.of(args.getFirst()), time(args.getLast()), new Symbol(Type.Archive, source.dataset, basis));</span>
+<span class="fc" id="L146">        }</span>
+
+        private void bind(String name, String command, List&lt;String&gt; args, long ms, Symbol result) {
+<span class="fc" id="L149">            names.put(name, result);</span>
+<span class="fc" id="L150">            code.add(new Instruction(line, name, command, args, ms, result.type, result.dataset));</span>
+<span class="fc" id="L151">        }</span>
+
+        private Symbol lookup(String name) {
+<span class="fc" id="L154">            require(names.containsKey(name), &quot;unknown name &quot; + name);</span>
+<span class="fc" id="L155">            return names.get(name);</span>
+        }
+
+        private long time(String word) {
+<span class="fc" id="L159">            require(word.matches(&quot;[0-9]{1,7}&quot;), &quot;invalid CPU milliseconds&quot;);</span>
+<span class="fc" id="L160">            long ms = Long.parseLong(word);</span>
+<span class="fc bfc" id="L161" title="All 4 branches covered.">            require(ms &gt; 0 &amp;&amp; ms &lt;= 3_600_000, &quot;expected 1..3600000 CPU milliseconds&quot;);</span>
+<span class="fc" id="L162">            return ms;</span>
+        }
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        private void require(boolean valid, String message) { if (!valid) throw error(message); }</span>
+<span class="fc" id="L165">        private IllegalArgumentException error(String message) { return new IllegalArgumentException(&quot;Line &quot; + line + &quot;: &quot; + message); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

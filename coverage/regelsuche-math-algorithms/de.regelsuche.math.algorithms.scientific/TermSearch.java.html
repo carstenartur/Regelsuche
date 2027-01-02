@@ -9,160 +9,168 @@ import java.util.function.BiConsumer;
 
 /** Invocation-local bases for descriptive fits. Do not feed fitted labels into forecasting. */
 final class TermSearch {
-<span class="fc" id="L12">    private record Basis(String stage, ScientificFormula original, List&lt;ScientificFormula&gt; terms) {}</span>
+    record Basis(String stage, ScientificFormula original, List&lt;ScientificFormula&gt; terms) {
+<span class="fc" id="L13">        Basis { terms = List.copyOf(terms); }</span>
+    }
 
     private final Sample data;
     private final BiConsumer&lt;String, ScientificFormula&gt; retain;
-<span class="fc" id="L16">    private final List&lt;Basis&gt; bases = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L17">    private final LinkedHashMap&lt;Object, ScientificFormula&gt; terms = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L18">    private final List&lt;Basis&gt; bases = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L19">    private final LinkedHashMap&lt;Object, ScientificFormula&gt; terms = new LinkedHashMap&lt;&gt;();</span>
 
-<span class="fc" id="L19">    TermSearch(Sample data, BiConsumer&lt;String, ScientificFormula&gt; retain) {</span>
-<span class="fc" id="L20">        this.data = data;</span>
-<span class="fc" id="L21">        this.retain = retain;</span>
-<span class="fc" id="L22">    }</span>
+<span class="fc" id="L21">    TermSearch(Sample data, BiConsumer&lt;String, ScientificFormula&gt; retain) {</span>
+<span class="fc" id="L22">        this.data = data;</span>
+<span class="fc" id="L23">        this.retain = retain;</span>
+<span class="fc" id="L24">    }</span>
 
     void remember(String stage, ScientificFormula original, SymbolicFit fit) {
-<span class="fc" id="L25">        var active = new ArrayList&lt;ScientificFormula&gt;();</span>
-<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (int i = 0; i &lt; fit.weights.length; i++) {</span>
-<span class="pc bpc" id="L27" title="1 of 2 branches missed.">            if (fit.weights[i] == 0) continue;</span>
-<span class="fc" id="L28">            var term = fit.terms.get(i);</span>
-<span class="fc" id="L29">            active.add(term);</span>
-<span class="fc" id="L30">            terms.putIfAbsent(term.tree(), term);</span>
+<span class="fc" id="L27">        var active = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        for (int i = 0; i &lt; fit.weights.length; i++) {</span>
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">            if (fit.weights[i] == 0) continue;</span>
+<span class="fc" id="L30">            var term = fit.terms.get(i);</span>
+<span class="fc" id="L31">            active.add(term);</span>
         }
-<span class="fc" id="L32">        bases.add(new Basis(stage, original, active));</span>
-<span class="fc" id="L33">    }</span>
+<span class="fc" id="L33">        append(new Basis(stage, original, active));</span>
+<span class="fc" id="L34">    }</span>
+
+<span class="fc" id="L36">    List&lt;Basis&gt; snapshot() { return List.copyOf(bases); }</span>
+
+    void append(Basis basis) {
+<span class="fc" id="L39">        bases.add(basis);</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        for (var term : basis.terms) terms.putIfAbsent(term.tree(), term);</span>
+<span class="fc" id="L41">    }</span>
 
     void refit(EquationSearchDeadline limit) {
-<span class="fc bfc" id="L36" title="All 2 branches covered.">        for (var basis : bases) {</span>
-<span class="pc bpc" id="L37" title="1 of 2 branches missed.">            if (limit.stopRequested()) break;</span>
-<span class="fc" id="L38">            fit(&quot;refit/&quot; + basis.stage, basis.terms, basis.original);</span>
-<span class="fc" id="L39">        }</span>
-<span class="fc" id="L40">    }</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        for (var basis : bases) {</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">            if (limit.stopRequested()) break;</span>
+<span class="fc" id="L46">            fit(&quot;refit/&quot; + basis.stage, basis.terms, basis.original);</span>
+<span class="fc" id="L47">        }</span>
+<span class="fc" id="L48">    }</span>
 
     void combine(EquationSearchDeadline limit) {
-<span class="fc" id="L43">        var pool = List.copyOf(terms.values());</span>
-<span class="pc bpc" id="L44" title="1 of 2 branches missed.">        if (!limit.stopRequested()) fit(&quot;combine/all&quot;, pool, null);</span>
-<span class="fc" id="L45">        select(&quot;combine&quot;, pool, limit);</span>
-<span class="fc" id="L46">    }</span>
+<span class="fc" id="L51">        var pool = List.copyOf(terms.values());</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        if (!limit.stopRequested()) fit(&quot;combine/all&quot;, pool, null);</span>
+<span class="fc" id="L53">        select(&quot;combine&quot;, pool, limit);</span>
+<span class="fc" id="L54">    }</span>
 
     void expand(EquationSearchDeadline limit) {
-<span class="fc" id="L49">        int p = data.x()[0].length;</span>
-<span class="fc" id="L50">        long available = Math.min(SearchResources.remaining(),Runtime.getRuntime().maxMemory());</span>
-<span class="fc" id="L51">        int cap = (int)Math.min(Integer.MAX_VALUE-1,available / (128L + 8L*data.y().length));</span>
-<span class="fc" id="L52">        var powers = new ArrayList&lt;ScientificFormula&gt;();</span>
-<span class="pc bpc" id="L53" title="2 of 6 branches missed.">        for (int degree = 1; degree &lt;= (p &lt;= 2 ? 10 : 5) &amp;&amp; !limit.stopRequested(); degree++) {</span>
-<span class="fc" id="L54">            enumerate(powers, p, 0, degree, null, cap + 1);</span>
-<span class="pc bpc" id="L55" title="1 of 2 branches missed.">            if (powers.size() &gt; cap) {</span>
-<span class="nc" id="L56">                SearchTrace.record(&quot;power&quot;, &quot;DICTIONARY_LIMIT&quot;, powers.removeLast(), cap);</span>
-<span class="nc" id="L57">                break;</span>
+<span class="fc" id="L57">        int p = data.x()[0].length;</span>
+<span class="fc" id="L58">        long available = Math.min(SearchResources.remaining(),Runtime.getRuntime().maxMemory());</span>
+<span class="fc" id="L59">        int cap = (int)Math.min(Integer.MAX_VALUE-1,available / (128L + 8L*data.y().length));</span>
+<span class="fc" id="L60">        var powers = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="pc bpc" id="L61" title="2 of 6 branches missed.">        for (int degree = 1; degree &lt;= (p &lt;= 2 ? 10 : 5) &amp;&amp; !limit.stopRequested(); degree++) {</span>
+<span class="fc" id="L62">            enumerate(powers, p, 0, degree, null, cap + 1);</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">            if (powers.size() &gt; cap) {</span>
+<span class="nc" id="L64">                SearchTrace.record(&quot;power&quot;, &quot;DICTIONARY_LIMIT&quot;, powers.removeLast(), cap);</span>
+<span class="nc" id="L65">                break;</span>
             }
-<span class="pc bpc" id="L59" title="1 of 2 branches missed.">            if (!limit.stopRequested()) fit(&quot;power/all&quot; + degree, powers, null);</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">            if (!limit.stopRequested()) fit(&quot;power/all&quot; + degree, powers, null);</span>
         }
-<span class="fc" id="L61">        select(&quot;power&quot;, powers, limit);</span>
-<span class="pc bpc" id="L62" title="1 of 4 branches missed.">        if (!terms.isEmpty() &amp;&amp; !limit.stopRequested()) {</span>
-<span class="fc" id="L63">            var mixed = new LinkedHashMap&lt;&gt;(terms);</span>
-<span class="fc bfc" id="L64" title="All 2 branches covered.">            for (var term : powers) mixed.putIfAbsent(term.tree(), term);</span>
-<span class="fc" id="L65">            select(&quot;mixed&quot;, List.copyOf(mixed.values()), limit);</span>
+<span class="fc" id="L69">        select(&quot;power&quot;, powers, limit);</span>
+<span class="pc bpc" id="L70" title="1 of 4 branches missed.">        if (!terms.isEmpty() &amp;&amp; !limit.stopRequested()) {</span>
+<span class="fc" id="L71">            var mixed = new LinkedHashMap&lt;&gt;(terms);</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            for (var term : powers) mixed.putIfAbsent(term.tree(), term);</span>
+<span class="fc" id="L73">            select(&quot;mixed&quot;, List.copyOf(mixed.values()), limit);</span>
         }
-<span class="fc" id="L67">    }</span>
+<span class="fc" id="L75">    }</span>
 
     private static void enumerate(List&lt;ScientificFormula&gt; pool, int p, int start, int degree,
                                   ScientificFormula prefix, int cap) {
-<span class="pc bpc" id="L71" title="1 of 4 branches missed.">        for (int j = start; j &lt; p &amp;&amp; pool.size() &lt; cap; j++) {</span>
-<span class="fc" id="L72">            var x = ScientificFormula.input(j);</span>
-<span class="fc bfc" id="L73" title="All 2 branches covered.">            var term = prefix == null ? x : prefix.multiply(x);</span>
-<span class="fc bfc" id="L74" title="All 2 branches covered.">            if (degree == 1) pool.add(term);</span>
-<span class="fc" id="L75">            else enumerate(pool, p, j, degree - 1, term, cap);</span>
+<span class="pc bpc" id="L79" title="1 of 4 branches missed.">        for (int j = start; j &lt; p &amp;&amp; pool.size() &lt; cap; j++) {</span>
+<span class="fc" id="L80">            var x = ScientificFormula.input(j);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            var term = prefix == null ? x : prefix.multiply(x);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            if (degree == 1) pool.add(term);</span>
+<span class="fc" id="L83">            else enumerate(pool, p, j, degree - 1, term, cap);</span>
         }
-<span class="fc" id="L77">    }</span>
+<span class="fc" id="L85">    }</span>
 
     private void fit(String stage, List&lt;ScientificFormula&gt; basis, ScientificFormula parent) {
-<span class="fc" id="L80">        long estimate = 32L*basis.size()*(data.y().length+(long)basis.size());</span>
-<span class="pc bpc" id="L81" title="1 of 2 branches missed.">        if (!SearchResources.fits(estimate)) {</span>
-<span class="nc" id="L82">            SearchTrace.record(stage,&quot;MEMORY&quot;,null,estimate,parent);</span>
-<span class="nc" id="L83">            return;</span>
+<span class="fc" id="L88">        long estimate = 32L*basis.size()*(data.y().length+(long)basis.size());</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">        if (!SearchResources.fits(estimate)) {</span>
+<span class="nc" id="L90">            SearchTrace.record(stage,&quot;MEMORY&quot;,null,estimate,parent);</span>
+<span class="nc" id="L91">            return;</span>
         }
         ScientificFormula f;
         try {
-<span class="fc" id="L87">            f = SymbolicFit.fit(data.x(), data.y(), basis, 0).formula();</span>
-<span class="nc" id="L88">        } catch (ArithmeticException ex) {</span>
-<span class="nc" id="L89">            SearchTrace.record(stage, &quot;FIT_FAILED&quot;, null, basis.size(), parent);</span>
-<span class="nc" id="L90">            return;</span>
-<span class="fc" id="L91">        }</span>
-<span class="fc" id="L92">        String rejection = data.domain().rejection(f);</span>
-<span class="pc bpc" id="L93" title="1 of 2 branches missed.">        SearchTrace.record(stage, rejection == null ? &quot;REFITTED&quot; : rejection, f, FormulaTreeOps.nodes(f.tree()), parent);</span>
-<span class="pc bpc" id="L94" title="1 of 2 branches missed.">        if (rejection == null) retain.accept(stage, f);</span>
-<span class="fc" id="L95">    }</span>
+<span class="fc" id="L95">            f = SymbolicFit.fit(data.x(), data.y(), basis, 0).formula();</span>
+<span class="nc" id="L96">        } catch (ArithmeticException ex) {</span>
+<span class="nc" id="L97">            SearchTrace.record(stage, &quot;FIT_FAILED&quot;, null, basis.size(), parent);</span>
+<span class="nc" id="L98">            return;</span>
+<span class="fc" id="L99">        }</span>
+<span class="fc" id="L100">        String rejection = data.domain().rejection(f);</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">        SearchTrace.record(stage, rejection == null ? &quot;REFITTED&quot; : rejection, f, FormulaTreeOps.nodes(f.tree()), parent);</span>
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">        if (rejection == null) retain.accept(stage, f);</span>
+<span class="fc" id="L103">    }</span>
 
     private static double dot(double[] a, double[] b) {
-<span class="fc" id="L98">        double sum = 0;</span>
-<span class="fc bfc" id="L99" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) sum += a[i] * b[i];</span>
-<span class="fc" id="L100">        return sum;</span>
+<span class="fc" id="L106">        double sum = 0;</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) sum += a[i] * b[i];</span>
+<span class="fc" id="L108">        return sum;</span>
     }
 
     private static void center(double[] v) {
-<span class="fc" id="L104">        double mean = Arrays.stream(v).average().orElseThrow();</span>
-<span class="fc bfc" id="L105" title="All 2 branches covered.">        for (int i = 0; i &lt; v.length; i++) v[i] -= mean;</span>
-<span class="fc" id="L106">    }</span>
+<span class="fc" id="L112">        double mean = Arrays.stream(v).average().orElseThrow();</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        for (int i = 0; i &lt; v.length; i++) v[i] -= mean;</span>
+<span class="fc" id="L114">    }</span>
 
     private static void remove(double[] v, double[] direction, double squared) {
-<span class="fc" id="L109">        double slope = dot(direction, v) / squared;</span>
-<span class="fc bfc" id="L110" title="All 2 branches covered.">        for (int i = 0; i &lt; v.length; i++) v[i] -= slope * direction[i];</span>
-<span class="fc" id="L111">    }</span>
+<span class="fc" id="L117">        double slope = dot(direction, v) / squared;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        for (int i = 0; i &lt; v.length; i++) v[i] -= slope * direction[i];</span>
+<span class="fc" id="L119">    }</span>
 
     private static int best(double[][] columns, double[] residual) {
-<span class="fc" id="L114">        int index = -1;</span>
-<span class="fc" id="L115">        double high = 0;</span>
-<span class="fc bfc" id="L116" title="All 2 branches covered.">        for (int j = 0; j &lt; columns.length; j++) {</span>
-<span class="fc" id="L117">            var v = columns[j];</span>
-<span class="fc bfc" id="L118" title="All 2 branches covered.">            if (v == null) continue;</span>
-<span class="fc" id="L119">            double norm = dot(v, v);</span>
-<span class="fc bfc" id="L120" title="All 2 branches covered.">            double gain = norm &gt; 1e-18 ? Math.abs(dot(v, residual)) / Math.sqrt(norm) : 0;</span>
-<span class="fc bfc" id="L121" title="All 2 branches covered.">            if (gain &gt; high) {</span>
-<span class="fc" id="L122">                high = gain;</span>
-<span class="fc" id="L123">                index = j;</span>
+<span class="fc" id="L122">        int index = -1;</span>
+<span class="fc" id="L123">        double high = 0;</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        for (int j = 0; j &lt; columns.length; j++) {</span>
+<span class="fc" id="L125">            var v = columns[j];</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            if (v == null) continue;</span>
+<span class="fc" id="L127">            double norm = dot(v, v);</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">            double gain = norm &gt; 1e-18 ? Math.abs(dot(v, residual)) / Math.sqrt(norm) : 0;</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">            if (gain &gt; high) {</span>
+<span class="fc" id="L130">                high = gain;</span>
+<span class="fc" id="L131">                index = j;</span>
             }
         }
-<span class="fc" id="L126">        return index;</span>
+<span class="fc" id="L134">        return index;</span>
     }
 
     /** Orthogonal forward selection. QR refits use the original terms at each checkpoint. */
     private void select(String stage, List&lt;ScientificFormula&gt; pool, EquationSearchDeadline limit) {
-<span class="fc" id="L131">        var residual = data.y().clone();</span>
-<span class="fc" id="L132">        center(residual);</span>
-<span class="fc" id="L133">        var columns = new double[pool.size()][];</span>
-<span class="fc bfc" id="L134" title="All 2 branches covered.">        for (int j = 0; j &lt; pool.size(); j++) {</span>
-<span class="pc bpc" id="L135" title="1 of 2 branches missed.">            if (limit.stopRequested()) return;</span>
-<span class="fc" id="L136">            var f = pool.get(j);</span>
-<span class="fc" id="L137">            double[] v = Arrays.stream(data.x()).mapToDouble(f::applyAsDouble).toArray();</span>
-<span class="fc" id="L138">            center(v);</span>
-<span class="fc" id="L139">            double scale = Math.sqrt(dot(v, v));</span>
-<span class="pc bpc" id="L140" title="2 of 4 branches missed.">            if (!(scale &gt; 0 &amp;&amp; Double.isFinite(scale))) {</span>
-<span class="nc" id="L141">                SearchTrace.record(stage, &quot;DEGENERATE_COLUMN&quot;, f, scale);</span>
-<span class="nc" id="L142">                continue;</span>
+<span class="fc" id="L139">        var residual = data.y().clone();</span>
+<span class="fc" id="L140">        center(residual);</span>
+<span class="fc" id="L141">        var columns = new double[pool.size()][];</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        for (int j = 0; j &lt; pool.size(); j++) {</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">            if (limit.stopRequested()) return;</span>
+<span class="fc" id="L144">            var f = pool.get(j);</span>
+<span class="fc" id="L145">            double[] v = Arrays.stream(data.x()).mapToDouble(f::applyAsDouble).toArray();</span>
+<span class="fc" id="L146">            center(v);</span>
+<span class="fc" id="L147">            double scale = Math.sqrt(dot(v, v));</span>
+<span class="pc bpc" id="L148" title="2 of 4 branches missed.">            if (!(scale &gt; 0 &amp;&amp; Double.isFinite(scale))) {</span>
+<span class="nc" id="L149">                SearchTrace.record(stage, &quot;DEGENERATE_COLUMN&quot;, f, scale);</span>
+<span class="nc" id="L150">                continue;</span>
             }
-<span class="fc bfc" id="L144" title="All 2 branches covered.">            for (int i = 0; i &lt; v.length; i++) v[i] /= scale;</span>
-<span class="fc" id="L145">            columns[j] = v;</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">            for (int i = 0; i &lt; v.length; i++) v[i] /= scale;</span>
+<span class="fc" id="L153">            columns[j] = v;</span>
         }
-<span class="fc" id="L147">        var chosen = new ArrayList&lt;ScientificFormula&gt;();</span>
-<span class="fc" id="L148">        int max = Math.min(pool.size(), residual.length - 1);</span>
-<span class="pc bpc" id="L149" title="1 of 4 branches missed.">        for (int k = 1; k &lt;= max &amp;&amp; !limit.stopRequested(); k++) {</span>
-<span class="fc" id="L150">            int index = best(columns, residual);</span>
-<span class="fc bfc" id="L151" title="All 2 branches covered.">            if (index &lt; 0) {</span>
-<span class="fc" id="L152">                SearchTrace.record(stage, &quot;NO_GAIN&quot;, null, chosen.size());</span>
-<span class="fc" id="L153">                break;</span>
+<span class="fc" id="L155">        var chosen = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc" id="L156">        int max = Math.min(pool.size(), residual.length - 1);</span>
+<span class="pc bpc" id="L157" title="1 of 4 branches missed.">        for (int k = 1; k &lt;= max &amp;&amp; !limit.stopRequested(); k++) {</span>
+<span class="fc" id="L158">            int index = best(columns, residual);</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">            if (index &lt; 0) {</span>
+<span class="fc" id="L160">                SearchTrace.record(stage, &quot;NO_GAIN&quot;, null, chosen.size());</span>
+<span class="fc" id="L161">                break;</span>
             }
-<span class="fc" id="L155">            chosen.add(pool.get(index));</span>
-<span class="fc" id="L156">            var u = columns[index];</span>
-<span class="fc" id="L157">            columns[index] = null;</span>
-<span class="fc" id="L158">            double squared = dot(u, u);</span>
-<span class="fc" id="L159">            double gain = dot(u, residual);</span>
-<span class="fc" id="L160">            SearchTrace.record(stage, &quot;TERM_GAIN_SSE&quot;, pool.get(index), gain * gain / squared);</span>
-<span class="fc" id="L161">            remove(residual, u, squared);</span>
-<span class="fc bfc" id="L162" title="All 4 branches covered.">            for (var v : columns) if (v != null) remove(v, u, squared);</span>
-<span class="pc bpc" id="L163" title="2 of 8 branches missed.">            if (k &lt;= 12 || k % 8 == 0 || k == max || k == pool.size()) fit(stage + &quot;/&quot; + k, chosen, null);</span>
+<span class="fc" id="L163">            chosen.add(pool.get(index));</span>
+<span class="fc" id="L164">            var u = columns[index];</span>
+<span class="fc" id="L165">            columns[index] = null;</span>
+<span class="fc" id="L166">            double squared = dot(u, u);</span>
+<span class="fc" id="L167">            double gain = dot(u, residual);</span>
+<span class="fc" id="L168">            SearchTrace.record(stage, &quot;TERM_GAIN_SSE&quot;, pool.get(index), gain * gain / squared);</span>
+<span class="fc" id="L169">            remove(residual, u, squared);</span>
+<span class="fc bfc" id="L170" title="All 4 branches covered.">            for (var v : columns) if (v != null) remove(v, u, squared);</span>
+<span class="pc bpc" id="L171" title="2 of 8 branches missed.">            if (k &lt;= 12 || k % 8 == 0 || k == max || k == pool.size()) fit(stage + &quot;/&quot; + k, chosen, null);</span>
         }
-<span class="fc bfc" id="L165" title="All 2 branches covered.">        if (chosen.size() == max) SearchTrace.record(stage, &quot;TERM_LIMIT&quot;, null, max);</span>
-<span class="fc" id="L166">    }</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        if (chosen.size() == max) SearchTrace.record(stage, &quot;TERM_LIMIT&quot;, null, max);</span>
+<span class="fc" id="L174">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
