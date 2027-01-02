@@ -163,7 +163,7 @@ public final class ScientificFormulaFit {
 <span class="fc" id="L163">            error += residual * residual;</span>
         }
 <span class="pc bpc" id="L165" title="1 of 4 branches missed.">        double nmse = fitter.variance == 0 ? error == 0 ? 0 : Double.POSITIVE_INFINITY : error / fitter.variance;</span>
-<span class="fc" id="L166">        var model = new EquationModel(family, formula.expression(), Math.max(1, formula.operationCount() + parameters), parameters, formula);</span>
+<span class="fc" id="L166">        var model = new EquationModel(family, formula.expression(), Math.max(1, formula.boundedOperationCount() + parameters), parameters, formula);</span>
 <span class="fc" id="L167">        return new Result(Optional.of(model), refined.status, parameters, refined.iterations, work.evaluations() - start, nmse);</span>
     }
 

@@ -46,7 +46,7 @@ import java.util.Set;
 <span class="fc" id="L46">            String reason = skip(c, product, x[0].length);</span>
 <span class="fc bfc" id="L47" title="All 2 branches covered.">            if (reason != null) return reason;</span>
 <span class="pc bpc" id="L48" title="1 of 4 branches missed.">            if (c == SearchCapability.INVERSE_RESIDUALS</span>
-<span class="pc bpc" id="L49" title="2 of 4 branches missed.">                    &amp;&amp; (x[0].length &gt; 8 || original.operationCount() &gt; 32 || x.length &lt; 15))</span>
+<span class="pc bpc" id="L49" title="2 of 4 branches missed.">                    &amp;&amp; (x[0].length &gt; 8 || original.boundedOperationCount() &gt; 32 || x.length &lt; 15))</span>
 <span class="nc" id="L50">                return &quot;inverse search requires 15 rows, up to 8 columns and 32 operations&quot;;</span>
 <span class="pc bpc" id="L51" title="2 of 10 branches missed.">            if (!plausible &amp;&amp; c != SearchCapability.MISSING_VARIABLES &amp;&amp; c != SearchCapability.INVERSE_RESIDUALS</span>
                     &amp;&amp; c != SearchCapability.HIGH_PRECISION &amp;&amp; c != SearchCapability.JOINT_SCALE)
@@ -80,7 +80,7 @@ import java.util.Set;
 <span class="fc bfc" id="L80" title="All 2 branches covered.">        if (deadline.stopRequested()) return new RefinementPlan(enabled, skipped);</span>
 <span class="fc bfc" id="L81" title="All 2 branches covered.">        if (active.isEmpty()) return new RefinementPlan(enabled, skipped);</span>
 <span class="fc" id="L82">        var tree = original.portableTree();</span>
-<span class="pc bpc" id="L83" title="3 of 6 branches missed.">        if (tree.isEmpty() || original.depth() &gt; 64 || original.operationCount() &gt; 500) {</span>
+<span class="pc bpc" id="L83" title="3 of 6 branches missed.">        if (tree.isEmpty() || original.depth() &gt; 64 || original.boundedOperationCount() &gt; 500) {</span>
 <span class="nc" id="L84">            return new RefinementPlan(active, skipped);</span>
         }
 <span class="fc" id="L86">        var shape = new Shape();</span>

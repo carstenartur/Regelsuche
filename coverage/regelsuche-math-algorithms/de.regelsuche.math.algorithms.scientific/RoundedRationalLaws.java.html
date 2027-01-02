@@ -36,7 +36,7 @@ final class RoundedRationalLaws {
 <span class="nc" id="L36">            ScientificFormula formula = formula(terms, a);</span>
 <span class="nc bnc" id="L37" title="All 4 branches missed.">            if (formula != null &amp;&amp; matches(formula, x, y, radius)) {</span>
 <span class="nc" id="L38">                models.putIfAbsent(formula.expression(), new EquationModel(FAMILY, formula.expression(),</span>
-<span class="nc" id="L39">                        formula.operationCount() + 1, 0, formula));</span>
+<span class="nc" id="L39">                        formula.boundedOperationCount() + 1, 0, formula));</span>
             }
 <span class="nc" id="L41">        }</span>
 <span class="nc" id="L42">        return List.copyOf(models.values());</span>

@@ -175,288 +175,347 @@ public final class ScientificEquationSearch {
 <span class="fc bfc" id="L175" title="All 2 branches covered.">        var control = options.structures().contains(EquationSearchOptions.Structure.MULTI_COORDINATE_LAWS)</span>
 <span class="fc" id="L176">                ? new SearchControl(options.adaptiveSearch().orElseGet(EquationSearchBudget::standard), deadline) : null;</span>
 <span class="fc" id="L177">        var sample = sampledObservations(measurements, targets, seriesIds, features, options);</span>
-<span class="fc" id="L178">        return fitSample(measurements, seriesIds, options, source, providers, providerBudget, deadline,</span>
+<span class="fc" id="L178">        return fitSample(measurements, targets, seriesIds, options, source, providers, providerBudget, deadline,</span>
                 diagnostics, control, sample, BASE_FAMILIES, null);
     }
 
     /** Resolve optional work after splitting. Group design depends on inputs and series IDs only. */
     static ScientificSearch.Result discoverPlanned(double[][] measurements, double[] targets, long[] seriesIds,
-            ScientificSearch config, List&lt;EquationCandidateProvider&gt; providers, EquationSearchDeadline deadline) {
-<span class="fc" id="L185">        var requested = java.util.EnumSet.noneOf(SearchCapability.class);</span>
-<span class="fc bfc" id="L186" title="All 2 branches covered.">        config.modes().forEach((key, mode) -&gt; { if (mode != ActivationMode.DISABLED) requested.add(key); });</span>
-<span class="fc" id="L187">        var initial = config.options(requested);</span>
-<span class="fc" id="L188">        int features = validateMeasurements(measurements, targets, seriesIds, initial);</span>
-<span class="fc" id="L189">        var sample = sampledObservations(measurements, targets, seriesIds, features, initial);</span>
-<span class="pc bpc" id="L190" title="1 of 4 branches missed.">        var plan = config.plan(sample.fitX(), sample.fitY(), seriesIds != null, sample.experiment() != null, false);</span>
-<span class="fc" id="L191">        var combined = new ArrayList&lt;&gt;(providers);</span>
-<span class="fc" id="L192">        combined.addAll(SearchRegistry.providers(plan.enabled()));</span>
-<span class="fc" id="L193">        providers = List.copyOf(combined);</span>
-<span class="fc bfc" id="L194" title="All 4 branches covered.">        boolean pipeline = !providers.isEmpty() || plan.enabled().contains(SearchCapability.RECURSIVE_SEARCH);</span>
-<span class="fc" id="L195">        var work = DiscoveryWork.split(config, pipeline, sample.fitY().length);</span>
-<span class="fc" id="L196">        var options = work.pipeline().options(plan.enabled());</span>
-<span class="fc bfc" id="L197" title="All 2 branches covered.">        validateProviders(features, providers, options, seriesIds != null);</span>
-<span class="fc bfc" id="L198" title="All 4 branches covered.">        var diagnostics = new SearchDiagnostics(deadline.limited() || !providers.isEmpty()</span>
-<span class="fc bfc" id="L199" title="All 2 branches covered.">                || plan.enabled().contains(SearchCapability.SEARCH_DIAGNOSTICS));</span>
-<span class="pc bpc" id="L200" title="1 of 2 branches missed.">        var control = plan.enabled().contains(SearchCapability.MULTI_COORDINATE_LAWS)</span>
-<span class="pc" id="L201">                ? new SearchControl(options.adaptiveSearch().orElseGet(EquationSearchBudget::standard), deadline) : null;</span>
-<span class="fc" id="L202">        var archive = new RefinementArchive(config, plan, work);</span>
-<span class="fc" id="L203">        var run = fitSample(measurements, seriesIds, options, null, providers, work.pipeline().budget().work(),</span>
-<span class="fc" id="L204">                deadline, diagnostics, control, sample, plan.enabled(), archive);</span>
-<span class="fc" id="L205">        run.result().best().ifPresent(SearchCosts::winner);</span>
-<span class="fc" id="L206">        return config.finish(run, plan, archive, sample.x(), sample.y(), sample.folds(), deadline);</span>
+            ScientificSearch config, List&lt;EquationCandidateProvider&gt; providers, EquationSearchDeadline deadline,
+            boolean fitAll) {
+<span class="fc" id="L186">        var requested = java.util.EnumSet.noneOf(SearchCapability.class);</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">        config.modes().forEach((key, mode) -&gt; { if (mode != ActivationMode.DISABLED) requested.add(key); });</span>
+<span class="fc" id="L188">        var initial = config.options(requested);</span>
+<span class="fc" id="L189">        int features = validateMeasurements(measurements, targets, seriesIds, initial);</span>
+        // In descriptive mode the partitions are internal diagnostics. No response is held out of fitting.
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        var sample = fitAll ? new SampledObservations(java.util.stream.IntStream.range(0, targets.length).toArray(),</span>
+<span class="fc" id="L192">                measurements, targets, ValidationDesign.split(measurements), seriesIds, null, measurements, targets)</span>
+<span class="fc" id="L193">                : sampledObservations(measurements, targets, seriesIds, features, initial);</span>
+<span class="pc bpc" id="L194" title="1 of 4 branches missed.">        var plan = config.plan(sample.fitX(), sample.fitY(), seriesIds != null, sample.experiment() != null, false);</span>
+<span class="fc" id="L195">        var combined = new ArrayList&lt;&gt;(providers);</span>
+<span class="fc" id="L196">        combined.addAll(SearchRegistry.providers(plan.enabled()));</span>
+<span class="fc" id="L197">        providers = List.copyOf(combined);</span>
+<span class="fc bfc" id="L198" title="All 4 branches covered.">        boolean pipeline = !providers.isEmpty() || plan.enabled().contains(SearchCapability.RECURSIVE_SEARCH);</span>
+<span class="fc" id="L199">        var work = DiscoveryWork.split(config, pipeline, sample.fitY().length);</span>
+<span class="fc" id="L200">        var options = work.pipeline().options(plan.enabled());</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">        validateProviders(features, providers, options, seriesIds != null);</span>
+<span class="fc bfc" id="L202" title="All 4 branches covered.">        var diagnostics = new SearchDiagnostics(deadline.limited() || !providers.isEmpty()</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">                || plan.enabled().contains(SearchCapability.SEARCH_DIAGNOSTICS));</span>
+<span class="pc bpc" id="L204" title="1 of 2 branches missed.">        var control = plan.enabled().contains(SearchCapability.MULTI_COORDINATE_LAWS)</span>
+<span class="pc" id="L205">                ? new SearchControl(options.adaptiveSearch().orElseGet(EquationSearchBudget::standard), deadline) : null;</span>
+<span class="fc" id="L206">        var archive = new RefinementArchive(config, plan, work);</span>
+<span class="fc" id="L207">        var run = fitSample(measurements, targets, seriesIds, options, null, providers, work.pipeline().budget().work(),</span>
+<span class="fc" id="L208">                deadline, diagnostics, control, sample, plan.enabled(), archive);</span>
+<span class="fc" id="L209">        run.result().best().ifPresent(SearchCosts::winner);</span>
+<span class="fc" id="L210">        return config.finish(run, plan, archive, sample.x(), sample.y(), sample.folds(), deadline);</span>
     }
 
-    private static EquationSearchRun fitSample(double[][] measurements, long[] seriesIds, EquationSearchOptions options,
+    private static EquationSearchRun fitSample(double[][] measurements, double[] targets, long[] seriesIds, EquationSearchOptions options,
             EquationModel source, List&lt;EquationCandidateProvider&gt; providers, EquationCandidateWorkBudget providerBudget,
             EquationSearchDeadline deadline, SearchDiagnostics diagnostics, SearchControl control,
             SampledObservations sample, Set&lt;SearchCapability&gt; enabled, RefinementArchive archive) {
-<span class="fc" id="L213">        int features = measurements[0].length;</span>
-<span class="fc" id="L214">        double[][] x = sample.x();</span>
-<span class="fc" id="L215">        double[] y = sample.y();</span>
-<span class="fc" id="L216">        int[][] folds = sample.folds();</span>
-<span class="fc" id="L217">        double[][] fitX = sample.fitX();</span>
-<span class="fc" id="L218">        double[] fitY = sample.fitY();</span>
-<span class="fc" id="L219">        var unrestricted = new IdentityHashMap&lt;EquationModel, EquationModel&gt;();</span>
-<span class="fc" id="L220">        BiConsumer&lt;EquationModel, EquationModel&gt; recordPair = (free, restricted) -&gt; unrestricted.put(restricted, free);</span>
-<span class="fc" id="L221">        var candidates = initialCandidates(fitX, fitY, options, recordPair, deadline, enabled);</span>
-<span class="fc" id="L222">        SearchGrammar.filter(candidates);</span>
-<span class="fc bfc" id="L223" title="All 2 branches covered.">        var earlyGraph = archive == null ? List.&lt;EquationModel&gt;of() : archive.earlyGraph(fitX, fitY, deadline);</span>
-<span class="fc" id="L224">        var forward = addForwardCandidates(fitX, fitY, options, candidates, deadline);</span>
-<span class="fc" id="L225">        addSignalCandidates(sample, seriesIds, options, candidates, deadline);</span>
-<span class="fc" id="L226">        var structures = options.structures();</span>
-<span class="fc" id="L227">        addStructuralCandidates(fitX, fitY, structures, candidates, deadline);</span>
-<span class="pc bpc" id="L228" title="1 of 4 branches missed.">        boolean transients = seriesIds == null &amp;&amp; structures.contains(EquationSearchOptions.Structure.TRANSIENT_FITTING);</span>
-<span class="pc bpc" id="L229" title="1 of 4 branches missed.">        var robust = structures.contains(EquationSearchOptions.Structure.ROBUST_FITTING) &amp;&amp; !deadline.stopRequested()</span>
-<span class="pc bpc" id="L230" title="1 of 2 branches missed.">                ? generate(transients ? ROBUST_FITTING + &quot;+&quot; + TRANSIENT_FITTING : ROBUST_FITTING.name(),</span>
-<span class="fc" id="L231">                        () -&gt; RobustCandidates.fit(fitX, fitY, candidates, transients))</span>
-<span class="fc" id="L232">                : List.&lt;EquationModel&gt;of();</span>
-<span class="fc" id="L233">        var validatedRational = new ArrayList&lt;EquationModel&gt;();</span>
-<span class="fc" id="L234">        var acceptRational = rationalAlternatives(x, y, folds, validatedRational, recordPair);</span>
-<span class="pc bpc" id="L235" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.JOINT_COORDINATE_PAIRS) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L236">            candidates.addAll(generate(JOINT_COORDINATE_PAIRS, () -&gt;</span>
-<span class="fc" id="L237">                    ComposedCoordinateSearch.fit(fitX, fitY, CoordinateDictionary.Mode.JOINT, acceptRational)));</span>
-<span class="fc" id="L238">            SearchCosts.emitted(JOINT_COORDINATE_PAIRS.name(), validatedRational);</span>
-        }
-<span class="fc bfc" id="L240" title="All 2 branches covered.">        if (!deadline.stopRequested()) addResidualCandidates(source, options, fitX, fitY, candidates);</span>
-<span class="fc" id="L241">        candidates.addAll(robust);</span>
-<span class="fc" id="L242">        SearchGrammar.filter(candidates);</span>
-        // Holdout decisions must not seed another round of hypothesis generation.
-<span class="fc" id="L244">        var generationEvidence = new ArrayList&lt;&gt;(candidates);</span>
-<span class="fc" id="L245">        candidates.addAll(validatedRational);</span>
-<span class="fc bfc" id="L246" title="All 2 branches covered.">        var observed = deadline.stopRequested() ? List.&lt;EquationModel&gt;of() : observedCandidates(structures, x, y, folds);</span>
-<span class="fc" id="L247">        candidates.addAll(observed);</span>
-<span class="fc bfc" id="L248" title="All 2 branches covered.">        if (!deadline.stopRequested()) options.targetRoundingRadius().ifPresent(radius -&gt;</span>
-<span class="nc" id="L249">                candidates.addAll(generate(&quot;rounded_rational&quot;, () -&gt; RoundedRationalLaws.fit(x, y, folds, radius))));</span>
-<span class="fc" id="L250">        SearchGrammar.filter(candidates);</span>
-<span class="fc" id="L251">        var initial = validateOrdinaryCandidates(candidates, structures, sample, diagnostics, deadline);</span>
-<span class="fc" id="L252">        var extra = coordinateAdditions(structures, fitX, fitY, validatedRational, acceptRational, diagnostics, deadline);</span>
-<span class="fc" id="L253">        SearchGrammar.filter(extra);</span>
-        // Rational alternatives have already inspected validation folds. They cannot decide
-        // whether another generator runs or seed its numerical parameters.
-<span class="fc bfc" id="L256" title="All 2 branches covered.">        extra.stream().filter(model -&gt; !unrestricted.containsKey(model)).forEach(generationEvidence::add);</span>
-<span class="fc bfc" id="L257" title="All 2 branches covered.">        var termination = deadline.stopRequested() ? deadline.termination()</span>
-<span class="fc" id="L258">                : addAdaptiveCandidates(extra, generationEvidence, fitX, fitY, options, control, diagnostics);</span>
-<span class="fc" id="L259">        SearchGrammar.filter(generationEvidence);</span>
-<span class="fc" id="L260">        var formulaCandidates = EquationCandidatePipeline.fitWithWork(generationEvidence, fitX, fitY,</span>
-<span class="fc" id="L261">                options.recursiveSearch(), providers, providerBudget, diagnostics, deadline);</span>
-<span class="fc bfc" id="L262" title="All 2 branches covered.">        if (archive != null) {</span>
-<span class="fc" id="L263">            archive.collect(generationEvidence, formulaCandidates.models(), fitX, fitY, deadline);</span>
-        }
-<span class="fc" id="L265">        extra.addAll(formulaCandidates.models());</span>
-<span class="fc bfc" id="L266" title="All 2 branches covered.">        if (formulaCandidates.termination() != EquationSearchDiagnostics.Termination.COMPLETED) {</span>
-<span class="fc" id="L267">            termination = formulaCandidates.termination();</span>
-        }
-<span class="fc bfc" id="L269" title="All 2 branches covered.">        if (!deadline.stopRequested()) addStableCandidates(candidates, extra, fitX, fitY, structures, diagnostics);</span>
-<span class="fc" id="L270">        extra.addAll(earlyGraph);</span>
-        // A separate late proposal cannot displace provider seeds or affect earlier routing.
-        // Do not feed validation folds or their rankings back into the composition search.
-<span class="fc bfc" id="L273" title="All 2 branches covered.">        if (archive != null) extra.addAll(archive.compositions(generationEvidence, formulaCandidates.models(),</span>
-                fitX, fitY, deadline));
-<span class="fc" id="L275">        SearchGrammar.filter(extra);</span>
-<span class="fc" id="L276">        var combined = validateAdditionalCandidates(extra, initial.ranked(), initial.relative(), x, y, folds, diagnostics);</span>
-<span class="fc" id="L277">        var ranked = combined.ranked();</span>
-<span class="fc" id="L278">        var simple = combined.relative();</span>
-<span class="fc bfc" id="L279" title="All 2 branches covered.">        var choices = deadline.stopRequested()</span>
-<span class="fc" id="L280">                ? new CoefficientChoices(ranked, ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2], deadline), simple)</span>
-<span class="fc" id="L281">                : refineCoefficientChoices(structures, ranked, simple, x, y, folds, unrestricted, deadline);</span>
-<span class="fc" id="L282">        ranked = choices.ranked();</span>
-<span class="fc" id="L283">        var parsimonious = choices.parsimonious();</span>
-<span class="fc" id="L284">        simple = choices.relative();</span>
-<span class="fc" id="L285">        var evidence = collectEvidence(ranked, forward, observed);</span>
-<span class="pc bpc" id="L286" title="3 of 4 branches missed.">        var extrapolation = structures.contains(EquationSearchOptions.Structure.EXTRAPOLATION_SELECTION) &amp;&amp; !deadline.stopRequested()</span>
-<span class="nc" id="L287">                ? SearchCosts.measure(EXTRAPOLATION_SELECTION, () -&gt;</span>
-<span class="nc" id="L288">                        ExtrapolationSelection.onTrainingBox(choices.ranked(), parsimonious, x, y))</span>
-<span class="fc" id="L289">                : Optional.&lt;RankedEquation&gt;empty();</span>
-<span class="fc" id="L290">        var proposal = ModelValidation.propose(ranked, x, y, measurements, deadline);</span>
-<span class="fc" id="L291">        var comparisons = ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2], deadline);</span>
-<span class="fc bfc" id="L292" title="All 2 branches covered.">        if (deadline.stopRequested()) termination = deadline.termination();</span>
-<span class="fc" id="L293">        var invocationEvidence = diagnostics.evidence(termination);</span>
-<span class="fc" id="L294">        var result = new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,</span>
-                ranked, proposal, parsimonious, comparisons,
-<span class="fc" id="L296">                evidence.path(), evidence.alternatives(), simple, evidence.observed(), extrapolation,</span>
-<span class="fc" id="L297">                invocationEvidence.diagnostics());</span>
-<span class="fc" id="L298">        return new EquationSearchRun(result, invocationEvidence);</span>
+<span class="fc" id="L217">        var fit = new SampleFit(sample, options, deadline, diagnostics, archive);</span>
+<span class="fc" id="L218">        var ordinary = fit.generateOrdinary(seriesIds, source, enabled);</span>
+<span class="fc" id="L219">        var history = new FormulaHistory(measurements, targets, sample.x(), sample.y(), sample.folds());</span>
+<span class="fc" id="L220">        ordinary.candidates.forEach(m -&gt; history.model(&quot;ordinary&quot;, m));</span>
+<span class="fc" id="L221">        ordinary.earlyGraph.forEach(m -&gt; history.model(&quot;graph&quot;, m));</span>
+<span class="fc" id="L222">        var initial = validateOrdinaryCandidates(ordinary.candidates, options.structures(), sample, diagnostics, deadline);</span>
+<span class="fc" id="L223">        var additions = fit.expand(ordinary, providers, providerBudget, control, history);</span>
+<span class="fc" id="L224">        var combined = validateAdditionalCandidates(additions.models, initial.ranked(), initial.relative(),</span>
+<span class="fc" id="L225">                sample.x(), sample.y(), sample.folds(), diagnostics);</span>
+<span class="fc" id="L226">        return fit.finish(measurements, ordinary, combined, history, additions.termination);</span>
     }
 
-<span class="fc" id="L301">    private record SampledObservations(int[] rows, double[][] x, double[] y, int[][] folds,</span>
+    /** Only generationEvidence may seed the adaptive and recursive searches. */
+<span class="fc" id="L230">    private record Ordinary(List&lt;EquationModel&gt; candidates, List&lt;EquationModel&gt; generationEvidence,</span>
+            List&lt;EquationModel&gt; earlyGraph, ForwardEquationSearch.Fit forward, List&lt;EquationModel&gt; observed,
+            IdentityHashMap&lt;EquationModel, EquationModel&gt; unrestricted, List&lt;EquationModel&gt; validatedRational,
+            BiConsumer&lt;EquationModel, EquationModel&gt; acceptRational) {}
+
+<span class="fc" id="L235">    private record Additions(List&lt;EquationModel&gt; models, EquationSearchDiagnostics.Termination termination) {}</span>
+
+<span class="fc" id="L237">    private record SampleFit(SampledObservations sample, EquationSearchOptions options,</span>
+            EquationSearchDeadline deadline, SearchDiagnostics diagnostics, RefinementArchive archive) {
+        Ordinary generateOrdinary(long[] seriesIds, EquationModel source, Set&lt;SearchCapability&gt; enabled) {
+<span class="fc" id="L240">            var x = sample.x();</span>
+<span class="fc" id="L241">            var y = sample.y();</span>
+<span class="fc" id="L242">            var folds = sample.folds();</span>
+<span class="fc" id="L243">            var fitX = sample.fitX();</span>
+<span class="fc" id="L244">            var fitY = sample.fitY();</span>
+<span class="fc" id="L245">            var unrestricted = new IdentityHashMap&lt;EquationModel, EquationModel&gt;();</span>
+<span class="fc" id="L246">            BiConsumer&lt;EquationModel, EquationModel&gt; recordPair = (free, restricted) -&gt; unrestricted.put(restricted, free);</span>
+<span class="fc" id="L247">            var candidates = initialCandidates(fitX, fitY, options, recordPair, deadline, enabled);</span>
+<span class="fc" id="L248">            SearchGrammar.filter(candidates);</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">            var earlyGraph = archive == null ? List.&lt;EquationModel&gt;of() : archive.earlyGraph(fitX, fitY, deadline);</span>
+<span class="fc" id="L250">            var forward = addForwardCandidates(fitX, fitY, options, candidates, deadline);</span>
+<span class="fc" id="L251">            addSignalCandidates(sample, seriesIds, options, candidates, deadline);</span>
+<span class="fc" id="L252">            var structures = options.structures();</span>
+<span class="fc" id="L253">            addStructuralCandidates(fitX, fitY, structures, candidates, deadline);</span>
+<span class="pc bpc" id="L254" title="1 of 4 branches missed.">            boolean transients = seriesIds == null &amp;&amp; structures.contains(EquationSearchOptions.Structure.TRANSIENT_FITTING);</span>
+<span class="pc bpc" id="L255" title="1 of 4 branches missed.">            var robust = structures.contains(EquationSearchOptions.Structure.ROBUST_FITTING) &amp;&amp; !deadline.stopRequested()</span>
+<span class="pc bpc" id="L256" title="1 of 2 branches missed.">                    ? generate(transients ? ROBUST_FITTING + &quot;+&quot; + TRANSIENT_FITTING : ROBUST_FITTING.name(),</span>
+<span class="fc" id="L257">                            () -&gt; RobustCandidates.fit(fitX, fitY, candidates, transients))</span>
+<span class="fc" id="L258">                    : List.&lt;EquationModel&gt;of();</span>
+<span class="fc" id="L259">            var validatedRational = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc" id="L260">            var acceptRational = rationalAlternatives(x, y, folds, validatedRational, recordPair);</span>
+<span class="pc bpc" id="L261" title="1 of 4 branches missed.">            if (structures.contains(EquationSearchOptions.Structure.JOINT_COORDINATE_PAIRS) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L262">                candidates.addAll(generate(JOINT_COORDINATE_PAIRS, () -&gt;</span>
+<span class="fc" id="L263">                        ComposedCoordinateSearch.fit(fitX, fitY, CoordinateDictionary.Mode.JOINT, acceptRational)));</span>
+<span class="fc" id="L264">                SearchCosts.emitted(JOINT_COORDINATE_PAIRS.name(), validatedRational);</span>
+            }
+<span class="fc bfc" id="L266" title="All 2 branches covered.">            if (!deadline.stopRequested()) addResidualCandidates(source, options, fitX, fitY, candidates);</span>
+<span class="fc" id="L267">            candidates.addAll(robust);</span>
+<span class="fc" id="L268">            SearchGrammar.filter(candidates);</span>
+            // Holdout decisions must not seed another round of hypothesis generation.
+<span class="fc" id="L270">            var generationEvidence = new ArrayList&lt;&gt;(candidates);</span>
+<span class="fc" id="L271">            candidates.addAll(validatedRational);</span>
+<span class="fc bfc" id="L272" title="All 2 branches covered.">            var observed = deadline.stopRequested() ? List.&lt;EquationModel&gt;of() : observedCandidates(structures, x, y, folds);</span>
+<span class="fc" id="L273">            candidates.addAll(observed);</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">            if (!deadline.stopRequested()) options.targetRoundingRadius().ifPresent(radius -&gt;</span>
+<span class="nc" id="L275">                    candidates.addAll(generate(&quot;rounded_rational&quot;, () -&gt; RoundedRationalLaws.fit(x, y, folds, radius))));</span>
+<span class="fc" id="L276">            SearchGrammar.filter(candidates);</span>
+<span class="fc" id="L277">            return new Ordinary(candidates, generationEvidence, earlyGraph, forward, observed,</span>
+                    unrestricted, validatedRational, acceptRational);
+        }
+
+        Additions expand(Ordinary ordinary, List&lt;EquationCandidateProvider&gt; providers,
+                EquationCandidateWorkBudget providerBudget, SearchControl control, FormulaHistory history) {
+<span class="fc" id="L283">            var fitX = sample.fitX();</span>
+<span class="fc" id="L284">            var fitY = sample.fitY();</span>
+<span class="fc" id="L285">            var structures = options.structures();</span>
+<span class="fc" id="L286">            var generationEvidence = ordinary.generationEvidence;</span>
+<span class="fc" id="L287">            var extra = coordinateAdditions(structures, fitX, fitY,</span>
+                    ordinary.validatedRational, ordinary.acceptRational, diagnostics, deadline);
+<span class="fc" id="L289">            SearchGrammar.filter(extra);</span>
+            // Rational alternatives have already inspected validation folds. They cannot decide
+            // whether another generator runs or seed its numerical parameters.
+<span class="fc bfc" id="L292" title="All 2 branches covered.">            extra.stream().filter(model -&gt; !ordinary.unrestricted.containsKey(model)).forEach(generationEvidence::add);</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">            var termination = deadline.stopRequested() ? deadline.termination()</span>
+<span class="fc" id="L294">                    : addAdaptiveCandidates(extra, generationEvidence, fitX, fitY, options, control, diagnostics);</span>
+<span class="fc" id="L295">            SearchGrammar.filter(generationEvidence);</span>
+<span class="fc" id="L296">            extra.forEach(m -&gt; history.model(&quot;adaptive&quot;, m));</span>
+<span class="fc" id="L297">            var formulaCandidates = ScopedValue.where(FormulaHistory.CURRENT, history).call(() -&gt;</span>
+<span class="fc" id="L298">                    EquationCandidatePipeline.fitWithWork(generationEvidence, fitX, fitY,</span>
+<span class="fc" id="L299">                    options.recursiveSearch(), providers, providerBudget, diagnostics, deadline));</span>
+<span class="fc bfc" id="L300" title="All 2 branches covered.">            if (archive != null) {</span>
+<span class="fc" id="L301">                archive.collect(generationEvidence, formulaCandidates.models(), fitX, fitY, deadline);</span>
+            }
+<span class="fc" id="L303">            extra.addAll(formulaCandidates.models());</span>
+<span class="fc bfc" id="L304" title="All 2 branches covered.">            if (formulaCandidates.termination() != EquationSearchDiagnostics.Termination.COMPLETED) {</span>
+<span class="fc" id="L305">                termination = formulaCandidates.termination();</span>
+            }
+<span class="fc bfc" id="L307" title="All 2 branches covered.">            if (!deadline.stopRequested()) addStableCandidates(ordinary.candidates, extra, fitX, fitY, structures, diagnostics);</span>
+<span class="fc" id="L308">            extra.addAll(ordinary.earlyGraph);</span>
+            // A separate late proposal cannot displace provider seeds or affect earlier routing.
+            // Do not feed validation folds or their rankings back into the composition search.
+<span class="fc bfc" id="L311" title="All 2 branches covered.">            if (archive != null) extra.addAll(archive.compositions(generationEvidence, formulaCandidates.models(),</span>
+                    fitX, fitY, deadline));
+<span class="fc" id="L313">            SearchGrammar.filter(extra);</span>
+<span class="fc" id="L314">            extra.forEach(m -&gt; history.model(&quot;additional&quot;, m));</span>
+<span class="fc bfc" id="L315" title="All 2 branches covered.">            if (archive != null) {</span>
+<span class="fc bfc" id="L316" title="All 2 branches covered.">                for (var refinement : archive.snapshot()) {</span>
+<span class="fc" id="L317">                    history.record(&quot;original&quot;, refinement.original());</span>
+<span class="pc" id="L318">                    refinement.archive().forEach(c -&gt; history.record(&quot;refinement&quot;, c.formula()));</span>
+<span class="fc" id="L319">                }</span>
+            }
+<span class="fc" id="L321">            return new Additions(extra, termination);</span>
+        }
+
+        EquationSearchRun finish(double[][] measurements, Ordinary ordinary, ValidatedAdditions combined,
+                FormulaHistory history, EquationSearchDiagnostics.Termination termination) {
+<span class="fc" id="L326">            var x = sample.x();</span>
+<span class="fc" id="L327">            var y = sample.y();</span>
+<span class="fc" id="L328">            var folds = sample.folds();</span>
+<span class="fc" id="L329">            var structures = options.structures();</span>
+<span class="fc" id="L330">            var ranked = combined.ranked();</span>
+<span class="fc" id="L331">            ranked.forEach(r -&gt; history.model(&quot;validated&quot;, r.model()));</span>
+<span class="fc" id="L332">            var simple = combined.relative();</span>
+<span class="fc bfc" id="L333" title="All 2 branches covered.">            var choices = deadline.stopRequested()</span>
+<span class="fc" id="L334">                    ? new CoefficientChoices(ranked, ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2], deadline), simple)</span>
+<span class="fc" id="L335">                    : refineCoefficientChoices(structures, ranked, simple, x, y, folds, ordinary.unrestricted, deadline, history);</span>
+<span class="fc" id="L336">            ranked = choices.ranked();</span>
+<span class="fc" id="L337">            ranked.forEach(r -&gt; history.model(&quot;final&quot;, r.model()));</span>
+<span class="fc" id="L338">            var parsimonious = choices.parsimonious();</span>
+<span class="fc" id="L339">            simple = choices.relative();</span>
+<span class="fc" id="L340">            var evidence = collectEvidence(ranked, ordinary.forward, ordinary.observed);</span>
+<span class="pc bpc" id="L341" title="3 of 4 branches missed.">            var extrapolation = structures.contains(EquationSearchOptions.Structure.EXTRAPOLATION_SELECTION) &amp;&amp; !deadline.stopRequested()</span>
+<span class="nc" id="L342">                    ? SearchCosts.measure(EXTRAPOLATION_SELECTION, () -&gt;</span>
+<span class="nc" id="L343">                            ExtrapolationSelection.onTrainingBox(choices.ranked(), parsimonious, x, y))</span>
+<span class="fc" id="L344">                    : Optional.&lt;RankedEquation&gt;empty();</span>
+<span class="fc" id="L345">            var proposal = ModelValidation.propose(ranked, x, y, measurements, deadline);</span>
+<span class="fc" id="L346">            var comparisons = ModelValidation.compareCoefficients(ranked, ordinary.unrestricted, x, y, folds[1], folds[2], deadline);</span>
+<span class="fc" id="L347">            var leaders = history.snapshot(deadline);</span>
+<span class="fc bfc" id="L348" title="All 2 branches covered.">            if (deadline.stopRequested()) termination = deadline.termination();</span>
+<span class="fc" id="L349">            var invocationEvidence = diagnostics.evidence(termination);</span>
+<span class="fc" id="L350">            var result = new EquationSearchResult(measurements[0].length, sample.fitX().length, folds[1].length, folds[2].length,</span>
+                    ranked, proposal, parsimonious, comparisons,
+<span class="fc" id="L352">                    evidence.path(), evidence.alternatives(), simple, evidence.observed(), extrapolation,</span>
+<span class="fc" id="L353">                    invocationEvidence.diagnostics(), leaders);</span>
+<span class="fc" id="L354">            return new EquationSearchRun(result, invocationEvidence);</span>
+        }
+    }
+
+<span class="fc" id="L358">    private record SampledObservations(int[] rows, double[][] x, double[] y, int[][] folds,</span>
                                        long[] groups, ConditionFrequencySearch.Design experiment,
                                        double[][] fitX, double[] fitY) {}
 
     /** Prepares the same sampled observations and disjoint validation folds before any fitting. */
     private static SampledObservations sampledObservations(double[][] measurements, double[] targets,
             long[] seriesIds, int features, EquationSearchOptions options) {
-<span class="fc" id="L308">        int[] sampled = sampleRows(measurements, targets, seriesIds, features);</span>
-<span class="fc" id="L309">        int sampleSize = sampled.length;</span>
-<span class="fc" id="L310">        ConditionFrequencySearch.Design experiment = null;</span>
-<span class="pc bpc" id="L311" title="1 of 4 branches missed.">        if (seriesIds != null &amp;&amp; options.structures().contains(EquationSearchOptions.Structure.CONDITION_FREQUENCY_LAWS)) {</span>
-<span class="nc" id="L312">            experiment = ConditionFrequencySearch.design(measurements, seriesIds);</span>
+<span class="fc" id="L365">        int[] sampled = sampleRows(measurements, targets, seriesIds, features);</span>
+<span class="fc" id="L366">        int sampleSize = sampled.length;</span>
+<span class="fc" id="L367">        ConditionFrequencySearch.Design experiment = null;</span>
+<span class="pc bpc" id="L368" title="1 of 4 branches missed.">        if (seriesIds != null &amp;&amp; options.structures().contains(EquationSearchOptions.Structure.CONDITION_FREQUENCY_LAWS)) {</span>
+<span class="nc" id="L369">            experiment = ConditionFrequencySearch.design(measurements, seriesIds);</span>
         }
-<span class="pc bpc" id="L314" title="1 of 2 branches missed.">        long[] groups = experiment == null ? seriesIds : experiment.conditions();</span>
-<span class="pc bpc" id="L315" title="3 of 4 branches missed.">        if (experiment != null &amp;&amp; sampleSize &lt; targets.length) preserveThreeSeries(sampled, groups);</span>
-<span class="fc" id="L316">        double[][] x = new double[sampleSize][];</span>
-<span class="fc" id="L317">        double[] y = new double[sampleSize];</span>
-<span class="fc bfc" id="L318" title="All 2 branches covered.">        for (int i = 0; i &lt; sampleSize; i++) {</span>
-<span class="fc" id="L319">            x[i] = measurements[sampled[i]].clone();</span>
-<span class="fc" id="L320">            y[i] = targets[sampled[i]];</span>
+<span class="pc bpc" id="L371" title="1 of 2 branches missed.">        long[] groups = experiment == null ? seriesIds : experiment.conditions();</span>
+<span class="pc bpc" id="L372" title="3 of 4 branches missed.">        if (experiment != null &amp;&amp; sampleSize &lt; targets.length) preserveThreeSeries(sampled, groups);</span>
+<span class="fc" id="L373">        double[][] x = new double[sampleSize][];</span>
+<span class="fc" id="L374">        double[] y = new double[sampleSize];</span>
+<span class="fc bfc" id="L375" title="All 2 branches covered.">        for (int i = 0; i &lt; sampleSize; i++) {</span>
+<span class="fc" id="L376">            x[i] = measurements[sampled[i]].clone();</span>
+<span class="fc" id="L377">            y[i] = targets[sampled[i]];</span>
         }
-<span class="fc bfc" id="L322" title="All 2 branches covered.">        int[][] folds = groups == null ? ValidationDesign.split(x)</span>
-<span class="fc" id="L323">                : ValidationDesign.split(x, Arrays.stream(sampled).mapToLong(i -&gt; groups[i]).toArray());</span>
-<span class="fc" id="L324">        double[][] fitX = Arrays.stream(folds[0]).mapToObj(i -&gt; x[i]).toArray(double[][]::new);</span>
-<span class="fc" id="L325">        double[] fitY = Arrays.stream(folds[0]).mapToDouble(i -&gt; y[i]).toArray();</span>
-<span class="fc" id="L326">        return new SampledObservations(sampled, x, y, folds, groups, experiment, fitX, fitY);</span>
+<span class="fc bfc" id="L379" title="All 2 branches covered.">        int[][] folds = groups == null ? ValidationDesign.split(x)</span>
+<span class="fc" id="L380">                : ValidationDesign.split(x, Arrays.stream(sampled).mapToLong(i -&gt; groups[i]).toArray());</span>
+<span class="fc" id="L381">        double[][] fitX = Arrays.stream(folds[0]).mapToObj(i -&gt; x[i]).toArray(double[][]::new);</span>
+<span class="fc" id="L382">        double[] fitY = Arrays.stream(folds[0]).mapToDouble(i -&gt; y[i]).toArray();</span>
+<span class="fc" id="L383">        return new SampledObservations(sampled, x, y, folds, groups, experiment, fitX, fitY);</span>
     }
 
     private static void validateProviders(int features, List&lt;EquationCandidateProvider&gt; providers,
             EquationSearchOptions options, boolean grouped) {
-<span class="fc" id="L331">        EquationCandidatePipeline.validateProviders(providers);</span>
-<span class="fc bfc" id="L332" title="All 4 branches covered.">        if (grouped &amp;&amp; providers.stream().anyMatch(EquationCandidateProvider::requiresSingleSeries)) {</span>
-<span class="fc" id="L333">            throw new IllegalArgumentException(&quot;single-series candidate providers cannot consume grouped measurements&quot;);</span>
+<span class="fc" id="L388">        EquationCandidatePipeline.validateProviders(providers);</span>
+<span class="fc bfc" id="L389" title="All 4 branches covered.">        if (grouped &amp;&amp; providers.stream().anyMatch(EquationCandidateProvider::requiresSingleSeries)) {</span>
+<span class="fc" id="L390">            throw new IllegalArgumentException(&quot;single-series candidate providers cannot consume grouped measurements&quot;);</span>
         }
-<span class="pc bpc" id="L335" title="2 of 6 branches missed.">        if (features &gt; ScientificFormula.MAX_INPUTS &amp;&amp; (!providers.isEmpty() || options.recursiveSearch().isPresent())) {</span>
-<span class="nc" id="L336">            throw new IllegalArgumentException(&quot;portable formula proposals support one to sixteen feature columns&quot;);</span>
+<span class="pc bpc" id="L392" title="2 of 6 branches missed.">        if (features &gt; ScientificFormula.MAX_INPUTS &amp;&amp; (!providers.isEmpty() || options.recursiveSearch().isPresent())) {</span>
+<span class="nc" id="L393">            throw new IllegalArgumentException(&quot;portable formula proposals support one to sixteen feature columns&quot;);</span>
         }
-<span class="fc" id="L338">    }</span>
+<span class="fc" id="L395">    }</span>
 
     private static BiConsumer&lt;EquationModel, EquationModel&gt; rationalAlternatives(double[][] x, double[] y, int[][] folds,
             List&lt;EquationModel&gt; validated, BiConsumer&lt;EquationModel, EquationModel&gt; recordPair) {
-<span class="fc" id="L342">        return (free, fixed) -&gt; {</span>
-<span class="fc bfc" id="L343" title="All 2 branches covered.">            if (RationalCoordinateFit.compatible(free, fixed, x, y, folds[1])</span>
-<span class="fc bfc" id="L344" title="All 2 branches covered.">                    &amp;&amp; RationalCoordinateFit.compatible(free, fixed, x, y, folds[2])) {</span>
-<span class="fc" id="L345">                validated.add(fixed);</span>
-<span class="fc" id="L346">                recordPair.accept(free, fixed);</span>
+<span class="fc" id="L399">        return (free, fixed) -&gt; {</span>
+<span class="fc bfc" id="L400" title="All 2 branches covered.">            if (RationalCoordinateFit.compatible(free, fixed, x, y, folds[1])</span>
+<span class="fc bfc" id="L401" title="All 2 branches covered.">                    &amp;&amp; RationalCoordinateFit.compatible(free, fixed, x, y, folds[2])) {</span>
+<span class="fc" id="L402">                validated.add(fixed);</span>
+<span class="fc" id="L403">                recordPair.accept(free, fixed);</span>
             }
-<span class="fc" id="L348">        };</span>
+<span class="fc" id="L405">        };</span>
     }
 
     private static void addSignalCandidates(SampledObservations sample, long[] seriesIds, EquationSearchOptions options,
             List&lt;EquationModel&gt; candidates, EquationSearchDeadline deadline) {
-<span class="fc" id="L353">        double[][] fitX = sample.fitX();</span>
-<span class="fc" id="L354">        double[] fitY = sample.fitY();</span>
-<span class="fc bfc" id="L355" title="All 4 branches covered.">        if (options.signalDiagnostics() &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L356">            candidates.addAll(generate(SIGNAL_DIAGNOSTICS, () -&gt; GrowthProfileSearch.fit(fitX, fitY)));</span>
-<span class="pc bpc" id="L357" title="1 of 2 branches missed.">            if (!deadline.stopRequested()) {</span>
-<span class="fc bfc" id="L358" title="All 2 branches covered.">                var stage = options.dynamicSignalDiagnostics()</span>
-<span class="fc" id="L359">                        ? SIGNAL_DIAGNOSTICS + &quot;+&quot; + DYNAMIC_SIGNAL_DIAGNOSTICS : SIGNAL_DIAGNOSTICS.name();</span>
-<span class="fc" id="L360">                candidates.addAll(generate(stage, () -&gt; ResidualSpectrumSearch.fit(fitX, fitY, options.dynamicSignalDiagnostics())));</span>
+<span class="fc" id="L410">        double[][] fitX = sample.fitX();</span>
+<span class="fc" id="L411">        double[] fitY = sample.fitY();</span>
+<span class="fc bfc" id="L412" title="All 4 branches covered.">        if (options.signalDiagnostics() &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L413">            candidates.addAll(generate(SIGNAL_DIAGNOSTICS, () -&gt; GrowthProfileSearch.fit(fitX, fitY)));</span>
+<span class="pc bpc" id="L414" title="1 of 2 branches missed.">            if (!deadline.stopRequested()) {</span>
+<span class="fc bfc" id="L415" title="All 2 branches covered.">                var stage = options.dynamicSignalDiagnostics()</span>
+<span class="fc" id="L416">                        ? SIGNAL_DIAGNOSTICS + &quot;+&quot; + DYNAMIC_SIGNAL_DIAGNOSTICS : SIGNAL_DIAGNOSTICS.name();</span>
+<span class="fc" id="L417">                candidates.addAll(generate(stage, () -&gt; ResidualSpectrumSearch.fit(fitX, fitY, options.dynamicSignalDiagnostics())));</span>
             }
         }
-<span class="fc" id="L363">        var experiment = sample.experiment();</span>
-<span class="pc bpc" id="L364" title="3 of 4 branches missed.">        if (experiment != null &amp;&amp; options.structures().contains(EquationSearchOptions.Structure.CONDITION_FREQUENCY_LAWS)</span>
-<span class="nc bnc" id="L365" title="All 2 branches missed.">                &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="nc" id="L366">            int[] sampled = sample.rows();</span>
-<span class="nc" id="L367">            long[] groups = sample.groups();</span>
-<span class="nc" id="L368">            int[][] folds = sample.folds();</span>
-<span class="nc" id="L369">            candidates.addAll(generate(CONDITION_FREQUENCY_LAWS, () -&gt;</span>
-<span class="nc" id="L370">                    ConditionFrequencySearch.fit(fitX, fitY, Arrays.stream(folds[0])</span>
-<span class="nc" id="L371">                    .mapToLong(i -&gt; seriesIds[sampled[i]]).toArray(), new ConditionFrequencySearch.Design(experiment.axis(),</span>
-<span class="nc" id="L372">                            Arrays.stream(folds[0]).mapToLong(i -&gt; groups[sampled[i]]).toArray()))));</span>
+<span class="fc" id="L420">        var experiment = sample.experiment();</span>
+<span class="pc bpc" id="L421" title="3 of 4 branches missed.">        if (experiment != null &amp;&amp; options.structures().contains(EquationSearchOptions.Structure.CONDITION_FREQUENCY_LAWS)</span>
+<span class="nc bnc" id="L422" title="All 2 branches missed.">                &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="nc" id="L423">            int[] sampled = sample.rows();</span>
+<span class="nc" id="L424">            long[] groups = sample.groups();</span>
+<span class="nc" id="L425">            int[][] folds = sample.folds();</span>
+<span class="nc" id="L426">            candidates.addAll(generate(CONDITION_FREQUENCY_LAWS, () -&gt;</span>
+<span class="nc" id="L427">                    ConditionFrequencySearch.fit(fitX, fitY, Arrays.stream(folds[0])</span>
+<span class="nc" id="L428">                    .mapToLong(i -&gt; seriesIds[sampled[i]]).toArray(), new ConditionFrequencySearch.Design(experiment.axis(),</span>
+<span class="nc" id="L429">                            Arrays.stream(folds[0]).mapToLong(i -&gt; groups[sampled[i]]).toArray()))));</span>
         }
-<span class="fc" id="L374">    }</span>
+<span class="fc" id="L431">    }</span>
 
     private static List&lt;EquationModel&gt; observedCandidates(Set&lt;EquationSearchOptions.Structure&gt; structures,
             double[][] x, double[] y, int[][] folds) {
-<span class="fc" id="L378">        var observed = new ArrayList&lt;EquationModel&gt;();</span>
-<span class="fc bfc" id="L379" title="All 2 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.EXACT_OBSERVED_POLYNOMIALS)) {</span>
-<span class="fc" id="L380">            observed.addAll(generate(EXACT_OBSERVED_POLYNOMIALS, () -&gt; ExactObservedPolynomial.fit(x, y, folds)));</span>
+<span class="fc" id="L435">        var observed = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc bfc" id="L436" title="All 2 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.EXACT_OBSERVED_POLYNOMIALS)) {</span>
+<span class="fc" id="L437">            observed.addAll(generate(EXACT_OBSERVED_POLYNOMIALS, () -&gt; ExactObservedPolynomial.fit(x, y, folds)));</span>
         }
-<span class="pc bpc" id="L382" title="1 of 2 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.EXACT_MULTIVARIATE_POLYNOMIALS)) {</span>
-<span class="nc" id="L383">            observed.addAll(generate(EXACT_MULTIVARIATE_POLYNOMIALS, () -&gt; ExactMultivariateSearch.fit(x, y, folds)));</span>
+<span class="pc bpc" id="L439" title="1 of 2 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.EXACT_MULTIVARIATE_POLYNOMIALS)) {</span>
+<span class="nc" id="L440">            observed.addAll(generate(EXACT_MULTIVARIATE_POLYNOMIALS, () -&gt; ExactMultivariateSearch.fit(x, y, folds)));</span>
         }
-<span class="fc" id="L385">        return observed;</span>
+<span class="fc" id="L442">        return observed;</span>
     }
 
-<span class="fc" id="L388">    private record ValidatedAdditions(List&lt;RankedEquation&gt; ranked, Optional&lt;RankedEquation&gt; relative) {}</span>
+<span class="fc" id="L445">    private record ValidatedAdditions(List&lt;RankedEquation&gt; ranked, Optional&lt;RankedEquation&gt; relative) {}</span>
 
     private static ValidatedAdditions validateOrdinaryCandidates(List&lt;EquationModel&gt; candidates,
             Set&lt;EquationSearchOptions.Structure&gt; structures, SampledObservations sample,
             SearchDiagnostics diagnostics, EquationSearchDeadline deadline) {
-<span class="fc" id="L393">        double[][] x = sample.x();</span>
-<span class="fc" id="L394">        double[] y = sample.y();</span>
-<span class="fc" id="L395">        int[][] folds = sample.folds();</span>
-<span class="fc" id="L396">        var ordinary = rankWithDiagnostics(candidates, x, y, folds, diagnostics, &quot;ordinary_validation&quot;);</span>
-<span class="fc bfc" id="L397" title="All 4 branches covered.">        var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS) &amp;&amp; !deadline.stopRequested()</span>
-<span class="fc" id="L398">                ? SearchCosts.measure(SIMPLE_CONSTANTS, () -&gt; SimpleConstantSearch.validate(ordinary, x, y, folds[1], folds[2]))</span>
-<span class="fc" id="L399">                : Optional.&lt;RankedEquation&gt;empty();</span>
-<span class="pc" id="L400">        simple = simple.filter(r -&gt; SearchGrammar.accepts(r.model()));</span>
-<span class="pc bpc" id="L401" title="1 of 2 branches missed.">        if (simple.isPresent()) {</span>
-<span class="nc" id="L402">            SearchCosts.ranked(SIMPLE_CONSTANTS, simple.get());</span>
-<span class="nc" id="L403">            var expanded = new ArrayList&lt;&gt;(ordinary);</span>
-<span class="nc" id="L404">            expanded.add(simple.get());</span>
-<span class="nc" id="L405">            expanded.sort(ModelValidation.ORDER);</span>
-<span class="nc" id="L406">            return new ValidatedAdditions(expanded, simple);</span>
+<span class="fc" id="L450">        double[][] x = sample.x();</span>
+<span class="fc" id="L451">        double[] y = sample.y();</span>
+<span class="fc" id="L452">        int[][] folds = sample.folds();</span>
+<span class="fc" id="L453">        var ordinary = rankWithDiagnostics(candidates, x, y, folds, diagnostics, &quot;ordinary_validation&quot;);</span>
+<span class="fc bfc" id="L454" title="All 4 branches covered.">        var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS) &amp;&amp; !deadline.stopRequested()</span>
+<span class="fc" id="L455">                ? SearchCosts.measure(SIMPLE_CONSTANTS, () -&gt; SimpleConstantSearch.validate(ordinary, x, y, folds[1], folds[2]))</span>
+<span class="fc" id="L456">                : Optional.&lt;RankedEquation&gt;empty();</span>
+<span class="pc" id="L457">        simple = simple.filter(r -&gt; SearchGrammar.accepts(r.model()));</span>
+<span class="pc bpc" id="L458" title="1 of 2 branches missed.">        if (simple.isPresent()) {</span>
+<span class="nc" id="L459">            SearchCosts.ranked(SIMPLE_CONSTANTS, simple.get());</span>
+<span class="nc" id="L460">            var expanded = new ArrayList&lt;&gt;(ordinary);</span>
+<span class="nc" id="L461">            expanded.add(simple.get());</span>
+<span class="nc" id="L462">            expanded.sort(ModelValidation.ORDER);</span>
+<span class="nc" id="L463">            return new ValidatedAdditions(expanded, simple);</span>
         }
-<span class="fc" id="L408">        return new ValidatedAdditions(ordinary, simple);</span>
+<span class="fc" id="L465">        return new ValidatedAdditions(ordinary, simple);</span>
     }
 
     private static ValidatedAdditions validateAdditionalCandidates(List&lt;EquationModel&gt; extra, List&lt;RankedEquation&gt; ranked,
             Optional&lt;RankedEquation&gt; simple, double[][] x, double[] y, int[][] folds, SearchDiagnostics diagnostics) {
-<span class="fc bfc" id="L413" title="All 2 branches covered.">        if (extra.isEmpty()) return new ValidatedAdditions(ranked, simple);</span>
-<span class="fc" id="L414">        var additions = rankWithDiagnostics(extra, x, y, folds, diagnostics, &quot;additional_validation&quot;);</span>
-<span class="fc" id="L415">        var combined = new ArrayList&lt;&gt;(ranked);</span>
-<span class="fc" id="L416">        combined.addAll(additions);</span>
-<span class="fc" id="L417">        combined.sort(ModelValidation.ORDER);</span>
+<span class="fc bfc" id="L470" title="All 2 branches covered.">        if (extra.isEmpty()) return new ValidatedAdditions(ranked, simple);</span>
+<span class="fc" id="L471">        var additions = rankWithDiagnostics(extra, x, y, folds, diagnostics, &quot;additional_validation&quot;);</span>
+<span class="fc" id="L472">        var combined = new ArrayList&lt;&gt;(ranked);</span>
+<span class="fc" id="L473">        combined.addAll(additions);</span>
+<span class="fc" id="L474">        combined.sort(ModelValidation.ORDER);</span>
         // Keep the earlier discrete alternative available, but its relative-error preference
         // only applies while the earlier portfolio still supplies the relative winner.
-<span class="pc bpc" id="L420" title="3 of 4 branches missed.">        if (simple.isPresent() &amp;&amp; EquationSearchResult.lowestRelativeTail(combined).filter(additions::contains).isPresent()) {</span>
-<span class="nc" id="L421">            simple = Optional.empty();</span>
+<span class="pc bpc" id="L477" title="3 of 4 branches missed.">        if (simple.isPresent() &amp;&amp; EquationSearchResult.lowestRelativeTail(combined).filter(additions::contains).isPresent()) {</span>
+<span class="nc" id="L478">            simple = Optional.empty();</span>
         }
-<span class="fc" id="L423">        return new ValidatedAdditions(combined, simple);</span>
+<span class="fc" id="L480">        return new ValidatedAdditions(combined, simple);</span>
     }
 
-<span class="fc" id="L426">    private record CoefficientChoices(List&lt;RankedEquation&gt; ranked, Optional&lt;RankedEquation&gt; parsimonious,</span>
+<span class="fc" id="L483">    private record CoefficientChoices(List&lt;RankedEquation&gt; ranked, Optional&lt;RankedEquation&gt; parsimonious,</span>
                                       Optional&lt;RankedEquation&gt; relative) {}
 
     /** Refines already selected coefficients after hypothesis generation and validation have finished. */
     private static CoefficientChoices refineCoefficientChoices(Set&lt;EquationSearchOptions.Structure&gt; structures,
             List&lt;RankedEquation&gt; ranked, Optional&lt;RankedEquation&gt; simple, double[][] x, double[] y, int[][] folds,
-            IdentityHashMap&lt;EquationModel, EquationModel&gt; unrestricted, EquationSearchDeadline deadline) {
-<span class="fc" id="L433">        var parsimonious = ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2], deadline);</span>
-<span class="pc bpc" id="L434" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.SHORT_DECIMAL_COEFFICIENTS) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L435">            var input = ranked;</span>
-<span class="fc" id="L436">            var choice = parsimonious;</span>
-<span class="fc" id="L437">            var refined = SearchCosts.measure(SHORT_DECIMAL_COEFFICIENTS, () -&gt;</span>
-<span class="fc" id="L438">                    decimalVariants(input, choice, x, y, folds, unrestricted));</span>
-<span class="fc" id="L439">            ranked = refined.ranked();</span>
-<span class="fc" id="L440">            parsimonious = refined.choice();</span>
+            IdentityHashMap&lt;EquationModel, EquationModel&gt; unrestricted, EquationSearchDeadline deadline,
+            FormulaHistory history) {
+<span class="fc" id="L491">        var parsimonious = ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2], deadline);</span>
+<span class="pc bpc" id="L492" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.SHORT_DECIMAL_COEFFICIENTS) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L493">            var input = ranked;</span>
+<span class="fc" id="L494">            var choice = parsimonious;</span>
+<span class="fc" id="L495">            var refined = SearchCosts.measure(SHORT_DECIMAL_COEFFICIENTS, () -&gt;</span>
+<span class="fc" id="L496">                    decimalVariants(input, choice, x, y, folds, unrestricted));</span>
+<span class="fc" id="L497">            ranked = refined.ranked();</span>
+<span class="fc" id="L498">            ranked.forEach(r -&gt; history.model(&quot;decimal&quot;, r.model()));</span>
+<span class="fc" id="L499">            parsimonious = refined.choice();</span>
         }
-<span class="pc bpc" id="L442" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.SYMBOLIC_COEFFICIENT_RECOVERY) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="pc bpc" id="L443" title="1 of 2 branches missed.">            var relative = simple.isPresent() ? simple : EquationSearchResult.lowestRelativeTail(ranked);</span>
-<span class="fc" id="L444">            var input = ranked;</span>
-<span class="fc" id="L445">            var choice = parsimonious;</span>
-<span class="fc" id="L446">            var recovered = SearchCosts.measure(SYMBOLIC_COEFFICIENT_RECOVERY, () -&gt;</span>
-<span class="fc" id="L447">                    SymbolicCoefficientRecovery.apply(input, choice, relative, x, y, folds, unrestricted));</span>
-<span class="fc" id="L448">            SearchCosts.additions(SYMBOLIC_COEFFICIENT_RECOVERY, input, recovered.ranked());</span>
-<span class="fc" id="L449">            ranked = recovered.ranked();</span>
-<span class="fc" id="L450">            parsimonious = recovered.choice();</span>
-<span class="fc bfc" id="L451" title="All 2 branches covered.">            if (recovered.relative().isPresent()) simple = recovered.relative();</span>
+<span class="pc bpc" id="L501" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.SYMBOLIC_COEFFICIENT_RECOVERY) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="pc bpc" id="L502" title="1 of 2 branches missed.">            var relative = simple.isPresent() ? simple : EquationSearchResult.lowestRelativeTail(ranked);</span>
+<span class="fc" id="L503">            var input = ranked;</span>
+<span class="fc" id="L504">            var choice = parsimonious;</span>
+<span class="fc" id="L505">            var recovered = SearchCosts.measure(SYMBOLIC_COEFFICIENT_RECOVERY, () -&gt;</span>
+<span class="fc" id="L506">                    SymbolicCoefficientRecovery.apply(input, choice, relative, x, y, folds, unrestricted));</span>
+<span class="fc" id="L507">            SearchCosts.additions(SYMBOLIC_COEFFICIENT_RECOVERY, input, recovered.ranked());</span>
+<span class="fc" id="L508">            ranked = recovered.ranked();</span>
+<span class="fc" id="L509">            parsimonious = recovered.choice();</span>
+<span class="fc bfc" id="L510" title="All 2 branches covered.">            if (recovered.relative().isPresent()) simple = recovered.relative();</span>
         }
-<span class="fc bfc" id="L453" title="All 2 branches covered.">        if (SearchGrammar.current().restricted()) {</span>
-<span class="fc" id="L454">            ranked = ranked.stream().filter(r -&gt; SearchGrammar.accepts(r.model())).toList();</span>
-<span class="pc" id="L455">            simple = simple.filter(r -&gt; SearchGrammar.accepts(r.model()));</span>
-<span class="fc" id="L456">            parsimonious = parsimonious.filter(r -&gt; SearchGrammar.accepts(r.model()));</span>
-<span class="pc bpc" id="L457" title="1 of 2 branches missed.">            if (parsimonious.isEmpty()) parsimonious = ranked.stream().findFirst();</span>
+<span class="fc bfc" id="L512" title="All 2 branches covered.">        if (SearchGrammar.current().restricted()) {</span>
+<span class="fc" id="L513">            ranked = ranked.stream().filter(r -&gt; SearchGrammar.accepts(r.model())).toList();</span>
+<span class="pc" id="L514">            simple = simple.filter(r -&gt; SearchGrammar.accepts(r.model()));</span>
+<span class="fc" id="L515">            parsimonious = parsimonious.filter(r -&gt; SearchGrammar.accepts(r.model()));</span>
+<span class="pc bpc" id="L516" title="1 of 2 branches missed.">            if (parsimonious.isEmpty()) parsimonious = ranked.stream().findFirst();</span>
         }
-<span class="fc" id="L459">        return new CoefficientChoices(ranked, parsimonious, simple);</span>
+<span class="fc" id="L518">        return new CoefficientChoices(ranked, parsimonious, simple);</span>
     }
 
     /** Appends the adaptive candidates and retains the shared controller's termination status. */
@@ -464,333 +523,333 @@ public final class ScientificEquationSearch {
             List&lt;EquationModel&gt; extra, List&lt;EquationModel&gt; generationEvidence,
             double[][] fitX, double[] fitY, EquationSearchOptions options,
             SearchControl control, SearchDiagnostics diagnostics) {
-<span class="fc" id="L467">        var termination = EquationSearchDiagnostics.Termination.COMPLETED;</span>
-<span class="fc bfc" id="L468" title="All 2 branches covered.">        if (control != null) {</span>
-<span class="fc" id="L469">            var adaptive = SearchCosts.measure(MULTI_COORDINATE_LAWS, () -&gt; AdaptiveCoordinateSearch.fit(</span>
-<span class="fc" id="L470">                    generationEvidence, fitX, fitY, options.adaptiveSearch().isPresent(), control, diagnostics));</span>
-<span class="fc" id="L471">            SearchCosts.emitted(MULTI_COORDINATE_LAWS.name(), adaptive.models());</span>
-<span class="fc" id="L472">            extra.addAll(adaptive.models());</span>
-<span class="fc" id="L473">            termination = adaptive.termination();</span>
+<span class="fc" id="L526">        var termination = EquationSearchDiagnostics.Termination.COMPLETED;</span>
+<span class="fc bfc" id="L527" title="All 2 branches covered.">        if (control != null) {</span>
+<span class="fc" id="L528">            var adaptive = SearchCosts.measure(MULTI_COORDINATE_LAWS, () -&gt; AdaptiveCoordinateSearch.fit(</span>
+<span class="fc" id="L529">                    generationEvidence, fitX, fitY, options.adaptiveSearch().isPresent(), control, diagnostics));</span>
+<span class="fc" id="L530">            SearchCosts.emitted(MULTI_COORDINATE_LAWS.name(), adaptive.models());</span>
+<span class="fc" id="L531">            extra.addAll(adaptive.models());</span>
+<span class="fc" id="L532">            termination = adaptive.termination();</span>
         }
-<span class="fc" id="L475">        return termination;</span>
+<span class="fc" id="L534">        return termination;</span>
     }
 
     /** Appends stable alternatives after the preceding candidate generators have completed. */
     private static void addStableCandidates(List&lt;EquationModel&gt; candidates, List&lt;EquationModel&gt; extra,
             double[][] fitX, double[] fitY, Set&lt;EquationSearchOptions.Structure&gt; structures,
             SearchDiagnostics diagnostics) {
-<span class="pc bpc" id="L482" title="1 of 2 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.STABLE_FORMULA_CANDIDATES)) {</span>
-<span class="nc" id="L483">            var stage = diagnostics.stage(&quot;stable_formula&quot;, 0);</span>
-<span class="nc" id="L484">            var sources = new ArrayList&lt;&gt;(candidates);</span>
-<span class="nc" id="L485">            sources.addAll(extra);</span>
-<span class="nc bnc" id="L486" title="All 2 branches missed.">            for (var ignored : sources) stage.proposed();</span>
-<span class="nc" id="L487">            var stable = generate(STABLE_FORMULA_CANDIDATES, () -&gt; StableFormulaCandidates.fit(sources, fitX, fitY));</span>
-<span class="nc bnc" id="L488" title="All 2 branches missed.">            for (var ignored : stable) stage.accepted();</span>
-<span class="nc" id="L489">            extra.addAll(stable);</span>
-<span class="nc" id="L490">            stage.finish();</span>
+<span class="pc bpc" id="L541" title="1 of 2 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.STABLE_FORMULA_CANDIDATES)) {</span>
+<span class="nc" id="L542">            var stage = diagnostics.stage(&quot;stable_formula&quot;, 0);</span>
+<span class="nc" id="L543">            var sources = new ArrayList&lt;&gt;(candidates);</span>
+<span class="nc" id="L544">            sources.addAll(extra);</span>
+<span class="nc bnc" id="L545" title="All 2 branches missed.">            for (var ignored : sources) stage.proposed();</span>
+<span class="nc" id="L546">            var stable = generate(STABLE_FORMULA_CANDIDATES, () -&gt; StableFormulaCandidates.fit(sources, fitX, fitY));</span>
+<span class="nc bnc" id="L547" title="All 2 branches missed.">            for (var ignored : stable) stage.accepted();</span>
+<span class="nc" id="L548">            extra.addAll(stable);</span>
+<span class="nc" id="L549">            stage.finish();</span>
         }
-<span class="fc" id="L492">    }</span>
+<span class="fc" id="L551">    }</span>
 
     private static List&lt;RankedEquation&gt; rankWithDiagnostics(List&lt;EquationModel&gt; candidates,
             double[][] x, double[] y, int[][] folds, SearchDiagnostics diagnostics, String name) {
-<span class="fc" id="L496">        var stage = diagnostics.stage(name, 0);</span>
-<span class="fc bfc" id="L497" title="All 2 branches covered.">        for (var ignored : candidates) stage.proposed();</span>
-<span class="fc" id="L498">        var ranked = SearchCosts.measure(name, () -&gt;</span>
-<span class="fc" id="L499">                ModelValidation.rank(candidates, x, y, folds[1], folds[2], stage::validationPrediction));</span>
-<span class="fc" id="L500">        SearchCosts.validation(candidates, ranked);</span>
-<span class="fc bfc" id="L501" title="All 2 branches covered.">        for (var ignored : ranked) stage.accepted();</span>
-<span class="fc bfc" id="L502" title="All 2 branches covered.">        for (int i = ranked.size(); i &lt; candidates.size(); i++) stage.validationRejected();</span>
-<span class="fc" id="L503">        stage.finish();</span>
-<span class="fc" id="L504">        return ranked;</span>
+<span class="fc" id="L555">        var stage = diagnostics.stage(name, 0);</span>
+<span class="fc bfc" id="L556" title="All 2 branches covered.">        for (var ignored : candidates) stage.proposed();</span>
+<span class="fc" id="L557">        var ranked = SearchCosts.measure(name, () -&gt;</span>
+<span class="fc" id="L558">                ModelValidation.rank(candidates, x, y, folds[1], folds[2], stage::validationPrediction));</span>
+<span class="fc" id="L559">        SearchCosts.validation(candidates, ranked);</span>
+<span class="fc bfc" id="L560" title="All 2 branches covered.">        for (var ignored : ranked) stage.accepted();</span>
+<span class="fc bfc" id="L561" title="All 2 branches covered.">        for (int i = ranked.size(); i &lt; candidates.size(); i++) stage.validationRejected();</span>
+<span class="fc" id="L562">        stage.finish();</span>
+<span class="fc" id="L563">        return ranked;</span>
     }
 
     /** New generators share the validation policy and run after the original search has finished. */
     private static List&lt;EquationModel&gt; coordinateAdditions(Set&lt;EquationSearchOptions.Structure&gt; structures,
             double[][] x, double[] y, List&lt;EquationModel&gt; validatedRational,
             BiConsumer&lt;EquationModel, EquationModel&gt; acceptRational, SearchDiagnostics diagnostics, EquationSearchDeadline deadline) {
-<span class="fc" id="L511">        var extra = new ArrayList&lt;EquationModel&gt;();</span>
-<span class="pc bpc" id="L512" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.EXPANDED_COORDINATE_LAWS) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L513">            validatedRational.clear();</span>
-<span class="fc" id="L514">            extra.addAll(generate(EXPANDED_COORDINATE_LAWS, () -&gt;</span>
-<span class="fc" id="L515">                    ComposedCoordinateSearch.fit(x, y, CoordinateDictionary.Mode.EXPANDED, acceptRational)));</span>
-<span class="fc" id="L516">            SearchCosts.emitted(EXPANDED_COORDINATE_LAWS.name(), validatedRational);</span>
-<span class="fc" id="L517">            extra.addAll(validatedRational);</span>
+<span class="fc" id="L570">        var extra = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="pc bpc" id="L571" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.EXPANDED_COORDINATE_LAWS) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L572">            validatedRational.clear();</span>
+<span class="fc" id="L573">            extra.addAll(generate(EXPANDED_COORDINATE_LAWS, () -&gt;</span>
+<span class="fc" id="L574">                    ComposedCoordinateSearch.fit(x, y, CoordinateDictionary.Mode.EXPANDED, acceptRational)));</span>
+<span class="fc" id="L575">            SearchCosts.emitted(EXPANDED_COORDINATE_LAWS.name(), validatedRational);</span>
+<span class="fc" id="L576">            extra.addAll(validatedRational);</span>
         }
-<span class="pc bpc" id="L519" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.PROJECTED_COORDINATE_LAWS) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L520">            var stage = diagnostics.stage(&quot;projected_coordinate&quot;, 0);</span>
-<span class="fc" id="L521">            extra.addAll(generate(PROJECTED_COORDINATE_LAWS, () -&gt; ProjectedCoordinateSearch.fit(x, y, stage)));</span>
-<span class="fc" id="L522">            stage.finish();</span>
+<span class="pc bpc" id="L578" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.PROJECTED_COORDINATE_LAWS) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L579">            var stage = diagnostics.stage(&quot;projected_coordinate&quot;, 0);</span>
+<span class="fc" id="L580">            extra.addAll(generate(PROJECTED_COORDINATE_LAWS, () -&gt; ProjectedCoordinateSearch.fit(x, y, stage)));</span>
+<span class="fc" id="L581">            stage.finish();</span>
         }
-<span class="pc bpc" id="L524" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.NESTED_COORDINATE_LAWS) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L525">            var stage = diagnostics.stage(&quot;nested_coordinate&quot;, 0);</span>
-<span class="fc" id="L526">            extra.addAll(generate(NESTED_COORDINATE_LAWS, () -&gt; NestedCoordinateSearch.fit(x, y, stage)));</span>
-<span class="fc" id="L527">            stage.finish();</span>
+<span class="pc bpc" id="L583" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.NESTED_COORDINATE_LAWS) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L584">            var stage = diagnostics.stage(&quot;nested_coordinate&quot;, 0);</span>
+<span class="fc" id="L585">            extra.addAll(generate(NESTED_COORDINATE_LAWS, () -&gt; NestedCoordinateSearch.fit(x, y, stage)));</span>
+<span class="fc" id="L586">            stage.finish();</span>
         }
-<span class="pc bpc" id="L529" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.INNER_COORDINATE_COEFFICIENTS) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L530">            var stage = diagnostics.stage(&quot;inner_coordinate&quot;, 0);</span>
-<span class="fc" id="L531">            extra.addAll(generate(INNER_COORDINATE_COEFFICIENTS, () -&gt; InnerCoordinateSearch.fit(x, y, stage)));</span>
-<span class="fc" id="L532">            stage.finish();</span>
+<span class="pc bpc" id="L588" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.INNER_COORDINATE_COEFFICIENTS) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L589">            var stage = diagnostics.stage(&quot;inner_coordinate&quot;, 0);</span>
+<span class="fc" id="L590">            extra.addAll(generate(INNER_COORDINATE_COEFFICIENTS, () -&gt; InnerCoordinateSearch.fit(x, y, stage)));</span>
+<span class="fc" id="L591">            stage.finish();</span>
         }
-<span class="pc bpc" id="L534" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.TRANSLATED_RESPONSES) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L535">            var stage = diagnostics.stage(&quot;translated_response&quot;, 0);</span>
-<span class="fc" id="L536">            var translated = generate(TRANSLATED_RESPONSES, () -&gt; TranslatedResponseSearch.fit(x, y));</span>
-<span class="fc bfc" id="L537" title="All 2 branches covered.">            for (var model : translated) { stage.proposed(); stage.accepted(); }</span>
-<span class="fc" id="L538">            extra.addAll(translated);</span>
-<span class="fc" id="L539">            stage.finish();</span>
+<span class="pc bpc" id="L593" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.TRANSLATED_RESPONSES) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L594">            var stage = diagnostics.stage(&quot;translated_response&quot;, 0);</span>
+<span class="fc" id="L595">            var translated = generate(TRANSLATED_RESPONSES, () -&gt; TranslatedResponseSearch.fit(x, y));</span>
+<span class="fc bfc" id="L596" title="All 2 branches covered.">            for (var model : translated) { stage.proposed(); stage.accepted(); }</span>
+<span class="fc" id="L597">            extra.addAll(translated);</span>
+<span class="fc" id="L598">            stage.finish();</span>
         }
-<span class="fc bfc" id="L541" title="All 4 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.SHARED_SUBEXPRESSIONS) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L542">            var stage = diagnostics.stage(&quot;shared_coordinate&quot;, 0);</span>
-<span class="fc" id="L543">            extra.addAll(generate(SHARED_SUBEXPRESSIONS, () -&gt; SharedCoordinateSearch.fit(x, y, stage)));</span>
-<span class="fc" id="L544">            stage.finish();</span>
+<span class="fc bfc" id="L600" title="All 4 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.SHARED_SUBEXPRESSIONS) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L601">            var stage = diagnostics.stage(&quot;shared_coordinate&quot;, 0);</span>
+<span class="fc" id="L602">            extra.addAll(generate(SHARED_SUBEXPRESSIONS, () -&gt; SharedCoordinateSearch.fit(x, y, stage)));</span>
+<span class="fc" id="L603">            stage.finish();</span>
         }
-<span class="fc" id="L546">        return extra;</span>
+<span class="fc" id="L605">        return extra;</span>
     }
 
-<span class="fc" id="L549">    private record DecimalVariants(List&lt;RankedEquation&gt; ranked, Optional&lt;RankedEquation&gt; choice) {}</span>
+<span class="fc" id="L608">    private record DecimalVariants(List&lt;RankedEquation&gt; ranked, Optional&lt;RankedEquation&gt; choice) {}</span>
 
     /** Test every eligible typed fit independently. Only its own validated variant may replace the choice. */
     private static DecimalVariants decimalVariants(List&lt;RankedEquation&gt; ranked, Optional&lt;RankedEquation&gt; choice,
             double[][] x, double[] y, int[][] folds, IdentityHashMap&lt;EquationModel, EquationModel&gt; unrestricted) {
-<span class="fc" id="L554">        var proposals = new ArrayList&lt;EquationModel&gt;();</span>
-<span class="fc bfc" id="L555" title="All 2 branches covered.">        for (var candidate : ranked) {</span>
-<span class="fc" id="L556">            var raw = candidate.model();</span>
-<span class="fc" id="L557">            var variant = ShortDecimalCoefficients.variant(raw);</span>
-<span class="fc bfc" id="L558" title="All 2 branches covered.">            if (variant == null) continue;</span>
-<span class="fc bfc" id="L559" title="All 2 branches covered.">            if (Arrays.stream(folds).allMatch(rows -&gt; ShortDecimalCoefficients.compatible(raw, variant, x, y, rows))) {</span>
-<span class="fc" id="L560">                proposals.add(variant);</span>
-<span class="fc" id="L561">                unrestricted.put(variant, raw);</span>
+<span class="fc" id="L613">        var proposals = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc bfc" id="L614" title="All 2 branches covered.">        for (var candidate : ranked) {</span>
+<span class="fc" id="L615">            var raw = candidate.model();</span>
+<span class="fc" id="L616">            var variant = ShortDecimalCoefficients.variant(raw);</span>
+<span class="fc bfc" id="L617" title="All 2 branches covered.">            if (variant == null) continue;</span>
+<span class="fc bfc" id="L618" title="All 2 branches covered.">            if (Arrays.stream(folds).allMatch(rows -&gt; ShortDecimalCoefficients.compatible(raw, variant, x, y, rows))) {</span>
+<span class="fc" id="L619">                proposals.add(variant);</span>
+<span class="fc" id="L620">                unrestricted.put(variant, raw);</span>
             }
-<span class="fc" id="L563">        }</span>
-<span class="fc bfc" id="L564" title="All 2 branches covered.">        if (proposals.isEmpty()) return new DecimalVariants(ranked, choice);</span>
-<span class="fc" id="L565">        SearchCosts.emitted(SHORT_DECIMAL_COEFFICIENTS.name(), proposals);</span>
-<span class="fc" id="L566">        var additions = ModelValidation.rank(proposals, x, y, folds[1], folds[2]);</span>
-<span class="fc" id="L567">        SearchCosts.validation(proposals, additions);</span>
-<span class="fc" id="L568">        var combined = new ArrayList&lt;&gt;(ranked);</span>
-<span class="fc" id="L569">        combined.addAll(additions);</span>
-<span class="fc" id="L570">        combined.sort(ModelValidation.ORDER);</span>
-<span class="fc" id="L571">        var preferred = choice.flatMap(selected -&gt; additions.stream()</span>
-<span class="fc bfc" id="L572" title="All 2 branches covered.">                .filter(peer -&gt; unrestricted.get(peer.model()) == selected.model()).findFirst());</span>
-<span class="fc" id="L573">        return new DecimalVariants(combined, preferred.or(() -&gt; choice));</span>
+<span class="fc" id="L622">        }</span>
+<span class="fc bfc" id="L623" title="All 2 branches covered.">        if (proposals.isEmpty()) return new DecimalVariants(ranked, choice);</span>
+<span class="fc" id="L624">        SearchCosts.emitted(SHORT_DECIMAL_COEFFICIENTS.name(), proposals);</span>
+<span class="fc" id="L625">        var additions = ModelValidation.rank(proposals, x, y, folds[1], folds[2]);</span>
+<span class="fc" id="L626">        SearchCosts.validation(proposals, additions);</span>
+<span class="fc" id="L627">        var combined = new ArrayList&lt;&gt;(ranked);</span>
+<span class="fc" id="L628">        combined.addAll(additions);</span>
+<span class="fc" id="L629">        combined.sort(ModelValidation.ORDER);</span>
+<span class="fc" id="L630">        var preferred = choice.flatMap(selected -&gt; additions.stream()</span>
+<span class="fc bfc" id="L631" title="All 2 branches covered.">                .filter(peer -&gt; unrestricted.get(peer.model()) == selected.model()).findFirst());</span>
+<span class="fc" id="L632">        return new DecimalVariants(combined, preferred.or(() -&gt; choice));</span>
     }
 
-<span class="fc" id="L576">    private record SearchEvidence(List&lt;EquationSearchResult.ForwardStep&gt; path,</span>
+<span class="fc" id="L635">    private record SearchEvidence(List&lt;EquationSearchResult.ForwardStep&gt; path,</span>
                                   List&lt;EquationSearchResult.ForwardStep&gt; alternatives,
                                   List&lt;RankedEquation&gt; observed) {}
 
     private static SearchEvidence collectEvidence(List&lt;RankedEquation&gt; ranked, ForwardEquationSearch.Fit forward,
                                                   List&lt;EquationModel&gt; observed) {
-<span class="fc" id="L582">        var byModel = new IdentityHashMap&lt;EquationModel, RankedEquation&gt;();</span>
-<span class="pc bpc" id="L583" title="1 of 4 branches missed.">        if (!forward.path().isEmpty() || !observed.isEmpty()) {</span>
-<span class="fc bfc" id="L584" title="All 2 branches covered.">            for (var candidate : ranked) byModel.put(candidate.model(), candidate);</span>
+<span class="fc" id="L641">        var byModel = new IdentityHashMap&lt;EquationModel, RankedEquation&gt;();</span>
+<span class="pc bpc" id="L642" title="1 of 4 branches missed.">        if (!forward.path().isEmpty() || !observed.isEmpty()) {</span>
+<span class="fc bfc" id="L643" title="All 2 branches covered.">            for (var candidate : ranked) byModel.put(candidate.model(), candidate);</span>
         }
-<span class="fc" id="L586">        var path = new ArrayList&lt;EquationSearchResult.ForwardStep&gt;();</span>
-<span class="fc bfc" id="L587" title="All 2 branches covered.">        for (int terms = 0; terms &lt; forward.path().size(); terms++) {</span>
-<span class="fc" id="L588">            addStep(path, terms, byModel.get(forward.path().get(terms)));</span>
+<span class="fc" id="L645">        var path = new ArrayList&lt;EquationSearchResult.ForwardStep&gt;();</span>
+<span class="fc bfc" id="L646" title="All 2 branches covered.">        for (int terms = 0; terms &lt; forward.path().size(); terms++) {</span>
+<span class="fc" id="L647">            addStep(path, terms, byModel.get(forward.path().get(terms)));</span>
         }
-<span class="fc" id="L590">        var alternatives = new ArrayList&lt;EquationSearchResult.ForwardStep&gt;();</span>
-<span class="fc bfc" id="L591" title="All 2 branches covered.">        for (var stage : forward.alternatives()) addStep(alternatives, stage.terms(), byModel.get(stage.model()));</span>
-<span class="fc" id="L592">        return new SearchEvidence(path, alternatives, observed.stream().map(byModel::get).filter(Objects::nonNull)</span>
-<span class="fc" id="L593">                .sorted(ModelValidation.ORDER).toList());</span>
+<span class="fc" id="L649">        var alternatives = new ArrayList&lt;EquationSearchResult.ForwardStep&gt;();</span>
+<span class="fc bfc" id="L650" title="All 2 branches covered.">        for (var stage : forward.alternatives()) addStep(alternatives, stage.terms(), byModel.get(stage.model()));</span>
+<span class="fc" id="L651">        return new SearchEvidence(path, alternatives, observed.stream().map(byModel::get).filter(Objects::nonNull)</span>
+<span class="fc" id="L652">                .sorted(ModelValidation.ORDER).toList());</span>
     }
 
     private static void addResidualCandidates(EquationModel source, EquationSearchOptions options,
             double[][] fitX, double[] fitY, List&lt;EquationModel&gt; candidates) {
-<span class="pc bpc" id="L598" title="1 of 2 branches missed.">        if (source != null) {</span>
+<span class="pc bpc" id="L657" title="1 of 2 branches missed.">        if (source != null) {</span>
             try {
-<span class="nc" id="L600">                source.predict(fitX[0]);</span>
-<span class="nc" id="L601">            } catch (IndexOutOfBoundsException e) {</span>
-<span class="nc" id="L602">                throw new IllegalArgumentException(&quot;frozen model cannot evaluate the supplied &quot; + fitX[0].length + &quot; feature columns&quot;, e);</span>
-<span class="nc" id="L603">            }</span>
-<span class="nc" id="L604">            candidates.add(source);</span>
+<span class="nc" id="L659">                source.predict(fitX[0]);</span>
+<span class="nc" id="L660">            } catch (IndexOutOfBoundsException e) {</span>
+<span class="nc" id="L661">                throw new IllegalArgumentException(&quot;frozen model cannot evaluate the supplied &quot; + fitX[0].length + &quot; feature columns&quot;, e);</span>
+<span class="nc" id="L662">            }</span>
+<span class="nc" id="L663">            candidates.add(source);</span>
         }
-<span class="fc bfc" id="L606" title="All 2 branches covered.">        if (options.structures().contains(EquationSearchOptions.Structure.RESIDUAL_REFINEMENT)) {</span>
+<span class="fc bfc" id="L665" title="All 2 branches covered.">        if (options.structures().contains(EquationSearchOptions.Structure.RESIDUAL_REFINEMENT)) {</span>
             // A previously learned shape can explain a new response after a correction,
             // even when its uncorrected fit ranks behind freshly fitted target models.
-<span class="pc bpc" id="L609" title="1 of 2 branches missed.">            EquationModel residualSource = source != null ? source</span>
-<span class="fc" id="L610">                    : options.prior().flatMap(EquationSearchResult::best).map(RankedEquation::model).orElse(null);</span>
-<span class="fc" id="L611">            candidates.addAll(generate(RESIDUAL_REFINEMENT, () -&gt; ResidualEquationSearch.fit(fitX, fitY, candidates, residualSource)));</span>
+<span class="pc bpc" id="L668" title="1 of 2 branches missed.">            EquationModel residualSource = source != null ? source</span>
+<span class="fc" id="L669">                    : options.prior().flatMap(EquationSearchResult::best).map(RankedEquation::model).orElse(null);</span>
+<span class="fc" id="L670">            candidates.addAll(generate(RESIDUAL_REFINEMENT, () -&gt; ResidualEquationSearch.fit(fitX, fitY, candidates, residualSource)));</span>
         }
-<span class="fc" id="L613">    }</span>
+<span class="fc" id="L672">    }</span>
 
     private static void addStructuralCandidates(double[][] fitX, double[] fitY,
             Set&lt;EquationSearchOptions.Structure&gt; structures, List&lt;EquationModel&gt; candidates, EquationSearchDeadline deadline) {
-<span class="pc bpc" id="L617" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.RECOMBINED_RESPONSES) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L618">            candidates.addAll(generate(RECOMBINED_RESPONSES, () -&gt; RecombinedResponseSearch.fit(fitX, fitY)));</span>
+<span class="pc bpc" id="L676" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.RECOMBINED_RESPONSES) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L677">            candidates.addAll(generate(RECOMBINED_RESPONSES, () -&gt; RecombinedResponseSearch.fit(fitX, fitY)));</span>
         }
-<span class="pc bpc" id="L620" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.COMPOSED_COORDINATE_LAWS) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L621">            candidates.addAll(generate(COMPOSED_COORDINATE_LAWS, () -&gt; ComposedCoordinateSearch.fit(fitX, fitY)));</span>
+<span class="pc bpc" id="L679" title="1 of 4 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.COMPOSED_COORDINATE_LAWS) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L680">            candidates.addAll(generate(COMPOSED_COORDINATE_LAWS, () -&gt; ComposedCoordinateSearch.fit(fitX, fitY)));</span>
         }
-<span class="fc bfc" id="L623" title="All 4 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.JOINT_FREQUENCIES) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L624">            candidates.addAll(generate(JOINT_FREQUENCIES, () -&gt; JointFrequencySearch.fit(fitX, fitY)));</span>
+<span class="fc bfc" id="L682" title="All 4 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.JOINT_FREQUENCIES) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L683">            candidates.addAll(generate(JOINT_FREQUENCIES, () -&gt; JointFrequencySearch.fit(fitX, fitY)));</span>
         }
-<span class="fc bfc" id="L626" title="All 4 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.COUPLED_TERMS) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L627">            candidates.addAll(generate(COUPLED_TERMS, () -&gt; CoupledTermSearch.fit(fitX, fitY)));</span>
+<span class="fc bfc" id="L685" title="All 4 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.COUPLED_TERMS) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L686">            candidates.addAll(generate(COUPLED_TERMS, () -&gt; CoupledTermSearch.fit(fitX, fitY)));</span>
         }
-<span class="fc bfc" id="L629" title="All 4 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.IMPLICIT_POWER_RELATIONS) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L630">            candidates.addAll(generate(IMPLICIT_POWER_RELATIONS, () -&gt; ImplicitPowerSearch.fit(fitX, fitY)));</span>
-<span class="fc" id="L631">            append(candidates, deadline, IMPLICIT_POWER_RELATIONS, () -&gt; TwoPowerProductSearch.fit(fitX, fitY));</span>
+<span class="fc bfc" id="L688" title="All 4 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.IMPLICIT_POWER_RELATIONS) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L689">            candidates.addAll(generate(IMPLICIT_POWER_RELATIONS, () -&gt; ImplicitPowerSearch.fit(fitX, fitY)));</span>
+<span class="fc" id="L690">            append(candidates, deadline, IMPLICIT_POWER_RELATIONS, () -&gt; TwoPowerProductSearch.fit(fitX, fitY));</span>
         }
-<span class="fc bfc" id="L633" title="All 4 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.FACTORED_RESPONSES) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L634">            candidates.addAll(generate(FACTORED_RESPONSES, () -&gt; FactoredResponseSearch.fit(fitX, fitY)));</span>
+<span class="fc bfc" id="L692" title="All 4 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.FACTORED_RESPONSES) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L693">            candidates.addAll(generate(FACTORED_RESPONSES, () -&gt; FactoredResponseSearch.fit(fitX, fitY)));</span>
         }
-<span class="fc" id="L636">        boolean nested = structures.contains(EquationSearchOptions.Structure.NESTED_ARGUMENTS);</span>
-<span class="fc" id="L637">        boolean modulated = structures.contains(EquationSearchOptions.Structure.MODULATED_HARMONICS);</span>
-<span class="fc bfc" id="L638" title="All 6 branches covered.">        if ((nested || modulated) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc bfc" id="L639" title="All 4 branches covered.">            var stage = nested &amp;&amp; modulated ? NESTED_ARGUMENTS + &quot;+&quot; + MODULATED_HARMONICS</span>
-<span class="fc bfc" id="L640" title="All 2 branches covered.">                    : (nested ? NESTED_ARGUMENTS : MODULATED_HARMONICS).name();</span>
-<span class="fc" id="L641">            candidates.addAll(generate(stage, () -&gt; NestedArgumentSearch.fit(fitX, fitY, nested, modulated)));</span>
+<span class="fc" id="L695">        boolean nested = structures.contains(EquationSearchOptions.Structure.NESTED_ARGUMENTS);</span>
+<span class="fc" id="L696">        boolean modulated = structures.contains(EquationSearchOptions.Structure.MODULATED_HARMONICS);</span>
+<span class="fc bfc" id="L697" title="All 6 branches covered.">        if ((nested || modulated) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc bfc" id="L698" title="All 4 branches covered.">            var stage = nested &amp;&amp; modulated ? NESTED_ARGUMENTS + &quot;+&quot; + MODULATED_HARMONICS</span>
+<span class="fc bfc" id="L699" title="All 2 branches covered.">                    : (nested ? NESTED_ARGUMENTS : MODULATED_HARMONICS).name();</span>
+<span class="fc" id="L700">            candidates.addAll(generate(stage, () -&gt; NestedArgumentSearch.fit(fitX, fitY, nested, modulated)));</span>
         }
-<span class="fc bfc" id="L643" title="All 4 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.SIMPLE_EXPONENTS) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc" id="L644">            candidates.addAll(generate(SIMPLE_EXPONENTS, () -&gt; PowerProductSearch.fitSimplePowers(fitX, fitY)));</span>
+<span class="fc bfc" id="L702" title="All 4 branches covered.">        if (structures.contains(EquationSearchOptions.Structure.SIMPLE_EXPONENTS) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc" id="L703">            candidates.addAll(generate(SIMPLE_EXPONENTS, () -&gt; PowerProductSearch.fitSimplePowers(fitX, fitY)));</span>
         }
-<span class="fc" id="L646">    }</span>
+<span class="fc" id="L705">    }</span>
 
     private static int validateMeasurements(double[][] measurements, double[] targets, long[] seriesIds,
                                             EquationSearchOptions options) {
-<span class="fc" id="L650">        Objects.requireNonNull(options, &quot;options&quot;);</span>
-<span class="fc" id="L651">        Objects.requireNonNull(measurements, &quot;measurements&quot;);</span>
-<span class="fc" id="L652">        Objects.requireNonNull(targets, &quot;targets&quot;);</span>
-<span class="pc bpc" id="L653" title="2 of 4 branches missed.">        if (measurements.length != targets.length || targets.length &lt; 8) {</span>
-<span class="nc" id="L654">            throw new IllegalArgumentException(&quot;at least eight measurements with one target per row are required&quot;);</span>
+<span class="fc" id="L709">        Objects.requireNonNull(options, &quot;options&quot;);</span>
+<span class="fc" id="L710">        Objects.requireNonNull(measurements, &quot;measurements&quot;);</span>
+<span class="fc" id="L711">        Objects.requireNonNull(targets, &quot;targets&quot;);</span>
+<span class="pc bpc" id="L712" title="2 of 4 branches missed.">        if (measurements.length != targets.length || targets.length &lt; 8) {</span>
+<span class="nc" id="L713">            throw new IllegalArgumentException(&quot;at least eight measurements with one target per row are required&quot;);</span>
         }
-<span class="pc bpc" id="L656" title="1 of 4 branches missed.">        if (seriesIds != null &amp;&amp; seriesIds.length != targets.length) {</span>
-<span class="nc" id="L657">            throw new IllegalArgumentException(&quot;one series ID per observation is required&quot;);</span>
+<span class="pc bpc" id="L715" title="1 of 4 branches missed.">        if (seriesIds != null &amp;&amp; seriesIds.length != targets.length) {</span>
+<span class="nc" id="L716">            throw new IllegalArgumentException(&quot;one series ID per observation is required&quot;);</span>
         }
-<span class="pc bpc" id="L659" title="2 of 4 branches missed.">        if (measurements[0] == null || measurements[0].length == 0) {</span>
-<span class="nc" id="L660">            throw new IllegalArgumentException(&quot;each measurement must have at least one feature&quot;);</span>
+<span class="pc bpc" id="L718" title="2 of 4 branches missed.">        if (measurements[0] == null || measurements[0].length == 0) {</span>
+<span class="nc" id="L719">            throw new IllegalArgumentException(&quot;each measurement must have at least one feature&quot;);</span>
         }
-<span class="fc" id="L662">        int features = measurements[0].length;</span>
-<span class="pc bpc" id="L663" title="3 of 4 branches missed.">        if (options.prior().isPresent() &amp;&amp; options.prior().get().featureCount() != features) {</span>
-<span class="nc" id="L664">            throw new IllegalArgumentException(&quot;prior and new measurements need the same feature columns&quot;);</span>
+<span class="fc" id="L721">        int features = measurements[0].length;</span>
+<span class="pc bpc" id="L722" title="3 of 4 branches missed.">        if (options.prior().isPresent() &amp;&amp; options.prior().get().featureCount() != features) {</span>
+<span class="nc" id="L723">            throw new IllegalArgumentException(&quot;prior and new measurements need the same feature columns&quot;);</span>
         }
-<span class="pc bpc" id="L666" title="1 of 2 branches missed.">        for (var source : options.transferSources()) {</span>
-<span class="nc bnc" id="L667" title="All 2 branches missed.">            if (source.featureCount() != features) throw new IllegalArgumentException(&quot;transfer source has different feature columns&quot;);</span>
-<span class="nc" id="L668">        }</span>
-<span class="fc" id="L669">        return features;</span>
+<span class="pc bpc" id="L725" title="1 of 2 branches missed.">        for (var source : options.transferSources()) {</span>
+<span class="nc bnc" id="L726" title="All 2 branches missed.">            if (source.featureCount() != features) throw new IllegalArgumentException(&quot;transfer source has different feature columns&quot;);</span>
+<span class="nc" id="L727">        }</span>
+<span class="fc" id="L728">        return features;</span>
     }
 
     private static ArrayList&lt;EquationModel&gt; initialCandidates(double[][] fitX, double[] fitY,
             EquationSearchOptions options, BiConsumer&lt;EquationModel, EquationModel&gt; recordPair, EquationSearchDeadline deadline,
             Set&lt;SearchCapability&gt; enabled) {
-<span class="fc" id="L675">        boolean stopped = deadline.stopRequested();</span>
-<span class="fc" id="L676">        var candidates = new ArrayList&lt;EquationModel&gt;();</span>
-<span class="fc bfc" id="L677" title="All 4 branches covered.">        if (!stopped &amp;&amp; enabled.contains(UNIVARIATE)) {</span>
-<span class="fc" id="L678">            candidates.addAll(generate(UNIVARIATE, () -&gt; UnivariateEquationSearch.fit(fitX, fitY)));</span>
+<span class="fc" id="L734">        boolean stopped = deadline.stopRequested();</span>
+<span class="fc" id="L735">        var candidates = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc bfc" id="L736" title="All 4 branches covered.">        if (!stopped &amp;&amp; enabled.contains(UNIVARIATE)) {</span>
+<span class="fc" id="L737">            candidates.addAll(generate(UNIVARIATE, () -&gt; UnivariateEquationSearch.fit(fitX, fitY)));</span>
         } else {
-<span class="fc" id="L680">            candidates.addAll(generate(&quot;fitting_mean&quot;, () -&gt; List.of(fittingMean(fitY))));</span>
-<span class="fc bfc" id="L681" title="All 2 branches covered.">            if (stopped) return candidates;</span>
+<span class="fc" id="L739">            candidates.addAll(generate(&quot;fitting_mean&quot;, () -&gt; List.of(fittingMean(fitY))));</span>
+<span class="fc bfc" id="L740" title="All 2 branches covered.">            if (stopped) return candidates;</span>
         }
-<span class="fc" id="L683">        var language = SearchGrammar.current();</span>
-<span class="fc bfc" id="L684" title="All 4 branches covered.">        if (enabled.contains(ELEMENTARY_FUNCTIONS) &amp;&amp; !language.equals(FormulaLanguage.unrestricted()))</span>
-<span class="fc" id="L685">            append(candidates, deadline, ELEMENTARY_FUNCTIONS, () -&gt; LanguageCandidates.generate(fitX, fitY, deadline));</span>
+<span class="fc" id="L742">        var language = SearchGrammar.current();</span>
+<span class="fc bfc" id="L743" title="All 4 branches covered.">        if (enabled.contains(ELEMENTARY_FUNCTIONS) &amp;&amp; !language.equals(FormulaLanguage.unrestricted()))</span>
+<span class="fc" id="L744">            append(candidates, deadline, ELEMENTARY_FUNCTIONS, () -&gt; LanguageCandidates.generate(fitX, fitY, deadline));</span>
         // Even without POWER, these fitters can synthesise products and quotients.
-<span class="fc bfc" id="L687" title="All 4 branches covered.">        boolean products = language.allows(FormulaOperator.POWER) || language.allows(FormulaOperator.MULTIPLY);</span>
-<span class="fc bfc" id="L688" title="All 4 branches covered.">        if (enabled.contains(SearchCapability.POWER_PRODUCTS) &amp;&amp; products)</span>
-<span class="fc" id="L689">            append(candidates, deadline, POWER_PRODUCTS, () -&gt; PowerProductSearch.fit(fitX, fitY));</span>
-<span class="fc bfc" id="L690" title="All 4 branches covered.">        if (enabled.contains(SearchCapability.SHIFTED_POWERS) &amp;&amp; products)</span>
-<span class="fc" id="L691">            append(candidates, deadline, SHIFTED_POWERS, () -&gt; ShiftedPowerSearch.fit(fitX, fitY));</span>
-<span class="fc bfc" id="L692" title="All 4 branches covered.">        if (enabled.contains(SearchCapability.ELEMENTARY_FUNCTIONS) &amp;&amp; products)</span>
-<span class="fc" id="L693">            append(candidates, deadline, ELEMENTARY_FUNCTIONS, () -&gt; PowerProductSearch.fitElementary(fitX, fitY));</span>
-<span class="fc bfc" id="L694" title="All 2 branches covered.">        if (enabled.contains(SearchCapability.SPARSE_ADDITIVE))</span>
-<span class="fc" id="L695">            append(candidates, deadline, SPARSE_ADDITIVE, () -&gt; SparseAdditiveSearch.fit(fitX, fitY, recordPair));</span>
-<span class="fc bfc" id="L696" title="All 4 branches covered.">        if (enabled.contains(SearchCapability.SPARSE_RATIONAL) &amp;&amp; language.allows(FormulaOperator.DIVIDE))</span>
-<span class="fc" id="L697">            append(candidates, deadline, SPARSE_RATIONAL, () -&gt; SparseRationalSearch.fit(fitX, fitY, recordPair));</span>
-<span class="fc bfc" id="L698" title="All 4 branches covered.">        if (enabled.contains(SEPARABLE_FUNCTIONS) &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="fc bfc" id="L699" title="All 2 branches covered.">            var stage = options.separableConstraints()</span>
-<span class="fc" id="L700">                    ? SEPARABLE_FUNCTIONS + &quot;+&quot; + SEPARABLE_CONSTRAINTS : SEPARABLE_FUNCTIONS.name();</span>
-<span class="fc bfc" id="L701" title="All 2 branches covered.">            candidates.addAll(generate(stage, () -&gt; options.separableConstraints()</span>
-<span class="fc" id="L702">                    ? SeparableEquationSearch.fit(fitX, fitY, recordPair) : SeparableEquationSearch.fit(fitX, fitY)));</span>
+<span class="fc bfc" id="L746" title="All 4 branches covered.">        boolean products = language.allows(FormulaOperator.POWER) || language.allows(FormulaOperator.MULTIPLY);</span>
+<span class="fc bfc" id="L747" title="All 4 branches covered.">        if (enabled.contains(SearchCapability.POWER_PRODUCTS) &amp;&amp; products)</span>
+<span class="fc" id="L748">            append(candidates, deadline, POWER_PRODUCTS, () -&gt; PowerProductSearch.fit(fitX, fitY));</span>
+<span class="fc bfc" id="L749" title="All 4 branches covered.">        if (enabled.contains(SearchCapability.SHIFTED_POWERS) &amp;&amp; products)</span>
+<span class="fc" id="L750">            append(candidates, deadline, SHIFTED_POWERS, () -&gt; ShiftedPowerSearch.fit(fitX, fitY));</span>
+<span class="fc bfc" id="L751" title="All 4 branches covered.">        if (enabled.contains(SearchCapability.ELEMENTARY_FUNCTIONS) &amp;&amp; products)</span>
+<span class="fc" id="L752">            append(candidates, deadline, ELEMENTARY_FUNCTIONS, () -&gt; PowerProductSearch.fitElementary(fitX, fitY));</span>
+<span class="fc bfc" id="L753" title="All 2 branches covered.">        if (enabled.contains(SearchCapability.SPARSE_ADDITIVE))</span>
+<span class="fc" id="L754">            append(candidates, deadline, SPARSE_ADDITIVE, () -&gt; SparseAdditiveSearch.fit(fitX, fitY, recordPair));</span>
+<span class="fc bfc" id="L755" title="All 4 branches covered.">        if (enabled.contains(SearchCapability.SPARSE_RATIONAL) &amp;&amp; language.allows(FormulaOperator.DIVIDE))</span>
+<span class="fc" id="L756">            append(candidates, deadline, SPARSE_RATIONAL, () -&gt; SparseRationalSearch.fit(fitX, fitY, recordPair));</span>
+<span class="fc bfc" id="L757" title="All 4 branches covered.">        if (enabled.contains(SEPARABLE_FUNCTIONS) &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="fc bfc" id="L758" title="All 2 branches covered.">            var stage = options.separableConstraints()</span>
+<span class="fc" id="L759">                    ? SEPARABLE_FUNCTIONS + &quot;+&quot; + SEPARABLE_CONSTRAINTS : SEPARABLE_FUNCTIONS.name();</span>
+<span class="fc bfc" id="L760" title="All 2 branches covered.">            candidates.addAll(generate(stage, () -&gt; options.separableConstraints()</span>
+<span class="fc" id="L761">                    ? SeparableEquationSearch.fit(fitX, fitY, recordPair) : SeparableEquationSearch.fit(fitX, fitY)));</span>
         }
-<span class="fc bfc" id="L704" title="All 2 branches covered.">        if (options.outputPowers()) append(candidates, deadline, OUTPUT_POWERS, () -&gt; OutputPowerSearch.fit(fitX, fitY, recordPair));</span>
-<span class="fc bfc" id="L705" title="All 2 branches covered.">        if (!deadline.stopRequested()) options.prior().flatMap(EquationSearchResult::best).ifPresent(previous -&gt;</span>
-<span class="nc" id="L706">                candidates.addAll(generate(&quot;transferred_equation&quot;, () -&gt;</span>
-<span class="nc" id="L707">                        TransferredEquation.fit(previous.model(), fitX, fitY))));</span>
-<span class="pc bpc" id="L708" title="3 of 4 branches missed.">        if (!options.transferSources().isEmpty() &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="nc" id="L709">            candidates.addAll(generate(&quot;source_laws&quot;, () -&gt;</span>
-<span class="nc" id="L710">                    SourceLawPortfolio.fit(options.transferSources(), fitX, fitY)));</span>
+<span class="fc bfc" id="L763" title="All 2 branches covered.">        if (options.outputPowers()) append(candidates, deadline, OUTPUT_POWERS, () -&gt; OutputPowerSearch.fit(fitX, fitY, recordPair));</span>
+<span class="fc bfc" id="L764" title="All 2 branches covered.">        if (!deadline.stopRequested()) options.prior().flatMap(EquationSearchResult::best).ifPresent(previous -&gt;</span>
+<span class="nc" id="L765">                candidates.addAll(generate(&quot;transferred_equation&quot;, () -&gt;</span>
+<span class="nc" id="L766">                        TransferredEquation.fit(previous.model(), fitX, fitY))));</span>
+<span class="pc bpc" id="L767" title="3 of 4 branches missed.">        if (!options.transferSources().isEmpty() &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="nc" id="L768">            candidates.addAll(generate(&quot;source_laws&quot;, () -&gt;</span>
+<span class="nc" id="L769">                    SourceLawPortfolio.fit(options.transferSources(), fitX, fitY)));</span>
         }
-<span class="fc bfc" id="L712" title="All 2 branches covered.">        if (!deadline.stopRequested()) options.archiveQuery().ifPresent(query -&gt;</span>
-<span class="nc" id="L713">                candidates.addAll(generate(&quot;archive_query&quot;, () -&gt; query.fit(fitX, fitY))));</span>
-<span class="fc" id="L714">        return candidates;</span>
+<span class="fc bfc" id="L771" title="All 2 branches covered.">        if (!deadline.stopRequested()) options.archiveQuery().ifPresent(query -&gt;</span>
+<span class="nc" id="L772">                candidates.addAll(generate(&quot;archive_query&quot;, () -&gt; query.fit(fitX, fitY))));</span>
+<span class="fc" id="L773">        return candidates;</span>
     }
 
     private static EquationModel fittingMean(double[] y) {
-<span class="fc" id="L718">        double scale = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
-<span class="pc bpc" id="L719" title="1 of 2 branches missed.">        double mean = scale == 0 ? 0 : Arrays.stream(y).map(v -&gt; v / scale).average().orElseThrow();</span>
-<span class="fc" id="L720">        double constant = mean * scale;</span>
-<span class="fc" id="L721">        return new EquationModel(&quot;mean&quot;, Double.toString(constant), 1, 1, ScientificFormula.literal(constant));</span>
+<span class="fc" id="L777">        double scale = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
+<span class="pc bpc" id="L778" title="1 of 2 branches missed.">        double mean = scale == 0 ? 0 : Arrays.stream(y).map(v -&gt; v / scale).average().orElseThrow();</span>
+<span class="fc" id="L779">        double constant = mean * scale;</span>
+<span class="fc" id="L780">        return new EquationModel(&quot;mean&quot;, Double.toString(constant), 1, 1, ScientificFormula.literal(constant));</span>
     }
 
     private static void append(List&lt;EquationModel&gt; candidates, EquationSearchDeadline deadline,
                                SearchCapability capability, Supplier&lt;List&lt;EquationModel&gt;&gt; generation) {
-<span class="fc bfc" id="L726" title="All 2 branches covered.">        if (!deadline.stopRequested()) candidates.addAll(generate(capability, generation));</span>
-<span class="fc" id="L727">    }</span>
+<span class="fc bfc" id="L785" title="All 2 branches covered.">        if (!deadline.stopRequested()) candidates.addAll(generate(capability, generation));</span>
+<span class="fc" id="L786">    }</span>
 
     private static int[] sampleRows(double[][] measurements, double[] targets, long[] seriesIds, int features) {
-<span class="fc" id="L730">        int sampleSize = Math.min(MAX_SAMPLED_ROWS, targets.length);</span>
-<span class="fc" id="L731">        int[] sampled = new int[sampleSize];</span>
-<span class="fc" id="L732">        Random random = new Random(SAMPLE_SEED);</span>
-<span class="fc bfc" id="L733" title="All 2 branches covered.">        for (int i = 0; i &lt; targets.length; i++) {</span>
-<span class="fc" id="L734">            validateRow(measurements[i], targets[i], features, i);</span>
-<span class="pc bpc" id="L735" title="1 of 2 branches missed.">            int slot = i &lt; sampleSize ? i : random.nextInt(i + 1);</span>
-<span class="pc bpc" id="L736" title="1 of 2 branches missed.">            if (slot &lt; sampleSize) {</span>
-<span class="fc" id="L737">                sampled[slot] = i;</span>
+<span class="fc" id="L789">        int sampleSize = Math.min(MAX_SAMPLED_ROWS, targets.length);</span>
+<span class="fc" id="L790">        int[] sampled = new int[sampleSize];</span>
+<span class="fc" id="L791">        Random random = new Random(SAMPLE_SEED);</span>
+<span class="fc bfc" id="L792" title="All 2 branches covered.">        for (int i = 0; i &lt; targets.length; i++) {</span>
+<span class="fc" id="L793">            validateRow(measurements[i], targets[i], features, i);</span>
+<span class="fc bfc" id="L794" title="All 2 branches covered.">            int slot = i &lt; sampleSize ? i : random.nextInt(i + 1);</span>
+<span class="fc bfc" id="L795" title="All 2 branches covered.">            if (slot &lt; sampleSize) {</span>
+<span class="fc" id="L796">                sampled[slot] = i;</span>
             }
         }
-<span class="pc bpc" id="L740" title="1 of 4 branches missed.">        if (seriesIds != null &amp;&amp; sampleSize &lt; targets.length) {</span>
-<span class="nc" id="L741">            preserveThreeSeries(sampled, seriesIds);</span>
+<span class="pc bpc" id="L799" title="1 of 4 branches missed.">        if (seriesIds != null &amp;&amp; sampleSize &lt; targets.length) {</span>
+<span class="nc" id="L800">            preserveThreeSeries(sampled, seriesIds);</span>
         }
-<span class="fc" id="L743">        return sampled;</span>
+<span class="fc" id="L802">        return sampled;</span>
     }
 
     static void validateRow(double[] row, double target, int features, int index) {
-<span class="pc bpc" id="L747" title="2 of 6 branches missed.">        if (row == null || row.length != features || !Double.isFinite(target)) {</span>
-<span class="fc" id="L748">            throw new IllegalArgumentException(&quot;inconsistent or nonfinite observation at row &quot; + index);</span>
+<span class="pc bpc" id="L806" title="2 of 6 branches missed.">        if (row == null || row.length != features || !Double.isFinite(target)) {</span>
+<span class="fc" id="L807">            throw new IllegalArgumentException(&quot;inconsistent or nonfinite observation at row &quot; + index);</span>
         }
-<span class="fc bfc" id="L750" title="All 2 branches covered.">        for (double value : row) {</span>
-<span class="fc bfc" id="L751" title="All 2 branches covered.">            if (!Double.isFinite(value)) throw new IllegalArgumentException(&quot;nonfinite feature at row &quot; + index);</span>
+<span class="fc bfc" id="L809" title="All 2 branches covered.">        for (double value : row) {</span>
+<span class="fc bfc" id="L810" title="All 2 branches covered.">            if (!Double.isFinite(value)) throw new IllegalArgumentException(&quot;nonfinite feature at row &quot; + index);</span>
         }
-<span class="fc" id="L753">    }</span>
+<span class="fc" id="L812">    }</span>
 
     private static ForwardEquationSearch.Fit addForwardCandidates(double[][] fitX, double[] fitY,
             EquationSearchOptions options, List&lt;EquationModel&gt; candidates, EquationSearchDeadline deadline) {
-<span class="fc bfc" id="L757" title="All 2 branches covered.">        if (deadline.stopRequested()) return new ForwardEquationSearch.Fit(List.of(), List.of());</span>
-<span class="fc" id="L758">        var forward = options.forwardSearch().map(config -&gt; SearchCosts.measure(FORWARD_SEARCH, () -&gt;</span>
-<span class="fc" id="L759">                ForwardEquationSearch.fit(fitX, fitY, config.targetNmse(), config.maxTerms(), config.beamWidth())))</span>
-<span class="fc" id="L760">                .orElseGet(() -&gt; new ForwardEquationSearch.Fit(List.of(), List.of()));</span>
-<span class="fc" id="L761">        int start = candidates.size();</span>
-<span class="fc" id="L762">        candidates.addAll(forward.path());</span>
-<span class="fc bfc" id="L763" title="All 2 branches covered.">        for (var stage : forward.alternatives()) candidates.add(stage.model());</span>
-<span class="fc" id="L764">        SearchCosts.emitted(FORWARD_SEARCH.name(), candidates.subList(start, candidates.size()));</span>
-<span class="pc bpc" id="L765" title="1 of 4 branches missed.">        if (options.outerFunctions() &amp;&amp; !deadline.stopRequested()) {</span>
-<span class="pc" id="L766">            var config = options.forwardSearch().orElseGet(() -&gt; new EquationSearchOptions.ForwardSearch(</span>
+<span class="fc bfc" id="L816" title="All 2 branches covered.">        if (deadline.stopRequested()) return new ForwardEquationSearch.Fit(List.of(), List.of());</span>
+<span class="fc" id="L817">        var forward = options.forwardSearch().map(config -&gt; SearchCosts.measure(FORWARD_SEARCH, () -&gt;</span>
+<span class="fc" id="L818">                ForwardEquationSearch.fit(fitX, fitY, config.targetNmse(), config.maxTerms(), config.beamWidth())))</span>
+<span class="fc" id="L819">                .orElseGet(() -&gt; new ForwardEquationSearch.Fit(List.of(), List.of()));</span>
+<span class="fc" id="L820">        int start = candidates.size();</span>
+<span class="fc" id="L821">        candidates.addAll(forward.path());</span>
+<span class="fc bfc" id="L822" title="All 2 branches covered.">        for (var stage : forward.alternatives()) candidates.add(stage.model());</span>
+<span class="fc" id="L823">        SearchCosts.emitted(FORWARD_SEARCH.name(), candidates.subList(start, candidates.size()));</span>
+<span class="pc bpc" id="L824" title="1 of 4 branches missed.">        if (options.outerFunctions() &amp;&amp; !deadline.stopRequested()) {</span>
+<span class="pc" id="L825">            var config = options.forwardSearch().orElseGet(() -&gt; new EquationSearchOptions.ForwardSearch(</span>
                     ForwardEquationSearch.MAX_TERMS, ForwardEquationSearch.DEFAULT_TARGET_NMSE));
-<span class="fc" id="L768">            candidates.addAll(generate(OUTER_FUNCTIONS, () -&gt; OuterFunctionSearch.fit(fitX, fitY, config)));</span>
+<span class="fc" id="L827">            candidates.addAll(generate(OUTER_FUNCTIONS, () -&gt; OuterFunctionSearch.fit(fitX, fitY, config)));</span>
         }
-<span class="fc" id="L770">        return forward;</span>
+<span class="fc" id="L829">        return forward;</span>
     }
 
     private static void addStep(List&lt;EquationSearchResult.ForwardStep&gt; stages, int terms, RankedEquation evidence) {
-<span class="pc bpc" id="L774" title="1 of 2 branches missed.">        if (evidence != null) stages.add(new EquationSearchResult.ForwardStep(terms, evidence));</span>
-<span class="fc" id="L775">    }</span>
+<span class="pc bpc" id="L833" title="1 of 2 branches missed.">        if (evidence != null) stages.add(new EquationSearchResult.ForwardStep(terms, evidence));</span>
+<span class="fc" id="L834">    }</span>
 
     // Include rare trajectories when a plain reservoir missed a complete validation group.
     private static void preserveThreeSeries(int[] sample, long[] seriesIds) {
-<span class="nc" id="L779">        var counts = new HashMap&lt;Long, Integer&gt;();</span>
-<span class="nc bnc" id="L780" title="All 2 branches missed.">        for (int row : sample) {</span>
-<span class="nc" id="L781">            counts.merge(seriesIds[row], 1, Integer::sum);</span>
-<span class="nc bnc" id="L782" title="All 2 branches missed.">            if (counts.size() &gt;= 3) return;</span>
+<span class="nc" id="L838">        var counts = new HashMap&lt;Long, Integer&gt;();</span>
+<span class="nc bnc" id="L839" title="All 2 branches missed.">        for (int row : sample) {</span>
+<span class="nc" id="L840">            counts.merge(seriesIds[row], 1, Integer::sum);</span>
+<span class="nc bnc" id="L841" title="All 2 branches missed.">            if (counts.size() &gt;= 3) return;</span>
         }
-<span class="nc" id="L784">        int slot = 0;</span>
-<span class="nc bnc" id="L785" title="All 4 branches missed.">        for (int i = 0; i &lt; seriesIds.length &amp;&amp; counts.size() &lt; 3; i++) {</span>
-<span class="nc bnc" id="L786" title="All 2 branches missed.">            if (!counts.containsKey(seriesIds[i])) {</span>
-<span class="nc bnc" id="L787" title="All 2 branches missed.">                while (counts.get(seriesIds[sample[slot]]) == 1) slot++;</span>
-<span class="nc" id="L788">                counts.merge(seriesIds[sample[slot]], -1, Integer::sum);</span>
-<span class="nc" id="L789">                sample[slot++] = i;</span>
-<span class="nc" id="L790">                counts.put(seriesIds[i], 1);</span>
+<span class="nc" id="L843">        int slot = 0;</span>
+<span class="nc bnc" id="L844" title="All 4 branches missed.">        for (int i = 0; i &lt; seriesIds.length &amp;&amp; counts.size() &lt; 3; i++) {</span>
+<span class="nc bnc" id="L845" title="All 2 branches missed.">            if (!counts.containsKey(seriesIds[i])) {</span>
+<span class="nc bnc" id="L846" title="All 2 branches missed.">                while (counts.get(seriesIds[sample[slot]]) == 1) slot++;</span>
+<span class="nc" id="L847">                counts.merge(seriesIds[sample[slot]], -1, Integer::sum);</span>
+<span class="nc" id="L848">                sample[slot++] = i;</span>
+<span class="nc" id="L849">                counts.put(seriesIds[i], 1);</span>
             }
         }
-<span class="nc" id="L793">    }</span>
+<span class="nc" id="L852">    }</span>
 
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

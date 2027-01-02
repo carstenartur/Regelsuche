@@ -110,7 +110,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L110">        }</span>
 
         void collect(ScientificFormula f) {
-<span class="pc bpc" id="L113" title="3 of 6 branches missed.">            if(f.operationCount()&gt;22 || f.depth()&gt;21 || r.deadline.stopRequested())return;</span>
+<span class="pc bpc" id="L113" title="3 of 6 branches missed.">            if(f.boundedOperationCount()&gt;22 || f.depth()&gt;21 || r.deadline.stopRequested())return;</span>
             Tape t;
 <span class="pc" id="L115">            try {t=new Tape(f,r.d);}catch(IllegalArgumentException ex){return;}</span>
 <span class="pc bpc" id="L116" title="3 of 6 branches missed.">            if(t.count==0 || t.count&gt;6 || t.count*6&gt;=r.n)return;</span>
@@ -136,7 +136,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L136">                se[i]=Math.sqrt(inv[i][i]*model.loss()/(r.n-t.count));</span>
 <span class="pc bpc" id="L137" title="1 of 2 branches missed.">                if(!Double.isFinite(se[i]))return;</span>
             }
-<span class="fc" id="L139">            fits.add(new Fit(t,model,m,se,f.operationCount()));</span>
+<span class="fc" id="L139">            fits.add(new Fit(t,model,m,se,f.boundedOperationCount()));</span>
 <span class="fc" id="L140">        }</span>
 
         // An alternative model can support a value, but it does not
@@ -174,7 +174,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc bfc" id="L174" title="All 4 branches covered.">                if(link==null || i!=link.target)free++;</span>
             }
 <span class="fc" id="L176">            var expr=f.tape.build(f.tape.size-1,bindings);</span>
-<span class="fc" id="L177">            int size=expr.operationCount();</span>
+<span class="fc" id="L177">            int size=expr.boundedOperationCount();</span>
 <span class="pc bpc" id="L178" title="4 of 8 branches missed.">            if(size==0 || size&gt;14 || !conservative(expr.tree()) || !FormulaDomain.finiteOn(expr,r.lo,r.hi))return;</span>
 <span class="fc" id="L179">            double error=0;</span>
 <span class="fc bfc" id="L180" title="All 2 branches covered.">            for(int i=0;i&lt;r.n;i++) {</span>
@@ -274,7 +274,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc bfc" id="L274" title="All 2 branches covered.">        for(double v:y)var+=(v-mean)*(v-mean);</span>
 <span class="fc" id="L275">        double ratio=loss/var;</span>
 <span class="pc bpc" id="L276" title="3 of 8 branches missed.">        if(integral || !(ratio&gt;1e-17 &amp;&amp; ratio&lt;.12) || !Double.isFinite(var+loss))return null;</span>
-<span class="pc bpc" id="L277" title="3 of 6 branches missed.">        if(!trees.isEmpty() &amp;&amp; operations&lt;=12 &amp;&amp; trees.getFirst().operationCount()==operations) {</span>
+<span class="pc bpc" id="L277" title="3 of 6 branches missed.">        if(!trees.isEmpty() &amp;&amp; operations&lt;=12 &amp;&amp; trees.getFirst().boundedOperationCount()==operations) {</span>
             try {
 <span class="nc bnc" id="L279" title="All 2 branches missed.">                if(new Tape(trees.getFirst(),x[0].length).count==0)return null;</span>
 <span class="nc" id="L280">            } catch(IllegalArgumentException ex) { return null; }</span>
@@ -350,7 +350,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L350">            double residual=(y[i]-prior[i])-delta;</span>
 <span class="fc" id="L351">            proposedLoss+=residual*residual;</span>
         }
-<span class="pc bpc" id="L353" title="2 of 4 branches missed.">        if(operations&lt;=12 &amp;&amp; s.result.formula.operationCount()&gt;=operations</span>
+<span class="pc bpc" id="L353" title="2 of 4 branches missed.">        if(operations&lt;=12 &amp;&amp; s.result.formula.boundedOperationCount()&gt;=operations</span>
 <span class="nc bnc" id="L354" title="All 2 branches missed.">                &amp;&amp; proposedLoss&gt;=loss*Math.exp(-1.0/n))return null;</span>
 <span class="pc bpc" id="L355" title="1 of 2 branches missed.">        return change&gt;1e-22*var?s.result:null;</span>
     }

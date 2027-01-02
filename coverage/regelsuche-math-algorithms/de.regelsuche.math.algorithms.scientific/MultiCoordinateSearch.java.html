@@ -24,7 +24,7 @@ final class MultiCoordinateSearch {
             ScientificFormula.Op.SQRT, ScientificFormula.Op.TANH);
     private static final int MAX_MODELS = 8;
 <span class="fc" id="L26">    private static final Comparator&lt;Pair&gt; ORDER = Comparator.comparingDouble(Pair::error)</span>
-<span class="fc" id="L27">            .thenComparingInt(p -&gt; p.left().formula().operationCount() + p.right().formula().operationCount()</span>
+<span class="fc" id="L27">            .thenComparingInt(p -&gt; p.left().formula().boundedOperationCount() + p.right().formula().boundedOperationCount()</span>
 <span class="fc bfc" id="L28" title="All 2 branches covered.">                    + (p.quotient() ? 3 : 0))</span>
 <span class="fc" id="L29">            .thenComparingInt(Pair::leftIndex).thenComparingInt(Pair::rightIndex);</span>
 
@@ -144,7 +144,7 @@ final class MultiCoordinateSearch {
 <span class="fc" id="L144">                trace.fitRejected();</span>
 <span class="fc" id="L145">                continue;</span>
             }
-<span class="fc" id="L147">            var model = new EquationModel(&quot;multi_coordinate&quot;, formula.expression(), formula.operationCount() + 1,</span>
+<span class="fc" id="L147">            var model = new EquationModel(&quot;multi_coordinate&quot;, formula.expression(), formula.boundedOperationCount() + 1,</span>
 <span class="fc bfc" id="L148" title="All 2 branches covered.">                    parameters.length + 1 + (int) Arrays.stream(fit.linear().slopes()).filter(v -&gt; v != 0).count(), formula);</span>
 <span class="pc bpc" id="L149" title="1 of 2 branches missed.">            if (models.putIfAbsent(model.expression(), model) == null) trace.accepted();</span>
 <span class="pc bpc" id="L150" title="1 of 2 branches missed.">            if (models.size() &gt;= MAX_MODELS) break;</span>

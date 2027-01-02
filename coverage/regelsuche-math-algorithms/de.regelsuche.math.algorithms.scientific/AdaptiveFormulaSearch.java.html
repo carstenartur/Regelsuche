@@ -161,7 +161,7 @@ public final class AdaptiveFormulaSearch {
 <span class="fc" id="L161">        var impacts = new ArrayList&lt;Coefficient&gt;();</span>
 <span class="fc bfc" id="L162" title="All 2 branches covered.">        for (int i = 0; i &lt; fit.terms.size(); i++) {</span>
 <span class="fc" id="L163">            var term = fit.terms.get(i);</span>
-<span class="fc" id="L164">            var col = SparseAdditiveSearch.column(sample.x(), &quot;&quot;, term.operationCount(), term);</span>
+<span class="fc" id="L164">            var col = SparseAdditiveSearch.column(sample.x(), &quot;&quot;, term.boundedOperationCount(), term);</span>
 <span class="pc bpc" id="L165" title="1 of 2 branches missed.">            if (col != null) impacts.add(new Coefficient(term, Math.abs(fit.weights[i]) * col.scale()));</span>
         }
 <span class="fc" id="L167">        impacts.sort((a, b) -&gt; Double.compare(b.value, a.value));</span>

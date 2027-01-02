@@ -81,7 +81,7 @@ public final class ConsensusSearch {
     }
 
     private static boolean supported(ScientificFormula f,double[][] x) {
-<span class="fc" id="L84">        int complexity=f.operationCount();</span>
+<span class="fc" id="L84">        int complexity=f.boundedOperationCount();</span>
 <span class="pc bpc" id="L85" title="1 of 2 branches missed.">        if (free(f.tree())&gt;2) return false;</span>
 <span class="fc" id="L86">        String text=f.expression();</span>
 <span class="fc bfc" id="L87" title="All 2 branches covered.">        for (int j=0;j&lt;x[0].length;j++) {</span>
@@ -94,7 +94,7 @@ public final class ConsensusSearch {
     }
 
     private static boolean replay(ScientificFormula f,double[][] x,double[] y) {
-<span class="pc bpc" id="L97" title="2 of 4 branches missed.">        if (f==null || f.operationCount()&gt;32) return false;</span>
+<span class="pc bpc" id="L97" title="2 of 4 branches missed.">        if (f==null || f.boundedOperationCount()&gt;32) return false;</span>
 <span class="fc bfc" id="L98" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
 <span class="fc" id="L99">            double v=f.applyAsDouble(x[i]);</span>
 <span class="pc bpc" id="L100" title="2 of 4 branches missed.">            if (!Double.isFinite(v) || Math.abs(v-y[i])&gt;1e-12*Math.abs(y[i])+1e-280) return false;</span>
@@ -199,7 +199,7 @@ public final class ConsensusSearch {
     }
 
     private static Choice consensus(double[][] x,List&lt;ScientificFormula&gt; contenders) {
-<span class="fc" id="L202">        contenders.sort(Comparator.comparingInt(ScientificFormula::operationCount));</span>
+<span class="fc" id="L202">        contenders.sort(ScientificFormula::compareSize);</span>
 <span class="fc" id="L203">        var simplest=contenders.getFirst();</span>
         // Interpolate between observed rows to detect competing continuations.
 <span class="fc bfc" id="L205" title="All 2 branches covered.">        for (int i=1;i&lt;Math.min(x.length,9);i++) {</span>

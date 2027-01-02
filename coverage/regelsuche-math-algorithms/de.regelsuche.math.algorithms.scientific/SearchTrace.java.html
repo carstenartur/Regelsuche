@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SearchTrace.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SearchTrace.java</span></div><h1>SearchTrace.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+
+/**
+ * Opt-in, single-threaded search debugger. A trace owns the retained formulas,
+ * never the observations. Portable trees include literal values in
+ * their identity. Opaque predictors use instance identity to replay their own
+ * evaluators. IDs start at one and are local to this trace. Zero denotes an absent formula or parent.
+ * A NaN score means the decision had no numerical score.
+ */
+<span class="fc" id="L19">public final class SearchTrace {</span>
+<span class="fc" id="L20">    public record Event(long step, String stage, String reason, int id, int parent, double score) {}</span>
+
+<span class="fc" id="L22">    private static final ScopedValue&lt;SearchTrace&gt; ACTIVE = ScopedValue.newInstance();</span>
+<span class="fc" id="L23">    private final List&lt;SearchResources.Usage&gt; usage = new ArrayList&lt;&gt;();</span>
+
+    /** Sampled before the breakpoint callback, one snapshot per event. */
+    public SearchResources.Usage usage(long step) {
+<span class="fc" id="L27">        return usage.get(Math.toIntExact(step-1));</span>
+    }
+
+<span class="fc" id="L30">    private final Map&lt;Object, Integer&gt; ids = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L31">    private final List&lt;ScientificFormula&gt; formulas = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L32">    private final List&lt;Event&gt; events = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L33">    private Predicate&lt;Event&gt; condition = e -&gt; false;</span>
+    private Consumer&lt;List&lt;Event&gt;&gt; breakpoint;
+
+    /** Execute with this recorder. Nested scopes restore the outer trace even after exceptions. */
+    public &lt;T&gt; T run(Supplier&lt;T&gt; operation) {
+<span class="fc" id="L38">        return ScopedValue.where(ACTIVE, this).call(operation::get);</span>
+    }
+
+    /** Called synchronously with an immutable prefix before the next decision. */
+    public void breakAt(Predicate&lt;Event&gt; condition, Consumer&lt;List&lt;Event&gt;&gt; breakpoint) {
+<span class="fc" id="L43">        this.condition = Objects.requireNonNull(condition);</span>
+<span class="fc" id="L44">        this.breakpoint = Objects.requireNonNull(breakpoint);</span>
+<span class="fc" id="L45">    }</span>
+
+    private static Object key(ScientificFormula f) {
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (f.portableTree().isEmpty()) return f;</span>
+<span class="fc bfc" id="L49" title="All 4 branches covered.">        return f.depth() &gt; 64 || f.boundedOperationCount() &gt; 1024 ? SharedFormula.compile(f).slots() : f.tree();</span>
+    }
+
+    /** Register a reference without feeding it into search. */
+    public int watch(ScientificFormula formula) {
+<span class="fc" id="L54">        Object key = key(formula);</span>
+<span class="fc" id="L55">        return ids.computeIfAbsent(key, ignored -&gt; {</span>
+<span class="fc" id="L56">            formulas.add(formula);</span>
+<span class="fc" id="L57">            return formulas.size();</span>
+        });
+    }
+
+<span class="fc" id="L61">    public List&lt;Event&gt; events() { return List.copyOf(events); }</span>
+
+    /** Include transformations for which the watched formula was the parent. */
+    public List&lt;Event&gt; history(int id) {
+<span class="fc" id="L65">        Objects.checkIndex(id - 1, formulas.size());</span>
+<span class="fc bfc" id="L66" title="All 4 branches covered.">        return events.stream().filter(e -&gt; e.id == id || e.parent == id).toList();</span>
+    }
+
+<span class="fc" id="L69">    public ScientificFormula formula(int id) { return formulas.get(id - 1); }</span>
+<span class="fc" id="L70">    public double replay(int id, double... row) { return formula(id).applyAsDouble(row); }</span>
+
+    /** Compare a supplied witness after the search without changing either the trace or the archive.
+     * The caller supplies the original, fully labelled observations in fitting units. The gate
+     * is the one used by the adaptive and term stages. It is not a global grammar restriction.
+     * Empty history means no matching trace ID, not algebraic inequivalence. */
+    public record Witness(double rmse, int nodes, String gate, List&lt;Event&gt; history) {
+<span class="fc" id="L77">        public Witness {</span>
+<span class="fc" id="L78">            history = List.copyOf(history);</span>
+<span class="fc" id="L79">        }</span>
+    }
+
+    public Witness examine(ScientificFormula f, double[][] x, double[] y) {
+<span class="pc bpc" id="L83" title="1 of 4 branches missed.">        if (x.length == 0 || x.length != y.length) throw new IllegalArgumentException(&quot;Expected paired rows&quot;);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="pc bpc" id="L85" title="2 of 4 branches missed.">            if (x[i].length != x[0].length || !Double.isFinite(y[i])) throw new IllegalArgumentException(&quot;Invalid row&quot;);</span>
+        }
+<span class="fc" id="L87">        var box = ExactReplay.bounds(x);</span>
+<span class="fc" id="L88">        var domain = new GroupedFormulaSearch.Domain(box.lo(), box.hi());</span>
+<span class="fc" id="L89">        var reason = domain.rejection(f);</span>
+<span class="fc" id="L90">        var id = ids.get(key(f));</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        return new Witness(FormulaError.measure(f.portableTree().isPresent() ? f.shared() : f, x, y, v -&gt; v).rmse(), FormulaTreeOps.nodes(f.tree()),</span>
+<span class="fc bfc" id="L92" title="All 4 branches covered.">                reason == null ? &quot;ACCEPTABLE&quot; : reason, id == null ? List.of() : history(id));</span>
+    }
+
+    /** One disposition per admission, including duplicates. Winner links are local to each fit. */
+<span class="fc" id="L96">    public record Decision(Event admission, Event disposition, int winner, double excessRmse, int excessOperations) {}</span>
+
+    public List&lt;Decision&gt; decisions() {
+<span class="fc" id="L99">        var queue = new java.util.ArrayDeque&lt;Event&gt;();</span>
+<span class="fc" id="L100">        var result = new ArrayList&lt;Decision&gt;();</span>
+<span class="fc" id="L101">        var batch = new ArrayList&lt;Event&gt;();</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (var event : events) {</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            if (!event.stage.startsWith(&quot;flow/&quot;)) continue;</span>
+<span class="fc bfc" id="L104" title="All 3 branches covered.">            switch (event.reason) {</span>
+<span class="fc" id="L105">                case &quot;ADMITTED&quot; -&gt; queue.add(event);</span>
+                case &quot;SELECTED&quot;, &quot;TIE_BREAK&quot;, &quot;HIGHER_RMSE&quot; -&gt; {
+<span class="fc" id="L107">                    batch.add(event);</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">                    if (batch.size() == queue.size()) {</span>
+<span class="fc" id="L109">                        finish(queue, batch, result);</span>
+<span class="fc" id="L110">                        batch.clear();</span>
+                    }
+                }
+                default -&gt; { }
+            }
+<span class="fc" id="L115">        }</span>
+<span class="pc bpc" id="L116" title="2 of 4 branches missed.">        if (!queue.isEmpty() || !batch.isEmpty()) throw new IllegalStateException(&quot;Incomplete flow&quot;);</span>
+<span class="fc" id="L117">        return List.copyOf(result);</span>
+    }
+
+    private void finish(java.util.Queue&lt;Event&gt; queue, List&lt;Event&gt; batch, List&lt;Decision&gt; result) {
+<span class="fc" id="L121">        var winner = batch.stream().filter(e -&gt; e.reason.equals(&quot;SELECTED&quot;)).findFirst().orElseThrow();</span>
+<span class="fc" id="L122">        var cost = formula(winner.id).exactOperationCount();</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        for (var e : batch) {</span>
+<span class="fc" id="L124">            var a = queue.remove();</span>
+<span class="fc" id="L125">            int difference = formula(e.id).exactOperationCount().subtract(cost)</span>
+<span class="fc" id="L126">                    .max(java.math.BigInteger.valueOf(Integer.MIN_VALUE))</span>
+<span class="fc" id="L127">                    .min(java.math.BigInteger.valueOf(Integer.MAX_VALUE)).intValue();</span>
+<span class="fc" id="L128">            double gap = e.score - winner.score;</span>
+<span class="fc bfc" id="L129" title="All 4 branches covered.">            String reason = e == winner ? &quot;SELECTED&quot; : gap &gt; 0 ? &quot;HIGHER_RMSE&quot; : &quot;TIE_BREAK&quot;;</span>
+<span class="pc bpc" id="L130" title="4 of 8 branches missed.">            if (a.id != e.id || a.score != e.score || !a.stage.equals(e.stage) || e.parent != winner.id</span>
+<span class="pc bpc" id="L131" title="3 of 8 branches missed.">                    || !reason.equals(e.reason) || gap &lt; 0 || (gap == 0 &amp;&amp; difference &lt; 0))</span>
+<span class="nc" id="L132">                throw new IllegalStateException(&quot;Inconsistent choice at step &quot; + e.step);</span>
+<span class="fc" id="L133">            result.add(new Decision(a, e, winner.id, gap, difference));</span>
+<span class="fc" id="L134">        }</span>
+<span class="fc" id="L135">    }</span>
+
+    /** Compare against a supplied candidate without adding it. A gate is counterfactual,
+     * whereas the event list only reports observed decisions for this exact structure. */
+    public record Diagnosis(Witness witness, String sharedGate, double excessRmse, List&lt;Event&gt; observations) {
+<span class="fc" id="L140">        public Diagnosis { observations = List.copyOf(observations); }</span>
+    }
+
+    public Diagnosis diagnose(ScientificFormula f, FormulaLanguage language, FormulaLeaders archive,
+                              double[][] x, double[] y) {
+<span class="fc" id="L145">        return diagnose(f, language, archive, x, y, Integer.MAX_VALUE);</span>
+    }
+
+    /** Evaluate eligibility for an explicit offer under the plan's operator and size constraints. */
+    public Diagnosis diagnose(ScientificFormula f, SearchFlow flow, FormulaLeaders archive, double[][] x, double[] y) {
+<span class="fc" id="L150">        return diagnose(f, flow.language(), archive, x, y, flow.operationLimit());</span>
+    }
+
+    private Diagnosis diagnose(ScientificFormula f, FormulaLanguage language, FormulaLeaders archive,
+                               double[][] x, double[] y, int limit) {
+<span class="fc" id="L155">        var witness = examine(f, x, y);</span>
+<span class="fc" id="L156">        var best = archive.bestOn(x, y, v -&gt; v).orElseThrow();</span>
+        String gate;
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        if (!language.allows(f)) gate = &quot;GRAMMAR&quot;;</span>
+<span class="pc bpc" id="L159" title="1 of 2 branches missed.">        else if (f.portableTree().isEmpty()) gate = &quot;OPAQUE&quot;;</span>
+        else {
+<span class="fc" id="L161">            var shared = f.shared();</span>
+<span class="fc" id="L162">            var box = ExactReplay.bounds(x);</span>
+<span class="pc bpc" id="L163" title="1 of 2 branches missed.">            if (shared.directOperationCount() &gt; limit) gate = &quot;OPERATION_LIMIT&quot;;</span>
+<span class="pc bpc" id="L164" title="1 of 2 branches missed.">            else gate = new GroupedFormulaSearch.Domain(box.lo(), box.hi()).accepts(shared, limit) ? &quot;ACCEPTABLE&quot; : &quot;DOMAIN&quot;;</span>
+        }
+<span class="fc" id="L166">        int id = ids.getOrDefault(key(f), 0);</span>
+<span class="fc bfc" id="L167" title="All 4 branches covered.">        var observations = witness.history.stream().filter(e -&gt; e.id == id &amp;&amp; !e.reason.equals(&quot;WATCH&quot;)).toList();</span>
+<span class="fc" id="L168">        return new Diagnosis(witness, gate, witness.rmse - best.rmse(), observations);</span>
+    }
+
+<span class="fc" id="L171">    static boolean active() { return ACTIVE.isBound(); }</span>
+
+    static void record(String stage, String reason, ScientificFormula f, double score) {
+<span class="fc" id="L174">        record(stage, reason, f, score, null);</span>
+<span class="fc" id="L175">    }</span>
+
+    static void record(String stage, String reason, ScientificFormula f, double score, ScientificFormula parent) {
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        if (!active()) return;</span>
+<span class="fc" id="L179">        var trace = ACTIVE.get();</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        var e = new Event(trace.events.size() + 1L, stage, reason, f == null ? 0 : trace.watch(f),</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">                parent == null ? 0 : trace.watch(parent), score);</span>
+<span class="fc" id="L182">        trace.events.add(e);</span>
+<span class="fc" id="L183">        trace.usage.add(SearchResources.usage());</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        if (trace.condition.test(e)) trace.breakpoint.accept(trace.events());</span>
+<span class="fc" id="L185">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

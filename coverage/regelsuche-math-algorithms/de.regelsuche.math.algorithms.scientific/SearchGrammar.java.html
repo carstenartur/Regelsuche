@@ -19,21 +19,26 @@ final class SearchGrammar {
 
     static boolean accepts(EquationModel model) {
 <span class="fc" id="L21">        var language = current();</span>
-<span class="fc bfc" id="L22" title="All 4 branches covered.">        return !language.restricted() || model.archiveFormula().filter(language::allows).isPresent();</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        if (!language.restricted()) return true;</span>
+<span class="fc" id="L23">        var formula = model.archiveFormula();</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        if (formula.filter(language::allows).isPresent()) return true;</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        SearchTrace.record(&quot;grammar&quot;, formula.isPresent() ? &quot;GRAMMAR&quot; : &quot;NO_ARCHIVE_FORMULA&quot;,</span>
+<span class="fc" id="L26">                formula.orElse(null), Double.NaN);</span>
+<span class="fc" id="L27">        return false;</span>
     }
 
     static void filter(List&lt;EquationModel&gt; models) {
-<span class="fc bfc" id="L26" title="All 4 branches covered.">        if (current().restricted()) models.removeIf(model -&gt; !accepts(model));</span>
-<span class="fc" id="L27">    }</span>
+<span class="fc bfc" id="L31" title="All 4 branches covered.">        if (current().restricted()) models.removeIf(model -&gt; !accepts(model));</span>
+<span class="fc" id="L32">    }</span>
 
     static ScientificFormula.Op[] ordered(ScientificFormula.Op[] source, boolean unary) {
-<span class="fc" id="L30">        var language = current();</span>
-<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        if (language.equals(FormulaLanguage.unrestricted())) return source;</span>
-<span class="nc" id="L32">        var ops = new ArrayList&lt;&gt;(List.of(source));</span>
-<span class="nc bnc" id="L33" title="All 6 branches missed.">        if (unary &amp;&amp; (language.prefers(FormulaOperator.TAN) || language.restricted())) ops.add(ScientificFormula.Op.TAN);</span>
-<span class="nc bnc" id="L34" title="All 2 branches missed.">        ops.removeIf(op -&gt; !language.allows(FormulaOperator.valueOf(op.name())));</span>
-<span class="nc bnc" id="L35" title="All 2 branches missed.">        ops.sort(Comparator.comparing(op -&gt; !language.prefers(FormulaOperator.valueOf(op.name()))));</span>
-<span class="nc" id="L36">        return ops.toArray(ScientificFormula.Op[]::new);</span>
+<span class="fc" id="L35">        var language = current();</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">        if (language.equals(FormulaLanguage.unrestricted())) return source;</span>
+<span class="nc" id="L37">        var ops = new ArrayList&lt;&gt;(List.of(source));</span>
+<span class="nc bnc" id="L38" title="All 6 branches missed.">        if (unary &amp;&amp; (language.prefers(FormulaOperator.TAN) || language.restricted())) ops.add(ScientificFormula.Op.TAN);</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">        ops.removeIf(op -&gt; !language.allows(FormulaOperator.valueOf(op.name())));</span>
+<span class="nc bnc" id="L40" title="All 2 branches missed.">        ops.sort(Comparator.comparing(op -&gt; !language.prefers(FormulaOperator.valueOf(op.name()))));</span>
+<span class="nc" id="L41">        return ops.toArray(ScientificFormula.Op[]::new);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

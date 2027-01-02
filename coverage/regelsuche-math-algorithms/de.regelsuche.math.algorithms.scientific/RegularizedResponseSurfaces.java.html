@@ -127,7 +127,7 @@ public final class RegularizedResponseSurfaces {
         }
 <span class="fc bfc" id="L128" title="All 2 branches covered.">        if (scale != 1) formula = formula.multiply(literal(scale));</span>
 <span class="pc bpc" id="L129" title="1 of 4 branches missed.">        for (double[] row : x) if (!Double.isFinite(formula.applyAsDouble(row))) return;</span>
-<span class="fc" id="L130">        models.put(family, new EquationModel(family, formula.expression(), formula.operationCount() + 1, count + 1, formula));</span>
+<span class="fc" id="L130">        models.put(family, new EquationModel(family, formula.expression(), formula.boundedOperationCount() + 1, count + 1, formula));</span>
 <span class="fc" id="L131">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

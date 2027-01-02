@@ -202,7 +202,7 @@ public final class LinkageSearch {
 <span class="fc bfc" id="L202" title="All 2 branches covered.">                if (loss&gt;Math.max(variance*3,1e-5)*y.length) return;</span>
             }
 <span class="pc bpc" id="L204" title="1 of 2 branches missed.">            double score=(variance&gt;0 ? .5*loss/variance : .5*y.length*Math.log(loss/y.length+1e-26))</span>
-<span class="fc" id="L205">                    +penalty+.24*f.operationCount();</span>
+<span class="fc" id="L205">                    +penalty+.24*f.boundedOperationCount();</span>
 <span class="pc bpc" id="L206" title="1 of 4 branches missed.">            for (int i=0;i&lt;fits.size();i++) if (fits.get(i).loss==loss) {</span>
 <span class="nc bnc" id="L207" title="All 2 branches missed.">                if (fits.get(i).score&gt;score) fits.set(i,new Fit(f,stage,score,loss));</span>
 <span class="nc" id="L208">                return;</span>

@@ -146,7 +146,7 @@ final class RecombinedResponseSearch {
 <span class="fc" id="L146">        var weight = ScientificFormula.literal(fit.linear().slopes()[0]);</span>
 <span class="fc bfc" id="L147" title="All 2 branches covered.">        var formula = structure.product() ? response.add(weight.multiply(left.multiply(right)))</span>
 <span class="fc" id="L148">                : response.add(weight.multiply(left)).add(ScientificFormula.literal(fit.linear().slopes()[1]).multiply(right));</span>
-<span class="fc" id="L149">        return new EquationModel(&quot;recombined_response&quot;, formula.expression(), formula.operationCount() + 1,</span>
+<span class="fc" id="L149">        return new EquationModel(&quot;recombined_response&quot;, formula.expression(), formula.boundedOperationCount() + 1,</span>
 <span class="fc" id="L150">                fit.linear().slopes().length + 3, formula);</span>
     }
 }

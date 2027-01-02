@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SearchFlow.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SearchFlow.java</span></div><h1>SearchFlow.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Domain;
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Sample;
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Study;
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
+
+/**
+ * Descriptive fitting on all supplied labels. See SearchProgram for syntax.
+ * Each subsequent line names one operation and its process CPU slice in ms.
+ * Operations run in written order, at most once each. The overall limit includes
+ * refits and scoring. Deadlines stop generation. Finalizing previously scored
+ * candidates is mandatory. REFIT removes shrinkage from active adaptive bases.
+ * COMBINE fits across them. EXPAND searches a polynomial basis, also mixed with
+ * adaptive terms when present. PARTITION grows piecewise constant models.
+ * SHARE, MERGE and LOCAL cumulatively simplify the current winner on the given rows.
+ * They may change values between observations. An optional direct-operation limit
+ * applies at admission to the flow archive, including imported candidates.
+ * Individual generators may have their own search budgets. Never use these scores as forecasts.
+ */
+public record SearchFlow(long milliseconds, List&lt;Step&gt; steps, FormulaLanguage language, List&lt;Binding&gt; bindings,
+                         int operationLimit) {
+    public SearchFlow(long milliseconds, List&lt;Step&gt; steps, FormulaLanguage language, List&lt;Binding&gt; bindings) {
+<span class="nc" id="L29">        this(milliseconds, steps, language, bindings, Integer.MAX_VALUE);</span>
+<span class="nc" id="L30">    }</span>
+
+    public record Binding(String name, ScientificFormula formula, boolean watch) {
+<span class="fc" id="L33">        public Binding {</span>
+<span class="fc" id="L34">            java.util.Objects.requireNonNull(name);</span>
+<span class="fc" id="L35">            formula = formula.shared();</span>
+<span class="fc" id="L36">        }</span>
+    }
+
+    public SearchFlow(long milliseconds, List&lt;Step&gt; steps) {
+<span class="nc" id="L40">        this(milliseconds, steps, FormulaLanguage.unrestricted(), List.of());</span>
+<span class="nc" id="L41">    }</span>
+
+    public SearchFlow withOperators(Set&lt;FormulaOperator&gt; operators) {
+<span class="fc" id="L44">        return new SearchFlow(milliseconds, steps, new FormulaLanguage(operators, Set.of(), Set.of()), bindings, operationLimit);</span>
+    }
+
+<span class="fc" id="L47">    public enum Operation { ADAPTIVE, STRUCTURE, LEARNED, SYMBOLIC, REFIT, COMBINE, EXPAND, POLYNOMIAL, PARTITION, SHARE, MERGE, LOCAL, TRANSFER, REWRITE, ABSTRACT;</span>
+<span class="pc bpc" id="L48" title="2 of 6 branches missed.">        boolean compression() { return this == SHARE || this == MERGE || this == LOCAL; }</span>
+    }
+    public record Step(Operation operation, long milliseconds) {
+<span class="fc" id="L51">        public Step {</span>
+<span class="fc" id="L52">            java.util.Objects.requireNonNull(operation);</span>
+<span class="fc" id="L53">            checkTime(milliseconds);</span>
+<span class="fc" id="L54">        }</span>
+    }
+
+    private static void checkTime(long ms) {
+<span class="fc bfc" id="L58" title="All 4 branches covered.">        if (ms &lt;= 0 || ms &gt; 3_600_000) throw new IllegalArgumentException(&quot;Expected 1..3600000 CPU ms&quot;);</span>
+<span class="fc" id="L59">    }</span>
+
+<span class="fc" id="L61">    public SearchFlow {</span>
+<span class="fc" id="L62">        checkTime(milliseconds);</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (operationLimit &lt; 1) throw new IllegalArgumentException(&quot;Expected a positive operation limit&quot;);</span>
+<span class="fc" id="L64">        steps = List.copyOf(steps);</span>
+<span class="fc" id="L65">        bindings = List.copyOf(bindings);</span>
+<span class="fc" id="L66">        java.util.Objects.requireNonNull(language);</span>
+<span class="fc bfc" id="L67" title="All 4 branches covered.">        if (steps.isEmpty() &amp;&amp; bindings.stream().allMatch(Binding::watch)) throw new IllegalArgumentException(&quot;Missing operation&quot;);</span>
+<span class="fc" id="L68">        var seen = EnumSet.noneOf(Operation.class);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        for (Step step : steps) {</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            if (seen.contains(Operation.ABSTRACT)) throw new IllegalArgumentException(&quot;abstract must run last&quot;);</span>
+<span class="fc bfc" id="L71" title="All 4 branches covered.">            if (needsBasis(step.operation) &amp;&amp; !seen.contains(Operation.ADAPTIVE))</span>
+<span class="fc" id="L72">                throw new IllegalArgumentException(step.operation + &quot; requires a preceding adaptive step&quot;);</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">            if (!seen.add(step.operation)) throw new IllegalArgumentException(&quot;Repeated &quot; + step.operation);</span>
+<span class="fc" id="L74">        }</span>
+<span class="fc" id="L75">    }</span>
+
+    private static boolean needsBasis(Operation op) {
+<span class="fc bfc" id="L78" title="All 4 branches covered.">        return op == Operation.REFIT || op == Operation.COMBINE;</span>
+    }
+
+    /** Optional caller policy for direct operations in each admitted formula. */
+    public SearchFlow withOperationLimit(int limit) {
+<span class="fc" id="L83">        return new SearchFlow(milliseconds,steps,language,bindings,limit);</span>
+    }
+
+    public static SearchFlow parse(String source) {
+<span class="fc" id="L87">        return SearchProgram.parse(source);</span>
+    }
+
+    /** Preserve any earlier source of terms, including the optional mixed dictionary for EXPAND. */
+    public SearchFlow only(Operation operation) {
+<span class="fc" id="L92">        Step adaptive = null;</span>
+<span class="fc" id="L93">        Step partition = null;</span>
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">        for (Step step : steps) {</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">            if (step.operation == operation) {</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">                if (operation == Operation.ABSTRACT) return this;</span>
+<span class="pc bpc" id="L97" title="1 of 4 branches missed.">                if (operation.compression() &amp;&amp; partition != null)</span>
+<span class="fc" id="L98">                    return new SearchFlow(milliseconds, List.of(partition, step), language, bindings, operationLimit);</span>
+<span class="fc bfc" id="L99" title="All 4 branches covered.">                boolean usesTerms = needsBasis(operation) || operation == Operation.EXPAND;</span>
+<span class="fc bfc" id="L100" title="All 4 branches covered.">                return new SearchFlow(milliseconds, usesTerms &amp;&amp; adaptive != null</span>
+<span class="fc" id="L101">                        ? List.of(adaptive, step) : List.of(step), language, bindings, operationLimit);</span>
+            }
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            if (step.operation == Operation.PARTITION) partition = step;</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            if (step.operation == Operation.ADAPTIVE) adaptive = step;</span>
+<span class="fc" id="L105">        }</span>
+<span class="nc" id="L106">        throw new IllegalArgumentException(&quot;Absent operation&quot;);</span>
+    }
+
+    private ScientificSearch search(long ms) {
+<span class="fc" id="L110">        return ScientificSearch.builder().profile(SearchProfile.SYMBOLIC_REGRESSION)</span>
+<span class="fc" id="L111">                .allowedOperators(language.allowedOperators()).preferredOperators(language.preferredOperators())</span>
+<span class="fc" id="L112">                .allowedConstants(language.allowedConstants()).cpuBudget(Duration.ofMillis(ms)).cpuScope(SearchBudget.CpuScope.PROCESS).build();</span>
+    }
+
+    /** Predictive alternative to descriptive fitting. See {@link StructureValidation} for budget and eligibility. */
+    public StructureValidation.Result validateStructures(double[][] x, double[] y, TransferLibrary library) {
+<span class="fc" id="L117">        return StructureValidation.select(this,x,y,library);</span>
+    }
+
+    public FormulaLeaders fit(double[][] x, double[] y) {
+<span class="fc" id="L121">        return fit(x, y, TransferLibrary.empty());</span>
+    }
+
+    public FormulaLeaders fit(double[][] x, double[] y, TransferLibrary library) {
+<span class="fc" id="L125">        return SearchResources.within(Long.MAX_VALUE,</span>
+<span class="fc" id="L126">                () -&gt; fit(x, y, search(milliseconds).budget().start(), library));</span>
+    }
+
+    FormulaLeaders fit(double[][] x, double[] y, EquationSearchDeadline total) {
+<span class="fc" id="L130">        return fit(x,y,total,TransferLibrary.empty());</span>
+    }
+
+    private FormulaLeaders fit(double[][] x, double[] y, EquationSearchDeadline total, TransferLibrary library) {
+<span class="pc bpc" id="L134" title="2 of 4 branches missed.">        if (x.length == 0 || x.length != y.length) throw new IllegalArgumentException(&quot;Expected paired rows&quot;);</span>
+<span class="fc bfc" id="L135" title="All 6 branches covered.">        if (x.length &lt; 8 &amp;&amp; steps.stream().anyMatch(s -&gt; s.operation == Operation.SYMBOLIC))</span>
+<span class="fc" id="L136">            throw new IllegalArgumentException(&quot;Symbolic search requires at least eight observations&quot;);</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="pc bpc" id="L138" title="1 of 4 branches missed.">            if (x[i].length != x[0].length || !Double.isFinite(y[i])) throw new IllegalArgumentException(&quot;Invalid row&quot;);</span>
+        }
+<span class="fc" id="L140">        var box = ExactReplay.bounds(x);</span>
+<span class="fc" id="L141">        var data = new Sample(x, y, new Domain(box.lo(), box.hi()));</span>
+<span class="fc" id="L142">        var book = new FormulaLeaders.Book(x, y, data.domain(), v -&gt; v, language,operationLimit);</span>
+<span class="fc" id="L143">        admit(book.offer(&quot;mean&quot;, ScientificFormula.literal(Arrays.stream(y).average().orElseThrow()), Double.NaN));</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">        for (var binding : bindings) {</span>
+<span class="fc" id="L145">            var f = binding.formula();</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">            String stage = (binding.watch() ? &quot;watch/&quot; : &quot;offer/&quot;) + binding.name();</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">            if (SharedFormula.compile(f).width() &gt; x[0].length) throw new IllegalArgumentException(&quot;Unknown column&quot;);</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">            if (binding.watch()) SearchTrace.record(stage, &quot;WATCH&quot;, f, Double.NaN);</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">            else if (total.stopRequested()) SearchTrace.record(stage, &quot;SKIPPED&quot;, f, Double.NaN);</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">            else if (f.directOperationCount() &gt; operationLimit) SearchTrace.record(stage, &quot;OPERATION_LIMIT&quot;, f, f.directOperationCount());</span>
+<span class="pc bpc" id="L151" title="1 of 2 branches missed.">            else if (!data.domain().accepts(f, operationLimit)) SearchTrace.record(stage, &quot;DOMAIN&quot;, f, Double.NaN);</span>
+<span class="fc" id="L152">            else admit(book.offer(stage, f, Double.NaN));</span>
+<span class="fc" id="L153">        }</span>
+<span class="fc" id="L154">        var terms = new TermSearch(data, (name, f) -&gt; admit(book.offer(name, f, Double.NaN)));</span>
+<span class="fc" id="L155">        var compression = new RegionCompression(data, language, operationLimit);</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        for (var step : steps) execute(step, data, total, book, terms, compression, library);</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        if (SearchResources.exhausted()) SearchTrace.record(&quot;resources&quot;,&quot;ALLOCATION_LIMIT&quot;,null,SearchResources.remaining());</span>
+<span class="fc" id="L158">        var leaders = book.snapshot();</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        if (SearchTrace.active()) explain(leaders);</span>
+<span class="fc" id="L160">        return leaders;</span>
+    }
+
+    private static void admit(FormulaLeaders.Entry e) {
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        if (e != null) SearchTrace.record(&quot;flow/&quot; + e.stage(), &quot;ADMITTED&quot;, e.formula(), e.knownRmse());</span>
+<span class="fc" id="L165">    }</span>
+
+    private void checkedOffer(FormulaLeaders.Book book, Sample data, String name, ScientificFormula f) {
+<span class="pc bpc" id="L168" title="1 of 2 branches missed.">        if (!language.allows(f)) SearchTrace.record(name,&quot;LANGUAGE&quot;,f,Double.NaN);</span>
+<span class="pc bpc" id="L169" title="1 of 2 branches missed.">        else if (f.directOperationCount() &gt; operationLimit) SearchTrace.record(name,&quot;OPERATION_LIMIT&quot;,f,f.directOperationCount());</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">        else if (!data.domain().accepts(f,operationLimit)) SearchTrace.record(name,&quot;DOMAIN&quot;,f,Double.NaN);</span>
+<span class="fc" id="L171">        else admit(book.offer(name,f,Double.NaN));</span>
+<span class="fc" id="L172">    }</span>
+
+    private void execute(Step step, Sample data, EquationSearchDeadline total,
+                                FormulaLeaders.Book book, TermSearch terms, RegionCompression compression, TransferLibrary library) {
+<span class="fc" id="L176">        String stage = &quot;flow/&quot; + step.operation;</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">        if (total.stopRequested()) {</span>
+<span class="fc" id="L178">            SearchTrace.record(stage, &quot;SKIPPED&quot;, null, Double.NaN);</span>
+<span class="fc" id="L179">            return;</span>
+        }
+<span class="fc" id="L181">        SearchTrace.record(stage, &quot;START&quot;, null, Double.NaN);</span>
+<span class="fc" id="L182">        var profile = search(step.milliseconds);</span>
+<span class="fc" id="L183">        var slice = profile.budget().start(total);</span>
+<span class="pc bpc" id="L184" title="2 of 14 branches missed.">        switch (step.operation) {</span>
+            case ADAPTIVE -&gt; {
+<span class="fc" id="L186">                var study = new Study(data, slice);</span>
+<span class="fc" id="L187">                AdaptiveFormulaSearch.populate(study, data.y(), 3);</span>
+                // Full-sample recipes already contain their cached fits.
+<span class="fc" id="L189">                study.refits(study.ranked(), () -&gt; false, (s, f) -&gt; admit(book.offer(s.family(), f, Double.NaN)), terms);</span>
+<span class="fc" id="L190">            }</span>
+<span class="fc" id="L191">            case REFIT -&gt; terms.refit(slice);</span>
+<span class="fc" id="L192">            case COMBINE -&gt; terms.combine(slice);</span>
+<span class="fc" id="L193">            case EXPAND -&gt; terms.expand(slice);</span>
+            case TRANSFER -&gt; {
+<span class="fc" id="L195">                int index = 0;</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">                for (var family : library.select(language,18)) {</span>
+<span class="pc bpc" id="L197" title="1 of 2 branches missed.">                    if (slice.stopRequested()) break;</span>
+<span class="fc" id="L198">                    String name = &quot;transfer/&quot; + index++;</span>
+<span class="fc" id="L199">                    SearchTrace.record(name,&quot;FAMILY&quot;,family.body(),family.priority());</span>
+                    try {
+<span class="fc" id="L201">                        var f = TransferFit.fit(data.x(),data.y(),family.body()).shared();</span>
+<span class="fc" id="L202">                        checkedOffer(book,data,name,f);</span>
+<span class="nc" id="L203">                    } catch (ArithmeticException ex) {</span>
+<span class="nc" id="L204">                        SearchTrace.record(name,&quot;NUMERIC&quot;,family.body(),Double.NaN);</span>
+<span class="fc" id="L205">                    }</span>
+<span class="fc" id="L206">                }</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">                if (index == 0) SearchTrace.record(&quot;transfer&quot;,&quot;NO_FAMILY&quot;,null,Double.NaN);</span>
+<span class="fc" id="L208">            }</span>
+            case REWRITE -&gt; {
+<span class="nc" id="L210">                var best = book.snapshot().bestKnown().orElseThrow().formula();</span>
+<span class="nc" id="L211">                var f = ObservedRewrite.reduce(best,data.x(),slice::stopRequested);</span>
+<span class="nc bnc" id="L212" title="All 2 branches missed.">                SearchTrace.record(&quot;rewrite&quot;,f == best ? &quot;UNCHANGED&quot; : &quot;ROW_EQUIVALENT&quot;,f,f.boundedOperationCount(),best);</span>
+<span class="nc bnc" id="L213" title="All 2 branches missed.">                if (f != best) checkedOffer(book,data,&quot;rewrite&quot;,f);</span>
+<span class="nc" id="L214">            }</span>
+<span class="fc" id="L215">            case ABSTRACT -&gt; book.abstractWinner(slice);</span>
+<span class="fc" id="L216">            case SHARE, MERGE, LOCAL -&gt; compression.run(step.operation, slice, book.snapshot().bestKnown().orElseThrow(),</span>
+<span class="fc" id="L217">                    (name, f) -&gt; admit(book.offer(name, f, Double.NaN)));</span>
+<span class="fc" id="L218">            case PARTITION -&gt; PartitionPlan.run(data, slice, language, operationLimit,</span>
+<span class="fc" id="L219">                    (name, f) -&gt; admit(book.offer(name, f, Double.NaN)));</span>
+<span class="fc" id="L220">            case POLYNOMIAL -&gt; PolynomialPlan.run(data, slice, (name, f) -&gt; admit(book.offer(name, f, Double.NaN)));</span>
+<span class="fc" id="L221">            case STRUCTURE -&gt; ApproximateStructure.fit(data, slice, f -&gt; admit(book.offer(&quot;structure&quot;, f, Double.NaN)));</span>
+            case LEARNED -&gt; {
+<span class="fc" id="L223">                var report = LearnedStructureSearch.discover(new Study(data, slice), 20270101L,</span>
+<span class="fc" id="L224">                        LearnedStructureSearch.Routing.VALIDATED, (s, f) -&gt; {});</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">                for (var e : report.leaders().entries()) admit(book.importKnown(e.stage(), e));</span>
+<span class="fc" id="L226">            }</span>
+            case SYMBOLIC -&gt; {
+<span class="fc" id="L228">                var result = profile.discover(data.x(), data.y(), null, slice, true);</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">                for (var e : result.leaders().entries()) admit(book.importKnown(&quot;symbolic/&quot; + e.stage(), e));</span>
+            }
+        }
+<span class="fc bfc" id="L232" title="All 2 branches covered.">        SearchTrace.record(stage, slice.stopRequested() ? &quot;BUDGET&quot; : &quot;DONE&quot;, null, Double.NaN);</span>
+<span class="fc" id="L233">    }</span>
+
+    private static void explain(FormulaLeaders leaders) {
+<span class="fc" id="L236">        var best = leaders.bestKnown().orElseThrow();</span>
+<span class="fc bfc" id="L237" title="All 2 branches covered.">        for (var e : leaders.entries()) {</span>
+<span class="fc bfc" id="L238" title="All 4 branches covered.">            String reason = e == best ? &quot;SELECTED&quot; : e.knownRmse() &gt; best.knownRmse() ? &quot;HIGHER_RMSE&quot; : &quot;TIE_BREAK&quot;;</span>
+<span class="fc" id="L239">            SearchTrace.record(&quot;flow/&quot; + e.stage(), reason, e.formula(), e.knownRmse(), best.formula());</span>
+<span class="fc" id="L240">        }</span>
+<span class="fc" id="L241">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -64,7 +64,7 @@ final class ConstantDictionary {
 <span class="fc" id="L64">        double value = expression.applyAsDouble(new double[0]);</span>
 <span class="pc bpc" id="L65" title="1 of 6 branches missed.">        if (value == Math.rint(value) &amp;&amp; value &gt; 0 &amp;&amp; value &lt;= 100) expression = literal(value);</span>
 <span class="pc bpc" id="L66" title="1 of 4 branches missed.">        if (Double.isFinite(value) &amp;&amp; value &gt; 0)</span>
-<span class="fc bfc" id="L67" title="All 2 branches covered.">            VALUES.merge(value, expression, (a, b) -&gt; a.operationCount() &lt;= b.operationCount() ? a : b);</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            VALUES.merge(value, expression, (a, b) -&gt; a.boundedOperationCount() &lt;= b.boundedOperationCount() ? a : b);</span>
 <span class="fc" id="L68">    }</span>
 
     static ScientificFormula match(double value) {
@@ -77,7 +77,7 @@ final class ConstantDictionary {
 <span class="pc bpc" id="L77" title="1 of 2 branches missed.">        if (entries.lastKey() - entries.firstKey() &gt; 16 * Math.ulp(target)) return null;</span>
 <span class="fc" id="L78">        ScientificFormula best = null;</span>
 <span class="fc bfc" id="L79" title="All 2 branches covered.">        for (var f : entries.values())</span>
-<span class="fc bfc" id="L80" title="All 4 branches covered.">            if (best == null || f.operationCount() &lt; best.operationCount()) best = f;</span>
+<span class="fc bfc" id="L80" title="All 4 branches covered.">            if (best == null || f.boundedOperationCount() &lt; best.boundedOperationCount()) best = f;</span>
 <span class="pc bpc" id="L81" title="1 of 2 branches missed.">        return value &lt; 0 ? literal(-1).multiply(best) : best;</span>
     }
 }

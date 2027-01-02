@@ -153,7 +153,7 @@ final class PowerProductSearch {
 
     private static boolean addFormula(List&lt;Column&gt; columns, List&lt;ScientificFormula&gt; formulas,
                                       ScientificFormula formula, double[][] x) {
-<span class="fc" id="L156">        var column = new Column(new Factor(formula.expression(), 1 + formula.operationCount(), formula), x);</span>
+<span class="fc" id="L156">        var column = new Column(new Factor(formula.expression(), 1 + formula.boundedOperationCount(), formula), x);</span>
 <span class="pc bpc" id="L157" title="1 of 2 branches missed.">        if (!column.variesInMagnitude()) return false;</span>
 <span class="fc" id="L158">        columns.add(column);</span>
 <span class="fc" id="L159">        formulas.add(formula);</span>
@@ -308,7 +308,7 @@ final class PowerProductSearch {
 <span class="pc bpc" id="L308" title="1 of 2 branches missed.">        if (top == null) top = ScientificFormula.literal(1);</span>
 <span class="fc bfc" id="L309" title="All 2 branches covered.">        var formula = bottom == null ? top : top.divide(bottom);</span>
 <span class="fc bfc" id="L310" title="All 2 branches covered.">        if (language.allows(formula)) {</span>
-<span class="fc" id="L311">            models.add(new EquationModel(fitted.family(), formula.expression(), formula.operationCount() + 1,</span>
+<span class="fc" id="L311">            models.add(new EquationModel(fitted.family(), formula.expression(), formula.boundedOperationCount() + 1,</span>
 <span class="fc" id="L312">                    fitted.fittedParameterCount(), formula));</span>
         }
 <span class="fc" id="L314">    }</span>

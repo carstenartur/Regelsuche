@@ -64,7 +64,7 @@ final class RefinementArchive {
     }
 
     private static boolean eligible(ScientificFormula f) {
-<span class="pc bpc" id="L67" title="3 of 6 branches missed.">        return f.portableTree().isPresent() &amp;&amp; f.depth() &lt;= 64 &amp;&amp; f.operationCount() &lt;= 500</span>
+<span class="pc bpc" id="L67" title="3 of 6 branches missed.">        return f.portableTree().isPresent() &amp;&amp; f.depth() &lt;= 64 &amp;&amp; f.boundedOperationCount() &lt;= 500</span>
 <span class="pc bpc" id="L68" title="1 of 2 branches missed.">                &amp;&amp; FormulaTreeOps.nodes(f.tree()) &lt;= 1024;</span>
     }
 
@@ -80,7 +80,7 @@ final class RefinementArchive {
 <span class="fc bfc" id="L80" title="All 2 branches covered.">            for (var model : source) {</span>
 <span class="pc bpc" id="L81" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return;</span>
 <span class="fc" id="L82">                var formula = model.archiveFormula().orElse(null);</span>
-<span class="pc bpc" id="L83" title="3 of 8 branches missed.">                if (formula == null || !search.language().allows(formula) || !eligible(formula) || !seen.add(formula.tree())) continue;</span>
+<span class="pc bpc" id="L83" title="2 of 8 branches missed.">                if (formula == null || !search.language().allows(formula) || !eligible(formula) || !seen.add(formula.tree())) continue;</span>
 <span class="fc" id="L84">                double error = 0;</span>
 <span class="fc bfc" id="L85" title="All 2 branches covered.">                for (int i = 0; i &lt; y.length; i++) {</span>
 <span class="fc" id="L86">                    double diff = formula.applyAsDouble(x[i]) - y[i];</span>

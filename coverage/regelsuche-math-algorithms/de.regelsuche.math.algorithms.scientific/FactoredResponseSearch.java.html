@@ -208,14 +208,9 @@ final class FactoredResponseSearch {
     }
 
     static final class NativePredictor extends NativeSourcePredictor {
-        private final ToDoubleFunction&lt;double[]&gt; prediction;
-
         private NativePredictor(ToDoubleFunction&lt;double[]&gt; prediction, java.util.function.Supplier&lt;ScientificNativeProgram&gt; factory) {
-<span class="fc" id="L214">            super(factory);</span>
-<span class="fc" id="L215">            this.prediction = prediction;</span>
-<span class="fc" id="L216">        }</span>
-
-<span class="fc" id="L218">        @Override public double applyAsDouble(double[] row) { return prediction.applyAsDouble(row); }</span>
+<span class="fc" id="L212">            super(prediction, factory);</span>
+<span class="fc" id="L213">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

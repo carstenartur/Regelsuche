@@ -192,14 +192,14 @@ public final class KnotInteractionCandidates implements EquationCandidateProvide
         }
 
         private boolean eligible(ScientificFormula formula) {
-<span class="pc bpc" id="L195" title="1 of 2 branches missed.">            if (!reserve(structuralWork(formula.operationCount()))) return false;</span>
+<span class="pc bpc" id="L195" title="1 of 2 branches missed.">            if (!reserve(structuralWork(formula.boundedOperationCount()))) return false;</span>
 <span class="fc" id="L196">            return ScientificFormulaFit.assessStructure(formula, context.featureCount(), x.length, context.budget()).eligible();</span>
         }
 
         /** Reserve before assembling a trial AST, including entirely ineligible pair scans. */
         private boolean eligible(Product product) {
-<span class="fc" id="L201">            long operations = product.first().formula().operationCount() + product.second().formula().operationCount() + 2L;</span>
-<span class="fc bfc" id="L202" title="All 2 branches covered.">            for (var term : terms) operations += term.operationCount() + 1L;</span>
+<span class="fc" id="L201">            long operations = product.first().formula().boundedOperationCount() + product.second().formula().boundedOperationCount() + 2L;</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">            for (var term : terms) operations += term.boundedOperationCount() + 1L;</span>
 <span class="fc bfc" id="L203" title="All 2 branches covered.">            if (!reserve(structuralWork(operations))) return false;</span>
 <span class="fc" id="L204">            return ScientificFormulaFit.assessStructure(structure(product), context.featureCount(), x.length, context.budget()).eligible();</span>
         }
@@ -247,7 +247,7 @@ public final class KnotInteractionCandidates implements EquationCandidateProvide
 <span class="pc bpc" id="L247" title="1 of 2 branches missed.">                if (!Double.isFinite(coefficient)) return null;</span>
 <span class="pc bpc" id="L248" title="1 of 2 branches missed.">                if (coefficient != 0) formula = formula.add(ScientificFormula.literal(coefficient).multiply(allTerms.get(i)));</span>
             }
-<span class="pc bpc" id="L250" title="1 of 2 branches missed.">            if (!reserve((long) x.length * (formula.operationCount() + 1))) return null;</span>
+<span class="pc bpc" id="L250" title="1 of 2 branches missed.">            if (!reserve((long) x.length * (formula.boundedOperationCount() + 1))) return null;</span>
 <span class="pc bpc" id="L251" title="1 of 4 branches missed.">            for (var row : x) if (!Double.isFinite(formula.applyAsDouble(row))) return null;</span>
 <span class="fc" id="L252">            return formula;</span>
         }

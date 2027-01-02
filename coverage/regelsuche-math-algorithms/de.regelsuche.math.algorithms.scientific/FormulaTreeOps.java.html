@@ -46,52 +46,68 @@ final class FormulaTreeOps {
     }
 
     static int nodes(Expr tree) {
-<span class="fc" id="L49">        int count = 1;</span>
-<span class="fc bfc" id="L50" title="All 4 branches covered.">        if (tree instanceof FunctionExpr function) for (var child : function.arguments()) count += nodes(child);</span>
-<span class="fc" id="L51">        return count;</span>
+<span class="fc" id="L49">        var sizes = new java.util.IdentityHashMap&lt;Expr,Integer&gt;();</span>
+<span class="fc" id="L50">        var pending = new java.util.ArrayDeque&lt;Expr&gt;();</span>
+<span class="fc" id="L51">        pending.push(tree);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        while (!pending.isEmpty()) {</span>
+<span class="fc" id="L53">            var node = pending.peek();</span>
+<span class="fc" id="L54">            long count = 1;</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            if (node instanceof FunctionExpr fn) {</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">                for (var child : fn.arguments()) {</span>
+<span class="fc" id="L57">                    Integer n = sizes.get(child);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">                    if (n == null) {</span>
+<span class="fc" id="L59">                        pending.push(child);</span>
+<span class="fc" id="L60">                        break;</span>
+                    }
+<span class="fc" id="L62">                    count += n;</span>
+<span class="fc" id="L63">                }</span>
+            }
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            if (pending.peek() == node) sizes.put(pending.pop(),(int)Math.min(count,Integer.MAX_VALUE));</span>
+<span class="fc" id="L66">        }</span>
+<span class="fc" id="L67">        return sizes.get(tree);</span>
     }
 
     static List&lt;Expr&gt; subtrees(Expr tree) {
-<span class="fc" id="L55">        var result = new ArrayList&lt;Expr&gt;();</span>
-<span class="fc" id="L56">        collect(tree, result);</span>
-<span class="fc" id="L57">        return result;</span>
+<span class="fc" id="L71">        var result = new ArrayList&lt;Expr&gt;();</span>
+<span class="fc" id="L72">        collect(tree, result);</span>
+<span class="fc" id="L73">        return result;</span>
     }
 
     private static void collect(Expr tree, List&lt;Expr&gt; result) {
-<span class="fc" id="L61">        result.add(tree);</span>
-<span class="fc bfc" id="L62" title="All 4 branches covered.">        if (tree instanceof FunctionExpr function) for (var child : function.arguments()) collect(child, result);</span>
-<span class="fc" id="L63">    }</span>
+<span class="fc" id="L77">        result.add(tree);</span>
+<span class="fc bfc" id="L78" title="All 4 branches covered.">        if (tree instanceof FunctionExpr function) for (var child : function.arguments()) collect(child, result);</span>
+<span class="fc" id="L79">    }</span>
 
     /** Preorder occurrence replacement preserves the remainder of the typed expression. */
     static Expr replace(Expr tree, int position, Expr replacement) {
-<span class="fc" id="L67">        return replace(tree, new int[]{position}, replacement);</span>
+<span class="fc" id="L83">        return replace(tree, new int[]{position}, replacement);</span>
     }
 
     private static Expr replace(Expr tree, int[] position, Expr replacement) {
-<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (position[0]-- == 0) return replacement;</span>
-<span class="fc bfc" id="L72" title="All 4 branches covered.">        if (!(tree instanceof FunctionExpr function) || function.arguments().isEmpty()) return tree;</span>
-<span class="fc" id="L73">        var children = new ArrayList&lt;Expr&gt;(function.arguments().size());</span>
-<span class="fc bfc" id="L74" title="All 2 branches covered.">        for (var child : function.arguments()) children.add(replace(child, position, replacement));</span>
-<span class="fc" id="L75">        return new FunctionExpr(function.name(), children);</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (position[0]-- == 0) return replacement;</span>
+<span class="fc bfc" id="L88" title="All 4 branches covered.">        if (!(tree instanceof FunctionExpr function) || function.arguments().isEmpty()) return tree;</span>
+<span class="fc" id="L89">        var children = new ArrayList&lt;Expr&gt;(function.arguments().size());</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        for (var child : function.arguments()) children.add(replace(child, position, replacement));</span>
+<span class="fc" id="L91">        return new FunctionExpr(function.name(), children);</span>
     }
 
     static boolean literal(Expr tree) {
-<span class="fc bfc" id="L79" title="All 4 branches covered.">        return tree instanceof FunctionExpr function &amp;&amp; ScientificFormula.isLiteral(function);</span>
+<span class="fc bfc" id="L95" title="All 4 branches covered.">        return tree instanceof FunctionExpr function &amp;&amp; ScientificFormula.isLiteral(function);</span>
     }
 
     static String shape(Expr tree) {
-<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) return variable.name();</span>
-<span class="fc" id="L84">        var function = (FunctionExpr) tree;</span>
-<span class="fc bfc" id="L85" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(function)) return &quot;c&quot;;</span>
-<span class="fc" id="L86">        var result = new StringBuilder(function.name()).append('(');</span>
-<span class="fc bfc" id="L87" title="All 2 branches covered.">        for (int i = 0; i &lt; function.arguments().size(); i++) {</span>
-<span class="fc" id="L88">            var child = function.arguments().get(i);</span>
-<span class="fc bfc" id="L89" title="All 6 branches covered.">            if (function.name().equals(&quot;power&quot;) &amp;&amp; i == 1 &amp;&amp; literal(child)) {</span>
-<span class="fc" id="L90">                result.append(ScientificFormula.literalValue((FunctionExpr) child));</span>
-<span class="fc" id="L91">            } else result.append(shape(child));</span>
-<span class="fc" id="L92">            result.append(',');</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) return variable.name();</span>
+<span class="fc" id="L100">        var function = (FunctionExpr) tree;</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(function)) return &quot;c&quot;;</span>
+<span class="fc" id="L102">        var result = new StringBuilder(function.name()).append('(');</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        for (int i = 0; i &lt; function.arguments().size(); i++) {</span>
+<span class="fc" id="L104">            var child = function.arguments().get(i);</span>
+<span class="fc bfc" id="L105" title="All 6 branches covered.">            if (function.name().equals(&quot;power&quot;) &amp;&amp; i == 1 &amp;&amp; literal(child)) {</span>
+<span class="fc" id="L106">                result.append(ScientificFormula.literalValue((FunctionExpr) child));</span>
+<span class="fc" id="L107">            } else result.append(shape(child));</span>
+<span class="fc" id="L108">            result.append(',');</span>
         }
-<span class="fc" id="L94">        return result.append(')').toString();</span>
+<span class="fc" id="L110">        return result.append(')').toString();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -172,8 +172,8 @@ final class ComposedCoordinateSearch {
 <span class="fc bfc" id="L172" title="All 4 branches covered.">                        &amp;&amp; existing.first() == second &amp;&amp; existing.second() == first) return;</span>
 <span class="fc" id="L173">            }</span>
         }
-<span class="fc" id="L175">        int operations = factor.operationCount() + columns.get(first).formula().operationCount();</span>
-<span class="fc bfc" id="L176" title="All 2 branches covered.">        if (second &gt;= 0) operations += 2 + columns.get(second).formula().operationCount();</span>
+<span class="fc" id="L175">        int operations = factor.boundedOperationCount() + columns.get(first).formula().boundedOperationCount();</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        if (second &gt;= 0) operations += 2 + columns.get(second).formula().boundedOperationCount();</span>
 <span class="fc" id="L177">        double merit = Math.min(1, gain) - ROUND_OFF * operations;</span>
 <span class="fc bfc" id="L178" title="All 4 branches covered.">        if (shortlist.size() == MAX_REFITS &amp;&amp; merit &lt;= shortlist.getLast().merit()) return;</span>
 <span class="fc" id="L179">        shortlist.add(new Hypothesis(factor, link, first, second, merit));</span>
@@ -217,7 +217,7 @@ final class ComposedCoordinateSearch {
 <span class="fc" id="L217">            case EXPANDED -&gt; &quot;expanded_coordinate&quot;;</span>
         };
 <span class="fc" id="L219">        var free = new EquationModel(family, formula.expression(),</span>
-<span class="fc" id="L220">                formula.operationCount() + 1, terms.size() + 1, formula);</span>
+<span class="fc" id="L220">                formula.boundedOperationCount() + 1, terms.size() + 1, formula);</span>
 <span class="fc bfc" id="L221" title="All 2 branches covered.">        if (mode != Mode.GREEDY) {</span>
 <span class="fc" id="L222">            RationalCoordinateFit.variants(terms, values, target.values(), fit, family, restore,</span>
 <span class="fc" id="L223">                    fixed -&gt; alternative.accept(free, fixed));</span>

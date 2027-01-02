@@ -34,7 +34,7 @@ final class SymbolicFit {
 <span class="fc" id="L34">                col[i] -= mean;</span>
 <span class="fc" id="L35">                sum += col[i] * col[i];</span>
             }
-<span class="pc bpc" id="L37" title="1 of 2 branches missed.">            if (!Double.isFinite(sum)) throw new ArithmeticException(&quot;Unscalable column&quot;);</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            if (!Double.isFinite(sum)) throw new ArithmeticException(&quot;Unscalable column&quot;);</span>
 <span class="fc" id="L38">            means[j] = mean;</span>
 <span class="fc bfc" id="L39" title="All 2 branches covered.">            scales[j] = sum &gt; 0 ? Math.sqrt(sum / n) : 1;</span>
 <span class="fc bfc" id="L40" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) col[i] /= scales[j];</span>
@@ -50,19 +50,24 @@ final class SymbolicFit {
 
     /** Balanced summation keeps the depth logarithmic, including interaction models. */
     ScientificFormula formula() {
-<span class="fc" id="L53">        var items = new ArrayList&lt;ScientificFormula&gt;();</span>
-<span class="fc" id="L54">        items.add(literal(intercept));</span>
-<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (int j = 0; j &lt; weights.length; j++) {</span>
-<span class="fc bfc" id="L56" title="All 2 branches covered.">            if (weights[j] == 1) items.add(terms.get(j));</span>
-<span class="fc bfc" id="L57" title="All 2 branches covered.">            else if (weights[j] != 0) items.add(literal(weights[j]).multiply(terms.get(j)));</span>
+<span class="fc" id="L53">        return formula(false);</span>
+    }
+
+    ScientificFormula formula(boolean retainSlots) {
+<span class="fc" id="L57">        var items = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc" id="L58">        items.add(literal(intercept));</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        for (int j = 0; j &lt; weights.length; j++) {</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            if (retainSlots) items.add(literal(weights[j]).multiply(terms.get(j)));</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            else if (weights[j] == 1) items.add(terms.get(j));</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            else if (weights[j] != 0) items.add(literal(weights[j]).multiply(terms.get(j)));</span>
         }
-<span class="fc" id="L59">        return sum(items, 0, items.size());</span>
+<span class="fc" id="L64">        return sum(items, 0, items.size());</span>
     }
 
     private static ScientificFormula sum(List&lt;ScientificFormula&gt; items, int lo, int hi) {
-<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (hi - lo == 1) return items.get(lo);</span>
-<span class="fc" id="L64">        int mid = (lo + hi) &gt;&gt;&gt; 1;</span>
-<span class="fc" id="L65">        return sum(items, lo, mid).add(sum(items, mid, hi));</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (hi - lo == 1) return items.get(lo);</span>
+<span class="fc" id="L69">        int mid = (lo + hi) &gt;&gt;&gt; 1;</span>
+<span class="fc" id="L70">        return sum(items, lo, mid).add(sum(items, mid, hi));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

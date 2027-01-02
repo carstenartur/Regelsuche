@@ -183,7 +183,7 @@ public record ScientificLawArchive(List&lt;Entry&gt; entries) {
 <span class="nc" id="L183">                    COLUMN.matcher(source.expression()).replaceAll(m -&gt; substitutions[Integer.parseInt(m.group(1))].expression()));</span>
 <span class="nc" id="L184">            ToDoubleFunction&lt;double[]&gt; evaluator = formula.&lt;ToDoubleFunction&lt;double[]&gt;&gt;map(f -&gt; f)</span>
 <span class="nc" id="L185">                    .orElseGet(() -&gt; row -&gt; predict(row, new double[axes.length]));</span>
-<span class="nc" id="L186">            int extraWork = Arrays.stream(substitutions).mapToInt(ScientificFormula::operationCount).sum();</span>
+<span class="nc" id="L186">            int extraWork = Arrays.stream(substitutions).mapToInt(ScientificFormula::boundedOperationCount).sum();</span>
 <span class="nc" id="L187">            int complexity = (int) Math.min(Integer.MAX_VALUE, (long) source.complexity() + extraWork);</span>
 <span class="nc" id="L188">            return new EquationModel(source.family(), expression, complexity, source.fittedParameterCount(), evaluator);</span>
         }

@@ -35,33 +35,34 @@ public record FormulaLanguage(Set&lt;FormulaOperator&gt; allowedOperators, Set&l
     /** With hard limits we require a checkable tree. Never interpret a model's display string. */
     public boolean allows(ScientificFormula formula) {
 <span class="fc bfc" id="L37" title="All 2 branches covered.">        if (!restricted()) return true;</span>
-<span class="pc bpc" id="L38" title="3 of 6 branches missed.">        return formula.portableTree().isPresent() &amp;&amp; formula.depth() &lt;= 128 &amp;&amp; formula.operationCount() &lt;= 8192</span>
-<span class="fc bfc" id="L39" title="All 2 branches covered.">                &amp;&amp; accepts(formula.tree());</span>
-    }
-
-    private boolean accepts(Expr expr) {
-<span class="fc bfc" id="L43" title="All 4 branches covered.">        if (!(expr instanceof FunctionExpr fn) || ScientificFormula.isLiteral(fn)) return true;</span>
-<span class="fc" id="L44">        var op = FormulaOperator.valueOf(ScientificFormula.operation(fn).name());</span>
-<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (!allows(op)) return false;</span>
-<span class="fc bfc" id="L46" title="All 4 branches covered.">        if (allowedConstants.size() != ALL.allowedConstants.size() &amp;&amp; excludedConstant(op, fn)) return false;</span>
-<span class="fc bfc" id="L47" title="All 4 branches covered.">        for (var child : fn.arguments()) if (!accepts(child)) return false;</span>
-<span class="fc" id="L48">        return true;</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">        if (formula.portableTree().isEmpty()) return false;</span>
+<span class="fc" id="L39">        var seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap&lt;Expr,Boolean&gt;());</span>
+<span class="fc" id="L40">        var stack = new java.util.ArrayDeque&lt;Expr&gt;();</span>
+<span class="fc" id="L41">        stack.push(formula.tree());</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        while (!stack.isEmpty()) {</span>
+<span class="fc" id="L43">            var node = stack.pop();</span>
+<span class="fc bfc" id="L44" title="All 6 branches covered.">            if (!seen.add(node) || !(node instanceof FunctionExpr fn) || ScientificFormula.isLiteral(fn)) continue;</span>
+<span class="fc" id="L45">            var op = FormulaOperator.valueOf(ScientificFormula.operation(fn).name());</span>
+<span class="fc bfc" id="L46" title="All 4 branches covered.">            if (!allows(op) || excludedConstant(op,fn)) return false;</span>
+<span class="fc" id="L47">            fn.arguments().forEach(stack::push);</span>
+<span class="fc" id="L48">        }</span>
+<span class="fc" id="L49">        return true;</span>
     }
 
     private boolean excludedConstant(FormulaOperator op, FunctionExpr fn) {
-<span class="fc bfc" id="L52" title="All 4 branches covered.">        return switch (op) {</span>
-<span class="pc bpc" id="L53" title="2 of 4 branches missed.">            case EXP -&gt; !allowedConstants.contains(FormulaConstant.E) &amp;&amp; is(fn.argument(), 1);</span>
-<span class="pc bpc" id="L54" title="2 of 4 branches missed.">            case SQRT -&gt; !allowedConstants.contains(FormulaConstant.SQRT_TWO) &amp;&amp; is(fn.argument(), 2);</span>
-<span class="pc bpc" id="L55" title="1 of 4 branches missed.">            case MULTIPLY -&gt; !allowedConstants.contains(FormulaConstant.PI) &amp;&amp; is(fn.argument(), 4)</span>
-<span class="pc bpc" id="L56" title="2 of 4 branches missed.">                    &amp;&amp; fn.arguments().get(1) instanceof FunctionExpr right &amp;&amp; right.name().equals(&quot;atan&quot;)</span>
-<span class="pc bpc" id="L57" title="1 of 2 branches missed.">                    &amp;&amp; is(right.argument(), 1);</span>
-<span class="fc" id="L58">            default -&gt; false;</span>
+<span class="fc bfc" id="L53" title="All 4 branches covered.">        return switch (op) {</span>
+<span class="pc bpc" id="L54" title="1 of 4 branches missed.">            case EXP -&gt; !allowedConstants.contains(FormulaConstant.E) &amp;&amp; is(fn.argument(), 1);</span>
+<span class="pc bpc" id="L55" title="2 of 4 branches missed.">            case SQRT -&gt; !allowedConstants.contains(FormulaConstant.SQRT_TWO) &amp;&amp; is(fn.argument(), 2);</span>
+<span class="fc bfc" id="L56" title="All 4 branches covered.">            case MULTIPLY -&gt; !allowedConstants.contains(FormulaConstant.PI) &amp;&amp; is(fn.argument(), 4)</span>
+<span class="pc bpc" id="L57" title="2 of 4 branches missed.">                    &amp;&amp; fn.arguments().get(1) instanceof FunctionExpr right &amp;&amp; right.name().equals(&quot;atan&quot;)</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">                    &amp;&amp; is(right.argument(), 1);</span>
+<span class="fc" id="L59">            default -&gt; false;</span>
         };
     }
 
     private static boolean is(Expr node, double expected) {
-<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        return node instanceof FunctionExpr fn &amp;&amp; ScientificFormula.isLiteral(fn)</span>
-<span class="pc bpc" id="L64" title="2 of 4 branches missed.">                &amp;&amp; ScientificFormula.literalValue(fn) == expected;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        return node instanceof FunctionExpr fn &amp;&amp; ScientificFormula.isLiteral(fn)</span>
+<span class="pc bpc" id="L65" title="1 of 4 branches missed.">                &amp;&amp; ScientificFormula.literalValue(fn) == expected;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

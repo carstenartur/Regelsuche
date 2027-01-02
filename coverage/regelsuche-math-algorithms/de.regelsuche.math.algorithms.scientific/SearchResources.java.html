@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SearchResources.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SearchResources.java</span></div><h1>SearchResources.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.lang.management.ManagementFactory;
+import java.util.function.Supplier;
+
+/**
+ * Cooperative allocation allowance for synchronous search. Counts bytes allocated by this thread
+ * including reclaimed objects. Heap occupancy is JVM-wide. A process heap cap remains the hard limit.
+ */
+public final class SearchResources {
+<span class="fc" id="L11">    public record Usage(long cpuNanos, long allocatedBytes, long heapBytes, long byteLimit) {}</span>
+<span class="fc" id="L12">    private static final ScopedValue&lt;SearchResources&gt; ACTIVE = ScopedValue.newInstance();</span>
+    private static final com.sun.management.ThreadMXBean THREAD =
+<span class="pc bpc" id="L14" title="1 of 2 branches missed.">            ManagementFactory.getThreadMXBean() instanceof com.sun.management.ThreadMXBean bean ? bean : null;</span>
+    private static final com.sun.management.OperatingSystemMXBean OS =
+<span class="pc bpc" id="L16" title="1 of 2 branches missed.">            ManagementFactory.getOperatingSystemMXBean() instanceof com.sun.management.OperatingSystemMXBean bean ? bean : null;</span>
+    static {
+<span class="fc" id="L18">        EquationSearchDeadline.registerAllocationProbe(SearchResources::exhausted);</span>
+<span class="fc" id="L19">    }</span>
+
+    private final long limit;
+<span class="fc" id="L22">    private final long start = allocated();</span>
+<span class="fc" id="L23">    private final long cpu = cpuTime();</span>
+
+<span class="fc" id="L25">    private SearchResources(long bytes) {</span>
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">        if (bytes &lt; 0) throw new IllegalArgumentException(&quot;Negative allocation allowance&quot;);</span>
+<span class="pc bpc" id="L27" title="1 of 4 branches missed.">        if (bytes != Long.MAX_VALUE &amp;&amp; start &lt; 0) throw new IllegalStateException(&quot;Thread allocation meter unavailable&quot;);</span>
+<span class="fc" id="L28">        limit = bytes;</span>
+<span class="fc" id="L29">    }</span>
+
+    private static long allocated() {
+<span class="pc bpc" id="L32" title="2 of 4 branches missed.">        return THREAD != null &amp;&amp; THREAD.isThreadAllocatedMemoryEnabled() ? THREAD.getCurrentThreadAllocatedBytes() : -1;</span>
+    }
+
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">    private static long cpuTime() { return OS == null ? -1 : OS.getProcessCpuTime(); }</span>
+
+    public static &lt;T&gt; T within(long bytes, Supplier&lt;T&gt; action) {
+<span class="fc" id="L38">        var meter = new SearchResources(Math.min(bytes,remaining()));</span>
+<span class="fc" id="L39">        return ScopedValue.where(ACTIVE,meter).call(action::get);</span>
+    }
+
+    static long remaining() {
+<span class="fc bfc" id="L43" title="All 4 branches covered.">        if (!ACTIVE.isBound() || ACTIVE.get().limit == Long.MAX_VALUE) return Long.MAX_VALUE;</span>
+<span class="fc" id="L44">        var meter = ACTIVE.get();</span>
+<span class="fc" id="L45">        return Math.max(0,meter.limit - (allocated()-meter.start));</span>
+    }
+
+<span class="fc bfc" id="L48" title="All 2 branches covered.">    static boolean exhausted() { return remaining() == 0; }</span>
+
+    static boolean fits(long bytes) {
+<span class="fc" id="L51">        var vm = Runtime.getRuntime();</span>
+<span class="pc bpc" id="L52" title="3 of 6 branches missed.">        return bytes &gt;= 0 &amp;&amp; bytes &lt;= remaining() &amp;&amp; bytes &lt;= vm.maxMemory() - (vm.totalMemory()-vm.freeMemory());</span>
+    }
+
+    static Usage usage() {
+<span class="fc" id="L56">        var vm = Runtime.getRuntime();</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        var meter = ACTIVE.isBound() ? ACTIVE.get() : null;</span>
+<span class="fc" id="L58">        long bytes = allocated(), nanos = cpuTime();</span>
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">        return new Usage(nanos &lt; 0 || meter == null ? -1 : nanos-meter.cpu,</span>
+<span class="pc bpc" id="L60" title="1 of 4 branches missed.">                bytes &lt; 0 || meter == null ? -1 : bytes-meter.start,vm.totalMemory()-vm.freeMemory(),</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">                meter == null ? Long.MAX_VALUE : meter.limit);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

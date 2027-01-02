@@ -158,7 +158,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc bfc" id="L158" title="All 2 branches covered.">                if (i%5==4) check+=loss; else fit+=loss;</span>
             }
 <span class="fc" id="L160">            int v=y.length/5;</span>
-<span class="fc" id="L161">            return new Score(f,Math.sqrt(fit/(y.length-v)),Math.sqrt(check/v),peak,f.operationCount());</span>
+<span class="fc" id="L161">            return new Score(f,Math.sqrt(fit/(y.length-v)),Math.sqrt(check/v),peak,f.boundedOperationCount());</span>
         }
 
         // Fit the affine coefficients of each generated structure using fitting rows only.
@@ -204,7 +204,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L204">        }</span>
 
         void seed(ScientificFormula f) {
-<span class="pc bpc" id="L207" title="2 of 4 branches missed.">            if(f.operationCount()&gt;18 || f.portableTree().isEmpty())return;</span>
+<span class="pc bpc" id="L207" title="2 of 4 branches missed.">            if(f.boundedOperationCount()&gt;18 || f.portableTree().isEmpty())return;</span>
 <span class="fc" id="L208">            Score s=score(f);</span>
 <span class="pc bpc" id="L209" title="1 of 2 branches missed.">            if(s==null)return;</span>
 <span class="fc" id="L210">            branches.add(s);</span>
@@ -248,7 +248,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L248">                    };</span>
                 }
 <span class="fc" id="L250">                attempts++;</span>
-<span class="pc bpc" id="L251" title="1 of 2 branches missed.">                if(f.operationCount()&gt;24)continue;</span>
+<span class="pc bpc" id="L251" title="1 of 2 branches missed.">                if(f.boundedOperationCount()&gt;24)continue;</span>
 <span class="fc" id="L252">                Score raw=score(f);</span>
 <span class="pc bpc" id="L253" title="1 of 2 branches missed.">                if(raw==null)continue;</span>
 <span class="fc" id="L254">                Score fitted=score(fit(f));</span>
@@ -280,7 +280,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L280">        EquationCandidateContext.checkObservations(x,y);</span>
 <span class="pc bpc" id="L281" title="2 of 4 branches missed.">        if(budget&lt;0 || budget&gt;1024)throw new IllegalArgumentException(&quot;Invalid proposal budget&quot;);</span>
 <span class="fc" id="L282">        var empty=new Result(Optional.empty(),0,0,0,0,&quot;keep&quot;);</span>
-<span class="pc bpc" id="L283" title="2 of 8 branches missed.">        if(y.length&lt;10 || budget==0 || deadline.stopRequested() || incumbent.operationCount()&gt;24</span>
+<span class="pc bpc" id="L283" title="2 of 8 branches missed.">        if(y.length&lt;10 || budget==0 || deadline.stopRequested() || incumbent.boundedOperationCount()&gt;24</span>
 <span class="pc bpc" id="L284" title="1 of 2 branches missed.">                || incumbent.portableTree().isEmpty())return empty;</span>
 <span class="fc" id="L285">        Run run=new Run(x,y,incumbent);</span>
 <span class="pc bpc" id="L286" title="1 of 2 branches missed.">        if(run.prior==null)return empty;</span>

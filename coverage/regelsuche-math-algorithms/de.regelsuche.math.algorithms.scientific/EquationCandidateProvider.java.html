@@ -15,12 +15,31 @@ public interface EquationCandidateProvider {
     String id();
     List&lt;ScientificFormula&gt; propose(EquationCandidateContext context);
 
+    /**
+     * A provider for one scalar graph. All entry points delegate to the same
+     * generation routine with the caller's grant and deadline, when supplied.
+     */
+    interface SingleSeries extends EquationCandidateProvider {
+<span class="fc" id="L23">        @Override default boolean requiresSingleSeries() { return true; }</span>
+        @Override default List&lt;ScientificFormula&gt; propose(EquationCandidateContext context) {
+<span class="fc" id="L25">            return generate(context).proposals();</span>
+        }
+        @Override default Generation generate(EquationCandidateContext context) {
+<span class="fc" id="L28">            return generate(context, context.budget().maxEvaluations());</span>
+        }
+        @Override default Generation generate(EquationCandidateContext context, long assignedGeneration) {
+<span class="fc" id="L31">            return generate(context, assignedGeneration, EquationSearchDeadline.unlimited());</span>
+        }
+        @Override Generation generate(EquationCandidateContext context, long assignedGeneration,
+                                      EquationSearchDeadline deadline);
+    }
+
     /** A single invocation's proposals and evidence; legacy callbacks explicitly have no generation accounting. */
     record Generation(List&lt;ScientificFormula&gt; proposals, Optional&lt;EquationGenerationEvidence&gt; evidence) {
-<span class="fc" id="L20">        public Generation {</span>
-<span class="fc" id="L21">            proposals = List.copyOf(proposals);</span>
-<span class="fc" id="L22">            Objects.requireNonNull(evidence, &quot;evidence&quot;);</span>
-<span class="fc" id="L23">        }</span>
+<span class="fc" id="L39">        public Generation {</span>
+<span class="fc" id="L40">            proposals = List.copyOf(proposals);</span>
+<span class="fc" id="L41">            Objects.requireNonNull(evidence, &quot;evidence&quot;);</span>
+<span class="fc" id="L42">        }</span>
     }
 
     /**
@@ -29,12 +48,12 @@ public interface EquationCandidateProvider {
      * units must not be relabelled as these operations. Legacy callbacks remain explicitly unmetered.
      */
     default Generation generate(EquationCandidateContext context) {
-<span class="fc" id="L32">        return new Generation(propose(context), Optional.empty());</span>
+<span class="fc" id="L51">        return new Generation(propose(context), Optional.empty());</span>
     }
 
     /** Explicit generation grant, separate from the unchanged fitting context's budget. */
     default Generation generate(EquationCandidateContext context, long assignedGeneration) {
-<span class="fc" id="L37">        return generate(context);</span>
+<span class="fc" id="L56">        return generate(context);</span>
     }
 
     /**
@@ -44,9 +63,9 @@ public interface EquationCandidateProvider {
      */
     default Generation generate(EquationCandidateContext context, long assignedGeneration,
                                 EquationSearchDeadline deadline) {
-<span class="fc" id="L47">        Objects.requireNonNull(deadline, &quot;deadline&quot;);</span>
-<span class="fc bfc" id="L48" title="All 2 branches covered.">        return deadline.stopRequested() ? new Generation(List.of(), Optional.empty())</span>
-<span class="fc" id="L49">                : generate(context, assignedGeneration);</span>
+<span class="fc" id="L66">        Objects.requireNonNull(deadline, &quot;deadline&quot;);</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        return deadline.stopRequested() ? new Generation(List.of(), Optional.empty())</span>
+<span class="fc" id="L68">                : generate(context, assignedGeneration);</span>
     }
 
     /**
@@ -54,14 +73,14 @@ public interface EquationCandidateProvider {
      * reject such providers before invocation because the context does not carry series IDs.
      * Callers using the ungrouped entry point are responsible for supplying one graph.
      */
-<span class="nc" id="L57">    default boolean requiresSingleSeries() { return false; }</span>
+<span class="nc" id="L76">    default boolean requiresSingleSeries() { return false; }</span>
 
     /** Called for an attempted common fit while runtime remains, before holdout validation. */
-<span class="fc" id="L60">    default void observe(EquationCandidateFeedback feedback) {}</span>
+<span class="fc" id="L79">    default void observe(EquationCandidateFeedback feedback) {}</span>
 
     /** The same invocation allowance also covers cooperative feedback processing. */
     default void observe(EquationCandidateFeedback feedback, EquationSearchDeadline deadline) {
-<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (!Objects.requireNonNull(deadline, &quot;deadline&quot;).stopRequested()) observe(feedback);</span>
-<span class="fc" id="L65">    }</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (!Objects.requireNonNull(deadline, &quot;deadline&quot;).stopRequested()) observe(feedback);</span>
+<span class="fc" id="L84">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

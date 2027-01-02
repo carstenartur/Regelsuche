@@ -189,7 +189,7 @@ final class TranslatedResponseSearch {
     private static void add(List&lt;EquationModel&gt; output, String family, ScientificFormula normalized,
                             double scale, int parameters) {
 <span class="fc bfc" id="L191" title="All 2 branches covered.">        var formula = scale == 1 ? normalized : literal(scale).multiply(normalized);</span>
-<span class="fc" id="L192">        output.add(new EquationModel(family, formula.expression(), formula.operationCount() + 1, parameters, formula));</span>
+<span class="fc" id="L192">        output.add(new EquationModel(family, formula.expression(), formula.boundedOperationCount() + 1, parameters, formula));</span>
 <span class="fc" id="L193">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

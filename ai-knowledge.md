@@ -172,6 +172,21 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Qualified main before the grouped search integration (2027-01-01)
+
+[Main CI 53156370009](https://github.com/carstenartur/Regelsuche/actions/runs/53156370009)
+passed at 9f60b26323d1452e41ff7c3d811d8c8065799d03. A separate clean checkout
+of this commit passed the pinned 0.1.10 extractor against the previous
+reference with 1,365,570 estimated context units and concept radius 179.
+The reference is the complete local metrics snapshot of that main commit.
+The [receipt and checksums](../ai-knowledge/baseline-history/2027-01-01-main-9f60b263/provenance.json)
+identify the source, previous reference, accepted reports and the locally
+rejected trend for the full draft stack. The original draft stack added
+19,240 units even relative to this main. The integration keeps the current
+measurement programs and links historical experiments at their immutable
+revision. No pending draft supplies baseline values. Thresholds, selectors
+and the hotspot policy are unchanged.
+
 ### Qualified predecessor for solar search (2027-01-01)
 
 [PR 1852 CI](https://github.com/carstenartur/Regelsuche/actions/runs/53002092596)

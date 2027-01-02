@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SharedFormula.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SharedFormula.java</span></div><h1>SharedFormula.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Topological binary64 program. Identical subtrees share a slot; no algebraic reassociation. */
+<span class="fc" id="L12">final class SharedFormula {</span>
+<span class="fc" id="L13">    record Slot(ScientificFormula.Op op, int left, int right, long literalBits) {</span>
+<span class="fc" id="L14">        double literal() { return Double.longBitsToDouble(literalBits); }</span>
+    }
+<span class="fc" id="L16">    private final List&lt;Slot&gt; code = new ArrayList&lt;&gt;();</span>
+    private int operations;
+
+    /** Postorder by object identity first. Only flat slots are hashed structurally. */
+    static SharedFormula compile(ScientificFormula f) {
+<span class="pc bpc" id="L21" title="1 of 2 branches missed.">        if (f.portableTree().isEmpty()) throw new IllegalArgumentException(&quot;Expected a portable expression&quot;);</span>
+<span class="fc" id="L22">        return compile(f.tree());</span>
+    }
+
+    static SharedFormula compile(Expr root) {
+<span class="fc" id="L26">        var program = new SharedFormula();</span>
+<span class="fc" id="L27">        var ids = new java.util.IdentityHashMap&lt;Expr,Integer&gt;();</span>
+<span class="fc" id="L28">        var intern = new HashMap&lt;Slot,Integer&gt;();</span>
+<span class="fc" id="L29">        var stack = new java.util.ArrayDeque&lt;Expr&gt;();</span>
+<span class="fc" id="L30">        stack.push(root);</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        while (!stack.isEmpty()) {</span>
+<span class="fc" id="L32">            Expr node = stack.peek();</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">            if (ids.containsKey(node)) {</span>
+<span class="nc" id="L34">                stack.pop();</span>
+<span class="nc" id="L35">                continue;</span>
+            }
+<span class="fc" id="L37">            Slot slot = readySlot(node,ids,stack);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">            if (slot == null) continue;</span>
+<span class="fc" id="L39">            int id = intern.computeIfAbsent(slot,k -&gt; {</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">                if (k.op != null) program.operations++;</span>
+<span class="fc" id="L41">                program.code.add(k);</span>
+<span class="fc" id="L42">                return program.code.size()-1;</span>
+            });
+<span class="fc" id="L44">            ids.put(stack.pop(),id);</span>
+<span class="fc" id="L45">        }</span>
+<span class="fc" id="L46">        return program;</span>
+    }
+
+    /** Schedule the first missing operand, otherwise return a complete slot. */
+    private static Slot readySlot(Expr node, Map&lt;Expr,Integer&gt; ids, java.util.Deque&lt;Expr&gt; stack) {
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (node instanceof VariableExpr v) {</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">            if (!v.name().matches(&quot;x(0|[1-9][0-9]*)&quot;)) throw new IllegalArgumentException(&quot;Unknown input&quot;);</span>
+<span class="fc" id="L53">            int index = Integer.parseInt(v.name().substring(1));</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            if (index == Integer.MAX_VALUE) throw new IllegalArgumentException(&quot;Input width exceeds int range&quot;);</span>
+<span class="fc" id="L55">            return new Slot(null,index,-1,0);</span>
+        }
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">        if (!(node instanceof FunctionExpr fn)) throw new IllegalArgumentException(&quot;Unsupported node&quot;);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(fn)) {</span>
+<span class="fc" id="L59">            double value = ScientificFormula.literalValue(fn);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            if (!ScientificFormula.literalTree(value).equals(fn)) throw new IllegalArgumentException(&quot;Malformed literal&quot;);</span>
+<span class="fc" id="L61">            return new Slot(null,-1,-1,Double.doubleToRawLongBits(value));</span>
+        }
+<span class="fc" id="L63">        var op = ScientificFormula.operation(fn);</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        int arity = op.symbol.equals(op.key) ? 1 : 2;</span>
+<span class="pc bpc" id="L65" title="1 of 4 branches missed.">        if (!op.key.equals(fn.name()) || fn.arguments().size() != arity)</span>
+<span class="fc" id="L66">            throw new IllegalArgumentException(&quot;Malformed operation&quot;);</span>
+<span class="fc" id="L67">        var left = fn.argument();</span>
+<span class="fc" id="L68">        var right = fn.arguments().get(arity-1);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (!ids.containsKey(left)) stack.push(left);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        else if (!ids.containsKey(right)) stack.push(right);</span>
+<span class="fc" id="L71">        else return new Slot(op,ids.get(left),ids.get(right),0);</span>
+<span class="fc" id="L72">        return null;</span>
+    }
+
+    ScientificFormula substitute(ScientificFormula[] inputs) {
+<span class="fc" id="L76">        var values = new ScientificFormula[code.size()];</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="fc" id="L78">            var s = code.get(i);</span>
+<span class="fc bfc" id="L79" title="All 4 branches covered.">            if (s.op == null) values[i] = s.left &lt; 0 ? ScientificFormula.literal(s.literal()) : inputs[s.left];</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            else values[i] = s.op.symbol.equals(s.op.key) ? values[s.left].unary(s.op)</span>
+<span class="fc" id="L81">                    : values[s.left].binary(s.op,values[s.right]);</span>
+        }
+<span class="fc" id="L83">        return values[values.length-1];</span>
+    }
+
+<span class="fc bfc" id="L86" title="All 2 branches covered.">    int width() { return code.stream().filter(s -&gt; s.op == null).mapToInt(s -&gt; s.left + 1).max().orElse(0); }</span>
+<span class="fc" id="L87">    List&lt;Slot&gt; slots() { return List.copyOf(code); }</span>
+<span class="fc" id="L88">    int nodes() { return code.size(); }</span>
+<span class="fc" id="L89">    int operations() { return operations; }</span>
+
+<span class="fc" id="L91">    String source() { return source(&quot;&quot;, Map.of(), new java.util.BitSet()); }</span>
+
+    String source(String definitions, Map&lt;Integer, String&gt; calls, java.util.BitSet fused) {
+<span class="fc" id="L94">        var out = new StringBuilder(&quot;search replay : Search := by\n  budget 37000\n&quot;);</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        if (operations &gt; 1024) out.append(&quot;  limit &quot;).append(operations).append('\n');</span>
+<span class="fc" id="L96">        out.append(definitions);</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        for (int i = 0; i &lt; code.size(); i++) {</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            if (fused.get(i)) continue;</span>
+<span class="fc" id="L99">            var s = code.get(i);</span>
+<span class="fc" id="L100">            out.append(&quot;  let t&quot;).append(i).append(&quot; : Real := &quot;);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">            if (calls.containsKey(i)) {</span>
+<span class="fc" id="L102">                out.append(calls.get(i));</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            } else if (s.op == null) {</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">                if (s.left &gt;= 0) out.append('x').append(s.left);</span>
+<span class="fc" id="L105">                else out.append(&quot;f64_&quot;).append(Long.toHexString(s.literalBits));</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            } else if (s.op.symbol.equals(s.op.key)) {</span>
+<span class="fc" id="L107">                out.append(s.op.key).append(&quot;(t&quot;).append(s.left).append(')');</span>
+            } else {
+<span class="fc bfc" id="L109" title="All 2 branches covered.">                out.append('t').append(s.left).append(' ').append(s.op == ScientificFormula.Op.POWER ? &quot;^&quot; : s.op.symbol)</span>
+<span class="fc" id="L110">                        .append(&quot; t&quot;).append(s.right);</span>
+            }
+<span class="fc" id="L112">            out.append('\n');</span>
+        }
+<span class="fc" id="L114">        return out.append(&quot;  offer t&quot;).append(code.size() - 1).append('\n').toString();</span>
+    }
+
+    double evaluate(double[] row) {
+<span class="fc" id="L118">        double[] slots = new double[code.size()];</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        for (int i = 0; i &lt; slots.length; i++) {</span>
+<span class="fc" id="L120">            var step = code.get(i);</span>
+<span class="fc bfc" id="L121" title="All 4 branches covered.">            if (step.op == null) slots[i] = step.left &lt; 0 ? step.literal() : row[step.left];</span>
+<span class="fc" id="L122">            else slots[i] = step.op.evaluate(slots[step.left], slots[step.right]);</span>
+        }
+<span class="fc" id="L124">        return slots[slots.length - 1];</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

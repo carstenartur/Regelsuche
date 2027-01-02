@@ -148,7 +148,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc bfc" id="L148" title="All 4 branches covered.">            var t=j==0?c:v==1?terms.get(j):c.multiply(terms.get(j));</span>
 <span class="fc bfc" id="L149" title="All 2 branches covered.">            sum=sum==null?t:sum.add(t);</span>
         }
-<span class="pc bpc" id="L151" title="3 of 6 branches missed.">        if(snapped==0 || sum==null || sum.operationCount()&gt;f.operationCount()+3)return null;</span>
+<span class="pc bpc" id="L151" title="3 of 6 branches missed.">        if(snapped==0 || sum==null || sum.boundedOperationCount()&gt;f.boundedOperationCount()+3)return null;</span>
 <span class="fc" id="L152">        return sum;</span>
     }
 
@@ -186,8 +186,8 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L186">        var tree=incumbent.tree();</span>
         // Ill-conditioned exponents can hide large changes near underflow.
         // Never change their sign assumptions or rounded coefficients on tiny errors alone.
-<span class="pc bpc" id="L189" title="2 of 6 branches missed.">        if(op(tree,Op.EXP) &amp;&amp; sensitive(tree) &amp;&amp; incumbent.operationCount()&gt;10) {</span>
-<span class="pc bpc" id="L190" title="1 of 2 branches missed.">            if(incumbent.operationCount()&gt;24)return Optional.empty();</span>
+<span class="pc bpc" id="L189" title="2 of 6 branches missed.">        if(op(tree,Op.EXP) &amp;&amp; sensitive(tree) &amp;&amp; incumbent.boundedOperationCount()&gt;10) {</span>
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">            if(incumbent.boundedOperationCount()&gt;24)return Optional.empty();</span>
 <span class="fc" id="L191">            return rescue.refine(x,y,incumbent,trees,32,clock).proposal()</span>
 <span class="pc" id="L192">                    .map(f -&gt; new Proposal(f,&quot;validation&quot;));</span>
         }
@@ -217,7 +217,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
     private Optional&lt;Proposal&gt; refineCoefficients(double[][] x,double[] y,ScientificFormula incumbent,
         EquationSearchDeadline clock) {
 <span class="fc" id="L219">        var tree=incumbent.tree();</span>
-<span class="pc bpc" id="L220" title="3 of 6 branches missed.">        if(y.length&lt;15 || incumbent.operationCount()&gt;42 || clock.stopRequested())return Optional.empty();</span>
+<span class="pc bpc" id="L220" title="3 of 6 branches missed.">        if(y.length&lt;15 || incumbent.boundedOperationCount()&gt;42 || clock.stopRequested())return Optional.empty();</span>
 <span class="fc" id="L221">        double a=peak(incumbent,x,y,0),b=peak(incumbent,x,y,1);</span>
 <span class="pc bpc" id="L222" title="3 of 6 branches missed.">        if(!Double.isFinite(a+b) || Math.max(a,b)&lt;2e-15 || Math.max(a,b)&gt;.1)return Optional.empty();</span>
 <span class="pc bpc" id="L223" title="1 of 4 branches missed.">        if(x[0].length&gt;=2 &amp;&amp; Math.max(a,b)&lt;1e-4) {</span>
@@ -230,12 +230,12 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
             }
         }
 <span class="pc bpc" id="L232" title="2 of 6 branches missed.">        if (clock.stopRequested() || Math.min(a,b)&lt;1e-8 || Math.max(a,b)&gt;8*Math.min(a,b)</span>
-<span class="pc bpc" id="L233" title="3 of 8 branches missed.">                || !curved(tree) || sensitive(tree) || incumbent.operationCount()&gt;16 || y.length&lt;30)</span>
+<span class="pc bpc" id="L233" title="3 of 8 branches missed.">                || !curved(tree) || sensitive(tree) || incumbent.boundedOperationCount()&gt;16 || y.length&lt;30)</span>
 <span class="fc" id="L234">            return Optional.empty();</span>
 <span class="fc" id="L235">        var fitted=ExactStructureSearch.fit(incumbent,x,y,clock);</span>
 <span class="pc bpc" id="L236" title="1 of 2 branches missed.">        if(clock.stopRequested())return Optional.empty();</span>
 <span class="fc" id="L237">        var f=ExactStructureSearch.rewrite(fitted.tree(),x[0].length,LINEAR);</span>
-<span class="pc bpc" id="L238" title="3 of 6 branches missed.">        if(f.operationCount()&lt;=incumbent.operationCount()+8 &amp;&amp; peak(f,x,y,0)&lt;1e-12 &amp;&amp; peak(f,x,y,1)&lt;1e-12)</span>
+<span class="pc bpc" id="L238" title="3 of 6 branches missed.">        if(f.boundedOperationCount()&lt;=incumbent.boundedOperationCount()+8 &amp;&amp; peak(f,x,y,0)&lt;1e-12 &amp;&amp; peak(f,x,y,1)&lt;1e-12)</span>
 <span class="fc" id="L239">            return Optional.of(new Proposal(f,&quot;nonlinear&quot;));</span>
 <span class="nc" id="L240">        return Optional.empty();</span>
     }

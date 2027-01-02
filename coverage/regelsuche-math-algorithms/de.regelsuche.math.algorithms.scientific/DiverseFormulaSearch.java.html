@@ -16,7 +16,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
                          int frontierSize, int structures, double residualScale) {}
 <span class="fc" id="L17">    private record Entry(ScientificFormula formula, double[] predictions, int owner,</span>
                          double error, String shape) {
-<span class="fc" id="L19">        int size() { return formula.operationCount(); }</span>
+<span class="fc" id="L19">        int size() { return formula.boundedOperationCount(); }</span>
     }
 
     private static String shape(Expr e) {
@@ -96,7 +96,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
         }
 
         void insert(ScientificFormula f, int owner) {
-<span class="pc bpc" id="L99" title="1 of 2 branches missed.">            if (f.operationCount() &gt; 30) return;</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">            if (f.boundedOperationCount() &gt; 30) return;</span>
 <span class="fc bfc" id="L100" title="All 6 branches covered.">            for (var e : parts) if (owner == e.owner &amp;&amp; f.tree().equals(e.formula.tree())) return;</span>
 <span class="fc" id="L101">            double[] v = new double[y.length];</span>
 <span class="fc bfc" id="L102" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) v[i] = f.applyAsDouble(x[i]);</span>
@@ -157,7 +157,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
         }
 
         void seed(ScientificFormula f, int owner) {
-<span class="pc bpc" id="L160" title="2 of 4 branches missed.">            if (f.operationCount() &gt; 30 || f.portableTree().isEmpty()) return;</span>
+<span class="pc bpc" id="L160" title="2 of 4 branches missed.">            if (f.boundedOperationCount() &gt; 30 || f.portableTree().isEmpty()) return;</span>
 <span class="fc bfc" id="L161" title="All 2 branches covered.">            String text = owner == 0 ? f.expression() : &quot;&quot;;</span>
 <span class="fc bfc" id="L162" title="All 4 branches covered.">            if (text.contains(&quot;sin&quot;) || text.contains(&quot;cos&quot;)) {</span>
 <span class="fc" id="L163">                var simplified = compact(f.tree(), x[0].length);</span>

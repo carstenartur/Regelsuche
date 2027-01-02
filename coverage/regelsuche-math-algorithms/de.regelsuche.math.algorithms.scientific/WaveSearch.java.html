@@ -189,7 +189,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L189">                    var f=scaled(m,a.f);</span>
 <span class="fc bfc" id="L190" title="All 2 branches covered.">                    if(b!=null)f=f.add(scaled(k,b.f));</span>
 <span class="pc bpc" id="L191" title="1 of 2 branches missed.">                    if(off!=0)f=f.add(literal(off));</span>
-<span class="fc" id="L192">                    double score=err*Math.exp(f.operationCount()*Math.log(n)/n);</span>
+<span class="fc" id="L192">                    double score=err*Math.exp(f.boundedOperationCount()*Math.log(n)/n);</span>
 <span class="pc bpc" id="L193" title="1 of 2 branches missed.">                    if(!(score&lt;best))return;</span>
 <span class="fc" id="L194">                    double actual=0;</span>
 <span class="fc bfc" id="L195" title="All 2 branches covered.">                    for(int i=0;i&lt;n;i++){double e=y[i]-f.applyAsDouble(x[i]);actual+=e*e;}</span>
@@ -234,7 +234,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="pc bpc" id="L234" title="1 of 2 branches missed.">                if(err&gt;=best)return;</span>
             }
 <span class="fc" id="L236">            var term=scaled(m,f);</span>
-<span class="fc" id="L237">            double score=err*Math.exp(term.operationCount()*Math.log(n)/n);</span>
+<span class="fc" id="L237">            double score=err*Math.exp(term.boundedOperationCount()*Math.log(n)/n);</span>
 <span class="pc bpc" id="L238" title="1 of 2 branches missed.">            if(score&lt;best){best=score;result=new Proposal(term,type);}</span>
 <span class="fc" id="L239">        }</span>
         void envelopes(int j) {
@@ -362,7 +362,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 
     private Proposal validateWave(double[][] x,double[] y,Proposal result,int ops,double loss) {
 <span class="fc" id="L364">        int n=y.length,d=x[0].length;</span>
-<span class="pc bpc" id="L365" title="3 of 6 branches missed.">        if(result!=null &amp;&amp; ops&lt;=5 &amp;&amp; result.formula.operationCount()&gt;=ops) {</span>
+<span class="pc bpc" id="L365" title="3 of 6 branches missed.">        if(result!=null &amp;&amp; ops&lt;=5 &amp;&amp; result.formula.boundedOperationCount()&gt;=ops) {</span>
 <span class="fc" id="L366">            double err=0;</span>
 <span class="fc bfc" id="L367" title="All 2 branches covered.">            for(int i=0;i&lt;n;i++) {</span>
 <span class="fc" id="L368">                double e=y[i]-result.formula.applyAsDouble(x[i]);</span>

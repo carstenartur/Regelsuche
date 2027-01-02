@@ -37,7 +37,7 @@ public final class SubtreeGrammar {
 <span class="fc bfc" id="L37" title="All 2 branches covered.">        for(var child:f.arguments())collect(child,found);</span>
 <span class="fc" id="L38">        var ids=new HashMap&lt;String,Integer&gt;();</span>
 <span class="fc" id="L39">        var tree=rename(f,ids);</span>
-<span class="pc bpc" id="L40" title="3 of 6 branches missed.">        if(!ids.isEmpty() &amp;&amp; ids.size()&lt;=2 &amp;&amp; fromPortableTree(tree,ids.size()).operationCount()&lt;=6)</span>
+<span class="pc bpc" id="L40" title="3 of 6 branches missed.">        if(!ids.isEmpty() &amp;&amp; ids.size()&lt;=2 &amp;&amp; fromPortableTree(tree,ids.size()).boundedOperationCount()&lt;=6)</span>
 <span class="fc" id="L41">            found.add(new Rule(tree,ids.size()));</span>
 <span class="fc" id="L42">    }</span>
     public List&lt;ScientificFormula&gt; instantiate(int dimensions,int limit) {

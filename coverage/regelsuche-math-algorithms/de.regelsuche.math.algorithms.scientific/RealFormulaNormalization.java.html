@@ -25,7 +25,7 @@ public final class RealFormulaNormalization {
 <span class="pc bpc" id="L25" title="5 of 12 branches missed.">        if (deadline.stopRequested() || x.length &lt; 10 || x.length != y.length</span>
                 || x[0] == null || x[0].length &lt; 1 || x[0].length &gt; MAX_INPUTS
 <span class="pc bpc" id="L27" title="1 of 4 branches missed.">                || original.portableTree().isEmpty() || original.depth() &gt; 48</span>
-<span class="pc bpc" id="L28" title="1 of 2 branches missed.">                || original.operationCount() &gt; 300) return Optional.empty();</span>
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">                || original.boundedOperationCount() &gt; 300) return Optional.empty();</span>
 <span class="fc" id="L29">        int columns = x[0].length;</span>
 <span class="fc bfc" id="L30" title="All 2 branches covered.">        for (var row : x) {</span>
 <span class="pc bpc" id="L31" title="3 of 6 branches missed.">            if (deadline.stopRequested() || row == null || row.length != columns) return Optional.empty();</span>

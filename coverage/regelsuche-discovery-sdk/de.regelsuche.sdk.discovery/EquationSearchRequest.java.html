@@ -4,6 +4,7 @@ import de.regelsuche.json.JsonWriter;
 import de.regelsuche.math.algorithms.scientific.ActivationMode;
 import de.regelsuche.math.algorithms.scientific.FormulaConstant;
 import de.regelsuche.math.algorithms.scientific.FormulaLanguage;
+import de.regelsuche.math.algorithms.scientific.FormulaLeaders;
 import de.regelsuche.math.algorithms.scientific.FormulaOperator;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
 import de.regelsuche.math.algorithms.scientific.ScientificSearch;
@@ -28,185 +29,210 @@ import java.util.Set;
 public record EquationSearchRequest(SearchProfile profile, Map&lt;SearchCapability, ActivationMode&gt; overrides,
         Duration cpuBudget, Duration wallBudget, boolean positiveRealReciprocals, FormulaLanguage language) {
 
-<span class="fc" id="L31">    private static final Set&lt;String&gt; REQUIRED = Set.of(&quot;profile&quot;, &quot;data&quot;, &quot;cpuMillis&quot;, &quot;overrides&quot;, &quot;positiveRealReciprocals&quot;);</span>
-<span class="fc" id="L32">    private static final Set&lt;String&gt; LANGUAGE_FIELDS = Set.of(&quot;allowedOperators&quot;, &quot;preferredOperators&quot;, &quot;allowedConstants&quot;);</span>
+<span class="fc" id="L32">    private static final Set&lt;String&gt; REQUIRED = Set.of(&quot;profile&quot;, &quot;data&quot;, &quot;cpuMillis&quot;, &quot;overrides&quot;, &quot;positiveRealReciprocals&quot;);</span>
+<span class="fc" id="L33">    private static final Set&lt;String&gt; LANGUAGE_FIELDS = Set.of(&quot;allowedOperators&quot;, &quot;preferredOperators&quot;, &quot;allowedConstants&quot;);</span>
 
     /** Retain the five-argument constructor for existing clients. */
     public EquationSearchRequest(SearchProfile profile, Map&lt;SearchCapability, ActivationMode&gt; overrides,
             Duration cpuBudget, Duration wallBudget, boolean positiveRealReciprocals) {
-<span class="fc" id="L37">        this(profile, overrides, cpuBudget, wallBudget, positiveRealReciprocals, FormulaLanguage.unrestricted());</span>
-<span class="fc" id="L38">    }</span>
+<span class="fc" id="L38">        this(profile, overrides, cpuBudget, wallBudget, positiveRealReciprocals, FormulaLanguage.unrestricted());</span>
+<span class="fc" id="L39">    }</span>
 
-<span class="fc" id="L40">    public EquationSearchRequest {</span>
-<span class="fc" id="L41">        Objects.requireNonNull(language);</span>
-<span class="fc" id="L42">        Objects.requireNonNull(profile);</span>
-<span class="fc" id="L43">        overrides = Map.copyOf(overrides);</span>
-<span class="pc bpc" id="L44" title="2 of 4 branches missed.">        if (!cpuBudget.isPositive() || !wallBudget.isPositive()) {</span>
-<span class="nc" id="L45">            throw new IllegalArgumentException(&quot;CPU and wall limits must be positive&quot;);</span>
+<span class="fc" id="L41">    public EquationSearchRequest {</span>
+<span class="fc" id="L42">        Objects.requireNonNull(language);</span>
+<span class="fc" id="L43">        Objects.requireNonNull(profile);</span>
+<span class="fc" id="L44">        overrides = Map.copyOf(overrides);</span>
+<span class="pc bpc" id="L45" title="2 of 4 branches missed.">        if (!cpuBudget.isPositive() || !wallBudget.isPositive()) {</span>
+<span class="nc" id="L46">            throw new IllegalArgumentException(&quot;CPU and wall limits must be positive&quot;);</span>
         }
-<span class="fc" id="L47">    }</span>
+<span class="fc" id="L48">    }</span>
 
     /** Names are enum identifiers, with case and hyphens normalized. Conflicting requests fail. */
     public static EquationSearchRequest parse(String profile, Map&lt;String, String&gt; overrides, long cpuMillis,
                                               long wallMillis, boolean positiveRealReciprocals) {
-<span class="fc" id="L52">        var modes = new EnumMap&lt;SearchCapability, ActivationMode&gt;(SearchCapability.class);</span>
-<span class="fc" id="L53">        overrides.forEach((name, value) -&gt; {</span>
-<span class="fc" id="L54">            var key = SearchCapability.valueOf(identifier(name));</span>
-<span class="fc bfc" id="L55" title="All 2 branches covered.">            if (modes.putIfAbsent(key, ActivationMode.valueOf(identifier(value))) != null) {</span>
-<span class="fc" id="L56">                throw new IllegalArgumentException(&quot;Duplicate capability &quot; + key);</span>
+<span class="fc" id="L53">        var modes = new EnumMap&lt;SearchCapability, ActivationMode&gt;(SearchCapability.class);</span>
+<span class="fc" id="L54">        overrides.forEach((name, value) -&gt; {</span>
+<span class="fc" id="L55">            var key = SearchCapability.valueOf(identifier(name));</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            if (modes.putIfAbsent(key, ActivationMode.valueOf(identifier(value))) != null) {</span>
+<span class="fc" id="L57">                throw new IllegalArgumentException(&quot;Duplicate capability &quot; + key);</span>
             }
-<span class="fc" id="L58">        });</span>
-<span class="fc" id="L59">        return new EquationSearchRequest(SearchProfile.valueOf(identifier(profile)), modes,</span>
-<span class="fc" id="L60">                Duration.ofMillis(cpuMillis), Duration.ofMillis(wallMillis), positiveRealReciprocals);</span>
+<span class="fc" id="L59">        });</span>
+<span class="fc" id="L60">        return new EquationSearchRequest(SearchProfile.valueOf(identifier(profile)), modes,</span>
+<span class="fc" id="L61">                Duration.ofMillis(cpuMillis), Duration.ofMillis(wallMillis), positiveRealReciprocals);</span>
     }
 
     private static String identifier(String name) {
-<span class="fc" id="L64">        return name.strip().toUpperCase(Locale.ROOT).replace('-', '_');</span>
+<span class="fc" id="L65">        return name.strip().toUpperCase(Locale.ROOT).replace('-', '_');</span>
     }
 
     /** Replace the vocabulary. Missing limits allow all symbols, explicit empty lists allow none. */
     public EquationSearchRequest withLanguage(Map&lt;String, ?&gt; fields) {
-<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (!LANGUAGE_FIELDS.containsAll(fields.keySet())) {</span>
-<span class="fc" id="L70">            throw new IllegalArgumentException(&quot;Unknown formula language setting&quot;);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (!LANGUAGE_FIELDS.containsAll(fields.keySet())) {</span>
+<span class="fc" id="L71">            throw new IllegalArgumentException(&quot;Unknown formula language setting&quot;);</span>
         }
-<span class="fc" id="L72">        var all = FormulaLanguage.unrestricted();</span>
-<span class="fc" id="L73">        var vocabulary = new FormulaLanguage(</span>
-<span class="fc" id="L74">                selection(fields, &quot;allowedOperators&quot;, FormulaOperator.class, all.allowedOperators()),</span>
-<span class="fc" id="L75">                selection(fields, &quot;preferredOperators&quot;, FormulaOperator.class, Set.of()),</span>
-<span class="fc" id="L76">                selection(fields, &quot;allowedConstants&quot;, FormulaConstant.class, all.allowedConstants()));</span>
-<span class="fc" id="L77">        return new EquationSearchRequest(profile, overrides, cpuBudget, wallBudget, positiveRealReciprocals, vocabulary);</span>
+<span class="fc" id="L73">        var all = FormulaLanguage.unrestricted();</span>
+<span class="fc" id="L74">        var vocabulary = new FormulaLanguage(</span>
+<span class="fc" id="L75">                selection(fields, &quot;allowedOperators&quot;, FormulaOperator.class, all.allowedOperators()),</span>
+<span class="fc" id="L76">                selection(fields, &quot;preferredOperators&quot;, FormulaOperator.class, Set.of()),</span>
+<span class="fc" id="L77">                selection(fields, &quot;allowedConstants&quot;, FormulaConstant.class, all.allowedConstants()));</span>
+<span class="fc" id="L78">        return new EquationSearchRequest(profile, overrides, cpuBudget, wallBudget, positiveRealReciprocals, vocabulary);</span>
     }
 
     private static &lt;E extends Enum&lt;E&gt;&gt; Set&lt;E&gt; selection(Map&lt;String, ?&gt; fields, String key, Class&lt;E&gt; type, Set&lt;E&gt; fallback) {
-<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (!fields.containsKey(key)) return fallback;</span>
-<span class="pc bpc" id="L82" title="1 of 2 branches missed.">        if (!(fields.get(key) instanceof List&lt;?&gt; entries)) throw new IllegalArgumentException(&quot;Expected list for &quot; + key);</span>
-<span class="fc" id="L83">        var selected = EnumSet.noneOf(type);</span>
-<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (Object entry : entries) {</span>
-<span class="pc bpc" id="L85" title="1 of 2 branches missed.">            if (!(entry instanceof String name)) throw new IllegalArgumentException(&quot;Expected a name in &quot; + key);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (!fields.containsKey(key)) return fallback;</span>
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">        if (!(fields.get(key) instanceof List&lt;?&gt; entries)) throw new IllegalArgumentException(&quot;Expected list for &quot; + key);</span>
+<span class="fc" id="L84">        var selected = EnumSet.noneOf(type);</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        for (Object entry : entries) {</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">            if (!(entry instanceof String name)) throw new IllegalArgumentException(&quot;Expected a name in &quot; + key);</span>
             E symbol;
             try {
-<span class="fc" id="L88">                symbol = Enum.valueOf(type, identifier(name));</span>
-<span class="fc" id="L89">            } catch (IllegalArgumentException ex) {</span>
-<span class="fc" id="L90">                throw new IllegalArgumentException(&quot;Unknown name in &quot; + key, ex);</span>
-<span class="fc" id="L91">            }</span>
-<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (!selected.add(symbol)) throw new IllegalArgumentException(&quot;Duplicate name in &quot; + key);</span>
-<span class="fc" id="L93">        }</span>
-<span class="fc" id="L94">        return selected;</span>
+<span class="fc" id="L89">                symbol = Enum.valueOf(type, identifier(name));</span>
+<span class="fc" id="L90">            } catch (IllegalArgumentException ex) {</span>
+<span class="fc" id="L91">                throw new IllegalArgumentException(&quot;Unknown name in &quot; + key, ex);</span>
+<span class="fc" id="L92">            }</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            if (!selected.add(symbol)) throw new IllegalArgumentException(&quot;Duplicate name in &quot; + key);</span>
+<span class="fc" id="L94">        }</span>
+<span class="fc" id="L95">        return selected;</span>
     }
 
     /** Execute a Formellabor job with the common Workbench feature, row and runtime limits. */
     public static String runJob(Map&lt;String, Object&gt; input) {
-<span class="pc bpc" id="L99" title="1 of 2 branches missed.">        if (!(input.get(&quot;profile&quot;) instanceof String profile)</span>
-<span class="pc bpc" id="L100" title="2 of 4 branches missed.">                || !(input.get(&quot;data&quot;) instanceof String data) || !(input.get(&quot;overrides&quot;) instanceof Map&lt;?, ?&gt; modes)</span>
-<span class="pc bpc" id="L101" title="1 of 2 branches missed.">                || !(input.get(&quot;positiveRealReciprocals&quot;) instanceof Boolean positive)</span>
-<span class="pc bpc" id="L102" title="1 of 2 branches missed.">                || !(input.get(&quot;cpuMillis&quot;) instanceof Number cpu)) {</span>
-<span class="nc" id="L103">            throw new IllegalArgumentException(&quot;Profilauswahl, Messwerte und CPU-Limit von 1 bis 2000 ms prüfen&quot;);</span>
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        if (!(input.get(&quot;profile&quot;) instanceof String profile)</span>
+<span class="pc bpc" id="L101" title="2 of 4 branches missed.">                || !(input.get(&quot;data&quot;) instanceof String data) || !(input.get(&quot;overrides&quot;) instanceof Map&lt;?, ?&gt; modes)</span>
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">                || !(input.get(&quot;positiveRealReciprocals&quot;) instanceof Boolean positive)</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">                || !(input.get(&quot;cpuMillis&quot;) instanceof Number cpu)) {</span>
+<span class="nc" id="L104">            throw new IllegalArgumentException(&quot;Profilauswahl, Messwerte und CPU-Limit von 1 bis 2000 ms prüfen&quot;);</span>
         }
         // Preserve the exact JSON value. A double conversion can hide fractional milliseconds.
         long millis;
         try {
-<span class="fc" id="L108">            millis = new BigDecimal(cpu.toString()).longValueExact();</span>
-<span class="nc" id="L109">        } catch (ArithmeticException | NumberFormatException invalid) {</span>
-<span class="nc" id="L110">            throw new IllegalArgumentException(&quot;CPU-Limit muss eine ganze Zahl sein&quot;, invalid);</span>
-<span class="fc" id="L111">        }</span>
-<span class="pc bpc" id="L112" title="1 of 4 branches missed.">        if (millis &lt; 1 || millis &gt; 2000) {</span>
-<span class="fc" id="L113">            throw new IllegalArgumentException(&quot;CPU-Limit muss zwischen 1 und 2000 ms liegen&quot;);</span>
+<span class="fc" id="L109">            millis = new BigDecimal(cpu.toString()).longValueExact();</span>
+<span class="nc" id="L110">        } catch (ArithmeticException | NumberFormatException invalid) {</span>
+<span class="nc" id="L111">            throw new IllegalArgumentException(&quot;CPU-Limit muss eine ganze Zahl sein&quot;, invalid);</span>
+<span class="fc" id="L112">        }</span>
+<span class="pc bpc" id="L113" title="1 of 4 branches missed.">        if (millis &lt; 1 || millis &gt; 2000) {</span>
+<span class="fc" id="L114">            throw new IllegalArgumentException(&quot;CPU-Limit muss zwischen 1 und 2000 ms liegen&quot;);</span>
         }
-<span class="fc" id="L115">        var values = new LinkedHashMap&lt;String, String&gt;();</span>
-<span class="fc" id="L116">        modes.forEach((key, mode) -&gt; {</span>
-<span class="nc bnc" id="L117" title="All 4 branches missed.">            if (!(key instanceof String name) || !(mode instanceof String value)) {</span>
-<span class="nc" id="L118">                throw new IllegalArgumentException(&quot;Ungültige Verfahrensauswahl&quot;);</span>
+<span class="fc" id="L116">        var values = new LinkedHashMap&lt;String, String&gt;();</span>
+<span class="fc" id="L117">        modes.forEach((key, mode) -&gt; {</span>
+<span class="nc bnc" id="L118" title="All 4 branches missed.">            if (!(key instanceof String name) || !(mode instanceof String value)) {</span>
+<span class="nc" id="L119">                throw new IllegalArgumentException(&quot;Ungültige Verfahrensauswahl&quot;);</span>
             }
-<span class="nc" id="L120">            values.put(name, value);</span>
-<span class="nc" id="L121">        });</span>
-<span class="fc" id="L122">        var language = new LinkedHashMap&lt;&gt;(input);</span>
-<span class="fc" id="L123">        language.keySet().removeAll(REQUIRED);</span>
-<span class="fc" id="L124">        var request = EquationSearchRequest.parse(profile, values, millis, 5000, positive).withLanguage(language);</span>
-<span class="fc" id="L125">        return request.reportJson(request.fit(data, 1024, 16));</span>
+<span class="nc" id="L121">            values.put(name, value);</span>
+<span class="nc" id="L122">        });</span>
+<span class="fc" id="L123">        var language = new LinkedHashMap&lt;&gt;(input);</span>
+<span class="fc" id="L124">        language.keySet().removeAll(REQUIRED);</span>
+<span class="fc" id="L125">        var request = EquationSearchRequest.parse(profile, values, millis, 5000, positive).withLanguage(language);</span>
+<span class="fc" id="L126">        return request.reportJson(request.fit(data, 1024, 16));</span>
     }
 
     public ScientificSearch search() {
-<span class="fc" id="L129">        return ScientificSearch.builder().profile(profile).overrides(overrides)</span>
-<span class="fc" id="L130">                .allowedOperators(language.allowedOperators()).preferredOperators(language.preferredOperators())</span>
-<span class="fc" id="L131">                .allowedConstants(language.allowedConstants()).cpuBudget(cpuBudget).wallBudget(wallBudget)</span>
-<span class="fc" id="L132">                .positiveRealReciprocals(positiveRealReciprocals).build();</span>
+<span class="fc" id="L130">        return ScientificSearch.builder().profile(profile).overrides(overrides)</span>
+<span class="fc" id="L131">                .allowedOperators(language.allowedOperators()).preferredOperators(language.preferredOperators())</span>
+<span class="fc" id="L132">                .allowedConstants(language.allowedConstants()).cpuBudget(cpuBudget).wallBudget(wallBudget)</span>
+<span class="fc" id="L133">                .positiveRealReciprocals(positiveRealReciprocals).build();</span>
     }
 
     /** One finite numeric observation per row, features followed by the target. No header. */
     public ScientificSearch.Result fit(String text, int maxRows, int maxFeatures) {
-<span class="fc" id="L137">        var rows = new ArrayList&lt;double[]&gt;();</span>
-<span class="fc" id="L138">        var values = new ArrayList&lt;Double&gt;();</span>
-<span class="fc bfc" id="L139" title="All 2 branches covered.">        for (String line : (Iterable&lt;String&gt;) text.lines()::iterator) {</span>
-<span class="pc bpc" id="L140" title="1 of 2 branches missed.">            if (line.isBlank()) continue;</span>
-<span class="fc bfc" id="L141" title="All 2 branches covered.">            if (rows.size() &gt;= maxRows) throw new IllegalArgumentException(&quot;Row limit exceeded&quot;);</span>
-<span class="fc" id="L142">            String[] cells = line.strip().split(&quot;[,;\\t]&quot;, -1);</span>
-<span class="fc" id="L143">            int features = cells.length - 1;</span>
-<span class="pc bpc" id="L144" title="2 of 8 branches missed.">            if (features &lt; 1 || features &gt; maxFeatures || !rows.isEmpty() &amp;&amp; features != rows.getFirst().length) {</span>
-<span class="fc" id="L145">                throw new IllegalArgumentException(&quot;Invalid feature count in observation &quot; + (rows.size() + 1));</span>
+<span class="fc" id="L138">        var rows = new ArrayList&lt;double[]&gt;();</span>
+<span class="fc" id="L139">        var values = new ArrayList&lt;Double&gt;();</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        for (String line : (Iterable&lt;String&gt;) text.lines()::iterator) {</span>
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">            if (line.isBlank()) continue;</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">            if (rows.size() &gt;= maxRows) throw new IllegalArgumentException(&quot;Row limit exceeded&quot;);</span>
+<span class="fc" id="L143">            String[] cells = line.strip().split(&quot;[,;\\t]&quot;, -1);</span>
+<span class="fc" id="L144">            int features = cells.length - 1;</span>
+<span class="pc bpc" id="L145" title="2 of 8 branches missed.">            if (features &lt; 1 || features &gt; maxFeatures || !rows.isEmpty() &amp;&amp; features != rows.getFirst().length) {</span>
+<span class="fc" id="L146">                throw new IllegalArgumentException(&quot;Invalid feature count in observation &quot; + (rows.size() + 1));</span>
             }
-<span class="fc" id="L147">            double[] x = new double[features];</span>
-<span class="fc bfc" id="L148" title="All 2 branches covered.">            for (int i = 0; i &lt; features; i++) x[i] = number(cells[i], rows.size() + 1);</span>
-<span class="fc" id="L149">            values.add(number(cells[features], rows.size() + 1));</span>
-<span class="fc" id="L150">            rows.add(x);</span>
-<span class="fc" id="L151">        }</span>
-<span class="fc bfc" id="L152" title="All 2 branches covered.">        if (rows.size() &lt; 8) throw new IllegalArgumentException(&quot;At least eight observations required&quot;);</span>
-<span class="fc" id="L153">        return search().discover(rows.toArray(double[][]::new), values.stream().mapToDouble(Double::doubleValue).toArray());</span>
+<span class="fc" id="L148">            double[] x = new double[features];</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">            for (int i = 0; i &lt; features; i++) x[i] = number(cells[i], rows.size() + 1);</span>
+<span class="fc" id="L150">            values.add(number(cells[features], rows.size() + 1));</span>
+<span class="fc" id="L151">            rows.add(x);</span>
+<span class="fc" id="L152">        }</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        if (rows.size() &lt; 8) throw new IllegalArgumentException(&quot;At least eight observations required&quot;);</span>
+<span class="fc" id="L154">        return search().discover(rows.toArray(double[][]::new), values.stream().mapToDouble(Double::doubleValue).toArray());</span>
     }
 
     private static double number(String text, int row) {
-<span class="pc bpc" id="L157" title="1 of 2 branches missed.">        if (text.length() &lt;= 128) {</span>
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">        if (text.length() &lt;= 128) {</span>
             try {
-<span class="fc" id="L159">                double d = Double.parseDouble(text.strip());</span>
-<span class="fc bfc" id="L160" title="All 2 branches covered.">                if (Double.isFinite(d)) return d;</span>
-<span class="nc" id="L161">            } catch (NumberFormatException ignored) {</span>
+<span class="fc" id="L160">                double d = Double.parseDouble(text.strip());</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">                if (Double.isFinite(d)) return d;</span>
+<span class="nc" id="L162">            } catch (NumberFormatException ignored) {</span>
                 // Keep untrusted field contents out of the error response.
-<span class="fc" id="L163">            }</span>
+<span class="fc" id="L164">            }</span>
         }
-<span class="fc" id="L165">        throw new IllegalArgumentException(&quot;Expected a finite number in observation &quot; + row);</span>
+<span class="fc" id="L166">        throw new IllegalArgumentException(&quot;Expected a finite number in observation &quot; + row);</span>
     }
 
     public static String catalogJson() {
-<span class="fc" id="L169">        return ScientificSearchCatalog.catalogJson();</span>
+<span class="fc" id="L170">        return ScientificSearchCatalog.catalogJson();</span>
     }
 
     private void reportLanguage(JsonWriter out) {
-<span class="fc bfc" id="L173" title="All 2 branches covered.">        if (language.allowedOperators().size() &lt; FormulaOperator.values().length) {</span>
-<span class="fc" id="L174">            out.stringArray(&quot;allowedOperators&quot;, language.allowedOperators().stream().sorted().map(Enum::name).toList());</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        if (language.allowedOperators().size() &lt; FormulaOperator.values().length) {</span>
+<span class="fc" id="L175">            out.stringArray(&quot;allowedOperators&quot;, language.allowedOperators().stream().sorted().map(Enum::name).toList());</span>
         }
-<span class="fc bfc" id="L176" title="All 2 branches covered.">        if (!language.preferredOperators().isEmpty()) {</span>
-<span class="fc" id="L177">            out.stringArray(&quot;preferredOperators&quot;, language.preferredOperators().stream().sorted().map(Enum::name).toList());</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">        if (!language.preferredOperators().isEmpty()) {</span>
+<span class="fc" id="L178">            out.stringArray(&quot;preferredOperators&quot;, language.preferredOperators().stream().sorted().map(Enum::name).toList());</span>
         }
-<span class="fc bfc" id="L179" title="All 2 branches covered.">        if (language.allowedConstants().size() &lt; FormulaConstant.values().length) {</span>
-<span class="fc" id="L180">            out.stringArray(&quot;allowedConstants&quot;, language.allowedConstants().stream().sorted().map(Enum::name).toList());</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        if (language.allowedConstants().size() &lt; FormulaConstant.values().length) {</span>
+<span class="fc" id="L181">            out.stringArray(&quot;allowedConstants&quot;, language.allowedConstants().stream().sorted().map(Enum::name).toList());</span>
         }
-<span class="fc" id="L182">    }</span>
+<span class="fc" id="L183">    }</span>
 
     /** Selection decisions describe the plan. Actual measured work is reported separately. */
     public String reportJson(ScientificSearch.Result result) {
-<span class="fc" id="L186">        var ranking = result.run().result();</span>
-<span class="fc" id="L187">        var out = new JsonWriter().beginObject().property(&quot;profile&quot;, profile.name())</span>
-<span class="fc" id="L188">                .property(&quot;cpuMillis&quot;, cpuBudget.toMillis()).property(&quot;wallMillis&quot;, wallBudget.toMillis())</span>
-<span class="fc" id="L189">                .property(&quot;positiveRealReciprocals&quot;, positiveRealReciprocals)</span>
-<span class="fc" id="L190">                .property(&quot;termination&quot;, ranking.diagnostics().termination().name())</span>
-<span class="fc" id="L191">                .property(&quot;selectionReason&quot;, result.selectionReason())</span>
-<span class="fc" id="L192">                .property(&quot;refinementArchiveSize&quot;, result.archive().size())</span>
-<span class="fc" id="L193">                .property(&quot;ranked&quot;, ranking.ranked().size());</span>
-<span class="fc" id="L194">        reportLanguage(out);</span>
-<span class="fc" id="L195">        var display = result.bestFormula().map(ScientificFormula::expression)</span>
-<span class="pc" id="L196">                .or(() -&gt; ranking.best().map(r -&gt; r.model().expression()));</span>
-<span class="pc" id="L197">        display.ifPresentOrElse(formula -&gt; out.property(&quot;formula&quot;, formula), () -&gt; out.nullProperty(&quot;formula&quot;));</span>
-<span class="fc" id="L198">        out.array(&quot;decisions&quot;, list -&gt; result.plan().decisions().forEach(d -&gt;</span>
-<span class="fc" id="L199">                list.objectValue(item -&gt; item.property(&quot;name&quot;, d.capability().name()).property(&quot;mode&quot;, d.mode().name())</span>
-<span class="fc" id="L200">                        .property(&quot;active&quot;, d.active()).property(&quot;reason&quot;, d.reason()))));</span>
-<span class="fc" id="L201">        out.array(&quot;costs&quot;, list -&gt; result.costs().forEach(cost -&gt;</span>
-<span class="fc" id="L202">                list.objectValue(item -&gt; item.property(&quot;procedure&quot;, cost.procedure()).property(&quot;calls&quot;, cost.calls())</span>
-<span class="fc" id="L203">                        .property(&quot;generated&quot;, cost.generated()).property(&quot;admitted&quot;, cost.admitted())</span>
-<span class="fc" id="L204">                        .property(&quot;validated&quot;, cost.validated()).property(&quot;winner&quot;, cost.winner())</span>
-<span class="fc" id="L205">                        .property(&quot;cpuNanos&quot;, cost.cpuNanos()))));</span>
-<span class="fc" id="L206">        out.array(&quot;stages&quot;, list -&gt; ranking.diagnostics().stages().forEach(stage -&gt;</span>
-<span class="fc" id="L207">                list.objectValue(item -&gt; item.property(&quot;name&quot;, stage.generator()).property(&quot;proposed&quot;, stage.proposed())</span>
-<span class="fc" id="L208">                        .property(&quot;accepted&quot;, stage.accepted()))));</span>
-<span class="fc" id="L209">        return out.endObject().toString();</span>
+<span class="fc" id="L187">        var ranking = result.run().result();</span>
+<span class="fc" id="L188">        var out = new JsonWriter().beginObject().property(&quot;profile&quot;, profile.name())</span>
+<span class="fc" id="L189">                .property(&quot;cpuMillis&quot;, cpuBudget.toMillis()).property(&quot;wallMillis&quot;, wallBudget.toMillis())</span>
+<span class="fc" id="L190">                .property(&quot;positiveRealReciprocals&quot;, positiveRealReciprocals)</span>
+<span class="fc" id="L191">                .property(&quot;termination&quot;, ranking.diagnostics().termination().name())</span>
+<span class="fc" id="L192">                .property(&quot;selectionReason&quot;, result.selectionReason())</span>
+<span class="fc" id="L193">                .property(&quot;refinementArchiveSize&quot;, result.archive().size())</span>
+<span class="fc" id="L194">                .property(&quot;ranked&quot;, ranking.ranked().size());</span>
+<span class="fc" id="L195">        reportLanguage(out);</span>
+<span class="fc" id="L196">        var leaders = result.leaders();</span>
+<span class="fc" id="L197">        out.object(&quot;leaders&quot;, item -&gt; {</span>
+<span class="fc" id="L198">            item.property(&quot;evaluated&quot;, leaders.entries().size());</span>
+<span class="fc" id="L199">            leader(item, &quot;bestKnown&quot;, leaders.bestKnown());</span>
+<span class="fc" id="L200">            leader(item, &quot;forecast&quot;, leaders.forecast());</span>
+<span class="fc" id="L201">            item.property(&quot;diverseCandidates&quot;, leaders.assessments().size());</span>
+<span class="fc" id="L202">            item.property(&quot;calibrationFits&quot;, leaders.assessments().stream()</span>
+<span class="fc" id="L203">                    .mapToInt(a -&gt; a.refits()).sum());</span>
+<span class="fc" id="L204">            leader(item, &quot;bestValidation&quot;, leaders.bestValidation());</span>
+<span class="fc" id="L205">            leader(item, &quot;simplest&quot;, leaders.simplest());</span>
+<span class="fc" id="L206">            leader(item, &quot;robust&quot;, leaders.robust());</span>
+<span class="fc" id="L207">        });</span>
+<span class="fc" id="L208">        var display = result.bestFormula().map(ScientificFormula::expression)</span>
+<span class="pc" id="L209">                .or(() -&gt; ranking.best().map(r -&gt; r.model().expression()));</span>
+<span class="pc" id="L210">        display.ifPresentOrElse(formula -&gt; out.property(&quot;formula&quot;, formula), () -&gt; out.nullProperty(&quot;formula&quot;));</span>
+<span class="fc" id="L211">        out.array(&quot;decisions&quot;, list -&gt; result.plan().decisions().forEach(d -&gt;</span>
+<span class="fc" id="L212">                list.objectValue(item -&gt; item.property(&quot;name&quot;, d.capability().name()).property(&quot;mode&quot;, d.mode().name())</span>
+<span class="fc" id="L213">                        .property(&quot;active&quot;, d.active()).property(&quot;reason&quot;, d.reason()))));</span>
+<span class="fc" id="L214">        out.array(&quot;costs&quot;, list -&gt; result.costs().forEach(cost -&gt;</span>
+<span class="fc" id="L215">                list.objectValue(item -&gt; item.property(&quot;procedure&quot;, cost.procedure()).property(&quot;calls&quot;, cost.calls())</span>
+<span class="fc" id="L216">                        .property(&quot;generated&quot;, cost.generated()).property(&quot;admitted&quot;, cost.admitted())</span>
+<span class="fc" id="L217">                        .property(&quot;validated&quot;, cost.validated()).property(&quot;winner&quot;, cost.winner())</span>
+<span class="fc" id="L218">                        .property(&quot;cpuNanos&quot;, cost.cpuNanos()))));</span>
+<span class="fc" id="L219">        out.array(&quot;stages&quot;, list -&gt; ranking.diagnostics().stages().forEach(stage -&gt;</span>
+<span class="fc" id="L220">                list.objectValue(item -&gt; item.property(&quot;name&quot;, stage.generator()).property(&quot;proposed&quot;, stage.proposed())</span>
+<span class="fc" id="L221">                        .property(&quot;accepted&quot;, stage.accepted()))));</span>
+<span class="fc" id="L222">        return out.endObject().toString();</span>
     }
+
+    private static void leader(JsonWriter out, String key, java.util.Optional&lt;FormulaLeaders.Entry&gt; candidate) {
+<span class="fc" id="L226">        candidate.ifPresentOrElse(e -&gt; out.object(key, item -&gt; {</span>
+<span class="fc" id="L227">            item.property(&quot;formula&quot;, e.formula().expression()).property(&quot;stage&quot;, e.stage())</span>
+<span class="fc" id="L228">                    .property(&quot;operations&quot;, e.formula().boundedOperationCount()).property(&quot;knownRmse&quot;, e.knownRmse());</span>
+<span class="pc bpc" id="L229" title="1 of 2 branches missed.">            if (e.formula().boundedOperationCount() == Integer.MAX_VALUE)</span>
+<span class="nc" id="L230">                item.property(&quot;exactOperations&quot;, e.formula().exactOperationCount().toString());</span>
+<span class="pc bpc" id="L231" title="1 of 2 branches missed.">            if (Double.isFinite(e.validationRmse())) item.property(&quot;validationRmse&quot;, e.validationRmse());</span>
+<span class="nc" id="L232">            else item.nullProperty(&quot;validationRmse&quot;);</span>
+<span class="pc bpc" id="L233" title="1 of 2 branches missed.">            if (Double.isFinite(e.stress())) item.property(&quot;stress&quot;, e.stress());</span>
+<span class="nc" id="L234">            else item.nullProperty(&quot;stress&quot;);</span>
+<span class="pc" id="L235">        }), () -&gt; out.nullProperty(key));</span>
+<span class="fc" id="L236">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -51,7 +51,7 @@ final class InverseResidual {
                                                EquationSearchDeadline deadline) {
 <span class="pc bpc" id="L52" title="4 of 10 branches missed.">        if (deadline.stopRequested() || x.length &lt; 15 || x.length != y.length || x[0].length &lt; 2</span>
 <span class="pc bpc" id="L53" title="1 of 2 branches missed.">                || x[0].length &gt; MAX_COLUMNS || original.portableTree().isEmpty()</span>
-<span class="pc bpc" id="L54" title="1 of 2 branches missed.">                || original.operationCount() &gt; 32) return Optional.empty();</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">                || original.boundedOperationCount() &gt; 32) return Optional.empty();</span>
 <span class="fc" id="L55">        int width = x[0].length;</span>
 <span class="fc" id="L56">        List&lt;Expr&gt; nodes = FormulaTreeOps.subtrees(original.tree());</span>
 <span class="fc" id="L57">        int used = usedColumns(nodes);</span>

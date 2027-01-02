@@ -38,7 +38,7 @@ public final class PreparedEquation implements ToDoubleFunction&lt;double[]&gt; 
 <span class="fc" id="L38">        var formula = structure.orElseThrow();</span>
 <span class="fc" id="L39">        int operations = formula.directOperationCount();</span>
 <span class="fc" id="L40">        var plan = ScientificEvaluationPlan.prepare(formula);</span>
-<span class="fc bfc" id="L41" title="All 4 branches covered.">        if (plan.isPresent() &amp;&amp; plan.get().operationCount() &lt; operations) {</span>
+<span class="pc bpc" id="L41" title="1 of 4 branches missed.">        if (plan.isPresent() &amp;&amp; plan.get().operationCount() &lt; operations) {</span>
 <span class="fc" id="L42">            return new PreparedEquation(Representation.SHARED_PLAN, plan.get(), operations, plan.get().operationCount(), source);</span>
         }
 <span class="fc" id="L44">        return new PreparedEquation(Representation.DIRECT_FORMULA, model.evaluator(), operations, operations, source);</span>

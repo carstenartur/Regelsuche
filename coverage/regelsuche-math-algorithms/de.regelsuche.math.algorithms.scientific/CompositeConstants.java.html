@@ -98,7 +98,7 @@ final class CompositeConstants {
             // Do not choose between genuinely different constants within the matching window.
 <span class="pc bpc" id="L99" title="1 of 2 branches missed.">            if (candidate - Math.abs(rows.get(low).value()) &gt; 16 * Math.ulp(target)) return null;</span>
 <span class="fc" id="L100">            var expression = recipe.expression(value);</span>
-<span class="pc bpc" id="L101" title="3 of 4 branches missed.">            if (best == null || expression.operationCount() &lt; best.operationCount()) best = expression;</span>
+<span class="pc bpc" id="L101" title="3 of 4 branches missed.">            if (best == null || expression.boundedOperationCount() &lt; best.boundedOperationCount()) best = expression;</span>
         }
 <span class="fc" id="L103">        return best;</span>
     }
@@ -106,7 +106,7 @@ final class CompositeConstants {
     static Optional&lt;ScientificFormula&gt; propose(ScientificFormula original, double[][] x, double[] y,
                                                EquationSearchDeadline deadline) {
 <span class="pc bpc" id="L108" title="1 of 6 branches missed.">        if (deadline.stopRequested() || x.length &lt; 10 || x.length != y.length</span>
-<span class="pc bpc" id="L109" title="2 of 6 branches missed.">                || original.portableTree().isEmpty() || original.depth() &gt; 48 || original.operationCount() &gt; 300)</span>
+<span class="pc bpc" id="L109" title="2 of 6 branches missed.">                || original.portableTree().isEmpty() || original.depth() &gt; 48 || original.boundedOperationCount() &gt; 300)</span>
 <span class="fc" id="L110">            return Optional.empty();</span>
 <span class="fc" id="L111">        var replacements = new LinkedHashMap&lt;Double, ScientificFormula&gt;();</span>
 <span class="pc bpc" id="L112" title="2 of 6 branches missed.">        if (!collect(original.tree(), replacements, deadline) || replacements.isEmpty() || deadline.stopRequested())</span>

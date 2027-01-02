@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ParameterDiscovery.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ParameterDiscovery.java</span></div><h1>ParameterDiscovery.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.stream.IntStream;
+
+/** Greedy grammar compression on a topologically sorted, already shared program.
+ * Fuse repeated operator pairs only across single-use edges. Leaves (including
+ * exact coefficients) stay in the caller. No reassociation or numerical fitting. */
+final class ParameterDiscovery {
+    private static final String STAGE = &quot;abstract&quot;;
+<span class="fc" id="L14">    private record Symbol(ScientificFormula.Op op, String name, int arity) {</span>
+        String apply(List&lt;String&gt; terms) {
+<span class="fc bfc" id="L16" title="All 4 branches covered.">            if (op == null || arity == 1) return name + &quot;(&quot; + String.join(&quot;, &quot;, terms) + &quot;)&quot;;</span>
+<span class="pc bpc" id="L17" title="1 of 2 branches missed.">            String sign = op == ScientificFormula.Op.POWER ? &quot;^&quot; : op.symbol;</span>
+<span class="fc" id="L18">            return &quot;(&quot; + terms.getFirst() + &quot; &quot; + sign + &quot; &quot; + terms.getLast() + &quot;)&quot;;</span>
+        }
+    }
+
+<span class="fc" id="L22">    private record Pattern(Symbol outer, int position, Symbol inner) {</span>
+<span class="fc" id="L23">        int arity() { return outer.arity + inner.arity - 1; }</span>
+
+        String definition(String name) {
+<span class="fc" id="L26">            var params = IntStream.range(0, arity()).mapToObj(i -&gt; &quot;p&quot; + i).toList();</span>
+<span class="fc" id="L27">            var args = new ArrayList&lt;&gt;(params);</span>
+<span class="fc" id="L28">            var nested = args.subList(position, position + inner.arity);</span>
+<span class="fc" id="L29">            String call = inner.apply(nested);</span>
+<span class="fc" id="L30">            nested.clear();</span>
+<span class="fc" id="L31">            args.add(position, call);</span>
+<span class="fc" id="L32">            return &quot;  def &quot; + name + &quot; (&quot; + String.join(&quot; &quot;, params) + &quot; : Real) : Real := &quot; + outer.apply(args) + &quot;\n&quot;;</span>
+        }
+    }
+
+<span class="fc" id="L36">    private record Call(Symbol symbol, int[] args) {}</span>
+<span class="fc" id="L37">    private record Match(Pattern pattern, List&lt;Integer&gt; sites, int gain) {}</span>
+    private final Call[] calls;
+    private final int[] uses;
+<span class="fc" id="L40">    private final java.util.BitSet fused = new java.util.BitSet();</span>
+<span class="fc" id="L41">    private final StringBuilder definitions = new StringBuilder();</span>
+
+<span class="fc" id="L43">    private ParameterDiscovery(SharedFormula dag) {</span>
+<span class="fc" id="L44">        calls = new Call[dag.nodes()];</span>
+<span class="fc" id="L45">        uses = new int[calls.length];</span>
+<span class="fc" id="L46">        int i = 0;</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (var slot : dag.slots()) {</span>
+<span class="fc" id="L48">            var op = slot.op();</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            if (op != null) {</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">                int[] args = op.symbol.equals(op.key) ? new int[]{slot.left()} : new int[]{slot.left(), slot.right()};</span>
+<span class="fc" id="L51">                calls[i] = new Call(new Symbol(op, op.key, args.length), args);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">                for (int arg : args) uses[arg]++;</span>
+            }
+<span class="fc" id="L54">            i++;</span>
+<span class="fc" id="L55">        }</span>
+<span class="fc" id="L56">    }</span>
+
+    private Match best(EquationSearchDeadline clock) {
+<span class="fc" id="L59">        var groups = new LinkedHashMap&lt;Pattern, List&lt;Integer&gt;&gt;();</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        for (int i = 0; i &lt; calls.length; i++) {</span>
+<span class="fc" id="L61">            var outer = calls[i];</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            if (outer == null) continue;</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            for (int p = 0; p &lt; outer.args.length; p++) {</span>
+<span class="fc" id="L64">                int child = outer.args[p];</span>
+<span class="fc bfc" id="L65" title="All 4 branches covered.">                if (uses[child] != 1 || calls[child] == null) continue;</span>
+<span class="fc" id="L66">                var pattern = new Pattern(outer.symbol, p, calls[child].symbol);</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">                if (pattern.arity() &lt;= 8) groups.computeIfAbsent(pattern, k -&gt; new ArrayList&lt;&gt;()).add(i);</span>
+            }
+        }
+<span class="fc" id="L70">        Match best = null;</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        for (var group : groups.entrySet()) {</span>
+<span class="fc" id="L72">            var pattern = group.getKey();</span>
+            // Each site removes two graph symbols, but only one when a single-use
+            // binding would be inlined anyway. Charge the full declaration in both cases.
+<span class="fc" id="L75">            int overhead = 3 + 2 * pattern.arity();</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            if (group.getValue().size() &lt;= overhead) continue;</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">            if (clock.stopRequested()) break;</span>
+<span class="fc" id="L78">            var used = new java.util.BitSet();</span>
+<span class="fc" id="L79">            var sites = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            for (int i : group.getValue()) {</span>
+<span class="fc" id="L81">                int child = calls[i].args[pattern.position];</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">                if (used.get(child)) continue;</span>
+<span class="fc" id="L83">                used.set(i);</span>
+<span class="fc" id="L84">                sites.add(i);</span>
+<span class="fc" id="L85">            }</span>
+<span class="fc" id="L86">            int gain = sites.size() - overhead;</span>
+<span class="pc bpc" id="L87" title="1 of 6 branches missed.">            if (gain &gt; 0 &amp;&amp; (best == null || gain &gt; best.gain)) best = new Match(pattern, sites, gain);</span>
+<span class="fc" id="L88">        }</span>
+<span class="fc" id="L89">        return best;</span>
+    }
+
+    private void replace(Match match, String name) {
+<span class="fc" id="L93">        var pattern = match.pattern;</span>
+<span class="fc" id="L94">        definitions.append(pattern.definition(name));</span>
+<span class="fc" id="L95">        var symbol = new Symbol(null, name, pattern.arity());</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        for (int i : match.sites) {</span>
+<span class="fc" id="L97">            int[] outer = calls[i].args;</span>
+<span class="fc" id="L98">            int p = pattern.position;</span>
+<span class="fc" id="L99">            int child = outer[p];</span>
+<span class="fc" id="L100">            int[] inner = calls[child].args;</span>
+<span class="fc" id="L101">            int[] args = new int[symbol.arity];</span>
+<span class="fc" id="L102">            System.arraycopy(outer, 0, args, 0, p);</span>
+<span class="fc" id="L103">            System.arraycopy(inner, 0, args, p, inner.length);</span>
+<span class="fc" id="L104">            System.arraycopy(outer, p + 1, args, p + inner.length, outer.length - p - 1);</span>
+            // The operands move once, so their reference counts are invariant.
+<span class="fc" id="L106">            calls[child] = null;</span>
+<span class="fc" id="L107">            fused.set(child);</span>
+<span class="fc" id="L108">            calls[i] = new Call(symbol, args);</span>
+<span class="fc" id="L109">        }</span>
+<span class="fc" id="L110">    }</span>
+
+    private String source(SharedFormula dag) {
+<span class="fc" id="L113">        var substitutions = new LinkedHashMap&lt;Integer, String&gt;();</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        for (int i = 0; i &lt; calls.length; i++) {</span>
+<span class="fc" id="L115">            var call = calls[i];</span>
+<span class="pc bpc" id="L116" title="1 of 4 branches missed.">            if (call != null &amp;&amp; call.symbol.op == null) {</span>
+<span class="fc" id="L117">                substitutions.put(i, call.symbol.apply(Arrays.stream(call.args).mapToObj(a -&gt; &quot;t&quot; + a).toList()));</span>
+            }
+        }
+<span class="fc" id="L120">        return dag.source(definitions.toString(), substitutions, fused);</span>
+    }
+
+    static String discover(ScientificFormula f, EquationSearchDeadline clock) {
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        if (f.portableTree().isEmpty()) {</span>
+<span class="nc" id="L125">            SearchTrace.record(STAGE, &quot;UNSUPPORTED&quot;, f, Double.NaN);</span>
+<span class="nc" id="L126">            return null;</span>
+        }
+<span class="fc" id="L128">        var dag = SharedFormula.compile(f);</span>
+<span class="fc" id="L129">        String original = dag.source();</span>
+<span class="fc" id="L130">        var program = new ParameterDiscovery(dag);</span>
+<span class="fc" id="L131">        int gain = 0;</span>
+<span class="fc" id="L132">        int inlineGain = 0;</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        for (int i = 0; !clock.stopRequested(); i++) {</span>
+<span class="fc" id="L134">            Match match = program.best(clock);</span>
+<span class="pc bpc" id="L135" title="1 of 4 branches missed.">            if (match == null || clock.stopRequested()) break;</span>
+<span class="fc" id="L136">            program.replace(match, &quot;f&quot; + i);</span>
+<span class="fc" id="L137">            inlineGain += match.gain;</span>
+<span class="fc" id="L138">            gain += match.gain + match.sites.size();</span>
+<span class="fc" id="L139">            SearchTrace.record(STAGE + &quot;/f&quot; + i, &quot;SITES&quot;, f, match.sites.size());</span>
+        }
+<span class="pc bpc" id="L141" title="1 of 4 branches missed.">        if (gain &gt; 0 &amp;&amp; !clock.stopRequested()) {</span>
+<span class="fc" id="L142">            String result = program.source(dag);</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">            if (result.length() &lt; original.length()</span>
+<span class="pc bpc" id="L144" title="1 of 2 branches missed.">                    &amp;&amp; SharedFormula.compile(SearchFlow.parse(result).bindings().getFirst().formula()).slots().equals(dag.slots())</span>
+<span class="pc bpc" id="L145" title="1 of 2 branches missed.">                    &amp;&amp; !clock.stopRequested()) {</span>
+<span class="fc" id="L146">                SearchTrace.record(STAGE, &quot;SAVED_INLINE_SYMBOLS&quot;, f, inlineGain);</span>
+<span class="fc" id="L147">                SearchTrace.record(STAGE, &quot;SAVED_SYMBOLS&quot;, f, gain);</span>
+<span class="fc" id="L148">                return result;</span>
+            }
+        }
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        SearchTrace.record(STAGE, clock.stopRequested() ? &quot;BUDGET&quot; : &quot;NO_REDUCTION&quot;, f, 0);</span>
+<span class="fc" id="L152">        return null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

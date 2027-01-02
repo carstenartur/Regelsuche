@@ -150,7 +150,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L150">        final List&lt;Double&gt; simple=new ArrayList&lt;&gt;();</span>
 
         void remember(ScientificFormula f) {
-<span class="pc bpc" id="L153" title="1 of 2 branches missed.">            if(f.operationCount()&gt;6)return;</span>
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">            if(f.boundedOperationCount()&gt;6)return;</span>
             try {
 <span class="fc" id="L155">                var t=new Tape(f,r.d);</span>
 <span class="fc bfc" id="L156" title="All 2 branches covered.">                for(int j=0;j&lt;t.count;j++) {</span>
@@ -193,7 +193,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L193">        }</span>
 
         void offer(ScientificFormula f,String stage,List&lt;Precision&gt; estimates,double freedom) {
-<span class="fc" id="L196">            int complexity=f.operationCount();</span>
+<span class="fc" id="L196">            int complexity=f.boundedOperationCount();</span>
 <span class="pc bpc" id="L197" title="4 of 8 branches missed.">            if(complexity==0 || complexity&gt;14 || !conservative(f.tree()) || r.deadline.stopRequested())return;</span>
 <span class="fc" id="L198">            double total=0,ws=0,difference=0;</span>
 <span class="fc" id="L199">            int begin=0;</span>
@@ -229,7 +229,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L229">        }</span>
 
         void refine(ScientificFormula f,boolean preserve) {
-<span class="pc bpc" id="L232" title="4 of 8 branches missed.">            if(spent&gt;=maxFits || f.operationCount()&gt;24 || f.depth()&gt;23 || r.deadline.stopRequested())return;</span>
+<span class="pc bpc" id="L232" title="4 of 8 branches missed.">            if(spent&gt;=maxFits || f.boundedOperationCount()&gt;24 || f.depth()&gt;23 || r.deadline.stopRequested())return;</span>
             Tape t;
 <span class="pc" id="L234">            try {t=new Tape(f,r.d);}catch(IllegalArgumentException ex){return;}</span>
 <span class="pc bpc" id="L235" title="3 of 6 branches missed.">            if(t.count==0 || t.count&gt;6 || t.count*5&gt;=r.n)return;</span>
@@ -399,7 +399,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L399">        Run run=s.r;</span>
 <span class="fc" id="L400">        int d=run.d;</span>
 <span class="fc" id="L401">        var limit=run.deadline;</span>
-<span class="pc bpc" id="L402" title="1 of 4 branches missed.">        if(first!=null &amp;&amp; first.operationCount()&lt;=14) {</span>
+<span class="pc bpc" id="L402" title="1 of 4 branches missed.">        if(first!=null &amp;&amp; first.boundedOperationCount()&lt;=14) {</span>
             try {
 <span class="fc" id="L404">                var signature=new Tape(first,d);</span>
 <span class="fc bfc" id="L405" title="All 2 branches covered.">                if(protectedStructure(signature)) {</span>
@@ -420,7 +420,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="pc bpc" id="L420" title="2 of 4 branches missed.">        if(d&lt;=5 &amp;&amp; !limit.stopRequested()) {</span>
 <span class="fc bfc" id="L421" title="All 2 branches covered.">            for(int j=0;j&lt;d;j++)s.relations(input(j));</span>
 <span class="fc bfc" id="L422" title="All 2 branches covered.">            for(int j=0;j&lt;Math.min(2,trees.size());j++)</span>
-<span class="pc bpc" id="L423" title="1 of 2 branches missed.">                if(trees.get(j).operationCount()&lt;=3)s.relations(trees.get(j));</span>
+<span class="pc bpc" id="L423" title="1 of 2 branches missed.">                if(trees.get(j).boundedOperationCount()&lt;=3)s.relations(trees.get(j));</span>
         }
 <span class="pc bpc" id="L425" title="1 of 2 branches missed.">        return limit.stopRequested()?null:s.best;</span>
     }
@@ -442,7 +442,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L442">            s.remember(f);</span>
 <span class="fc" id="L443">            s.refine(f,false);</span>
             // Spend the deeper continuation on plausible alternatives.
-<span class="pc bpc" id="L445" title="9 of 10 branches missed.">            if(i&gt;=3 &amp;&amp; i&lt;s.maxFits+3 &amp;&amp; run.loss/run.variance&lt;.05 &amp;&amp; f.operationCount()&lt;=18</span>
+<span class="pc bpc" id="L445" title="9 of 10 branches missed.">            if(i&gt;=3 &amp;&amp; i&lt;s.maxFits+3 &amp;&amp; run.loss/run.variance&lt;.05 &amp;&amp; f.boundedOperationCount()&lt;=18</span>
 <span class="nc bnc" id="L446" title="All 2 branches missed.">                    &amp;&amp; s.ends.length==1 &amp;&amp; !limit.stopRequested()) {</span>
 <span class="nc" id="L447">                double error=0;</span>
 <span class="nc bnc" id="L448" title="All 4 branches missed.">                for(int j=0;j&lt;run.n &amp;&amp; error&lt;=4*run.loss;j++) {</span>

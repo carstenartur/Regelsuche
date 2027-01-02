@@ -320,7 +320,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
                 }
 <span class="pc bpc" id="L321" title="1 of 4 branches missed.">                if(!(sse&lt;=bound*2 &amp;&amp; weighted&lt;=model.loss*(1+Math.min(.5,6.64*k/(n-k)))+variance*1e-22))continue;</span>
 <span class="fc" id="L322">                var f=tape.build(tape.size-1,variant.values);</span>
-<span class="fc" id="L323">                int complexity=f.operationCount();</span>
+<span class="fc" id="L323">                int complexity=f.boundedOperationCount();</span>
 <span class="pc bpc" id="L324" title="5 of 6 branches missed.">                if(ops&lt;=5 &amp;&amp; complexity&gt;=ops &amp;&amp; sse&gt;.3*loss)continue;</span>
 <span class="fc" id="L325">                double penalty=((complexity+variant.cost)*Math.log(n)+m.penalty)/n;</span>
 <span class="fc" id="L326">                double score=Math.max(variance*1e-25,.65*sse+.35*weighted)*Math.exp(penalty);</span>
@@ -339,7 +339,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L339">        }</span>
 
         void trial(ScientificFormula f,String stage) {
-<span class="pc bpc" id="L342" title="3 of 6 branches missed.">            if(f.operationCount()&gt;35 || f.depth()&gt;28 || deadline.stopRequested())return;</span>
+<span class="pc bpc" id="L342" title="3 of 6 branches missed.">            if(f.boundedOperationCount()&gt;35 || f.depth()&gt;28 || deadline.stopRequested())return;</span>
             Tape t;
 <span class="pc" id="L344">            try { t=new Tape(f,d); } catch(IllegalArgumentException ex) { return; }</span>
 <span class="pc bpc" id="L345" title="2 of 4 branches missed.">            if(t.count==0 || 3*t.count&gt;=n)return;</span>
@@ -412,7 +412,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
         // Partial out the intercept while selecting an atom. The recursion
         // is bounded independently of the nesting of the supplied formula.
         void extend(ScientificFormula parent,int depth) {
-<span class="pc bpc" id="L415" title="2 of 6 branches missed.">            if(depth==0 || parent.operationCount()&gt;18 || deadline.stopRequested())return;</span>
+<span class="pc bpc" id="L415" title="2 of 6 branches missed.">            if(depth==0 || parent.boundedOperationCount()&gt;18 || deadline.stopRequested())return;</span>
 <span class="fc" id="L416">            double[] r=new double[n];</span>
 <span class="fc" id="L417">            double avg=0,ss=0;</span>
 <span class="fc bfc" id="L418" title="All 2 branches covered.">            for(int i=0;i&lt;n;i++) {</span>
@@ -568,9 +568,9 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="pc bpc" id="L568" title="2 of 4 branches missed.">        if(limit.stopRequested() || run.best==null)return null;</span>
 <span class="fc" id="L569">        var proposed=run.best.formula;</span>
 <span class="pc bpc" id="L570" title="1 of 4 branches missed.">        if(!trees.isEmpty() &amp;&amp; proposed.tree().equals(trees.getFirst().tree()))return null;</span>
-<span class="pc bpc" id="L571" title="3 of 4 branches missed.">        if(proposed.operationCount()&gt;operations+2 &amp;&amp; run.best.score&gt;.25*loss)return null;</span>
-<span class="pc bpc" id="L572" title="1 of 4 branches missed.">        if(run.best.score&gt;variance*1e-20 &amp;&amp; (proposed.operationCount()==0</span>
-<span class="pc bpc" id="L573" title="2 of 4 branches missed.">                || proposed.operationCount()&gt;14 || !conservative(proposed.tree())))return null;</span>
+<span class="pc bpc" id="L571" title="3 of 4 branches missed.">        if(proposed.boundedOperationCount()&gt;operations+2 &amp;&amp; run.best.score&gt;.25*loss)return null;</span>
+<span class="pc bpc" id="L572" title="1 of 4 branches missed.">        if(run.best.score&gt;variance*1e-20 &amp;&amp; (proposed.boundedOperationCount()==0</span>
+<span class="pc bpc" id="L573" title="2 of 4 branches missed.">                || proposed.boundedOperationCount()&gt;14 || !conservative(proposed.tree())))return null;</span>
 <span class="fc" id="L574">        return run.best;</span>
     }
 }

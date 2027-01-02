@@ -183,7 +183,7 @@ public final class RobustEquationFit {
 <span class="fc bfc" id="L183" title="All 2 branches covered.">            for (int j = 0; j &lt; terms.size(); j++) {</span>
 <span class="fc" id="L184">                formula = formula.add(ScientificFormula.literal(coefficients[j + 1]).multiply(terms.get(j)));</span>
             }
-<span class="fc" id="L186">            return Optional.of(new EquationModel(family, formula.expression(), formula.operationCount() + 1,</span>
+<span class="fc" id="L186">            return Optional.of(new EquationModel(family, formula.expression(), formula.boundedOperationCount() + 1,</span>
                     coefficients.length, formula));
         }
     }

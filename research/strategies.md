@@ -171,7 +171,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
 - **Taildiagnose.** Der [vorab festgelegte Vergleich zweier gespeicherter Timeoutfälle](erbench/tail-timeout-diagnosis-20261212/RESULTS.md) verwendet nur Trainingsinputs, den aktuellen vollständigen Modus und 30 Sekunden kooperative Zulage bei unverändertem 45-Sekunden-Prozesslimit. Vier erste Exportfehler durch fehlende Harness-Abhängigkeiten bleiben separat erhalten. Nach vollständigem synthetischem Codec-Preflight und neuer Vorabdeklaration bestehen alle vier Such-/Export-/Rückprüfungsprozesse in 2,525–3,077 Sekunden. Je Fall bleiben alle 327 beziehungsweise 437 Kandidaten und Trainingsvorhersage-Fingerprints gleich. Die 30-Sekunden-Grenze wird nie erreicht: keine beobachtete Rettung, kein reproduzierter Tail unter diesen isolierten Bedingungen und keine Erklärung der historischen Ausfälle.
 
-- [`EquationSearchDeadline.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchDeadline.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchDeadline.java | public final class EquationSearchDeadline { -->
+- [`EquationSearchDeadline.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchDeadline.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchDeadline.java | public final class EquationSearchDeadline { -->
 - [`EquationSearchDeadlineTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/EquationSearchDeadlineTest.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/EquationSearchDeadlineTest.java | class EquationSearchDeadlineTest { -->
 
 ## Gemeinsamen Abbruch und Verbraucherfähigkeiten an den Ausführungsgrenzen durchreichen
@@ -230,7 +230,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Zwei neue Kernkontrollen vergleichen 7.860 Eingaben über Grade 1–3 und fünf Normierungen bitweise beziehungsweise nach NaN-Klasse mit der ursprünglichen Horner-Arithmetik und dem wiederhergestellten Formelbaum. Der SDK-Kompositionstest entdeckt eine Quadratik, transportiert den tatsächlich ausgewählten Gewinner, bildet seine Ableitungen und akzeptiert den ratenbeschränkten Entwurf auf einem unabhängigen Raster. Die erste Prüfung belegte die vorherige Archivlücke; ein weiterer Testfehler korrigierte einen fälschlich exakt vorgegebenen Anfangszustand auf den tatsächlichen Start der gelernten Zielkurve, ohne den Initialzustandsvertrag zu lockern.
 - **Folgerung.** Eine konkrete Wiederverwendungslücke ist geschlossen. Der [Gesamtbericht](three-approach-integration-20261212.md) unterscheidet diese Verbindung von zusätzlicher Erkennungsqualität oder Wettbewerbsgewinnen. Die analytische Weiterrechnung macht eine gelernte Kurve nicht zu einem exakten physikalischen Gesetz.
 
-- [`ScientificFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java#L103) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java | static ScientificFormula horner(ScientificFormula coordinate, double[] coefficients) { -->
+- [`ScientificFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java#L120) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java | static ScientificFormula horner(ScientificFormula coordinate, double[] coefficients) { -->
 - [`ResearchWorkflowCompositionTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ResearchWorkflowCompositionTest.java#L33) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ResearchWorkflowCompositionTest.java | class ResearchWorkflowCompositionTest { -->
 
 ## Normierungskosten bei der Auswahl univariater Polynome berücksichtigen
@@ -283,7 +283,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Folgerung.** Die Korrektur entfernt belegte Antwortmaßeinheitenfehler. Ein niedrigerer NMSE-Floor bleibt eine bewusste Aufruferentscheidung und liefert weder einen Rauschschätzer noch fehlende Information aus bereits konstant gespeicherten Trainingswerten. Allgemeine Eingabekonditionierung und ein externer Leistungsgewinn bleiben gesondert nachzuweisen.
 
 - [`ScalarTemplateRegression.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateRegression.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateRegression.java | public final class ScalarTemplateRegression { -->
-- [`EquationSearchResult.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L189) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java | public Optional<RankedEquation> nmseSelection(double errorFloor) { -->
+- [`EquationSearchResult.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L202) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java | public Optional<RankedEquation> nmseSelection(double errorFloor) { -->
 - [`ScalarTemplateScaleTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateScaleTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateScaleTest.java | class ScalarTemplateScaleTest { -->
 - [`NmseSelectionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NmseSelectionTest.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NmseSelectionTest.java | class NmseSelectionTest { -->
 
@@ -410,7 +410,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Beim [Paarvergleich](inverse-composition-20261221/README.md) mit dem FM-Portfolio von PR #1780 steigen die Treffer bei erweitertem Formellimit auf den 60 FM-Aufgaben von 38 auf 47. Die 444 historischen Aufgaben zeigen keinen allgemeinen Leistungssprung. Eine feste Reservierung kann frühere Lösungen verdrängen.
 - **Folgerung.** Beide Varianten bleiben optional. Bei verrauschten Daten ist die Güte separat zu messen. Die Schätzung der Phasenunsicherheit ist eine lokale Diagnose.
 
-- [`InverseCompositionCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseCompositionCandidates.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseCompositionCandidates.java | public final class InverseCompositionCandidates implements EquationCandidateProvider { -->
+- [`InverseCompositionCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseCompositionCandidates.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseCompositionCandidates.java | public final class InverseCompositionCandidates implements EquationCandidateProvider.SingleSeries { -->
 - [`RecursivePhase.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursivePhase.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursivePhase.java | final class RecursivePhase { -->
 - [`InverseCompositionCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InverseCompositionCandidatesTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InverseCompositionCandidatesTest.java | class InverseCompositionCandidatesTest { -->
 
@@ -467,7 +467,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Die [native Vorher/nachher-Qualifikation](scientific-capabilities/portable/README.md) erhält 36 Captures mit 4.074 Features/Modellen und 338.142 Vorhersagewerten exakt, einschließlich Reihenfolge, Rankings, vorzeichenbehafteter Null und nichtendlicher Proben. NaN-Payload und -Vorzeichen sind dabei kanonisiert. Im gemeinsamen Quellenstand sinkt die bestehende optionale rekursive Referenz dagegen von 1/16 auf 0/16 Treffer: zusätzliche portable Startformeln verändern ihren Ablauf unter gleichem Budget. Native Referenz und neuer Projektionsgenerator behalten 4/16 beziehungsweise 15/16 Treffer. Die Portabilität ist damit ein Architekturgewinn mit offengelegtem Suchkompromiss, keine monotone Qualitätssteigerung aller optionalen Profile.
 - **Folgerung.** Gemeinsame Darstellung übernehmen, numerische Verträge erhalten. Nichtkonstante atan/sign-Stammfunktionen bleiben im getrennten Calculus-Stand ausdrücklich unsupported.
 
-- [`ScientificFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java#L184) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java | public ScientificFormula atan() { return unary(Op.ATAN); } -->
+- [`ScientificFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java#L212) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java | public ScientificFormula atan() { return unary(Op.ATAN); } -->
 - [`PortableScientificUnaryTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java | class PortableScientificUnaryTest { -->
 - [`PortableSparseDictionaryTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableSparseDictionaryTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableSparseDictionaryTest.java | class PortableSparseDictionaryTest { -->
 
@@ -542,7 +542,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 
 - [`LocalPowerSeries.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LocalPowerSeries.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LocalPowerSeries.java | public record LocalPowerSeries(double center, double radius, double[] coefficients) { -->
 - [`LocalQuadratic.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LocalQuadratic.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LocalQuadratic.java | public final class LocalQuadratic { -->
-- [`StructureReconstructionCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidates.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidates.java | public final class StructureReconstructionCandidates implements EquationCandidateProvider { -->
+- [`StructureReconstructionCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidates.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidates.java | public final class StructureReconstructionCandidates implements EquationCandidateProvider.SingleSeries { -->
 - [`StructureReconstructionCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidatesTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StructureReconstructionCandidatesTest.java | class StructureReconstructionCandidatesTest { -->
 
 ## Suche auf lokalen Koeffizienten und transformierten Beobachtungen
@@ -552,7 +552,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Im [gepaarten Versuch](recursive-structure-20261220/README.md) erreicht die zusätzliche Quelle isoliert 33 von 45 rauschfreien synthetischen Fällen nach Validierung. Bei den 444 früheren Fehlschlägen findet sie einen Treffer, den die Vergleichsvariante bereits löst.
 - **Folgerung.** Die Quelle bleibt optional. Die isolierte Rangliste genügt für eine Aussage zur Endauswahl nicht.
 
-- [`RecursiveStructureCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidates.java#L23) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidates.java | public final class RecursiveStructureCandidates implements EquationCandidateProvider { -->
+- [`RecursiveStructureCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidates.java#L23) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidates.java | public final class RecursiveStructureCandidates implements EquationCandidateProvider.SingleSeries { -->
 - [`RecursiveStructureCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidatesTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecursiveStructureCandidatesTest.java | class RecursiveStructureCandidatesTest { -->
 
 ## Verschachtelte mehrdimensionale Zerlegung und Umkehrketten
@@ -562,7 +562,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Im [gepaarten Versuch](nested-decomposition-20261221/README.md) liefert die getrennte Suche bei den 444 bisherigen Problemfällen sieben passende Rohvorschläge auf Fallebene. Nach dem gemeinsamen Fit bleiben fünf Fälle. Die Kettensuche erreicht auf einem zusätzlichen synthetischen Test auch sieben äußere Operationen.
 - **Folgerung.** Beide Verfahren bleiben explizit zuschaltbar. Die Tiefenangabe begrenzt die Suche und garantiert keine vollständige Zerlegung.
 
-- [`NestedDecompositionCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidates.java#L23) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidates.java | public final class NestedDecompositionCandidates implements EquationCandidateProvider { -->
+- [`NestedDecompositionCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidates.java#L23) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidates.java | public final class NestedDecompositionCandidates implements EquationCandidateProvider.SingleSeries { -->
 - [`NestedDecompositionCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidatesTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NestedDecompositionCandidatesTest.java | class NestedDecompositionCandidatesTest { -->
 
 ## Gekoppelte Teilbäume und Stabilität am Rand
@@ -572,7 +572,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Im [Vergleich gegen #1769](coupled-subtrees-20261221/README.md) erzeugte die isolierte Teilbaumsuche für 11 der 444 Fälle Vorschläge ohne externen Schwellentreffer. Die abschließende Bereichsprüfung verwarf in 13 Fällen Vorschläge und erhielt alle sieben Fälle mit passenden Rohformeln. Die kombinierte Auswahl steigt auf gezielten Paaren von 7 auf 28 aus 32. Auf 128 neuen ERBench-Ziehungen steigt sie allein durch die Stabilitätsvariante von 57 auf 58.
 - **Folgerung.** Beide Quellen bleiben optional. Starke echte Wachstumsraten können ebenfalls abgewiesen werden.
 
-- [`CoupledSubtreeCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoupledSubtreeCandidates.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoupledSubtreeCandidates.java | public final class CoupledSubtreeCandidates implements EquationCandidateProvider { -->
+- [`CoupledSubtreeCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoupledSubtreeCandidates.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoupledSubtreeCandidates.java | public final class CoupledSubtreeCandidates implements EquationCandidateProvider.SingleSeries { -->
 - [`CoupledSubtreeCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CoupledSubtreeCandidatesTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CoupledSubtreeCandidatesTest.java | class CoupledSubtreeCandidatesTest { -->
 
 ## Rekursive Zweige mit freien inneren Koeffizienten
@@ -582,7 +582,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** In der [Untersuchung](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/recursive-branches-20261221/README.md) erzeugt der Anbieter in einer abschließenden Stichprobe mit zwei abhängigen Erweiterungen für drei von 24 Fällen einen passenden Rohkandidaten.
 - **Folgerung.** Die Grammatik ist begrenzt. Die Quelle bleibt explizit zuschaltbar.
 
-- [`RecursiveBranchCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveBranchCandidates.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveBranchCandidates.java | public final class RecursiveBranchCandidates implements EquationCandidateProvider { -->
+- [`RecursiveBranchCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveBranchCandidates.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveBranchCandidates.java | public final class RecursiveBranchCandidates implements EquationCandidateProvider.SingleSeries { -->
 - [`RecursiveBranchCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecursiveBranchCandidatesTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecursiveBranchCandidatesTest.java | class RecursiveBranchCandidatesTest { -->
 
 ## Produkte, freie Verschiebungen und Messrauschen
@@ -592,7 +592,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** In der [Vergleichsmessung](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/shifted-factors-20261221/README.md) entsteht kein zusätzlicher Treffer auf 444 historischen und 96 neuen ERBench-Fällen. Vor der rekursiven Suche gewinnt die Quelle 27 synthetische Treffer, verdrängt jedoch 31 von 47 früheren Erfolgen. Mit doppeltem Generierungsbudget und später Ausführung bleiben alle 47 erhalten.
 - **Folgerung.** Die Quelle bleibt optional. Vor einer Standardaktivierung muss die Budgetverteilung bei gleichen Kosten geprüft werden.
 
-- [`ShiftedFactorCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShiftedFactorCandidates.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShiftedFactorCandidates.java | public final class ShiftedFactorCandidates implements EquationCandidateProvider { -->
+- [`ShiftedFactorCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShiftedFactorCandidates.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShiftedFactorCandidates.java | public final class ShiftedFactorCandidates implements EquationCandidateProvider.SingleSeries { -->
 - [`ShiftedFactorCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ShiftedFactorCandidatesTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ShiftedFactorCandidatesTest.java | class ShiftedFactorCandidatesTest { -->
 
 ## Adaptive Entscheidung über den Ausbau von Teilbäumen
@@ -602,7 +602,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Im [Vergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-20261221/README.md) werden acht von acht neuen Produktfällen gelöst. Unter den 96 neuen ERBench-Ziehungen bleibt die Auswahl bei 50 Treffern.
 - **Folgerung.** Die Strategie bleibt optional. Extrapolation und Verlust früherer Treffer sind bei jeder Änderung der Reihenfolge separat zu prüfen.
 
-- [`AdaptiveBranchCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidates.java | public final class AdaptiveBranchCandidates implements EquationCandidateProvider { -->
+- [`AdaptiveBranchCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidates.java | public final class AdaptiveBranchCandidates implements EquationCandidateProvider.SingleSeries { -->
 - [`AdaptiveBranchCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidatesTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveBranchCandidatesTest.java | class AdaptiveBranchCandidatesTest { -->
 
 ## Abhängige Nenner und gemeinsame Zwischenwerte
@@ -663,7 +663,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Im [Paarvergleich](adaptive-portfolio-20261221/README.md) stieg die Zahl historischer Treffer von 10 auf 14 von 444. Auf 120 neuen Aufgaben blieb sie bei 85. Die Zahl nicht endlicher relativer Normfehler stieg historisch von 10 auf 11.
 - **Folgerung.** Optional belassen und die Extrapolation absichern.
 
-- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public final class AdaptivePortfolio implements EquationCandidateProvider { -->
+- [`AdaptivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolio.java | public final class AdaptivePortfolio implements EquationCandidateProvider.SingleSeries { -->
 - [`ResidualBlocks.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualBlocks.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualBlocks.java | public final class ResidualBlocks { -->
 - [`AdaptivePortfolioTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolioTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptivePortfolioTest.java | class AdaptivePortfolioTest { -->
 
@@ -674,7 +674,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Die [isolierte Prüfung](phase-blocks-20261221/README.md) liefert 56 von 96 synthetischen Treffern und keinen der 444 historischen Fälle. Im gemeinsamen Vergleich steigen die synthetischen Treffer von 48 auf 64. Auf den historischen Fällen bleiben beide Varianten bei 10.
 - **Folgerung.** Nur explizit zuschalten. Eine Verbesserung über das gesamte Spektrum ist nicht belegt.
 
-- [`PhaseBlockCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PhaseBlockCandidates.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PhaseBlockCandidates.java | public final class PhaseBlockCandidates implements EquationCandidateProvider { -->
+- [`PhaseBlockCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PhaseBlockCandidates.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PhaseBlockCandidates.java | public final class PhaseBlockCandidates implements EquationCandidateProvider.SingleSeries { -->
 - [`PhaseBlockCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PhaseBlockCandidatesTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PhaseBlockCandidatesTest.java | class PhaseBlockCandidatesTest { -->
 
 ## Gemeinsame Blockgleichungen und familienweise Kandidatenauswahl
@@ -684,7 +684,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Der [Paarvergleich](joint-grammar-20261221/README.md) trennt Auswahl, Grammatiktransfer und Kandidatengewinn.
 - **Folgerung.** Beide Verfahren bleiben explizit zuschaltbar. Häufigkeiten dürfen nur aus unabhängigen früheren Aufgaben stammen.
 
-- [`JointBlockCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/JointBlockCandidates.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/JointBlockCandidates.java | public final class JointBlockCandidates implements EquationCandidateProvider { -->
+- [`JointBlockCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/JointBlockCandidates.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/JointBlockCandidates.java | public final class JointBlockCandidates implements EquationCandidateProvider.SingleSeries { -->
 - [`JointBlockCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/JointBlockCandidatesTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/JointBlockCandidatesTest.java | class JointBlockCandidatesTest { -->
 - [`FamilyShortlist.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FamilyShortlist.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FamilyShortlist.java | public record FamilyShortlist(List<RankedEquation> entries, RankedEquation selected, int eligibleFamilies) { -->
 
@@ -702,7 +702,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Der [Paarvergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/adaptive-inverse-20261221/README.md) trennt externe Treffer, Fehler und isolierte Beiträge. Im [Vergleich der Phasenanker](../../research/benchmarks/dual-phase-anchors/RESULTS.md) gewinnt die ausgewählte Formel bei gleichem Budget 35 von 240 neuen Aufgaben hinzu. Bei den 444 historischen Aufgaben bleiben im untersuchten Suchprofil dieselben sieben Treffer erhalten.
 - **Folgerung.** Die Strategie bleibt optional. Bereichsproben und die Validierung auf zurückgehaltenen Daten bleiben erforderlich.
 
-- [`AdaptiveInverseCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidates.java | public final class AdaptiveInverseCandidates implements EquationCandidateProvider { -->
+- [`AdaptiveInverseCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidates.java | public final class AdaptiveInverseCandidates implements EquationCandidateProvider.SingleSeries { -->
 - [`AdaptiveInverseCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidatesTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveInverseCandidatesTest.java | class AdaptiveInverseCandidatesTest { -->
 
 ## Rekursive Eingaben und inverse Zielpfade
@@ -712,7 +712,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Der [Paarvergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/inverse-tree-20261221/README.md) trennt Kandidatengewinn und Auswahl.
 - **Folgerung.** Nur explizit zuschalten. Der Hauptzweig einer Umkehrfunktion deckt keine beliebigen Verzweigungen ab.
 
-- [`InverseTreeCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseTreeCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseTreeCandidates.java | public final class InverseTreeCandidates implements EquationCandidateProvider { -->
+- [`InverseTreeCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseTreeCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InverseTreeCandidates.java | public final class InverseTreeCandidates implements EquationCandidateProvider.SingleSeries { -->
 - [`InverseTreeCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InverseTreeCandidatesTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InverseTreeCandidatesTest.java | class InverseTreeCandidatesTest { -->
 
 ## Rekursive Nenner und Extrapolation
@@ -722,7 +722,7 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Im [Vergleich](https://github.com/carstenartur/Regelsuche/blob/0c9d36efa6de832c5f5d218fd044be9c12858eca/docs/research/extrapolation-20261221/README.md) steigen die synthetischen Treffer von 20 auf 66. Alle drei zusätzlichen ERBench-Treffer entstehen schon bei der einfachen Validierungsauswahl.
 - **Folgerung.** Beide Komponenten bleiben optional. Numerische Proben allein belegen keine Identität.
 
-- [`RecursiveDenominatorCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveDenominatorCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveDenominatorCandidates.java | public final class RecursiveDenominatorCandidates implements EquationCandidateProvider { -->
+- [`RecursiveDenominatorCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveDenominatorCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveDenominatorCandidates.java | public final class RecursiveDenominatorCandidates implements EquationCandidateProvider.SingleSeries { -->
 - [`RecursiveDenominatorCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecursiveDenominatorCandidatesTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RecursiveDenominatorCandidatesTest.java | class RecursiveDenominatorCandidatesTest { -->
 - [`ExtrapolationAudit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationAudit.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationAudit.java | public final class ExtrapolationAudit { -->
 - [`ExtrapolationAuditTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ExtrapolationAuditTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ExtrapolationAuditTest.java | class ExtrapolationAuditTest { -->
@@ -1228,8 +1228,8 @@ beschreiben die Herkunft; sie begründen keinen weiteren allgemeinen Ausbau.
 - **Befund.** Auf 704 bekannten Ziehungen sinkt die Zahl extremer Fehler mit dem in main verfügbaren Suchprofil von 39 auf 30 mit der halben und auf 29 mit der zusätzlichen ganzen Spannweite. Beide Bereichsprüfungen verlieren zwei der ursprünglich 126 Treffer. [Versuchsaufbau, Gegenbeispiele und Prüfdaten](guarded-formula-domains/README.md)
 - **Folgerung.** Wenn ein fachlich zulässiger Bereich bekannt ist, diesen direkt angeben. Die heuristische Wahl und die strenge Intervallprüfung bleiben getrennte Optionen.
 
-- [`FormulaDomain.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java | final class FormulaDomain { -->
-- [`EquationSearchResult.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L63) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java | public Optional<RankedEquation> selectForBox(double[] lower, double[] upper, -->
+- [`FormulaDomain.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java | final class FormulaDomain { -->
+- [`EquationSearchResult.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L76) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java | public Optional<RankedEquation> selectForBox(double[] lower, double[] upper, -->
 - [`GuardedDomainTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/GuardedDomainTest.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/GuardedDomainTest.java | class GuardedDomainTest { -->
 
 ## Gezielte Gegenbeispiele bei unentschiedenen Formelintervallen
@@ -3415,7 +3415,7 @@ Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/READ
 - **Befund.** [Paarvergleich](frequency-modulation-20261221/README.md): 5 → 38 von 60 FM-Aufgaben, keine Veränderung in den 720 früheren Aufgaben. Zwei modulierte Träger bleiben ungelöst.
 - **Folgerung.** Optionaler Anbieter; keine neue Wettbewerbsbehauptung.
 
-- [`FrequencyModulationCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FrequencyModulationCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FrequencyModulationCandidates.java | public final class FrequencyModulationCandidates implements EquationCandidateProvider { -->
+- [`FrequencyModulationCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FrequencyModulationCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FrequencyModulationCandidates.java | public final class FrequencyModulationCandidates implements EquationCandidateProvider.SingleSeries { -->
 - [`FrequencyModulationCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FrequencyModulationCandidatesTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FrequencyModulationCandidatesTest.java | class FrequencyModulationCandidatesTest { -->
 
 ## Breitere Formeln und unabhängige ERBench-Prüfung vom 22. Dezember 2026
@@ -3574,7 +3574,7 @@ Der [gepaarte Nachtest auf 512 öffentlichen Aufgaben](operator-selection-202612
 
 **Folgerung.** Nur für hochgenaue Daten als Zusatzversuch einsetzen. Ein kürzeres Restfenster brachte weitere symbolische Lösungen, kostete bei strenger Fristwertung aber numerische Treffer.
 
-- [`ScientificSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java#L221) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java | public CompositionResult recover(ScientificFormula original, double[][] x, double[] y) { -->
+- [`ScientificSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java#L234) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java | public CompositionResult recover(ScientificFormula original, double[][] x, double[] y) { -->
 - [`RefinementArchive.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RefinementArchive.java#L41) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RefinementArchive.java | List<EquationModel> compositions(List<EquationModel> seeds, List<EquationModel> additional, -->
 - [`CompositionPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionPlan.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionPlan.java | public record CompositionPlan(Set<Strategy> strategies, CompositionPrior prior, int trials, int width, -->
 - [`CompositionSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionSearch.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CompositionSearch.java | final class CompositionSearch { -->
@@ -3586,7 +3586,7 @@ Der [gepaarte Nachtest auf 512 öffentlichen Aufgaben](operator-selection-202612
 - [`CompositionPriorTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CompositionPriorTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CompositionPriorTest.java | class CompositionPriorTest { -->
 - [`PortfolioWindow.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PortfolioWindow.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PortfolioWindow.java | public final class PortfolioWindow { -->
 - [`PortfolioWindowTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortfolioWindowTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortfolioWindowTest.java | class PortfolioWindowTest { -->
-- [`ScientificSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java#L206) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java | public GraphProposal graphProposal(double[][] x, double[] y) { -->
+- [`ScientificSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java#L219) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearch.java | public GraphProposal graphProposal(double[][] x, double[] y) { -->
 - [`GraphPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphPlan.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphPlan.java | public record GraphPlan(int capacity, int featureWidth, GraphPrior prior, boolean neutralStart, -->
 - [`GraphProposal.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphProposal.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphProposal.java | public record GraphProposal(Optional<ScientificFormula> formula, int nodes, int duplicates, -->
 - [`GraphSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphSearch.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GraphSearch.java | final class GraphSearch { -->
@@ -3762,7 +3762,7 @@ Reproduktion über `mvn -pl regelsuche-math-algorithms -am -Dtest=GroupedFormula
 **Folgerung.** Die interne Rangfolge belegt keine Überlegenheit auf unabhängigen
 Daten. Bei Zeitreihen bleiben chronologisch spätere Prüfperioden erforderlich.
 
-- [`GroupedFormulaSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearch.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearch.java | public final class GroupedFormulaSearch { -->
+- [`GroupedFormulaSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearch.java#L22) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearch.java | public final class GroupedFormulaSearch { -->
 - [`GroupedFormulaSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearchTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GroupedFormulaSearchTest.java | class GroupedFormulaSearchTest { -->
 
 ## Adaptive Kombination lokaler Formeln
@@ -3803,7 +3803,7 @@ Entscheidend bleibt ihre Prüfung an extern zurückgehaltenen Messreihen.
 
 **Folgerung.** Beide Wege erhalten. Vor einer Standardumstellung den Vorteil auf neuen unabhängigen Zeitfenstern nachweisen.
 
-- [`PredictivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PredictivePortfolio.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PredictivePortfolio.java | public final class PredictivePortfolio { -->
+- [`PredictivePortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PredictivePortfolio.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PredictivePortfolio.java | public final class PredictivePortfolio { -->
 - [`ApproximateStructure.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ApproximateStructure.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ApproximateStructure.java | final class ApproximateStructure { -->
 - [`PredictivePortfolioTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PredictivePortfolioTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PredictivePortfolioTest.java | class PredictivePortfolioTest { -->
 
@@ -3830,3 +3830,234 @@ beispielsweise bei Auto MPG genauer. Der Vergleich bewertet die gemeinsame
 Erweiterung und kann Einzelbeiträge nur zwischen den zwei Stufen unterscheiden.
 
 - [`Panel.java`](../../research/benchmarks/grouped-formulas/src/Panel.java#L9) <!-- strategy-code: research/benchmarks/grouped-formulas/src/Panel.java | public final class Panel { -->
+
+## Gruppenweise gelernte Verknüpfungen von Teilmodellen
+
+**Hypothese.** Eine gruppengetrennte Bewertung der Elternknoten erzeugt bei gleichem Suchbudget nützlichere Zusammensetzungen als zufällige Elternwahl.
+
+**Umsetzungsstand.** Optionale Java-Suche über drei Schichten aus angepassten Teilfunktionen. Der [Versuch](../../research/benchmarks/learned-structures/README.md) prüft den besten Vorschlag auf einer separaten Validierungsmenge gegen das Portfolio aus #1859. Die Kontrollvariante ändert nur die Elternwahl.
+
+**Befund.** Ein gemeinsamer Sieg über Portfolio und Zufallskontrolle auf sieben neuen Reihen. Der mediane RMSE-Vorteil gegenüber dem Portfolio ist null. Bei Dampfdruck schlägt ein nachträglich geprüfter kubischer Spline die gelernte Struktur.
+
+**Folgerung.** Das vorab gesetzte Ziel ist verfehlt. Keine Standardaktivierung. Mehr Verknüpfungen allein sind durch diese Messung nicht begründet.
+
+- [`LearnedStructureSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LearnedStructureSearch.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LearnedStructureSearch.java | public final class LearnedStructureSearch { -->
+- [`LearnedStructureSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/LearnedStructureSearchTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/LearnedStructureSearchTest.java | class LearnedStructureSearchTest { -->
+
+## Auswahl aus bekannten Messwerten nach der Struktursuche
+
+**Hypothese.** Der gemeinsame Fehler über die Fit- und Validierungszeilen hilft, wenn die letzte Entscheidung zwischen zwei fertigen Modellen von wenigen Validierungszeilen abhängt.
+
+**Umsetzungsstand.** Optionale Paarentscheidung mit unveränderten Koeffizienten. Überlauf einer Einzelachse und unzulässige Skalierung einer Rohstruktur schließen jeweils nur das betroffene Modell aus.
+
+**Befund.** Im [Vergleich](../../research/benchmarks/selection-audit/README.md) mit der bisherigen Validierungswahl sinkt der Test-RMSE auf 14 von 30 Reihen, 12 bleiben gleich und vier werden schlechter. Auf sieben zusätzlichen Reihen sind es fünf Verbesserungen und zwei Rückschritte. Die Neusortierung aller Kandidaten verschlechtert 17 Reihen.
+
+**Folgerung.** Die gemeinsame Bewertung bleibt auf ausdrückliche Paarvergleiche begrenzt. Die interne Rangfolge und die Trennung von Test- und Auswahlzeilen bleiben erhalten.
+
+- [`FinalistSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FinalistSelection.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FinalistSelection.java | public final class FinalistSelection { -->
+- [`FinalistSelectionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FinalistSelectionTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FinalistSelectionTest.java | class FinalistSelectionTest { -->
+
+## Vier getrennte Ergebnisse der Formelsuche
+
+**Hypothese.** Ein vom Suchverfahren getrennter Verlauf schützt die beste bekannte Anpassung auch dann, wenn die nächste Generation andere Eltern benötigt.
+
+**Umsetzungsstand.** Die reguläre Suche führt für auswertbare Formeln den kleinsten RMSE auf allen bekannten Zeilen, das Validierungsminimum, die einfachste Formel innerhalb von fünf Prozent des Gesamtminimums und eine Formel mit geringer Randempfindlichkeit. Die letzte Rolle setzt höchstens zehn Prozent Mehrfehler in der Validierung voraus. Der Vergleich verschiebt keine Testwerte in die Auswahl. Die bisherige Rangliste der wissenschaftlichen Suche bleibt separat zugänglich.
+
+**Befund.** Gegenüber 2067c07 bei gleichem CPU-Limit ergaben 138 Hauptaufteilungen von 35 Reihen 67.805 Portfolioeinträge ohne Anstieg des laufenden Minimums. Die beste Anpassung reduzierte den bekannten Fehler auf 33 Reihen, bei zwei blieb er gleich. Auf Testzeilen ergaben sich 13 Verbesserungen und 20 Verschlechterungen. Der erweiterte Validierungssieger verschlechterte 23 Reihen. Zwei weitere NOₓ-Fenster sind Zusatzkontrollen.
+
+**Folgerung.** Beide Minima ausgeben. Die Vergrößerung des Auswahlpools ist keine belegte Prognoseverbesserung. Die Randempfindlichkeit ist eine lokale Heuristik. Für Prognosen ist eine neue externe Prüfung nötig.
+
+- [Messprotokoll](formula-leaders.csv)
+- [`FormulaLeaders.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaLeaders.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaLeaders.java | public record FormulaLeaders(List<Entry> entries, List<ForecastSelection.Assessment> assessments) { -->
+- [`FormulaLeadersTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FormulaLeadersTest.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FormulaLeadersTest.java | class FormulaLeadersTest { -->
+
+## Anpassung bekannter Messwerte und gelernte Prognoseauswahl
+
+**Hypothese.** Wenn fast gleiche Vorhersagen nur einen Platz belegen, können Stabilität und wiederholte Kalibrierung einen Teil des Abstands zur nachträglich besten Testformel schließen.
+
+**Umsetzungsstand.** Die direkte Suche mit ScientificSearch liefert das Minimum auf den übergebenen Messwerten. Das Portfolio verwendet eine getrennte Prognosewahl. Es prüft bis zu 32 verschiedene Vorhersageverläufe in drei Aufteilungen mit je drei Falten. Neu geschätzt werden nur der äußere Faktor und der Achsenabschnitt. Die Auswahlgewichte wurden einmalig auf 29 Aufteilungen aus sieben separaten Reihen gelernt. Unter vier Validierungszeilen entfällt die Kalibrierung. Ein erschöpftes Zeitbudget erlaubt den Rückfall auf die Validierungswahl.
+
+**Befund.** Bei 45 CPU-Sekunden je Aufteilung und Variante gewinnt die Prognose gegen den reinen Validierungssieger bei 18 der 35 bisherigen Reihen, bleibt sechsmal gleich und verliert elfmal. Auf sechs weiteren Reihen gab es fünf Verbesserungen und einen Gleichstand. Die medianen Fehlerreduktionen betragen 0,68 und 0,91 Prozent. Die Summe der relativen Testfehlerverbesserungen erreicht 16,22 und 23,07 Prozent der jeweils möglichen Verbesserung im gleichen Pool. Der Vergleich zur archivierten früheren Wahl ergibt 16,20 Prozent.
+
+**Folgerung.** Beide Ziele getrennt ausweisen. Die mediane Prognoseverbesserung ist klein und einzelne Rückschritte sind groß. Aus der nachträglichen Auswahl auf allen beschrifteten Zeilen folgt kein Leistungsversprechen für unbekannte Messwerte.
+
+- [RMSE je Reihe und Anteile am Potenzial](forecast-selection.csv)
+- [`ForecastSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ForecastSelection.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ForecastSelection.java | public final class ForecastSelection { -->
+- [`ForecastSelectionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ForecastSelectionTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ForecastSelectionTest.java | class ForecastSelectionTest { -->
+
+## Entscheidungen der Gleichungssuche verfolgen
+
+**Hypothese.** Ein gemeinsamer Übergang von vorgeschlagenen zu geprüften Formeln macht sichtbar, ob eine Formel verworfen, lediglich nicht weiter kombiniert oder für die Ausgabe übergangen wurde.
+
+**Umsetzungsstand.** Die Fehlerrechnung führt Zeilenzahl und Fehlerquadratsumme zusammen. Gruppierte Suche und Portfolio teilen den erneuten Fit. Die wissenschaftliche Suche trennt Erzeugung, Prüfung, Erweiterung und Abschluss. SearchTrace erfasst auf Wunsch Übergänge, Eltern, Ablehnungsgründe und Haltepunkte im laufenden Aufruf.
+
+**Befund.** Gezielte Tests prüfen Formeln mit gleicher Struktur und verschiedenen Parametern, opake Auswerter, Haltepunkte und die erneute Auswertung. Ein Budgetabbruch kann eine ganze Restliste betreffen.
+
+**Folgerung.** Nur die tatsächlich beobachteten Übergänge lassen sich daraus ableiten. Die Vollständigkeit des Archivs und die Größe des gesamten Pakets sind getrennt zu messen.
+- [`SearchTrace.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchTrace.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchTrace.java | public final class SearchTrace { -->
+- [`SearchTraceTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchTraceTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchTraceTest.java | class SearchTraceTest { -->
+
+## Deklarative Vollanpassung und Prüfung der Übergaben
+
+**Hypothese.** Der Verbleib aller auf denselben Zeilen bewerteten Ergebnisse lässt sich durch explizite Archivübergaben prüfen. Gemeinsame Operationen sollen zugleich den verzweigten Code vereinfachen.
+
+**Umsetzungsstand.** SearchFlow führt vier einzeln ausführbare Operationen mit gemeinsamem CPU-Budget aus. Vollanpassung nutzt alle vorliegenden Zielwerte. Die zeitlich begrenzte Erzeugung und die Übernahme bereits erzielter Bewertungen sind getrennt. 15 Anbieter teilen die Einstiegsmethoden und drei Suchklassen die exakte Wiederholungsprüfung.
+
+**Befund.** Bei 41 Reihen und je 45 CPU-Sekunden Gesamtbudget blieb jede Siegerformel unverändert. Im Pilotlauf blieben 73 symbolische Einträge liegen. Nach der Korrektur gelangten alle 10.869 Einträge aus beiden Teilarchiven in das Ergebnisarchiv. Für 24 frühere Formeln ohne direkte Spur reproduzierten acht isolierte Läufe den Unterschied durch den Abbruchpunkt. Die höchste Methodenkomplexität sank von 60 auf 41, die Zeilen in wiederholten Folgen von 403 auf 271. Der produktive Paketumfang wuchs gegenüber der Vollversuchsgrundlage um 154 Codezeilen.
+
+**Folgerung.** Der Verlust an der Übergabe ist behoben. Die Messung belegt weder eine allgemeine Verringerung der Gesamtkomplexität noch eine höhere Trefferquote. Nie erzeugte Lösungen bleiben außerhalb der Verlustbilanz.
+
+- [Aufbau, Grenzen und Messwerte](https://github.com/carstenartur/Regelsuche/blob/57c53372ddbefa25e8ce267ec767da7c3452fa32/research/benchmarks/architecture-flow/README.md)
+- [`SearchFlow.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchFlow.java#L26) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchFlow.java | public record SearchFlow(long milliseconds, List<Step> steps, FormulaLanguage language, List<Binding> bindings, -->
+- [`SearchFlowTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchFlowTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchFlowTest.java | class SearchFlowTest { -->
+
+## Koeffizienten und Termvorrat im beschreibenden Suchplan
+
+**Hypothese.** Das erneute Anpassen der aktiven Terme ohne Strafterm, ihre gemeinsame Auswahl und zusätzliche Potenzprodukte senken den Fehler, ohne frühere Sieger aus dem Archiv zu entfernen.
+
+**Umsetzungsstand.** Die Operationen refit, combine und expand nutzen das gemeinsame Ergebnisarchiv. SearchTrace prüft externe Vergleichsformeln nachträglich auf Fehler, Größe und Bereich. Prognoseaufrufe und vorhandene Pläne bleiben unverändert.
+
+**Befund.** Auf 59 weiteren Vollreihen mit je 45 CPU-Sekunden erzielt der neue Plan gegenüber dem früheren Plan 51 Verbesserungen und acht Gleichstände. Bei höchstens bisheriger Siegergröße bleiben 42 Verbesserungen und 17 Gleichstände. Gegen vier explizite Referenzen ergeben sich 31 Siege, 25 Gleichstände und drei Niederlagen. Gegen die jeweils beste von elf Methoden einschließlich Bäumen bleibt ein Sieg bei 33 Gleichständen und 25 Niederlagen.
+
+**Folgerung.** Die drei überlegenen Referenzpolynome überschreiten in der geprüften Darstellung die Knotengrenze. Das ist keine Garantie für das Auffinden gleichwertiger kompakterer Formeln. Die häufig längeren Sieger und die Beschränkung auf bekannte Zielwerte erfordern eine eigene Prüfung der Prognose.
+
+- [Messprotokoll, Einzelergebnisse und Grenzen](https://github.com/carstenartur/Regelsuche/blob/57c53372ddbefa25e8ce267ec767da7c3452fa32/research/benchmarks/architecture-flow/series59/README.md)
+- [`TermSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TermSearch.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TermSearch.java | final class TermSearch { -->
+- [`TermSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TermSearchTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TermSearchTest.java | class TermSearchTest { -->
+
+## Gemeinsame Suchsprache und vollständige Polynomräume
+
+**Hypothese.** Vollständige Polynome mit wiederverwendeten Koordinaten können die drei verbleibenden Rückstände auf explizite Vergleichsformeln schließen.
+
+**Umsetzungsstand.** SearchFlow verarbeitet typisierte Regeln, lokale Terme, Beobachtungen, Operatorvorgaben und Operationen. Die optionale Polynomstufe löst bis Grad fünf und erzeugt eine geschachtelte Hornerform. Abschlussentscheidungen verweisen auf den Sieger.
+
+**Befund.** Auf 59 bekannten Reihen unter je 45 CPU-Sekunden erzielt der Plan gegen vier explizite Verfahren 31 Siege und 28 Gleichstände. Bei 1.024 Baumknoten bleiben zwei Niederlagen, bei 1.024 geteilten Knoten eine. Erst bei 1.024 geteilten Operationen entfallen alle drei. Bei höchstens bisheriger Siegergröße gibt es keine Verbesserung.
+
+**Folgerung.** Gegen die besten elf Verfahren bleiben 25 Niederlagen. Die unabhängige numerische Projektion bestätigt in allen 25 Fällen die Grenze des Polynomraums. Weitere Ansätze müssen bei festem Größenbudget andere Funktionen erschließen.
+
+- [Protokoll und Messdaten](https://github.com/carstenartur/Regelsuche/blob/57c53372ddbefa25e8ce267ec767da7c3452fa32/research/benchmarks/architecture-flow/shared59/README.md)
+- [`PolynomialPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialPlan.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialPlan.java | final class PolynomialPlan { -->
+- [`SearchProgramTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchProgramTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchProgramTest.java | class SearchProgramTest { -->
+
+## Stückweise konstante Modelle und der Preis der Interpolation
+
+**Hypothese.** Mit Schwellwerten kann die Formelsuche die 25 Rückstände gegenüber den elf Vergleichsverfahren auf bekannten Eingaben schließen.
+
+**Umsetzungsstand.** Die optionale Stufe partition erzeugt geschachtelte split-Ausdrücke aus den bereits erlaubten Rechenoperationen. Frühere Kandidaten bleiben erhalten. Die Auswertung trennt Größenbeschränkungen, die Untergrenze bei wiederholten Eingaben und eine ergänzende Prüfung auf zurückgehaltenen Eingabegruppen.
+
+**Befund.** Bei 45 CPU-Sekunden je Reihe werden mit 1.024 geteilten Operationen 18 von 25 Rückständen aufgeholt. Mit explizit erweitertem Größenlimit ergeben sich sechs Siege, 53 Gleichstände und keine Niederlage. Auf den 25 gruppiert zurückgehaltenen Stichproben verliert die isolierte neue Stufe dagegen in jeder Reihe gegen Extra Trees.
+
+**Folgerung.** Die neue Stufe dient der Beschreibung bekannter Werte. Eine gute Interpolation belegt keine gute Vorhersage. Der Vorhersagemodus bleibt unverändert.
+
+- [Protokoll, Größenanalyse und Gegenprobe](https://github.com/carstenartur/Regelsuche/blob/57c53372ddbefa25e8ce267ec767da7c3452fa32/research/benchmarks/architecture-flow/regions59/README.md)
+- [`PartitionPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PartitionPlan.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PartitionPlan.java | final class PartitionPlan { -->
+- [`PartitionPlanTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PartitionPlanTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PartitionPlanTest.java | class PartitionPlanTest { -->
+
+## Exakte Kompression auf den beobachteten Punkten
+
+**Hypothese.** Wiederverwendbare Schwellwerttests, zusammenhängende Bereiche und lokale Geraden verkürzen die bisherigen Sieger ohne Änderung ihrer Werte auf den Messpunkten.
+
+**Umsetzungsstand.** Die optionalen Operationen share, merge und local wirken auf den aktuellen Sieger und prüfen die Bitmuster seiner Vorhersagen. Die Zulassung erfordert weniger ausgeschriebene und höchstens gleich viele direkt ausgeführte Operationen.
+
+**Befund.** Gegen #1867 mit gleicher CPU-Obergrenze werden 45 von 59 Formeln kürzer. Bei 6.041 bitgleichen Werten sinkt die Summe von 51.061 auf 28.131 ausgeschriebene und von 29.950 auf 17.885 direkte Operationen. In der separaten Gegenprobe auf 25 Reihen verschlechtert sich der Fehler bei 19.
+
+**Folgerung.** Die Kompression ist für bekannte Messpunkte geeignet. Für neue Eingaben müssen Grenzen und lokale Formeln separat geprüft werden. Der zusätzliche Nutzen der Bereichszusammenlegung war in dieser Reihenfolge gering.
+
+- [Messprotokoll und Einzelwerte](https://github.com/carstenartur/Regelsuche/blob/57c53372ddbefa25e8ce267ec767da7c3452fa32/research/benchmarks/architecture-flow/compression59/README.md)
+- [`RegionCompression.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RegionCompression.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RegionCompression.java | final class RegionCompression { -->
+- [`RegionCompressionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RegionCompressionTest.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RegionCompressionTest.java | class RegionCompressionTest { -->
+
+## Parametrisierte Teilfunktionen aus gemeinsamen Ausdrücken
+
+**Hypothese.** Wiederkehrende Operationsfolgen mit unterschiedlichen Operanden lassen sich als lokale Funktionen kürzer beschreiben, auch wenn einmal verwendete Zwischenwerte vorher eingesetzt werden.
+
+**Umsetzungsstand.** Die abschließende Suchoperation abstract entdeckt überlappungsfreie Paare auf dem bereits geteilten Rechenplan. Sie verrechnet Definitionen mit den eingesparten Symbolen und prüft beim Einlesen den entfalteten Baum.
+
+**Befund.** Bei gleicher Obergrenze von 45 CPU-Sekunden je Reihe werden gegenüber #1868 46 Programme kürzer und 13 bleiben unverändert. Nach dem Einsetzen einmal benutzter Namen sinkt die Symbolzahl von 36.533 auf 28.344. Alle 6.041 Vorhersagen sind bitgleich. Die Auswertung benötigt weiterhin 17.885 direkte Operationen über alle Sieger.
+
+**Folgerung.** Eine kompaktere Darstellung verkürzt den Rechenweg nicht von selbst. Ob wiederkehrende Strukturen die Suche auf neuen Reihen verbessern, ist separat zu prüfen.
+
+- [Protokoll und Messwerte](https://github.com/carstenartur/Regelsuche/blob/57c53372ddbefa25e8ce267ec767da7c3452fa32/research/benchmarks/architecture-flow/parameters59/README.md)
+- [`ParameterDiscovery.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParameterDiscovery.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParameterDiscovery.java | final class ParameterDiscovery { -->
+- [`ParameterDiscoveryTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParameterDiscoveryTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParameterDiscoveryTest.java | class ParameterDiscoveryTest { -->
+
+## Übertragung gelernter Teilfunktionen auf neue Aufgaben
+
+**Hypothese.** Wiederkehrende Funktionsformen aus 59 Reihen verbessern neue Anpassungen und Vorhersagen. Auf den beobachteten Eingaben erlauben exakt gleiche Zwischenwerte kürzere Rechenwege.
+
+**Umsetzungsstand.** TransferLibrary verallgemeinert gemeinsame Operatoren, schätzt den Zusatznutzen auf gruppierten Teilmengen und speichert Formen mit Kosten und Unterstützung. SearchFlow kann transfer und rewrite vor abstract ausführen. Die Vorhersage wählt unabhängig davon durch innere Kreuzvalidierung und nutzt keine beobachtungsgebundene Umschreibung.
+
+**Befund.** Unter 45 CPU-Sekunden je Verfahren und Tabelle erreicht bereits #1869 auf allen 54 neuen Tabellen die empirische Fehleruntergrenze. Bei 18 Gewinnern spart rewrite zusammen 265 direkte Operationen. Die 5.740 Werte bleiben bitgleich. Gegen die eigene Vorhersage ohne Bibliothek stehen 8 Verbesserungen 11 Verschlechterungen gegenüber. Auch nachträglich optimale Auswahl aus dem Menü verliert 41-mal gegen den besten jeweiligen Vergleich.
+
+**Folgerung.** Die Umschreibung eignet sich für bekannte Eingaben. Für Vorhersagen fehlen sowohl verlässliche Auswahl als auch geeignete Modelle. Keine Empfehlung für eine automatische Aktivierung des Transfers.
+
+- [Protokoll und Messwerte](../../research/benchmarks/architecture-flow/transfer54/README.md)
+- [`TransferLibrary.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransferLibrary.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransferLibrary.java | public final class TransferLibrary { -->
+- [`TransferLibraryTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TransferLibraryTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TransferLibraryTest.java | class TransferLibraryTest { -->
+
+## Ausdrucksfähigkeit und Auswahl in den 41 Vorhersagelücken
+
+**Hypothese.** Der größere Suchplan erzeugt bereits konkurrenzfähige Formeln, die das Vorhersagemenü aus acht Optionen nicht berücksichtigt. Eine Auswahl nach innerem Gruppenfehler könnte sie identifizieren.
+
+**Umsetzungsstand.** explainPrediction protokolliert Falten, Fehler und Gleichstände im selben Auswahlpfad. FormulaWitness führt externe let-Ausdrücke einzeln mit der vorhandenen Sprache aus. Die normale Aufnahmeprüfung bleibt getrennt. Ein Messprogramm prüft zusätzlich die Suchstufen in drei inneren Falten.
+
+**Befund.** In 16 Fällen lässt sich die übersetzte Referenz als Gesamtformel anbieten. In 25 greift eine Größengrenze. Das Sucharchiv enthält in 29 der 41 Fälle eine auf Prüfwerten bessere Formel und einmal eine gleich gute. Die gruppierte Auswahl gewinnt einmal gegen die jeweils beste Referenz. Auf allen 54 Aufgaben stehen gegenüber #1870 21 Verbesserungen 21 Rückschritten gegenüber.
+
+**Folgerung.** Weder die Größenlimits noch eine fehlende Funktion erklären allein die Niederlagen. Die Treffer im Archiv sind eine nachträgliche Diagnose. Suchstufen sind über Falten hinweg keine stabilen Modellidentitäten. Den experimentellen Selektor nicht als Standard aktivieren.
+
+- [Einzelentscheidungen und Grenzen](../../research/benchmarks/architecture-flow/diagnosis41/README.md)
+- [`FormulaWitness.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaWitness.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaWitness.java | public final class FormulaWitness { -->
+- [`ForecastTraceTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ForecastTraceTest.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ForecastTraceTest.java | class ForecastTraceTest { -->
+
+## Iterativer Rechengraph für angebotene Modelle
+
+**Hypothese.** Die Größe eines ausgeschriebenen Ausdrucks überschätzt die Kosten bei Wiederverwendung.
+
+**Umsetzungsstand.** Die Übersetzung verarbeitet Eingabeknoten nach Objektidentität und fasst gleiche Operationsschritte über ihre bereits bekannten Operanden zusammen. Auswertung, Graphimport, Sprachfilter und Intervallprüfung benötigen keine rekursive Entfaltung. Der separate Archivimport prüft weiterhin höchstens 1.024 ausgeschriebene Knoten und Tiefe 64. Der beschreibende int-Zähler sättigt bei Integer.MAX_VALUE. Explizite positive Operationsgrenzen bleiben möglich.
+
+**Befund.** Der Regressionstest führt 2.000 aufeinander aufbauende Selbstsubtraktionen in 2.000 Operationen aus und prüft Export, Import und Intervallprüfung. Die ausgeschriebene Größe überschreitet den int-Bereich.
+
+**Folgerung.** Zulassung und Auswertung können auf dem tatsächlichen Rechenweg aufbauen. Der Test misst keinen Vorhersagegewinn.
+
+- [`SharedFormula.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedFormula.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedFormula.java | final class SharedFormula { -->
+- [`GraphReplayTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphReplayTest.java#L6) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GraphReplayTest.java | class GraphReplayTest { -->
+
+## Gemessene Ressourcen und exakte Komplexität
+
+**Hypothese.** Der Verzicht auf pauschale Größenfilter lässt mehr vollständige Modelle zu. Wie oft diese Modelle ohne fremde Hilfe gefunden werden, muss getrennt geprüft werden.
+
+**Umsetzungsstand.** SearchFlow lässt standardmäßig alle technisch adressierbaren Graphen zu. Eine positive Grenze für direkt ausgeführte Operationen und die Sprache bleiben konfigurierbar. Die Suchfrist und ein optionales Budget für tatsächlich allokierte Bytes beenden die Erzeugung kooperativ. Die Spur ordnet jedem gemeldeten Ereignis CPU-Zeit, Allokation und Heapbelegung zu. Die ausgeschriebene Größe wird intern mit long und bei Überlauf exakt mit BigInteger ermittelt. operationCount bleibt als veraltete int-Schnittstelle bestehen. Größenbeschränkte Metadaten und lokale Generatorbudgets nutzen explizit boundedOperationCount.
+
+**Befund.** Geprüft sind ein Suchabbruch bei erschöpftem Allokationsbudget, der Erhalt des Mittelwerts, ein Baum mit 600 Blättern und die Unterscheidung der Größen 2^200 und 2^201 bei identischer Vorhersage. Die 2.000 Selbstsubtraktionen aus dem ersten Graphversuch haben exakt 2^2000 − 1 ausgeschriebene Operationen.
+
+**Folgerung.** Heapbelegung und kumulierte Allokation sind verschiedene Größen. Eine Obergrenze des Prozesses bleibt für nicht unterbrechbare Arbeit notwendig. Suchstrategien wie die Zahl der Polynomgrade bleiben von der Zulassung fertiger Graphen getrennt.
+
+- [`SearchResources.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchResources.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchResources.java | public final class SearchResources { -->
+- [`SearchResourcesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchResourcesTest.java#L6) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchResourcesTest.java | class SearchResourcesTest { -->
+
+## Einfluss der Graphgrenzen auf 54 Vorhersageaufgaben
+
+**Hypothese.** Zusätzliche zugelassene Formeln könnten die Niederlagen aus #1871 verringern.
+
+**Umsetzungsstand.** Getrennte Prüfung der 41 Referenzprogramme, des Sucharchivs und der gruppierten Auswahl auf allen 54 festen Aufgaben. Nur der Importversuch sieht die fremden Formeln.
+
+**Befund.** Alle 41 Referenzen sind zulässig, zuvor 16. Bei gleichem CPU-Limit bleibt die erweiterte Auswahl bei zwei Siegen, einem Gleichstand und 51 Niederlagen. Keine Niederlage wird aufgeholt. Bei poisons sinkt der innere Fehler mit Grad fünf, während der äußere Fehler steigt. Die übrigen 53 Fehler bleiben gleich.
+
+**Folgerung.** Zulassung allein genügt nicht für Entdeckung oder verlässliche Auswahl. Die erneute Auswertung dieser Aufgaben ersetzt keine unabhängige Bestätigung.
+
+- [Messprotokoll, Filterinventar und Einzelergebnisse](../../research/benchmarks/architecture-flow/graph54/README.md)
+- [`GraphProbe.java`](../../research/benchmarks/architecture-flow/graph54/GraphProbe.java#L9) <!-- strategy-code: research/benchmarks/architecture-flow/graph54/GraphProbe.java | public final class GraphProbe { -->
+
+## Strukturtreue gruppierte Vorhersage
+
+**Hypothese.** Der Vergleich derselben Formelstruktur über alle inneren Suchen und die abschließende Anpassung reduziert Auswahlfehler gegenüber einer Gruppierung allein nach der Suchstufe.
+
+**Umsetzungsstand.** SearchFlow.validateStructures vergleicht geordnete Rechengraphen je Stufe, lässt neu geschätzte Zahlenwerte außer direkten Exponenten zu und protokolliert fehlende Durchläufe. Alte und neue Auswahl sehen dieselben Sucharchive.
+
+**Befund.** Bei 45 Prozess-CPU-Sekunden Obergrenze werden drei von 51 Niederlagen zu Siegen. Auf 54 Tabellen sinkt der Fehler 15-mal und steigt 20-mal. Der Median sinkt von 0,66909 auf 0,65126. Bei 19 Tabellen fehlt jede durchgängige Struktur der zuvor gewählten Stufe.
+
+**Folgerung.** Die Filterung macht den Verlust sichtbar. Zu prüfen bleibt, ob sich fehlende Strukturen aus unabhängig festgelegten Vorlagen neu anpassen lassen und wie zuverlässig kleine innere Vorteile bei vielen Kandidaten sind.
+
+- [Gepaarter Versuch auf 54 Tabellen](../../research/benchmarks/architecture-flow/structure54/README.md)
+- [`StructureValidation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureValidation.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StructureValidation.java | public final class StructureValidation { -->
+- [`StructureValidationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StructureValidationTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StructureValidationTest.java | class StructureValidationTest { -->

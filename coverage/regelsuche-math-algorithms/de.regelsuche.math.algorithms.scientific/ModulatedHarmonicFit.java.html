@@ -146,7 +146,7 @@ final class ModulatedHarmonicFit {
 <span class="fc" id="L146">            parameters++;</span>
         }
 <span class="fc" id="L148">        var formula = trend.add(wave);</span>
-<span class="fc" id="L149">        models.add(new EquationModel(&quot;modulated_harmonic&quot;, formula.expression(), 1 + formula.operationCount(), parameters, formula));</span>
+<span class="fc" id="L149">        models.add(new EquationModel(&quot;modulated_harmonic&quot;, formula.expression(), 1 + formula.boundedOperationCount(), parameters, formula));</span>
 <span class="fc" id="L150">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

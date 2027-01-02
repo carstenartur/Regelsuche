@@ -86,7 +86,7 @@ public final class BudgetedReconstruction {
 <span class="fc" id="L86">        long now = clock.getAsLong();</span>
 <span class="pc bpc" id="L87" title="1 of 2 branches missed.">        if (now &gt;= until) return;</span>
 <span class="pc bpc" id="L88" title="3 of 4 branches missed.">        if (best == null || error &lt; best.error() * 0.9 ||</span>
-<span class="nc bnc" id="L89" title="All 4 branches missed.">                error &lt;= best.error() * 1.02 &amp;&amp; f.operationCount() &lt; best.formula().operationCount())</span>
+<span class="nc bnc" id="L89" title="All 4 branches missed.">                error &lt;= best.error() * 1.02 &amp;&amp; f.boundedOperationCount() &lt; best.formula().boundedOperationCount())</span>
 <span class="fc" id="L90">            best = new Proposal(f, path, error, now - start);</span>
 <span class="fc" id="L91">    }</span>
 

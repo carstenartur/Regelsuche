@@ -9,6 +9,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 
@@ -25,209 +27,269 @@ public final class GroupedFormulaSearch {
         private final double[] lower;
         private final double[] upper;
 
-<span class="fc" id="L28">        public Domain(double[] lower, double[] upper) {</span>
-<span class="fc" id="L29">            this.lower = lower.clone();</span>
-<span class="fc" id="L30">            this.upper = upper.clone();</span>
-<span class="fc bfc" id="L31" title="All 6 branches covered.">            if (lower.length &lt; 1 || lower.length &gt; ScientificFormula.MAX_INPUTS || lower.length != upper.length)</span>
-<span class="fc" id="L32">                throw new IllegalArgumentException(&quot;Expected 1 to 16 matching intervals&quot;);</span>
-<span class="fc bfc" id="L33" title="All 2 branches covered.">            for (int j = 0; j &lt; lower.length; j++) {</span>
-<span class="pc bpc" id="L34" title="1 of 6 branches missed.">                if (!Double.isFinite(lower[j]) || !Double.isFinite(upper[j]) || lower[j] &gt; upper[j])</span>
-<span class="fc" id="L35">                    throw new IllegalArgumentException(&quot;Invalid interval &quot; + j);</span>
+<span class="fc" id="L30">        public Domain(double[] lower, double[] upper) {</span>
+<span class="fc" id="L31">            this.lower = lower.clone();</span>
+<span class="fc" id="L32">            this.upper = upper.clone();</span>
+<span class="fc bfc" id="L33" title="All 6 branches covered.">            if (lower.length &lt; 1 || lower.length &gt; ScientificFormula.MAX_INPUTS || lower.length != upper.length)</span>
+<span class="fc" id="L34">                throw new IllegalArgumentException(&quot;Expected 1 to 16 matching intervals&quot;);</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">            for (int j = 0; j &lt; lower.length; j++) {</span>
+<span class="pc bpc" id="L36" title="1 of 6 branches missed.">                if (!Double.isFinite(lower[j]) || !Double.isFinite(upper[j]) || lower[j] &gt; upper[j])</span>
+<span class="fc" id="L37">                    throw new IllegalArgumentException(&quot;Invalid interval &quot; + j);</span>
             }
-<span class="fc" id="L37">        }</span>
+<span class="fc" id="L39">        }</span>
+
+        boolean contains(double[] row) {
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            for (int j = 0; j &lt; lower.length; j++)</span>
+<span class="fc bfc" id="L43" title="All 4 branches covered.">                if (!(lower[j] &lt;= row[j] &amp;&amp; row[j] &lt;= upper[j])) return false;</span>
+<span class="fc" id="L44">            return true;</span>
+        }
 
         void check(double[] row) {
-<span class="fc bfc" id="L40" title="All 2 branches covered.">            if (row.length != lower.length) throw new IllegalArgumentException(&quot;Wrong input dimension&quot;);</span>
-<span class="fc bfc" id="L41" title="All 2 branches covered.">            for (int j = 0; j &lt; lower.length; j++) {</span>
-<span class="fc bfc" id="L42" title="All 4 branches covered.">                if (!(lower[j] &lt;= row[j] &amp;&amp; row[j] &lt;= upper[j]))</span>
-<span class="fc" id="L43">                    throw new IllegalArgumentException(&quot;Outside operating envelope at column &quot; + j);</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            if (row.length != lower.length) throw new IllegalArgumentException(&quot;Wrong input dimension&quot;);</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            for (int j = 0; j &lt; lower.length; j++) {</span>
+<span class="fc bfc" id="L50" title="All 4 branches covered.">                if (!(lower[j] &lt;= row[j] &amp;&amp; row[j] &lt;= upper[j]))</span>
+<span class="fc" id="L51">                    throw new IllegalArgumentException(&quot;Outside operating envelope at column &quot; + j);</span>
             }
-<span class="fc" id="L45">        }</span>
+<span class="fc" id="L53">        }</span>
 
         /** Conservative check for an arbitrary portable formula, including intermediate values. */
         public boolean accepts(ScientificFormula formula) {
-<span class="fc" id="L49">            return FormulaDomain.finiteOn(formula, lower, upper);</span>
+<span class="fc" id="L57">            return FormulaDomain.finiteOn(formula, lower, upper);</span>
+        }
+
+        boolean accepts(ScientificFormula f, int limit) {
+<span class="fc" id="L61">            return FormulaDomain.finiteOn(f, lower, upper, -Double.MAX_VALUE, Double.MAX_VALUE, limit);</span>
+        }
+
+        String rejection(ScientificFormula formula) {
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            return accepts(formula) ? null : &quot;DOMAIN&quot;;</span>
         }
 
         ScientificFormula certify(SymbolicFit fit) {
-<span class="fc" id="L53">            var formula = fit.formula();</span>
-<span class="pc bpc" id="L54" title="1 of 4 branches missed.">            if (FormulaTreeOps.nodes(formula.tree()) &gt; 1024 || !accepts(formula))</span>
-<span class="fc" id="L55">                throw new ArithmeticException(&quot;Uncertified prediction range&quot;);</span>
-<span class="fc" id="L56">            return formula;</span>
+<span class="fc" id="L69">            var formula = fit.formula();</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            if (rejection(formula) != null) throw new ArithmeticException(&quot;Uncertified prediction range&quot;);</span>
+<span class="fc" id="L71">            return formula;</span>
         }
     }
 
     /** Internal selection error is not an independent estimate of generalization. */
-<span class="fc" id="L61">    public record Score(String family, double validationRmse) {}</span>
+<span class="fc" id="L76">    public record Score(String family, double validationRmse) {}</span>
 
     /** The raw expression is certified only on domain. Use predict for checked evaluation. */
     public record Result(ScientificFormula formula, Domain domain, Score selected, List&lt;Score&gt; scores,
-                         int refitRows) {
-<span class="fc" id="L66">        public Result {</span>
-<span class="fc" id="L67">            scores = List.copyOf(scores);</span>
-<span class="fc" id="L68">        }</span>
+                         int refitRows, FormulaLeaders leaders) {
+        public Result(ScientificFormula formula, Domain domain, Score selected, List&lt;Score&gt; scores, int refitRows) {
+<span class="fc" id="L82">            this(formula, domain, selected, scores, refitRows, new FormulaLeaders(List.of()));</span>
+<span class="fc" id="L83">        }</span>
+
+<span class="fc" id="L85">        public Result {</span>
+<span class="fc" id="L86">            scores = List.copyOf(scores);</span>
+<span class="fc" id="L87">        }</span>
 
         public double predict(double... row) {
-<span class="fc" id="L71">            domain.check(row);</span>
-<span class="fc" id="L72">            return formula.applyAsDouble(row);</span>
+<span class="fc" id="L90">            domain.check(row);</span>
+<span class="fc" id="L91">            return formula.applyAsDouble(row);</span>
         }
     }
 
-<span class="fc" id="L76">    record Sample(double[][] x, double[] y, Domain domain) {}</span>
-<span class="fc" id="L77">    record Recipe(String name, Function&lt;Sample, SymbolicFit&gt; fit) {}</span>
-<span class="fc" id="L78">    record Trial(Recipe recipe, Score score, double[] predictions) {}</span>
-<span class="fc" id="L79">    record Fold(Sample train, int[] held) {}</span>
+<span class="fc" id="L95">    record Sample(double[][] x, double[] y, Domain domain) {}</span>
+<span class="fc" id="L96">    record Recipe(String name, Function&lt;Sample, SymbolicFit&gt; fit) {}</span>
+<span class="fc" id="L97">    record Trial(Recipe recipe, Score score, double[] predictions) {}</span>
+<span class="fc" id="L98">    record Fold(Sample train, int[] held) {}</span>
 
     /** No held-out targets or query rows are needed for model construction. */
     public static Result fit(double[][] x, double[] y, long[] groups, Domain domain, long seed) {
-<span class="fc" id="L83">        var study = new Study(x, y, groups, domain, seed);</span>
-<span class="fc" id="L84">        study.surfaces();</span>
-<span class="fc" id="L85">        return study.finish();</span>
+<span class="fc" id="L102">        var study = new Study(x, y, groups, domain, seed);</span>
+<span class="fc" id="L103">        study.surfaces();</span>
+<span class="fc" id="L104">        return study.finish();</span>
     }
 
     static final class Study {
         final Sample data;
         final EquationSearchDeadline deadline;
-<span class="fc" id="L91">        final List&lt;Fold&gt; folds = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L92">        final List&lt;Trial&gt; trials = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L110">        final List&lt;Fold&gt; folds = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L111">        final List&lt;Trial&gt; trials = new ArrayList&lt;&gt;();</span>
 
         Study(double[][] x, double[] y, long[] groups, Domain domain, long seed) {
-<span class="fc" id="L95">            this(x, y, groups, domain, seed, null);</span>
-<span class="fc" id="L96">        }</span>
+<span class="fc" id="L114">            this(x, y, groups, domain, seed, null);</span>
+<span class="fc" id="L115">        }</span>
 
-<span class="fc" id="L98">        Study(double[][] x, double[] y, long[] groups, Domain domain, long seed, EquationSearchDeadline deadline) {</span>
-<span class="fc" id="L99">            this.deadline = deadline;</span>
-<span class="fc bfc" id="L100" title="All 4 branches covered.">            if (x.length != y.length || x.length != groups.length)</span>
-<span class="fc" id="L101">                throw new IllegalArgumentException(&quot;Mismatched training rows&quot;);</span>
-<span class="fc bfc" id="L102" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc" id="L103">                domain.check(x[i]);</span>
-<span class="fc bfc" id="L104" title="All 2 branches covered.">                if (!Double.isFinite(y[i])) throw new IllegalArgumentException(&quot;Nonfinite target&quot;);</span>
+<span class="fc" id="L117">        Study(double[][] x, double[] y, long[] groups, Domain domain, long seed, EquationSearchDeadline deadline) {</span>
+<span class="fc" id="L118">            this.deadline = deadline;</span>
+<span class="fc bfc" id="L119" title="All 4 branches covered.">            if (x.length != y.length || x.length != groups.length)</span>
+<span class="fc" id="L120">                throw new IllegalArgumentException(&quot;Mismatched training rows&quot;);</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L122">                domain.check(x[i]);</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">                if (!Double.isFinite(y[i])) throw new IllegalArgumentException(&quot;Nonfinite target&quot;);</span>
             }
-<span class="fc" id="L106">            data = new Sample(x, y, domain);</span>
-<span class="fc" id="L107">            var random = new Random(seed);</span>
-<span class="fc bfc" id="L108" title="All 2 branches covered.">            for (int repeat = 0; repeat &lt; 2; repeat++) {</span>
-<span class="fc" id="L109">                int[] assignment = partition(groups, random);</span>
-<span class="fc bfc" id="L110" title="All 2 branches covered.">                for (int part = 0; part &lt; 3; part++) {</span>
-<span class="fc" id="L111">                    int id = part;</span>
-<span class="fc bfc" id="L112" title="All 2 branches covered.">                    int[] train = IntStream.range(0, y.length).filter(i -&gt; assignment[i] != id).toArray();</span>
-<span class="fc bfc" id="L113" title="All 2 branches covered.">                    int[] held = IntStream.range(0, y.length).filter(i -&gt; assignment[i] == id).toArray();</span>
-<span class="fc" id="L114">                    folds.add(new Fold(new Sample(Arrays.stream(train).mapToObj(i -&gt; x[i]).toArray(double[][]::new),</span>
-<span class="fc" id="L115">                            Arrays.stream(train).mapToDouble(i -&gt; y[i]).toArray(), domain), held));</span>
+<span class="fc" id="L125">            data = new Sample(x, y, domain);</span>
+<span class="fc" id="L126">            var random = new Random(seed);</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">            for (int repeat = 0; repeat &lt; 2; repeat++) {</span>
+<span class="fc" id="L128">                int[] assignment = partition(groups, random);</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">                for (int part = 0; part &lt; 3; part++) {</span>
+<span class="fc" id="L130">                    int id = part;</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">                    int[] train = IntStream.range(0, y.length).filter(i -&gt; assignment[i] != id).toArray();</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">                    int[] held = IntStream.range(0, y.length).filter(i -&gt; assignment[i] == id).toArray();</span>
+<span class="fc" id="L133">                    folds.add(new Fold(new Sample(Arrays.stream(train).mapToObj(i -&gt; x[i]).toArray(double[][]::new),</span>
+<span class="fc" id="L134">                            Arrays.stream(train).mapToDouble(i -&gt; y[i]).toArray(), domain), held));</span>
                 }
             }
-<span class="fc" id="L118">        }</span>
+<span class="fc" id="L137">        }</span>
+
+        /** Descriptive fit. Score disjoint portions twice, training on the complete sample every time. */
+<span class="fc" id="L140">        Study(Sample all, EquationSearchDeadline deadline) {</span>
+<span class="fc" id="L141">            data = all;</span>
+<span class="fc" id="L142">            this.deadline = deadline;</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">            for (int k = 0; k &lt; 6; k++) {</span>
+<span class="fc" id="L144">                int slot = k % 3;</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">                folds.add(new Fold(data, IntStream.range(0, data.y.length).filter(i -&gt; i % 3 == slot).toArray()));</span>
+            }
+<span class="fc" id="L147">        }</span>
 
         void surfaces() {
-<span class="fc" id="L121">            evaluate(new Recipe(&quot;mean&quot;, s -&gt; SymbolicFit.fit(s.x, s.y, List.of(), 0)));</span>
-<span class="fc" id="L122">            evaluate(new Recipe(&quot;single&quot;, s -&gt; bestAxis(s, false)));</span>
-<span class="fc" id="L123">            evaluate(new Recipe(&quot;square&quot;, s -&gt; bestAxis(s, true)));</span>
-<span class="fc" id="L124">            evaluate(new Recipe(&quot;linear&quot;, s -&gt; surface(s, false, false, 0.1)));</span>
-<span class="fc" id="L125">            evaluate(new Recipe(&quot;quadratic&quot;, s -&gt; surface(s, true, false, 0.01)));</span>
-<span class="fc" id="L126">            evaluate(new Recipe(&quot;ridge&quot;, s -&gt; surface(s, true, false, 10)));</span>
-<span class="fc bfc" id="L127" title="All 4 branches covered.">            if (Arrays.stream(data.domain.lower).anyMatch(l -&gt; l &gt; 0)) {</span>
-<span class="fc" id="L128">                evaluate(new Recipe(&quot;log-linear&quot;, s -&gt; surface(s, false, true, 0.1)));</span>
-<span class="fc" id="L129">                evaluate(new Recipe(&quot;log-quadratic&quot;, s -&gt; surface(s, true, true, 0.01)));</span>
+<span class="fc" id="L150">            evaluate(new Recipe(&quot;mean&quot;, s -&gt; SymbolicFit.fit(s.x, s.y, List.of(), 0)));</span>
+<span class="fc" id="L151">            evaluate(new Recipe(&quot;single&quot;, s -&gt; bestAxis(s, false)));</span>
+<span class="fc" id="L152">            evaluate(new Recipe(&quot;square&quot;, s -&gt; bestAxis(s, true)));</span>
+<span class="fc" id="L153">            evaluate(new Recipe(&quot;linear&quot;, s -&gt; surface(s, false, false, 0.1)));</span>
+<span class="fc" id="L154">            evaluate(new Recipe(&quot;quadratic&quot;, s -&gt; surface(s, true, false, 0.01)));</span>
+<span class="fc" id="L155">            evaluate(new Recipe(&quot;ridge&quot;, s -&gt; surface(s, true, false, 10)));</span>
+<span class="fc bfc" id="L156" title="All 4 branches covered.">            if (Arrays.stream(data.domain.lower).anyMatch(l -&gt; l &gt; 0)) {</span>
+<span class="fc" id="L157">                evaluate(new Recipe(&quot;log-linear&quot;, s -&gt; surface(s, false, true, 0.1)));</span>
+<span class="fc" id="L158">                evaluate(new Recipe(&quot;log-quadratic&quot;, s -&gt; surface(s, true, true, 0.01)));</span>
             }
-<span class="fc" id="L131">        }</span>
+<span class="fc" id="L160">        }</span>
 
-<span class="fc bfc" id="L133" title="All 4 branches covered.">        boolean stopped() { return deadline != null &amp;&amp; deadline.stopRequested(); }</span>
+<span class="fc bfc" id="L162" title="All 4 branches covered.">        boolean stopped() { return deadline != null &amp;&amp; deadline.stopRequested(); }</span>
 
         void evaluate(Recipe recipe) {
-<span class="fc bfc" id="L136" title="All 2 branches covered.">            if (stopped()) return;</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">            if (stopped()) return;</span>
             // A later ensemble may reuse these exact fold fits. Never share a fit across folds.
-<span class="fc" id="L138">            var fitted = new IdentityHashMap&lt;Sample, SymbolicFit&gt;();</span>
-<span class="fc" id="L139">            Recipe frozen = new Recipe(recipe.name, sample -&gt; fitted.computeIfAbsent(sample, recipe.fit));</span>
-<span class="fc" id="L140">            int n = data.y.length;</span>
-<span class="fc" id="L141">            double[] predictions = new double[2 * n];</span>
-<span class="fc" id="L142">            double loss = 0;</span>
+<span class="fc" id="L167">            var fitted = new IdentityHashMap&lt;Sample, SymbolicFit&gt;();</span>
+<span class="fc" id="L168">            Recipe frozen = new Recipe(recipe.name, sample -&gt; fitted.computeIfAbsent(sample, recipe.fit));</span>
+<span class="fc" id="L169">            int n = data.y.length;</span>
+<span class="fc" id="L170">            double[] predictions = new double[2 * n];</span>
+<span class="fc" id="L171">            double loss = 0;</span>
             try {
-<span class="fc bfc" id="L144" title="All 2 branches covered.">                for (int f = 0; f &lt; folds.size(); f++) {</span>
-<span class="fc bfc" id="L145" title="All 2 branches covered.">                    if (stopped()) return;</span>
-<span class="fc" id="L146">                    var fold = folds.get(f);</span>
-<span class="fc" id="L147">                    var formula = data.domain.certify(frozen.fit.apply(fold.train));</span>
-<span class="fc bfc" id="L148" title="All 2 branches covered.">                    for (int i : fold.held) {</span>
-<span class="fc" id="L149">                        double p = formula.applyAsDouble(data.x[i]);</span>
-<span class="fc" id="L150">                        predictions[(f / 3) * n + i] = p;</span>
-<span class="fc" id="L151">                        double error = p - data.y[i];</span>
-<span class="fc" id="L152">                        loss += error * error;</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">                for (int f = 0; f &lt; folds.size(); f++) {</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">                    if (stopped()) return;</span>
+<span class="fc" id="L175">                    var fold = folds.get(f);</span>
+<span class="fc" id="L176">                    var formula = data.domain.certify(frozen.fit.apply(fold.train));</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">                    for (int i : fold.held) {</span>
+<span class="fc" id="L178">                        double p = formula.applyAsDouble(data.x[i]);</span>
+<span class="fc" id="L179">                        predictions[(f / 3) * n + i] = p;</span>
+<span class="fc" id="L180">                        double error = p - data.y[i];</span>
+<span class="fc" id="L181">                        loss += error * error;</span>
                     }
                 }
-<span class="fc" id="L155">            } catch (ArithmeticException rejected) {</span>
-<span class="fc" id="L156">                return; // A single invalid fold disqualifies this recipe everywhere.</span>
-<span class="fc" id="L157">            }</span>
-<span class="pc bpc" id="L158" title="1 of 2 branches missed.">            if (Double.isFinite(loss)) {</span>
-<span class="fc" id="L159">                trials.add(new Trial(frozen, new Score(recipe.name, Math.sqrt(loss / predictions.length)), predictions));</span>
+<span class="fc" id="L184">            } catch (ArithmeticException rejected) {</span>
+<span class="fc" id="L185">                SearchTrace.record(recipe.name, &quot;FOLD_REJECTED&quot;, null, Double.NaN);</span>
+<span class="fc" id="L186">                return;</span>
+<span class="fc" id="L187">            }</span>
+<span class="pc bpc" id="L188" title="1 of 2 branches missed.">            SearchTrace.record(recipe.name, Double.isFinite(loss) ? &quot;RANKED&quot; : &quot;NONFINITE&quot;,</span>
+<span class="fc" id="L189">                    null, Math.sqrt(loss / predictions.length));</span>
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">            if (Double.isFinite(loss)) {</span>
+<span class="fc" id="L191">                trials.add(new Trial(frozen, new Score(recipe.name, Math.sqrt(loss / predictions.length)), predictions));</span>
             }
-<span class="fc" id="L161">        }</span>
+<span class="fc" id="L193">        }</span>
 
         List&lt;Trial&gt; ranked() {
-<span class="fc" id="L164">            return trials.stream().sorted(Comparator.comparingDouble(t -&gt; t.score.validationRmse)).toList();</span>
+<span class="fc" id="L196">            return trials.stream().sorted(Comparator.comparingDouble(t -&gt; t.score.validationRmse)).toList();</span>
         }
 
-        Result finish() {
-<span class="fc" id="L168">            List&lt;Trial&gt; ranked = ranked();</span>
-<span class="fc bfc" id="L169" title="All 2 branches covered.">            for (Trial trial : ranked) {</span>
-                try {
-<span class="fc" id="L171">                    var formula = data.domain.certify(trial.recipe.fit.apply(data));</span>
-<span class="fc" id="L172">                    return new Result(formula, data.domain, trial.score, ranked.stream().map(Trial::score).toList(),</span>
-                            data.y.length);
-<span class="fc" id="L174">                } catch (ArithmeticException rejected) {</span>
-                    // A change of basis at full refit may invalidate a previously feasible range.
+        /** Refit every ranked recipe on the identical sample, certify once and send it to the caller's archive. */
+        void refits(List&lt;Trial&gt; ranked, BooleanSupplier stop, BiConsumer&lt;Score, ScientificFormula&gt; retain) {
+<span class="fc" id="L201">            refits(ranked, stop, retain, null);</span>
+<span class="fc" id="L202">        }</span>
+
+        void refits(List&lt;Trial&gt; ranked, BooleanSupplier stop, BiConsumer&lt;Score, ScientificFormula&gt; retain,
+                    TermSearch terms) {
+<span class="fc bfc" id="L206" title="All 2 branches covered.">            for (Trial trial : ranked) {</span>
+<span class="pc bpc" id="L207" title="1 of 2 branches missed.">                if (stop.getAsBoolean()) {</span>
+<span class="nc" id="L208">                    SearchTrace.record(trial.recipe.name, &quot;REFIT_BUDGET&quot;, null, trial.score.validationRmse);</span>
+<span class="nc" id="L209">                    break;</span>
                 }
-<span class="fc" id="L177">            }</span>
-<span class="fc" id="L178">            throw new ArithmeticException(&quot;No certified full-data model&quot;);</span>
+                ScientificFormula formula;
+                try {
+<span class="fc" id="L213">                    var fit = trial.recipe.fit.apply(data);</span>
+<span class="fc" id="L214">                    formula = data.domain.certify(fit);</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">                    if (terms != null) terms.remember(trial.recipe.name, formula, fit);</span>
+<span class="fc" id="L216">                } catch (ArithmeticException rejected) {</span>
+<span class="fc" id="L217">                    SearchTrace.record(trial.recipe.name, &quot;REFIT_REJECTED&quot;, null, trial.score.validationRmse);</span>
+<span class="fc" id="L218">                    continue;</span>
+<span class="fc" id="L219">                }</span>
+<span class="fc" id="L220">                retain.accept(trial.score, formula);</span>
+<span class="fc" id="L221">            }</span>
+<span class="fc" id="L222">        }</span>
+
+        Result finish() {
+<span class="fc" id="L225">            List&lt;Trial&gt; ranked = ranked();</span>
+<span class="fc" id="L226">            var book = new FormulaLeaders.Book(data.x, data.y, data.domain, v -&gt; v);</span>
+<span class="pc bpc" id="L227" title="1 of 4 branches missed.">            refits(ranked, () -&gt; !book.isEmpty() &amp;&amp; stopped(),</span>
+<span class="fc" id="L228">                    (score, formula) -&gt; book.offer(score.family, formula, score.validationRmse));</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">            if (book.isEmpty()) throw new ArithmeticException(&quot;No certified full-data model&quot;);</span>
+<span class="fc" id="L230">            var archive = book.snapshot();</span>
+<span class="fc" id="L231">            var first = archive.entries().getFirst();</span>
+<span class="fc" id="L232">            return new Result(first.formula(), data.domain, new Score(first.stage(), first.validationRmse()),</span>
+<span class="fc" id="L233">                    ranked.stream().map(Trial::score).toList(), data.y.length, archive);</span>
         }
     }
 
     static int[] partition(long[] groups, Random random) {
-<span class="fc" id="L183">        Map&lt;Long, Integer&gt; counts = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L184" title="All 2 branches covered.">        for (long group : groups) counts.merge(group, 1, Integer::sum);</span>
-<span class="fc bfc" id="L185" title="All 2 branches covered.">        if (counts.size() &lt; 3) throw new IllegalArgumentException(&quot;At least three independent groups required&quot;);</span>
-<span class="fc" id="L186">        var ids = new ArrayList&lt;&gt;(counts.keySet());</span>
-<span class="fc" id="L187">        Collections.shuffle(ids, random);</span>
-<span class="fc" id="L188">        int[] sizes = new int[3];</span>
-<span class="fc bfc" id="L189" title="All 2 branches covered.">        for (long group : ids) {</span>
-<span class="fc bfc" id="L190" title="All 2 branches covered.">            int k = sizes[0] &lt;= sizes[1] ? 0 : 1;</span>
-<span class="fc bfc" id="L191" title="All 2 branches covered.">            if (sizes[2] &lt; sizes[k]) k = 2;</span>
-<span class="fc" id="L192">            sizes[k] += counts.put(group, k);</span>
-<span class="fc" id="L193">        }</span>
-<span class="fc" id="L194">        return Arrays.stream(groups).mapToInt(counts::get).toArray();</span>
+<span class="fc" id="L238">        Map&lt;Long, Integer&gt; counts = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L239" title="All 2 branches covered.">        for (long group : groups) counts.merge(group, 1, Integer::sum);</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">        if (counts.size() &lt; 3) throw new IllegalArgumentException(&quot;At least three independent groups required&quot;);</span>
+<span class="fc" id="L241">        var ids = new ArrayList&lt;&gt;(counts.keySet());</span>
+<span class="fc" id="L242">        Collections.shuffle(ids, random);</span>
+<span class="fc" id="L243">        int[] sizes = new int[3];</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">        for (long group : ids) {</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">            int k = sizes[0] &lt;= sizes[1] ? 0 : 1;</span>
+<span class="fc bfc" id="L246" title="All 2 branches covered.">            if (sizes[2] &lt; sizes[k]) k = 2;</span>
+<span class="fc" id="L247">            sizes[k] += counts.put(group, k);</span>
+<span class="fc" id="L248">        }</span>
+<span class="fc" id="L249">        return Arrays.stream(groups).mapToInt(counts::get).toArray();</span>
     }
 
     private static SymbolicFit bestAxis(Sample s, boolean squared) {
-<span class="fc" id="L198">        double best = Double.POSITIVE_INFINITY;</span>
-<span class="fc" id="L199">        SymbolicFit winner = null;</span>
-<span class="fc bfc" id="L200" title="All 2 branches covered.">        for (int j = 0; j &lt; s.x[0].length; j++) {</span>
-<span class="fc" id="L201">            var axis = ScientificFormula.input(j);</span>
-<span class="fc bfc" id="L202" title="All 2 branches covered.">            var fit = SymbolicFit.fit(s.x, s.y, List.of(squared ? axis.multiply(axis) : axis), 0);</span>
-<span class="fc" id="L203">            var formula = fit.formula();</span>
-<span class="fc" id="L204">            double loss = 0;</span>
-<span class="fc bfc" id="L205" title="All 2 branches covered.">            for (int i = 0; i &lt; s.y.length; i++) {</span>
-<span class="fc" id="L206">                double d = formula.applyAsDouble(s.x[i]) - s.y[i];</span>
-<span class="fc" id="L207">                loss += d * d;</span>
+<span class="fc" id="L253">        double best = Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L254">        SymbolicFit winner = null;</span>
+<span class="fc bfc" id="L255" title="All 2 branches covered.">        for (int j = 0; j &lt; s.x[0].length; j++) {</span>
+<span class="fc" id="L256">            var axis = ScientificFormula.input(j);</span>
+            SymbolicFit fit;
+            ScientificFormula formula;
+            try {
+<span class="fc bfc" id="L260" title="All 2 branches covered.">                fit = SymbolicFit.fit(s.x, s.y, List.of(squared ? axis.multiply(axis) : axis), 0);</span>
+<span class="fc" id="L261">                formula = s.domain.certify(fit);</span>
+<span class="fc" id="L262">            } catch (ArithmeticException invalidAxis) {</span>
+                // Infeasibility of one column does not invalidate its competitors.
+<span class="fc" id="L264">                continue;</span>
+<span class="fc" id="L265">            }</span>
+<span class="fc" id="L266">            double loss = 0;</span>
+<span class="fc bfc" id="L267" title="All 2 branches covered.">            for (int i = 0; i &lt; s.y.length; i++) {</span>
+<span class="fc" id="L268">                double d = formula.applyAsDouble(s.x[i]) - s.y[i];</span>
+<span class="fc" id="L269">                loss += d * d;</span>
             }
-<span class="fc bfc" id="L209" title="All 2 branches covered.">            if (loss &lt; best) {</span>
-<span class="fc" id="L210">                winner = fit;</span>
-<span class="fc" id="L211">                best = loss;</span>
+<span class="fc bfc" id="L271" title="All 2 branches covered.">            if (loss &lt; best) {</span>
+<span class="fc" id="L272">                winner = fit;</span>
+<span class="fc" id="L273">                best = loss;</span>
             }
         }
-<span class="pc bpc" id="L214" title="1 of 2 branches missed.">        if (winner == null) throw new ArithmeticException(&quot;No finite axis&quot;);</span>
-<span class="fc" id="L215">        return winner;</span>
+<span class="pc bpc" id="L276" title="1 of 2 branches missed.">        if (winner == null) throw new ArithmeticException(&quot;No finite axis&quot;);</span>
+<span class="fc" id="L277">        return winner;</span>
     }
 
     private static SymbolicFit surface(Sample s, boolean quadratic, boolean logarithmic, double penalty) {
-<span class="fc" id="L219">        List&lt;ScientificFormula&gt; basis = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L220">        int width = s.x[0].length;</span>
-<span class="fc bfc" id="L221" title="All 2 branches covered.">        for (int j = 0; j &lt; width; j++) {</span>
-<span class="fc" id="L222">            var axis = ScientificFormula.input(j);</span>
-<span class="fc bfc" id="L223" title="All 4 branches covered.">            basis.add(logarithmic &amp;&amp; s.domain.lower[j] &gt; 0 ? axis.log() : axis);</span>
+<span class="fc" id="L281">        List&lt;ScientificFormula&gt; basis = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L282">        int width = s.x[0].length;</span>
+<span class="fc bfc" id="L283" title="All 2 branches covered.">        for (int j = 0; j &lt; width; j++) {</span>
+<span class="fc" id="L284">            var axis = ScientificFormula.input(j);</span>
+<span class="fc bfc" id="L285" title="All 4 branches covered.">            basis.add(logarithmic &amp;&amp; s.domain.lower[j] &gt; 0 ? axis.log() : axis);</span>
         }
-<span class="fc bfc" id="L225" title="All 2 branches covered.">        if (quadratic) {</span>
-<span class="fc bfc" id="L226" title="All 2 branches covered.">            for (int j = 0; j &lt; width; j++) {</span>
-<span class="fc bfc" id="L227" title="All 2 branches covered.">                for (int k = j; k &lt; width; k++) basis.add(basis.get(j).multiply(basis.get(k)));</span>
+<span class="fc bfc" id="L287" title="All 2 branches covered.">        if (quadratic) {</span>
+<span class="fc bfc" id="L288" title="All 2 branches covered.">            for (int j = 0; j &lt; width; j++) {</span>
+<span class="fc bfc" id="L289" title="All 2 branches covered.">                for (int k = j; k &lt; width; k++) basis.add(basis.get(j).multiply(basis.get(k)));</span>
             }
         }
-<span class="fc" id="L230">        return SymbolicFit.fit(s.x, s.y, basis, penalty);</span>
+<span class="fc" id="L292">        return SymbolicFit.fit(s.x, s.y, basis, penalty);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

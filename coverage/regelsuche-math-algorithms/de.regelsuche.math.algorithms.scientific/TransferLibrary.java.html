@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>TransferLibrary.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">TransferLibrary.java</span></div><h1>TransferLibrary.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+/** Cross-task library. Only operation skeletons and aggregate utility leave training. */
+public final class TransferLibrary {
+<span class="fc" id="L16">    public record Example(String id, String program, double[][] x, double[] y) {}</span>
+<span class="fc" id="L17">    public record Family(ScientificFormula body, int support, double gain, int cost) {</span>
+<span class="fc" id="L18">        public double priority() { return gain * Math.log1p(support) / cost; }</span>
+    }
+
+    private final List&lt;Family&gt; families;
+    private static final String VERSION = &quot;transfer-v1&quot;;
+<span class="fc" id="L23">    private TransferLibrary(List&lt;Family&gt; families) {</span>
+<span class="fc" id="L24">        this.families = families.stream().sorted(Comparator.comparingDouble(Family::priority).reversed()</span>
+<span class="pc" id="L25">                .thenComparing(f -&gt; f.body.expression())).toList();</span>
+<span class="fc" id="L26">    }</span>
+
+<span class="fc" id="L28">    public static TransferLibrary empty() { return new TransferLibrary(List.of()); }</span>
+<span class="fc" id="L29">    public List&lt;Family&gt; families() { return families; }</span>
+
+    /** Replace differing subtrees and all numerical leaves with fresh formal arguments. */
+    static ScientificFormula common(Expr a, Expr b, int[] count) {
+<span class="pc bpc" id="L33" title="1 of 6 branches missed.">        if (a instanceof FunctionExpr l &amp;&amp; b instanceof FunctionExpr r &amp;&amp; !ScientificFormula.isLiteral(l)</span>
+<span class="pc bpc" id="L34" title="2 of 4 branches missed.">                &amp;&amp; l.name().equals(r.name()) &amp;&amp; l.arguments().size() == r.arguments().size()) {</span>
+<span class="fc" id="L35">            var left = common(l.argument(), r.argument(), count);</span>
+<span class="fc" id="L36">            var op = ScientificFormula.operation(l);</span>
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">            return l.arguments().size() == 1 ? left.unary(op) :</span>
+<span class="fc" id="L38">                    left.binary(op, common(l.arguments().get(1), r.arguments().get(1), count));</span>
+        }
+<span class="fc" id="L40">        return ScientificFormula.input(count[0]++);</span>
+    }
+
+    static String declaration(ScientificFormula f) {
+<span class="fc" id="L44">        int arity = SharedFormula.compile(f).width();</span>
+<span class="fc" id="L45">        var args = IntStream.range(0, arity).mapToObj(i -&gt; &quot;x&quot; + i).collect(Collectors.joining(&quot; &quot;));</span>
+<span class="fc" id="L46">        return &quot;def basis (&quot; + args + &quot; : Real) : Real := &quot; + f.expression().replace(&quot;**&quot;, &quot;^&quot;);</span>
+    }
+
+    public String serialize() {
+<span class="fc" id="L50">        var out = new StringBuilder(VERSION).append('\n');</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (var f : families) out.append(f.support).append('\t').append(f.gain).append('\t')</span>
+<span class="fc" id="L52">                .append(f.cost).append('\t').append(declaration(f.body)).append('\n');</span>
+<span class="fc" id="L53">        return out.toString();</span>
+    }
+
+    public static TransferLibrary parse(String text) {
+<span class="fc" id="L57">        var lines = text.lines().iterator();</span>
+<span class="pc bpc" id="L58" title="2 of 4 branches missed.">        if (!lines.hasNext() || !VERSION.equals(lines.next())) throw new IllegalArgumentException(&quot;Invalid library&quot;);</span>
+<span class="fc" id="L59">        var list = new ArrayList&lt;Family&gt;();</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        while (lines.hasNext()) {</span>
+<span class="fc" id="L61">            var fields = lines.next().split(&quot;\\t&quot;, -1);</span>
+<span class="pc bpc" id="L62" title="2 of 4 branches missed.">            if (fields.length != 4 || list.size() &gt;= 128) throw new IllegalArgumentException(&quot;Invalid entry&quot;);</span>
+<span class="fc" id="L63">            var bodies = SearchProgram.templates(fields[3]);</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">            if (bodies.size() != 1) throw new IllegalArgumentException(&quot;Missing definition&quot;);</span>
+<span class="fc" id="L65">            var f = new Family(bodies.getFirst(), Integer.parseInt(fields[0]), Double.parseDouble(fields[1]),</span>
+<span class="fc" id="L66">                    Integer.parseInt(fields[2]));</span>
+<span class="pc bpc" id="L67" title="1 of 8 branches missed.">            if (f.support &lt; 2 || !Double.isFinite(f.gain) || Math.abs(f.gain) &gt; 1 || f.cost &lt;= 0 ||</span>
+<span class="pc bpc" id="L68" title="2 of 4 branches missed.">                    SharedFormula.compile(f.body).width() &gt; 8 || f.body.boundedOperationCount() &lt; 2 ||</span>
+<span class="pc bpc" id="L69" title="2 of 4 branches missed.">                    f.body.boundedOperationCount() &gt; 12 || !declaration(f.body).equals(fields[3]))</span>
+<span class="fc" id="L70">                throw new IllegalArgumentException(&quot;Invalid family&quot;);</span>
+<span class="fc" id="L71">            list.add(f);</span>
+<span class="fc" id="L72">        }</span>
+<span class="fc" id="L73">        return new TransferLibrary(list);</span>
+    }
+
+    public static TransferLibrary learn(List&lt;Example&gt; examples) {
+<span class="fc" id="L77">        var names = new HashSet&lt;String&gt;();</span>
+<span class="fc" id="L78">        var forms = new java.util.TreeMap&lt;String,ScientificFormula&gt;();</span>
+<span class="fc" id="L79">        var owners = new HashMap&lt;String,Set&lt;String&gt;&gt;();</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        for (var e : examples) {</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            if (!names.add(e.id)) throw new IllegalArgumentException(&quot;Duplicate training series&quot;);</span>
+<span class="fc" id="L82">            TransferFit.check(e.x,e.y);</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">            for (var f : SearchProgram.templates(e.program)) {</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">                if (f.boundedOperationCount() &gt; 12) continue;</span>
+<span class="fc" id="L85">                var shape = common(f.tree(), f.tree(), new int[1]);</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">                if (SharedFormula.compile(shape).width() &gt; 8) continue;</span>
+<span class="fc" id="L87">                forms.put(shape.expression(), shape);</span>
+<span class="fc" id="L88">                owners.computeIfAbsent(shape.expression(), k -&gt; new HashSet&lt;&gt;()).add(e.id);</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">                if (forms.size() &gt; 128) throw new IllegalArgumentException(&quot;Too many training forms&quot;);</span>
+<span class="fc" id="L90">            }</span>
+<span class="fc" id="L91">        }</span>
+<span class="fc" id="L92">        var support = new HashMap&lt;String,Set&lt;String&gt;&gt;();</span>
+<span class="fc" id="L93">        var candidates = new java.util.TreeMap&lt;String,ScientificFormula&gt;();</span>
+<span class="fc bfc" id="L94" title="All 4 branches covered.">        for (var left : forms.values()) for (var right : forms.values()) {</span>
+<span class="fc" id="L95">            var body = common(left.tree(),right.tree(),new int[1]);</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">            if (body.boundedOperationCount() &lt; 2) continue;</span>
+<span class="fc" id="L97">            String key = body.expression();</span>
+<span class="fc" id="L98">            var ids = support.computeIfAbsent(key, k -&gt; new HashSet&lt;&gt;());</span>
+<span class="fc" id="L99">            ids.addAll(owners.get(left.expression()));</span>
+<span class="fc" id="L100">            ids.addAll(owners.get(right.expression()));</span>
+<span class="fc" id="L101">            candidates.put(key,body);</span>
+<span class="fc" id="L102">        }</span>
+<span class="fc" id="L103">        var ranked = new ArrayList&lt;Family&gt;();</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        for (var item : candidates.entrySet()) {</span>
+<span class="fc" id="L105">            int n = support.get(item.getKey()).size();</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            if (n &lt; 2) continue;</span>
+<span class="fc" id="L107">            var body = item.getValue();</span>
+<span class="fc" id="L108">            double gain = 0;</span>
+<span class="fc" id="L109">            int cost = 0;</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            for (var e : examples) {</span>
+<span class="fc" id="L111">                var score = TransferFit.utility(e.x,e.y,body);</span>
+<span class="fc" id="L112">                gain += score.gain();</span>
+<span class="fc" id="L113">                cost += score.cost();</span>
+<span class="fc" id="L114">            }</span>
+<span class="fc" id="L115">            ranked.add(new Family(body,n,gain/examples.size(),Math.max(1,cost)));</span>
+<span class="fc" id="L116">        }</span>
+<span class="fc" id="L117">        return new TransferLibrary(new TransferLibrary(ranked).families.stream().limit(128).toList());</span>
+    }
+
+    /** Deterministic work budget in expanded feature operations, with a hard syntax filter. */
+    public List&lt;Family&gt; select(FormulaLanguage language, int budget) {
+<span class="fc" id="L122">        var chosen = new ArrayList&lt;Family&gt;();</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        for (var family : families) {</span>
+<span class="fc" id="L124">            int work = family.body.boundedOperationCount();</span>
+<span class="pc bpc" id="L125" title="1 of 6 branches missed.">            if (family.gain &gt; 0 &amp;&amp; work &lt;= budget &amp;&amp; language.allows(family.body)) {</span>
+<span class="fc" id="L126">                chosen.add(family);</span>
+<span class="fc" id="L127">                budget -= work;</span>
+            }
+<span class="fc" id="L129">        }</span>
+<span class="fc" id="L130">        return List.copyOf(chosen);</span>
+    }
+
+    /** Same selection as predictModel, retaining grouped out-of-fold losses and tie decisions. */
+    public ForecastTrace explainPrediction(double[][] x, double[] y) {
+<span class="fc" id="L135">        return TransferFit.trace(x,y,select(FormulaLanguage.unrestricted(),18));</span>
+    }
+
+    /** Refit the model selected on inner groups. No test inputs or labels are needed. */
+    public ScientificFormula predictModel(double[][] x, double[] y) {
+<span class="fc" id="L140">        return TransferFit.choose(x, y, select(FormulaLanguage.unrestricted(), 18));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

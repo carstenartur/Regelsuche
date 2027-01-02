@@ -79,7 +79,7 @@ final class NestedArgumentSearch {
     }
 
     static void add(List&lt;EquationModel&gt; list, ScientificFormula formula, int parameters) {
-<span class="fc" id="L82">        list.add(new EquationModel(&quot;nested_argument&quot;, formula.expression(), 1 + formula.operationCount(),</span>
+<span class="fc" id="L82">        list.add(new EquationModel(&quot;nested_argument&quot;, formula.expression(), 1 + formula.boundedOperationCount(),</span>
                 parameters, formula));
 <span class="fc" id="L84">    }</span>
 

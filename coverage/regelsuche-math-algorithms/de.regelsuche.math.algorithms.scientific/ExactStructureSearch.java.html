@@ -20,7 +20,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
     private static void register(TreeMap&lt;Double,ScientificFormula&gt; table, ScientificFormula f) {
 <span class="fc" id="L21">        double v = f.applyAsDouble(new double[0]);</span>
 <span class="pc bpc" id="L22" title="2 of 6 branches missed.">        if (Double.isFinite(v) &amp;&amp; v &gt; 1e-6 &amp;&amp; v &lt; 1e4)</span>
-<span class="fc bfc" id="L23" title="All 2 branches covered.">            table.merge(v, f, (a,b) -&gt; a.operationCount() &lt;= b.operationCount() ? a : b);</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">            table.merge(v, f, (a,b) -&gt; a.boundedOperationCount() &lt;= b.boundedOperationCount() ? a : b);</span>
 <span class="fc" id="L24">    }</span>
 
     private static TreeMap&lt;Double,ScientificFormula&gt; constants() {
@@ -54,7 +54,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
         // including small roundoff from the least-squares fit.
 <span class="fc bfc" id="L55" title="All 2 branches covered.">        if (Math.abs(v-Math.rint(v*1e6)/1e6)&lt;=64*Math.ulp(v)) return literal(v);</span>
 <span class="fc" id="L56">        var simple = ValidationGuidedSearch.normalize(v);</span>
-<span class="fc bfc" id="L57" title="All 4 branches covered.">        if (simple.operationCount()&gt;0 &amp;&amp; Math.abs(simple.applyAsDouble(new double[0])-v)&lt;=64*Math.ulp(v))</span>
+<span class="fc bfc" id="L57" title="All 4 branches covered.">        if (simple.boundedOperationCount()&gt;0 &amp;&amp; Math.abs(simple.applyAsDouble(new double[0])-v)&lt;=64*Math.ulp(v))</span>
 <span class="fc" id="L58">            return simple;</span>
 <span class="fc" id="L59">        double tol = 64*Math.ulp(v);</span>
 <span class="fc" id="L60">        var e = TABLE.ceilingEntry(Math.abs(v)-tol);</span>
@@ -243,7 +243,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L243">            candidate=StructureSearch.jointHint(x,y,text,clock);</span>
 <span class="pc bpc" id="L244" title="4 of 6 branches missed.">        if(candidate==null &amp;&amp; abs &amp;&amp; !clock.stopRequested())</span>
 <span class="nc" id="L245">            candidate=StructureSearch.signedHint(x,y,text,clock);</span>
-<span class="pc bpc" id="L246" title="5 of 6 branches missed.">        if(candidate==null || candidate.operationCount()&gt;f.operationCount()+6 || candidate.tree().equals(f.tree()))</span>
+<span class="pc bpc" id="L246" title="5 of 6 branches missed.">        if(candidate==null || candidate.boundedOperationCount()&gt;f.boundedOperationCount()+6 || candidate.tree().equals(f.tree()))</span>
 <span class="fc" id="L247">            return null;</span>
 <span class="nc bnc" id="L248" title="All 2 branches missed.">        for(int i=0;i&lt;y.length;i++) {</span>
 <span class="nc" id="L249">            double v=candidate.applyAsDouble(x[i]);</span>
@@ -256,7 +256,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
             List&lt;ScientificFormula&gt; trees,Options flags,EquationSearchDeadline clock) {
 <span class="fc" id="L257">        EquationCandidateContext.checkObservations(x,y);</span>
 <span class="pc bpc" id="L258" title="2 of 6 branches missed.">        if(y.length&lt;10 || clock.stopRequested() || incumbent.portableTree().isEmpty()</span>
-<span class="pc bpc" id="L259" title="1 of 2 branches missed.">                || incumbent.operationCount()&gt;32) return Optional.empty();</span>
+<span class="pc bpc" id="L259" title="1 of 2 branches missed.">                || incumbent.boundedOperationCount()&gt;32) return Optional.empty();</span>
 <span class="fc" id="L260">        int d=x[0].length;</span>
 <span class="pc bpc" id="L261" title="1 of 4 branches missed.">        if(flags.algebraic &amp;&amp; flags.powers) {</span>
 <span class="fc" id="L262">            var recovered=revisit(incumbent,x,y,clock);</span>
@@ -266,7 +266,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
             }
         }
 <span class="fc" id="L268">        var normalized=rewrite(incumbent.tree(),d,flags);</span>
-<span class="pc bpc" id="L269" title="1 of 4 branches missed.">        if (!normalized.tree().equals(incumbent.tree()) &amp;&amp; normalized.operationCount()&lt;=48</span>
+<span class="pc bpc" id="L269" title="1 of 4 branches missed.">        if (!normalized.tree().equals(incumbent.tree()) &amp;&amp; normalized.boundedOperationCount()&lt;=48</span>
 <span class="pc bpc" id="L270" title="2 of 4 branches missed.">                &amp;&amp; faithful(incumbent,normalized,x) &amp;&amp; !clock.stopRequested())</span>
 <span class="fc" id="L271">            return Optional.of(new Proposal(normalized,&quot;rewrite&quot;));</span>
 <span class="pc bpc" id="L272" title="1 of 4 branches missed.">        if(!flags.nonlinear || y.length&lt;20) return Optional.empty();</span>
@@ -342,14 +342,14 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="fc" id="L342">        var seeds=new ArrayList&lt;ScientificFormula&gt;();</span>
 <span class="fc" id="L343">        seeds.add(incumbent);</span>
 <span class="pc bpc" id="L344" title="2 of 6 branches missed.">        for(var t:trees) if(seeds.size()&lt;2 &amp;&amp; t.portableTree().isPresent() &amp;&amp;</span>
-<span class="pc bpc" id="L345" title="2 of 4 branches missed.">                t.operationCount()&lt;=18 &amp;&amp; !t.tree().equals(incumbent.tree())) seeds.add(t);</span>
+<span class="pc bpc" id="L345" title="2 of 4 branches missed.">                t.boundedOperationCount()&lt;=18 &amp;&amp; !t.tree().equals(incumbent.tree())) seeds.add(t);</span>
 <span class="fc bfc" id="L346" title="All 2 branches covered.">        for(var seed:seeds) {</span>
 <span class="pc bpc" id="L347" title="1 of 2 branches missed.">            if(clock.stopRequested())break;</span>
 <span class="fc" id="L348">            var fitted=fit(seed,x,y,clock);</span>
 <span class="fc" id="L349">            var proposed=rewrite(fitted.tree(),d,flags);</span>
 <span class="fc" id="L350">            double check=loss(proposed,x,y,1);</span>
 <span class="pc bpc" id="L351" title="3 of 6 branches missed.">            if(check&lt;score &amp;&amp; check&lt;1e-21 &amp;&amp; loss(proposed,x,y,0)&lt;1e-21</span>
-<span class="pc bpc" id="L352" title="2 of 4 branches missed.">                    &amp;&amp; proposed.operationCount()&lt;=incumbent.operationCount()+8 &amp;&amp; !clock.stopRequested()) {</span>
+<span class="pc bpc" id="L352" title="2 of 4 branches missed.">                    &amp;&amp; proposed.boundedOperationCount()&lt;=incumbent.boundedOperationCount()+8 &amp;&amp; !clock.stopRequested()) {</span>
 <span class="fc" id="L353">                best=new Proposal(proposed,&quot;joint&quot;);</span>
 <span class="fc" id="L354">                score=check;</span>
             }

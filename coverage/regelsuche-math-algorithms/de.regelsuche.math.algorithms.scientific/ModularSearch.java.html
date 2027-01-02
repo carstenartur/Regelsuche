@@ -6,203 +6,183 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 import static de.regelsuche.math.algorithms.scientific.StructureSearch.*;
 
 /** Bounded, per-fit bank of shared sampled subexpressions. */
-public final class ModularSearch {
+public final class ModularSearch extends ExactReplay {
 <span class="fc" id="L10">    private record Term(ScientificFormula f,double[] values) {}</span>
 <span class="fc" id="L11">    private final ArrayList&lt;Term&gt; bank=new ArrayList&lt;&gt;();</span>
-    private final double[][] x;
-    private final double[] y,lo,hi;
-    private final EquationSearchDeadline deadline;
 
-<span class="fc" id="L16">    private ModularSearch(double[][] x,double[] y,EquationSearchDeadline deadline) {</span>
-<span class="fc" id="L17">        this.x=x;</span>
-<span class="fc" id="L18">        this.y=y;</span>
-<span class="fc" id="L19">        this.deadline=deadline;</span>
-<span class="fc" id="L20">        lo=x[0].clone();</span>
-<span class="fc" id="L21">        hi=lo.clone();</span>
-<span class="fc bfc" id="L22" title="All 4 branches covered.">        for (var row:x) for (int j=0;j&lt;lo.length;j++) {</span>
-<span class="fc" id="L23">            lo[j]=Math.min(lo[j],row[j]);</span>
-<span class="fc" id="L24">            hi[j]=Math.max(hi[j],row[j]);</span>
-        }
-<span class="fc" id="L26">    }</span>
+    private ModularSearch(double[][] x,double[] y,EquationSearchDeadline deadline) {
+<span class="fc" id="L14">        super(x, y, deadline, 1e-12);</span>
+<span class="fc" id="L15">    }</span>
 
     /** Extend the previous selector without overriding its proposals. */
     public static Optional&lt;ScientificFormula&gt; propose(double[][] x,double[] y,double[] prior,String text,
                                                      EquationSearchDeadline deadline) {
-<span class="nc" id="L31">        var existing=StructureSearch.propose(x,y,prior,text,deadline);</span>
-<span class="nc bnc" id="L32" title="All 2 branches missed.">        if (existing.isPresent()) return existing;</span>
-<span class="nc" id="L33">        var p=find(x,y,prior,text,deadline);</span>
-<span class="nc bnc" id="L34" title="All 2 branches missed.">        return p==null ? Optional.empty() : Optional.of(p.formula());</span>
+<span class="nc" id="L20">        var existing=StructureSearch.propose(x,y,prior,text,deadline);</span>
+<span class="nc bnc" id="L21" title="All 2 branches missed.">        if (existing.isPresent()) return existing;</span>
+<span class="nc" id="L22">        var p=find(x,y,prior,text,deadline);</span>
+<span class="nc bnc" id="L23" title="All 2 branches missed.">        return p==null ? Optional.empty() : Optional.of(p.formula());</span>
     }
 
     static Proposal find(double[][] x,double[] y,double[] prior,String text,EquationSearchDeadline deadline) {
-<span class="pc bpc" id="L38" title="2 of 4 branches missed.">        if (x.length!=y.length || y.length!=prior.length) throw new IllegalArgumentException(&quot;row count&quot;);</span>
-<span class="pc bpc" id="L39" title="2 of 6 branches missed.">        if (y.length&lt;10 || y.length&gt;512 || deadline.stopRequested()) return null;</span>
-<span class="fc" id="L40">        int d=x[0].length;</span>
-<span class="pc bpc" id="L41" title="2 of 4 branches missed.">        if (d&lt;1 || d&gt;5) return null;</span>
-<span class="fc" id="L42">        boolean discrete=true,close=true,varies=false;</span>
-<span class="fc bfc" id="L43" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
-<span class="pc bpc" id="L44" title="1 of 2 branches missed.">            if (x[i].length!=d) throw new IllegalArgumentException(&quot;column count&quot;);</span>
-<span class="pc bpc" id="L45" title="2 of 4 branches missed.">            if (!Double.isFinite(y[i]) || !Double.isFinite(prior[i])) return null;</span>
-<span class="fc bfc" id="L46" title="All 2 branches covered.">            varies |= y[i]!=y[0];</span>
-<span class="fc bfc" id="L47" title="All 2 branches covered.">            discrete &amp;= y[i]==Math.rint(y[i]);</span>
-<span class="pc bpc" id="L48" title="1 of 2 branches missed.">            close &amp;= Math.abs(prior[i]-y[i])&lt;=1e-5*(1+Math.abs(y[i]));</span>
-<span class="pc bpc" id="L49" title="1 of 4 branches missed.">            if (!discrete &amp;&amp; !close) return null;</span>
-<span class="pc bpc" id="L50" title="1 of 4 branches missed.">            for (double v:x[i]) if (!Double.isFinite(v)) return null;</span>
+<span class="pc bpc" id="L27" title="2 of 4 branches missed.">        if (x.length!=y.length || y.length!=prior.length) throw new IllegalArgumentException(&quot;row count&quot;);</span>
+<span class="pc bpc" id="L28" title="2 of 6 branches missed.">        if (y.length&lt;10 || y.length&gt;512 || deadline.stopRequested()) return null;</span>
+<span class="fc" id="L29">        int d=x[0].length;</span>
+<span class="pc bpc" id="L30" title="2 of 4 branches missed.">        if (d&lt;1 || d&gt;5) return null;</span>
+<span class="fc" id="L31">        boolean discrete=true,close=true,varies=false;</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">            if (x[i].length!=d) throw new IllegalArgumentException(&quot;column count&quot;);</span>
+<span class="pc bpc" id="L34" title="2 of 4 branches missed.">            if (!Double.isFinite(y[i]) || !Double.isFinite(prior[i])) return null;</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">            varies |= y[i]!=y[0];</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            discrete &amp;= y[i]==Math.rint(y[i]);</span>
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">            close &amp;= Math.abs(prior[i]-y[i])&lt;=1e-5*(1+Math.abs(y[i]));</span>
+<span class="pc bpc" id="L38" title="1 of 4 branches missed.">            if (!discrete &amp;&amp; !close) return null;</span>
+<span class="pc bpc" id="L39" title="1 of 4 branches missed.">            for (double v:x[i]) if (!Double.isFinite(v)) return null;</span>
         }
-<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        if (!varies) return null;</span>
-<span class="fc" id="L53">        return proposeStructure(x,y,text,deadline,d,discrete,close);</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">        if (!varies) return null;</span>
+<span class="fc" id="L42">        return proposeStructure(x,y,text,deadline,d,discrete,close);</span>
     }
 
     private Term store(ScientificFormula f) {
-<span class="fc" id="L57">        double[] values=new double[y.length];</span>
-<span class="fc bfc" id="L58" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) values[i]=f.applyAsDouble(x[i]);</span>
-<span class="fc" id="L59">        var term=new Term(f,values);</span>
-<span class="fc" id="L60">        bank.add(term);</span>
-<span class="fc" id="L61">        return term;</span>
+<span class="fc" id="L46">        double[] values=new double[y.length];</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) values[i]=f.applyAsDouble(x[i]);</span>
+<span class="fc" id="L48">        var term=new Term(f,values);</span>
+<span class="fc" id="L49">        bank.add(term);</span>
+<span class="fc" id="L50">        return term;</span>
     }
 
     private Term combine(Term a,Op op,Term b) {
-<span class="fc" id="L65">        double[] values=new double[y.length];</span>
-<span class="fc bfc" id="L66" title="All 4 branches covered.">        for (int i=0;i&lt;values.length;i++) values[i]=op.evaluate(a.values[i],b==null ? 0 : b.values[i]);</span>
-<span class="fc bfc" id="L67" title="All 2 branches covered.">        var term=new Term(b==null ? a.f.unary(op) : a.f.binary(op,b.f),values);</span>
-<span class="fc" id="L68">        bank.add(term);</span>
-<span class="fc" id="L69">        return term;</span>
-    }
-
-    private boolean valid(ScientificFormula f) {
-<span class="pc bpc" id="L73" title="1 of 2 branches missed.">        if (deadline.stopRequested()) return false;</span>
-<span class="fc bfc" id="L74" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
-<span class="fc" id="L75">            double v=f.applyAsDouble(x[i]);</span>
-<span class="pc bpc" id="L76" title="1 of 4 branches missed.">            if (!Double.isFinite(v) || Math.abs(v-y[i])&gt;1e-12*Math.abs(y[i])+1e-280) return false;</span>
-        }
-<span class="pc bpc" id="L78" title="2 of 4 branches missed.">        return FormulaDomain.finiteOn(f,lo,hi) &amp;&amp; !deadline.stopRequested();</span>
+<span class="fc" id="L54">        double[] values=new double[y.length];</span>
+<span class="fc bfc" id="L55" title="All 4 branches covered.">        for (int i=0;i&lt;values.length;i++) values[i]=op.evaluate(a.values[i],b==null ? 0 : b.values[i]);</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        var term=new Term(b==null ? a.f.unary(op) : a.f.binary(op,b.f),values);</span>
+<span class="fc" id="L57">        bank.add(term);</span>
+<span class="fc" id="L58">        return term;</span>
     }
 
     // Successive first differences cancel the intercept. Require a fourth
     // distinct coordinate beyond the three used to estimate the base.
     private ScientificFormula geometric(Term t) {
-<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        if (deadline.stopRequested()) return null;</span>
-<span class="fc" id="L85">        int a=-1,b=-1,c=-1,e=-1;</span>
-<span class="fc bfc" id="L86" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
-<span class="fc" id="L87">            double v=t.values[i];</span>
-<span class="pc bpc" id="L88" title="1 of 4 branches missed.">            if (a&lt;0 || v&lt;t.values[a]) { e=c; c=b; b=a; a=i; }</span>
-<span class="fc bfc" id="L89" title="All 2 branches covered.">            else if (v&gt;t.values[a]) {</span>
-<span class="fc bfc" id="L90" title="All 4 branches covered.">                if (b&lt;0 || v&lt;t.values[b]) { e=c; c=b; b=i; }</span>
-<span class="fc bfc" id="L91" title="All 2 branches covered.">                else if (v&gt;t.values[b]) {</span>
-<span class="pc bpc" id="L92" title="1 of 4 branches missed.">                    if (c&lt;0 || v&lt;t.values[c]) { e=c; c=i; }</span>
-<span class="fc bfc" id="L93" title="All 2 branches covered.">                    else if (v&gt;t.values[c]) e=i;</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        if (deadline.stopRequested()) return null;</span>
+<span class="fc" id="L65">        int a=-1,b=-1,c=-1,e=-1;</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        for (int i=0;i&lt;y.length;i++) {</span>
+<span class="fc" id="L67">            double v=t.values[i];</span>
+<span class="pc bpc" id="L68" title="1 of 4 branches missed.">            if (a&lt;0 || v&lt;t.values[a]) { e=c; c=b; b=a; a=i; }</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            else if (v&gt;t.values[a]) {</span>
+<span class="fc bfc" id="L70" title="All 4 branches covered.">                if (b&lt;0 || v&lt;t.values[b]) { e=c; c=b; b=i; }</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">                else if (v&gt;t.values[b]) {</span>
+<span class="pc bpc" id="L72" title="1 of 4 branches missed.">                    if (c&lt;0 || v&lt;t.values[c]) { e=c; c=i; }</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">                    else if (v&gt;t.values[c]) e=i;</span>
                 }
             }
         }
-<span class="fc" id="L97">        return geometricFit(t,a,b,c,e);</span>
+<span class="fc" id="L77">        return geometricFit(t,a,b,c,e);</span>
     }
 
     // Refine a scale and intercept on the same cached column. Omit a
     // unit factor and test a zero intercept before adjusting both.
     private ScientificFormula fit(Term t,int a,int b) {
-<span class="fc" id="L103">        double u=t.values[a],v=t.values[b];</span>
-<span class="pc bpc" id="L104" title="2 of 4 branches missed.">        if (!Double.isFinite(u+v) || u==v) return null;</span>
-<span class="fc" id="L105">        var m=rational((y[b]-y[a])/(v-u));</span>
-<span class="fc bfc" id="L106" title="All 2 branches covered.">        if (m==null) return null;</span>
-<span class="fc" id="L107">        double slope=m.applyAsDouble(x[a]);</span>
-<span class="pc bpc" id="L108" title="1 of 2 branches missed.">        if (slope==0) return null;</span>
-<span class="pc bpc" id="L109" title="1 of 2 branches missed.">        var scaled=slope==1 ? t.f : m.multiply(t.f);</span>
-<span class="pc bpc" id="L110" title="1 of 2 branches missed.">        if (valid(scaled)) return scaled;</span>
-<span class="fc" id="L111">        var offset=rational(Math.fma(-slope,u,y[a]));</span>
-<span class="pc bpc" id="L112" title="1 of 2 branches missed.">        if (offset==null) return null;</span>
-<span class="fc" id="L113">        var f=scaled.add(offset);</span>
-<span class="fc bfc" id="L114" title="All 2 branches covered.">        return valid(f) ? f : null;</span>
+<span class="fc" id="L83">        double u=t.values[a],v=t.values[b];</span>
+<span class="pc bpc" id="L84" title="2 of 4 branches missed.">        if (!Double.isFinite(u+v) || u==v) return null;</span>
+<span class="fc" id="L85">        var m=rational((y[b]-y[a])/(v-u));</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        if (m==null) return null;</span>
+<span class="fc" id="L87">        double slope=m.applyAsDouble(x[a]);</span>
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">        if (slope==0) return null;</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">        var scaled=slope==1 ? t.f : m.multiply(t.f);</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        if (valid(scaled)) return scaled;</span>
+<span class="fc" id="L91">        var offset=rational(Math.fma(-slope,u,y[a]));</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">        if (offset==null) return null;</span>
+<span class="fc" id="L93">        var f=scaled.add(offset);</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        return valid(f) ? f : null;</span>
     }
 
     // Probe the surrogate only. A gradient relation is a proposal, never
     // evidence of equality with the unknown target.
     private double derivative(ScientificFormula f,int i,int j) {
-<span class="fc" id="L120">        var row=x[i].clone();</span>
-<span class="fc" id="L121">        double h=1e-5*Math.max(1,Math.abs(row[j]));</span>
-<span class="fc" id="L122">        row[j]=x[i][j]+h;</span>
-<span class="fc" id="L123">        double a=f.applyAsDouble(row);</span>
-<span class="fc" id="L124">        row[j]=x[i][j]-h;</span>
-<span class="fc" id="L125">        return (a-f.applyAsDouble(row))/(2*h);</span>
+<span class="fc" id="L100">        var row=x[i].clone();</span>
+<span class="fc" id="L101">        double h=1e-5*Math.max(1,Math.abs(row[j]));</span>
+<span class="fc" id="L102">        row[j]=x[i][j]+h;</span>
+<span class="fc" id="L103">        double a=f.applyAsDouble(row);</span>
+<span class="fc" id="L104">        row[j]=x[i][j]-h;</span>
+<span class="fc" id="L105">        return (a-f.applyAsDouble(row))/(2*h);</span>
     }
 
     private Proposal symmetry(ScientificFormula hint) {
-<span class="fc bfc" id="L129" title="All 4 branches covered.">        for (int j=0;j&lt;lo.length;j++) for (int k=0;k&lt;j;k++) {</span>
-<span class="pc bpc" id="L130" title="1 of 2 branches missed.">            if (deadline.stopRequested()) return null;</span>
-<span class="fc" id="L131">            var z=symmetricTerm(hint,j,k);</span>
-<span class="fc bfc" id="L132" title="All 2 branches covered.">            if (z==null) continue;</span>
-<span class="fc" id="L133">            int b=distinctRow(z);</span>
-<span class="pc bpc" id="L134" title="1 of 2 branches missed.">            if (b==y.length) continue;</span>
-<span class="fc" id="L135">            var f=geometric(z);</span>
-<span class="pc bpc" id="L136" title="1 of 2 branches missed.">            if (f!=null) return new Proposal(f,&quot;symmetry&quot;);</span>
-<span class="fc" id="L137">            f=fit(z,0,b);</span>
-<span class="pc bpc" id="L138" title="1 of 2 branches missed.">            if (f!=null) return new Proposal(f,&quot;symmetry&quot;);</span>
-<span class="fc" id="L139">            Term exponent=z;</span>
-<span class="fc bfc" id="L140" title="All 2 branches covered.">            for (int depth=1;depth&lt;=2;depth++) {</span>
-<span class="pc bpc" id="L141" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return null;</span>
-<span class="fc" id="L142">                exponent=combine(exponent,Op.EXP,null);</span>
-<span class="fc" id="L143">                f=fit(exponent,0,b);</span>
-<span class="fc bfc" id="L144" title="All 2 branches covered.">                if (f!=null) return new Proposal(f,&quot;symmetry&quot;);</span>
+<span class="fc bfc" id="L109" title="All 4 branches covered.">        for (int j=0;j&lt;lo.length;j++) for (int k=0;k&lt;j;k++) {</span>
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">            if (deadline.stopRequested()) return null;</span>
+<span class="fc" id="L111">            var z=symmetricTerm(hint,j,k);</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            if (z==null) continue;</span>
+<span class="fc" id="L113">            int b=distinctRow(z);</span>
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">            if (b==y.length) continue;</span>
+<span class="fc" id="L115">            var f=geometric(z);</span>
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">            if (f!=null) return new Proposal(f,&quot;symmetry&quot;);</span>
+<span class="fc" id="L117">            f=fit(z,0,b);</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">            if (f!=null) return new Proposal(f,&quot;symmetry&quot;);</span>
+<span class="fc" id="L119">            Term exponent=z;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">            for (int depth=1;depth&lt;=2;depth++) {</span>
+<span class="pc bpc" id="L121" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return null;</span>
+<span class="fc" id="L122">                exponent=combine(exponent,Op.EXP,null);</span>
+<span class="fc" id="L123">                f=fit(exponent,0,b);</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">                if (f!=null) return new Proposal(f,&quot;symmetry&quot;);</span>
             }
-<span class="fc" id="L146">            f=periodicOrSquare(z,b);</span>
-<span class="pc bpc" id="L147" title="1 of 2 branches missed.">            if (f!=null) return new Proposal(f,&quot;symmetry&quot;);</span>
+<span class="fc" id="L126">            f=periodicOrSquare(z,b);</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">            if (f!=null) return new Proposal(f,&quot;symmetry&quot;);</span>
         }
-<span class="fc" id="L149">        return null;</span>
+<span class="fc" id="L129">        return null;</span>
     }
 
     private static Proposal proposeStructure(double[][] x,double[] y,String text,
         EquationSearchDeadline deadline,int d,boolean discrete,boolean close) {
-<span class="fc" id="L154">        boolean abs=text.contains(&quot;bs(&quot;);</span>
-<span class="pc bpc" id="L155" title="2 of 10 branches missed.">        boolean inspect=text.length()&lt;=320 &amp;&amp; (abs || d&gt;1 &amp;&amp; (text.contains(&quot;exp(&quot;) || text.contains(&quot;sin(&quot;)));</span>
-<span class="pc bpc" id="L156" title="1 of 4 branches missed.">        if (!discrete &amp;&amp; !inspect) return null;</span>
-<span class="fc" id="L157">        var s=new ModularSearch(x,y,deadline);</span>
-<span class="fc bfc" id="L158" title="All 2 branches covered.">        for (int j=0;j&lt;d;j++) s.store(input(j));</span>
-<span class="fc bfc" id="L159" title="All 2 branches covered.">        if (discrete) {</span>
-<span class="fc bfc" id="L160" title="All 2 branches covered.">            for (int j=0;j&lt;d;j++) {</span>
-<span class="fc" id="L161">                var f=s.geometric(s.bank.get(j));</span>
-<span class="fc bfc" id="L162" title="All 2 branches covered.">                if (f!=null) return new Proposal(f,&quot;geometric&quot;);</span>
+<span class="fc" id="L134">        boolean abs=text.contains(&quot;bs(&quot;);</span>
+<span class="pc bpc" id="L135" title="2 of 10 branches missed.">        boolean inspect=text.length()&lt;=320 &amp;&amp; (abs || d&gt;1 &amp;&amp; (text.contains(&quot;exp(&quot;) || text.contains(&quot;sin(&quot;)));</span>
+<span class="pc bpc" id="L136" title="1 of 4 branches missed.">        if (!discrete &amp;&amp; !inspect) return null;</span>
+<span class="fc" id="L137">        var s=new ModularSearch(x,y,deadline);</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        for (int j=0;j&lt;d;j++) s.store(input(j));</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        if (discrete) {</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">            for (int j=0;j&lt;d;j++) {</span>
+<span class="fc" id="L141">                var f=s.geometric(s.bank.get(j));</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">                if (f!=null) return new Proposal(f,&quot;geometric&quot;);</span>
             }
         }
-<span class="pc bpc" id="L165" title="1 of 4 branches missed.">        if (!close || !inspect) return null;</span>
-<span class="fc" id="L166">        var hint=signedHint(x,y,text,deadline);</span>
-<span class="pc bpc" id="L167" title="1 of 2 branches missed.">        if (hint==null) return null;</span>
-<span class="pc bpc" id="L168" title="1 of 6 branches missed.">        if (abs &amp;&amp; !hint.expression().contains(&quot;abs(&quot;) &amp;&amp; s.valid(hint)) return new Proposal(hint,&quot;signed&quot;);</span>
-<span class="fc" id="L169">        return s.symmetry(hint);</span>
+<span class="pc bpc" id="L145" title="1 of 4 branches missed.">        if (!close || !inspect) return null;</span>
+<span class="fc" id="L146">        var hint=signedHint(x,y,text,deadline);</span>
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">        if (hint==null) return null;</span>
+<span class="pc bpc" id="L148" title="1 of 6 branches missed.">        if (abs &amp;&amp; !hint.expression().contains(&quot;abs(&quot;) &amp;&amp; s.valid(hint)) return new Proposal(hint,&quot;signed&quot;);</span>
+<span class="fc" id="L149">        return s.symmetry(hint);</span>
     }
 
     private ScientificFormula geometricFit(Term t,int a,int b,int c,int e) {
-<span class="pc bpc" id="L173" title="2 of 4 branches missed.">        if (e&lt;0 || y[b]==y[a]) return null;</span>
-<span class="fc" id="L174">        double h=t.values[b]-t.values[a];</span>
-<span class="fc bfc" id="L175" title="All 2 branches covered.">        if (h!=t.values[c]-t.values[b]) return null;</span>
-<span class="fc" id="L176">        double base=Math.pow((y[c]-y[b])/(y[b]-y[a]),1/h);</span>
-<span class="pc bpc" id="L177" title="3 of 6 branches missed.">        if (!(base&gt;0 &amp;&amp; base&lt;=1e6 &amp;&amp; Math.abs(base-1)&gt;1e-6)) return null;</span>
-<span class="fc" id="L178">        var q=rational(base);</span>
-<span class="pc bpc" id="L179" title="1 of 2 branches missed.">        if (q==null) return null;</span>
-<span class="fc" id="L180">        return fit(combine(store(q),Op.POWER,t),a,b);</span>
+<span class="pc bpc" id="L153" title="2 of 4 branches missed.">        if (e&lt;0 || y[b]==y[a]) return null;</span>
+<span class="fc" id="L154">        double h=t.values[b]-t.values[a];</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        if (h!=t.values[c]-t.values[b]) return null;</span>
+<span class="fc" id="L156">        double base=Math.pow((y[c]-y[b])/(y[b]-y[a]),1/h);</span>
+<span class="pc bpc" id="L157" title="3 of 6 branches missed.">        if (!(base&gt;0 &amp;&amp; base&lt;=1e6 &amp;&amp; Math.abs(base-1)&gt;1e-6)) return null;</span>
+<span class="fc" id="L158">        var q=rational(base);</span>
+<span class="pc bpc" id="L159" title="1 of 2 branches missed.">        if (q==null) return null;</span>
+<span class="fc" id="L160">        return fit(combine(store(q),Op.POWER,t),a,b);</span>
     }
 
     private Term symmetricTerm(ScientificFormula hint,int j,int k) {
-<span class="fc" id="L184">        boolean sum=true,diff=true,product=true;</span>
-<span class="fc bfc" id="L185" title="All 2 branches covered.">        for (int i=0;i&lt;3;i++) {</span>
-<span class="fc" id="L186">            double a=derivative(hint,i,j),b=derivative(hint,i,k);</span>
-<span class="pc bpc" id="L187" title="3 of 6 branches missed.">            if (!Double.isFinite(a+b) || a==0 || b==0) { sum=diff=product=false; break; }</span>
-<span class="fc bfc" id="L188" title="All 2 branches covered.">            sum &amp;= Math.abs(a-b)&lt;1e-6*Math.abs(a);</span>
-<span class="pc bpc" id="L189" title="1 of 2 branches missed.">            diff &amp;= Math.abs(a+b)&lt;1e-6*Math.abs(a);</span>
-<span class="fc bfc" id="L190" title="All 2 branches covered.">            product &amp;= Math.abs(x[i][j]*a-x[i][k]*b)&lt;1e-6*Math.abs(x[i][j]*a);</span>
+<span class="fc" id="L164">        boolean sum=true,diff=true,product=true;</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        for (int i=0;i&lt;3;i++) {</span>
+<span class="fc" id="L166">            double a=derivative(hint,i,j),b=derivative(hint,i,k);</span>
+<span class="pc bpc" id="L167" title="3 of 6 branches missed.">            if (!Double.isFinite(a+b) || a==0 || b==0) { sum=diff=product=false; break; }</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            sum &amp;= Math.abs(a-b)&lt;1e-6*Math.abs(a);</span>
+<span class="pc bpc" id="L169" title="1 of 2 branches missed.">            diff &amp;= Math.abs(a+b)&lt;1e-6*Math.abs(a);</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">            product &amp;= Math.abs(x[i][j]*a-x[i][k]*b)&lt;1e-6*Math.abs(x[i][j]*a);</span>
         }
-<span class="pc bpc" id="L192" title="1 of 6 branches missed.">        if (!sum &amp;&amp; !diff &amp;&amp; !product) return null;</span>
-<span class="pc bpc" id="L193" title="1 of 4 branches missed.">        return combine(bank.get(j),sum ? Op.ADD : diff ? Op.SUBTRACT : Op.MULTIPLY,bank.get(k));</span>
+<span class="pc bpc" id="L172" title="1 of 6 branches missed.">        if (!sum &amp;&amp; !diff &amp;&amp; !product) return null;</span>
+<span class="pc bpc" id="L173" title="1 of 4 branches missed.">        return combine(bank.get(j),sum ? Op.ADD : diff ? Op.SUBTRACT : Op.MULTIPLY,bank.get(k));</span>
     }
 
     private int distinctRow(Term z) {
-<span class="fc" id="L197">        int b=1;</span>
-<span class="pc bpc" id="L198" title="2 of 4 branches missed.">        while (b&lt;y.length &amp;&amp; z.values[b]==z.values[0]) b++;</span>
-<span class="fc" id="L199">        return b;</span>
+<span class="fc" id="L177">        int b=1;</span>
+<span class="pc bpc" id="L178" title="2 of 4 branches missed.">        while (b&lt;y.length &amp;&amp; z.values[b]==z.values[0]) b++;</span>
+<span class="fc" id="L179">        return b;</span>
     }
 
     private ScientificFormula periodicOrSquare(Term z,int b) {
-<span class="fc" id="L203">        var f=fit(combine(z,Op.SIN,null),0,b);</span>
-<span class="pc bpc" id="L204" title="1 of 2 branches missed.">        if (f==null) f=fit(combine(z,Op.MULTIPLY,z),0,b);</span>
-<span class="fc" id="L205">        return f;</span>
+<span class="fc" id="L183">        var f=fit(combine(z,Op.SIN,null),0,b);</span>
+<span class="pc bpc" id="L184" title="1 of 2 branches missed.">        if (f==null) f=fit(combine(z,Op.MULTIPLY,z),0,b);</span>
+<span class="fc" id="L185">        return f;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>StructureValidation.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">StructureValidation.java</span></div><h1>StructureValidation.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+
+/**
+ * Grouped prediction with independent searches. A stage may contribute several
+ * structures, but only identical ordered structures can pool validation errors.
+ * Scalar leaves are parameters except for literal powers. IDs are local to one run.
+ * The flow CPU allocation is divided among searches including the final refit.
+ * Menu fitting, structural matching and validation are additional work.
+ */
+public final class StructureValidation {
+    private StructureValidation() {}
+
+<span class="fc" id="L20">    public record Key(String stage, int structure) {}</span>
+<span class="fc" id="L21">    public enum Status { ELIGIBLE, MISSING_FOLD, MISSING_REFIT, NONFINITE, NO_GROUPS }</span>
+    /** NaN marks a missing fold. Infinite loss marks a failed prediction. */
+    public record Score(Key key, List&lt;Double&gt; errors, double total, Status status) {
+<span class="fc" id="L24">        public Score { errors = List.copyOf(errors); }</span>
+    }
+    public record Result(ScientificFormula model, Score winner, List&lt;Score&gt; scores, int opaque) {
+<span class="fc" id="L27">        public Result { scores = List.copyOf(scores); }</span>
+    }
+
+<span class="fc" id="L30">    static final class Shapes {</span>
+<span class="fc" id="L31">        private record Node(ScientificFormula.Op op, int left, int right, long exponent) {}</span>
+<span class="fc" id="L32">        private final Map&lt;Node,Integer&gt; ids = new HashMap&lt;&gt;();</span>
+
+        int id(ScientificFormula formula) {
+<span class="fc" id="L35">            var slots = SharedFormula.compile(formula).slots();</span>
+<span class="fc" id="L36">            int[] keys = new int[slots.size()];</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            for (int i = 0; i &lt; keys.length; i++) {</span>
+<span class="fc" id="L38">                var s = slots.get(i);</span>
+                Node node;
+<span class="fc bfc" id="L40" title="All 2 branches covered.">                if (s.op() == null) node = new Node(null,s.left(),-1,0);</span>
+                else {
+<span class="fc" id="L42">                    var r = slots.get(s.right());</span>
+<span class="pc bpc" id="L43" title="2 of 6 branches missed.">                    long exponent = s.op() == ScientificFormula.Op.POWER &amp;&amp; r.op() == null &amp;&amp; r.left() &lt; 0</span>
+<span class="fc" id="L44">                            ? Double.doubleToRawLongBits(r.literal()) : 0;</span>
+<span class="fc" id="L45">                    node = new Node(s.op(),keys[s.left()],keys[s.right()],exponent);</span>
+                }
+<span class="fc" id="L47">                keys[i] = ids.computeIfAbsent(node,k -&gt; ids.size()+1);</span>
+            }
+<span class="fc" id="L49">            return keys[keys.length-1];</span>
+        }
+    }
+
+    private static final class History {
+        final List&lt;Double&gt; errors;
+        ScientificFormula refit;
+
+<span class="fc" id="L57">        History(int folds) {</span>
+<span class="fc" id="L58">            errors = new ArrayList&lt;&gt;(java.util.Collections.nCopies(folds,Double.NaN));</span>
+<span class="fc" id="L59">        }</span>
+
+        Score score(Key key) {
+<span class="fc" id="L62">            double total = errors.stream().mapToDouble(Double::doubleValue).sum();</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            Status status = errors.isEmpty() ? Status.NO_GROUPS :</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">                    errors.contains(Double.NaN) ? Status.MISSING_FOLD :</span>
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">                    refit == null ? Status.MISSING_REFIT :</span>
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">                    !Double.isFinite(total) ? Status.NONFINITE : Status.ELIGIBLE;</span>
+<span class="fc" id="L67">            return new Score(key,errors,total,status);</span>
+        }
+    }
+
+    public static Result select(SearchFlow plan, double[][] x, double[] y, TransferLibrary library) {
+<span class="pc" id="L72">        return select(plan,x,y,library,ignored -&gt; {});</span>
+    }
+
+    static Result select(SearchFlow plan, double[][] x, double[] y, TransferLibrary library,
+                         Consumer&lt;FormulaLeaders&gt; observe) {
+<span class="fc" id="L77">        TransferFit.check(x,y);</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">        if (!plan.bindings().isEmpty()) throw new IllegalArgumentException(&quot;Expected an unbound predictive plan&quot;);</span>
+<span class="fc" id="L79">        var folds = TransferFit.folds(x,y);</span>
+<span class="fc" id="L80">        var sliceMillis = plan.milliseconds() / (folds.size() + 1);</span>
+<span class="fc bfc" id="L81" title="All 8 branches covered.">        boolean search = sliceMillis &gt; 0 &amp;&amp; !folds.isEmpty() &amp;&amp; folds.stream().allMatch(f -&gt; f.y().length &gt;= 8);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        var slice = search ? new SearchFlow(sliceMillis,plan.steps(),</span>
+<span class="fc" id="L83">                plan.language(),List.of(),plan.operationLimit()) : null;</span>
+<span class="fc" id="L84">        var menu = TransferFit.menu(library.select(plan.language(),18));</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        if (folds.isEmpty()) menu = menu.subList(0,1);</span>
+<span class="fc" id="L86">        var shapes = new Shapes();</span>
+<span class="fc" id="L87">        var histories = new LinkedHashMap&lt;Key,History&gt;();</span>
+<span class="fc" id="L88">        int opaque = 0;</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        for (int i = 0; i &lt;= folds.size(); i++) {</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">            var fold = i == folds.size() ? new TransferFit.Fold(x,y,new int[0]) : folds.get(i);</span>
+<span class="fc" id="L91">            var candidates = fitMenu(plan,fold,menu,shapes);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (slice != null) {</span>
+<span class="fc" id="L93">                var archive = slice.fit(fold.x(),fold.y(),library);</span>
+<span class="fc" id="L94">                observe.accept(archive);</span>
+<span class="fc" id="L95">                opaque += includeArchive(archive,shapes,candidates);</span>
+            }
+<span class="fc bfc" id="L97" title="All 2 branches covered.">            for (var e : candidates.entrySet()) {</span>
+<span class="fc" id="L98">                var h = histories.computeIfAbsent(e.getKey(),k -&gt; new History(folds.size()));</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">                if (i == folds.size()) h.refit = e.getValue();</span>
+                else {
+<span class="fc" id="L101">                    double loss = 0;</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">                    for (int row : fold.validation()) {</span>
+<span class="fc" id="L103">                        double diff = e.getValue().applyAsDouble(x[row])-y[row];</span>
+<span class="fc" id="L104">                        loss += diff*diff;</span>
+                    }
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">                    h.errors.set(i,Double.isFinite(loss) ? loss : Double.POSITIVE_INFINITY);</span>
+                }
+<span class="fc" id="L108">            }</span>
+        }
+<span class="fc" id="L110">        var scores = new ArrayList&lt;Score&gt;();</span>
+<span class="fc" id="L111">        Score best = null;</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        for (var e : histories.entrySet()) {</span>
+<span class="fc" id="L113">            var score = e.getValue().score(e.getKey());</span>
+<span class="fc" id="L114">            scores.add(score);</span>
+<span class="pc bpc" id="L115" title="1 of 6 branches missed.">            if ((score.status() == Status.ELIGIBLE || score.status() == Status.NO_GROUPS)</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">                    &amp;&amp; (best == null || score.total() &lt; best.total())) best = score;</span>
+<span class="fc" id="L117">        }</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">        if (best == null) throw new IllegalStateException(&quot;No admissible stable formula&quot;);</span>
+<span class="fc" id="L119">        return new Result(histories.get(best.key()).refit,best,scores,opaque);</span>
+    }
+
+    private static Map&lt;Key,ScientificFormula&gt; fitMenu(SearchFlow plan, TransferFit.Fold fold,
+                                                       List&lt;TransferFit.Recipe&gt; menu, Shapes shapes) {
+<span class="fc" id="L124">        var candidates = new LinkedHashMap&lt;Key,ScientificFormula&gt;();</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        for (int j = 0; j &lt; menu.size(); j++) {</span>
+            try {
+<span class="fc" id="L127">                var model = TransferFit.fit(fold.x(),fold.y(),menu.get(j),true);</span>
+<span class="pc bpc" id="L128" title="2 of 4 branches missed.">                if (model.directOperationCount() &lt;= plan.operationLimit() &amp;&amp; plan.language().allows(model))</span>
+<span class="fc" id="L129">                    candidates.put(new Key(&quot;menu/&quot;+j,shapes.id(model)),model);</span>
+<span class="nc" id="L130">            } catch (ArithmeticException ignored) {</span>
+                // A failed fit cannot supply a validation or refit slot.
+<span class="fc" id="L132">            }</span>
+        }
+<span class="fc" id="L134">        return candidates;</span>
+    }
+
+    private static int includeArchive(FormulaLeaders archive, Shapes shapes, Map&lt;Key,ScientificFormula&gt; candidates) {
+<span class="fc" id="L138">        int opaque = 0;</span>
+<span class="fc" id="L139">        var local = new LinkedHashMap&lt;Key,FormulaLeaders.Entry&gt;();</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        for (var entry : archive.entries()) {</span>
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">            if (entry.formula().portableTree().isEmpty()) { opaque++; continue; }</span>
+<span class="fc" id="L142">            var key = new Key(entry.stage(),shapes.id(entry.formula()));</span>
+<span class="fc" id="L143">            local.merge(key,entry,StructureValidation::better);</span>
+<span class="fc" id="L144">        }</span>
+<span class="fc" id="L145">        local.forEach((key,entry) -&gt; candidates.put(key,entry.formula()));</span>
+<span class="fc" id="L146">        return opaque;</span>
+    }
+
+    private static FormulaLeaders.Entry better(FormulaLeaders.Entry a, FormulaLeaders.Entry b) {
+<span class="nc" id="L150">        int cmp = Double.compare(a.knownRmse(),b.knownRmse());</span>
+<span class="nc bnc" id="L151" title="All 6 branches missed.">        return cmp &lt; 0 || (cmp == 0 &amp;&amp; a.formula().compareSize(b.formula()) &lt;= 0) ? a : b;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

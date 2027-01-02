@@ -103,7 +103,7 @@ final class ConditionFrequencySearch {
 <span class="nc" id="L103">            double error = Math.max(interiorError, edgeError);</span>
 <span class="nc bnc" id="L104" title="All 6 branches missed.">            if (interiorError &lt; baselineInterior &amp;&amp; edgeError &lt; baselineEdge &amp;&amp; error &lt; bestError) {</span>
 <span class="nc" id="L105">                var model = new EquationModel(&quot;condition_angular_frequency&quot;, frequency.expression(),</span>
-<span class="nc" id="L106">                        frequency.operationCount() + 1, law.terms + 1, frequency);</span>
+<span class="nc" id="L106">                        frequency.boundedOperationCount() + 1, law.terms + 1, frequency);</span>
 <span class="nc" id="L107">                best = new FrequencyLawResult(model, design.axis(), fitted, interior.radians.length, edge.radians.length,</span>
                         interiorError, edgeError, baselineInterior, baselineEdge);
 <span class="nc" id="L109">                bestError = error;</span>
@@ -253,7 +253,7 @@ final class ConditionFrequencySearch {
 <span class="nc" id="L253">        var expression = ScientificFormula.literal(offset)</span>
 <span class="nc" id="L254">                .add(ScientificFormula.literal(cosine).multiply(angle.cos()))</span>
 <span class="nc" id="L255">                .add(ScientificFormula.literal(sine).multiply(angle.sin()));</span>
-<span class="nc" id="L256">        return new EquationModel(&quot;condition_frequency&quot;, expression.expression(), expression.operationCount() + 1,</span>
+<span class="nc" id="L256">        return new EquationModel(&quot;condition_frequency&quot;, expression.expression(), expression.boundedOperationCount() + 1,</span>
                 4 + frequency.terms, expression);
     }
 

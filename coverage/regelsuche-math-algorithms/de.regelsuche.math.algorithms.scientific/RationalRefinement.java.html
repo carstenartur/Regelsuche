@@ -21,7 +21,7 @@ final class RationalRefinement {
     static Optional&lt;ScientificFormula&gt; propose(ScientificFormula original, double[][] x, double[] y,
                                                  EquationSearchDeadline deadline) {
 <span class="pc bpc" id="L23" title="3 of 6 branches missed.">        if (deadline.stopRequested() || x.length &lt; 10 || x.length != y.length</span>
-<span class="pc bpc" id="L24" title="3 of 6 branches missed.">                || original.portableTree().isEmpty() || original.depth() &gt; 48 || original.operationCount() &gt; 300)</span>
+<span class="pc bpc" id="L24" title="3 of 6 branches missed.">                || original.portableTree().isEmpty() || original.depth() &gt; 48 || original.boundedOperationCount() &gt; 300)</span>
 <span class="nc" id="L25">            return Optional.empty();</span>
 <span class="fc" id="L26">        var tree = original.tree();</span>
 <span class="pc bpc" id="L27" title="1 of 2 branches missed.">        if (!uncertain(tree)) return Optional.empty();</span>
@@ -35,7 +35,7 @@ final class RationalRefinement {
         // dyadic observation, independently of Horner rounding in the returned tree.
 <span class="pc bpc" id="L36" title="1 of 4 branches missed.">        if (exact.isPresent() &amp;&amp; precise(original, exact.get(), x, y, deadline, true)) return exact;</span>
 <span class="fc" id="L37">        var rewrite = rationalize(tree);</span>
-<span class="pc bpc" id="L38" title="1 of 6 branches missed.">        if (rewrite.tree().equals(tree) || !integralLeaves(rewrite.tree()) || !precise(original, rewrite, x, y, deadline, false)) return Optional.empty();</span>
+<span class="fc bfc" id="L38" title="All 6 branches covered.">        if (rewrite.tree().equals(tree) || !integralLeaves(rewrite.tree()) || !precise(original, rewrite, x, y, deadline, false)) return Optional.empty();</span>
 <span class="fc" id="L39">        return Optional.of(rewrite);</span>
     }
 
@@ -58,8 +58,8 @@ final class RationalRefinement {
 
     private static boolean integralLeaves(Expr tree) {
 <span class="fc bfc" id="L60" title="All 2 branches covered.">        if (!(tree instanceof FunctionExpr f)) return true;</span>
-<span class="pc bpc" id="L61" title="1 of 4 branches missed.">        if (isLiteral(f)) return literalValue(f) == Math.rint(literalValue(f));</span>
-<span class="pc bpc" id="L62" title="1 of 4 branches missed.">        for (var c : f.arguments()) if (!integralLeaves(c)) return false;</span>
+<span class="fc bfc" id="L61" title="All 4 branches covered.">        if (isLiteral(f)) return literalValue(f) == Math.rint(literalValue(f));</span>
+<span class="fc bfc" id="L62" title="All 4 branches covered.">        for (var c : f.arguments()) if (!integralLeaves(c)) return false;</span>
 <span class="fc" id="L63">        return true;</span>
     }
 
@@ -110,7 +110,7 @@ final class RationalRefinement {
         }
 <span class="fc" id="L111">        var f = (FunctionExpr)tree;</span>
 <span class="fc bfc" id="L112" title="All 2 branches covered.">        if (isLiteral(f)) return 0;</span>
-<span class="pc bpc" id="L113" title="1 of 2 branches missed.">        if (f.arguments().size() != 2) return -1;</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        if (f.arguments().size() != 2) return -1;</span>
 <span class="fc" id="L114">        int a = degree(f.argument(), axis);</span>
 <span class="fc" id="L115">        Expr right = f.arguments().get(1);</span>
 <span class="fc" id="L116">        int b = degree(right, axis);</span>
@@ -143,7 +143,7 @@ final class RationalRefinement {
 <span class="pc bpc" id="L143" title="1 of 2 branches missed.">            if (roundoff(f.arguments().get(1))) return rationalize(f.argument());</span>
         }
 <span class="fc" id="L145">        var left = rationalize(f.argument());</span>
-<span class="pc bpc" id="L146" title="1 of 2 branches missed.">        return f.arguments().size() == 1 ? left.unary(operation(f))</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        return f.arguments().size() == 1 ? left.unary(operation(f))</span>
 <span class="fc" id="L147">                : left.binary(operation(f), rationalize(f.arguments().get(1)));</span>
     }
 
@@ -167,7 +167,7 @@ final class RationalRefinement {
 <span class="pc bpc" id="L167" title="1 of 4 branches missed.">            if (q&gt;1024 || p&gt;65536) break;</span>
 <span class="fc bfc" id="L168" title="All 6 branches covered.">            if (p&gt;0 &amp;&amp; Math.abs(magnitude-(double)p/q) &lt;= (q&lt;=16 ? 5e-7 : 5e-12)*magnitude) {</span>
 <span class="fc bfc" id="L169" title="All 2 branches covered.">                var numerator = literal(value&lt;0 ? -p : p);</span>
-<span class="pc bpc" id="L170" title="1 of 2 branches missed.">                return q==1 ? numerator : numerator.divide(literal(q));</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">                return q==1 ? numerator : numerator.divide(literal(q));</span>
             }
 <span class="fc" id="L172">            p0=p1; p1=p; q0=q1; q1=q;</span>
 <span class="fc" id="L173">            next=1/(next-a);</span>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ObservedRewrite.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ObservedRewrite.java</span></div><h1>ObservedRewrite.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.function.BooleanSupplier;
+
+/** Equivalence is scoped to the supplied rows. Never use as a predictive simplifier. */
+<span class="nc" id="L8">final class ObservedRewrite {</span>
+<span class="fc" id="L9">    private record Column(double[] values) {</span>
+<span class="fc" id="L10">        @Override public int hashCode() { return Arrays.hashCode(values); }</span>
+        @Override public boolean equals(Object obj) {
+<span class="pc bpc" id="L12" title="2 of 4 branches missed.">            return obj instanceof Column c &amp;&amp; Arrays.equals(values,c.values);</span>
+        }
+    }
+
+    static ScientificFormula reduce(ScientificFormula original, double[][] x, BooleanSupplier stop) {
+<span class="pc bpc" id="L17" title="1 of 2 branches missed.">        if (original.portableTree().isEmpty())</span>
+<span class="nc" id="L18">            return original;</span>
+<span class="fc" id="L19">        var slots = SharedFormula.compile(original).slots();</span>
+<span class="fc" id="L20">        long estimate = (8L*x.length+96)*(slots.size()+(long)x[0].length);</span>
+<span class="pc bpc" id="L21" title="1 of 2 branches missed.">        if (!SearchResources.fits(estimate)) {</span>
+<span class="nc" id="L22">            SearchTrace.record(&quot;rewrite&quot;,&quot;MEMORY&quot;,original,estimate);</span>
+<span class="nc" id="L23">            return original;</span>
+        }
+<span class="fc" id="L25">        var cheapest = new HashMap&lt;Column,ScientificFormula&gt;();</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (int j = 0; j &lt; x[0].length; j++) {</span>
+<span class="fc" id="L27">            int k = j;</span>
+<span class="fc" id="L28">            cheapest.putIfAbsent(new Column(Arrays.stream(x).mapToDouble(r -&gt; r[k]).toArray()),ScientificFormula.input(j));</span>
+        }
+<span class="fc" id="L30">        var values = new double[slots.size()][x.length];</span>
+<span class="fc" id="L31">        var forms = new ScientificFormula[slots.size()];</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (int i = 0; i &lt; slots.size(); i++) {</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">            if (stop.getAsBoolean()) return original;</span>
+<span class="fc" id="L34">            var s = slots.get(i);</span>
+<span class="fc" id="L35">            int a = s.left(), b = s.right();</span>
+<span class="fc" id="L36">            var v = values[i];</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            if (s.op() == null) {</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">                forms[i] = a &lt; 0 ? ScientificFormula.literal(s.literal()) : ScientificFormula.input(a);</span>
+<span class="pc bpc" id="L39" title="1 of 4 branches missed.">                for (int j = 0; j &lt; v.length; j++) v[j] = a &lt; 0 ? s.literal() : x[j][a];</span>
+<span class="fc" id="L40">                continue;</span>
+            }
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            for (int j = 0; j &lt; v.length; j++) v[j] = s.op().evaluate(values[a][j],values[b][j]);</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">            if (!Arrays.stream(v).allMatch(Double::isFinite)) return original;</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">            var candidate = s.op().key.equals(s.op().symbol) ? forms[a].unary(s.op()) : forms[a].binary(s.op(),forms[b]);</span>
+<span class="pc bpc" id="L45" title="1 of 4 branches missed.">            if (Arrays.stream(v).allMatch(d -&gt; Double.compare(d,v[0]) == 0)) candidate = ScientificFormula.literal(v[0]);</span>
+<span class="fc" id="L46">            forms[i] = cheapest.merge(new Column(v),candidate,</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">                    (l,r) -&gt; l.compareSize(r) &lt;= 0 ? l : r);</span>
+        }
+<span class="fc" id="L49">        var result = forms[forms.length-1].shared();</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        return verified(original,result,x,stop) ? result : original;</span>
+    }
+
+    private static boolean verified(ScientificFormula original, ScientificFormula result,
+                                    double[][] x, BooleanSupplier stop) {
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (result.compareSize(original) &gt;= 0 ||</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">                result.directOperationCount() &gt; original.directOperationCount()) return false;</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        for (var row : x) {</span>
+<span class="pc bpc" id="L58" title="2 of 4 branches missed.">            if (stop.getAsBoolean() || Double.compare(original.applyAsDouble(row),result.applyAsDouble(row)) != 0)</span>
+<span class="nc" id="L59">                return false;</span>
+        }
+<span class="fc" id="L61">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -159,7 +159,7 @@ public final class AdaptiveDiscovery {
 <span class="fc bfc" id="L159" title="All 2 branches covered.">                        (lane==null || option.priority()&gt;lane.priority()))lane=option;</span>
 <span class="fc bfc" id="L160" title="All 2 branches covered.">                if(lane==null){done=true;break;}</span>
 <span class="fc" id="L161">                var candidate=propose(lane);</span>
-<span class="pc bpc" id="L162" title="1 of 6 branches missed.">                boolean accept=candidate!=null &amp;&amp; (best==null || candidate.operationCount()&lt;best.formula.operationCount())</span>
+<span class="pc bpc" id="L162" title="1 of 6 branches missed.">                boolean accept=candidate!=null &amp;&amp; (best==null || candidate.boundedOperationCount()&lt;best.formula.boundedOperationCount())</span>
 <span class="fc bfc" id="L163" title="All 2 branches covered.">                        &amp;&amp; TransformSearch.matches(candidate,x,y);</span>
 <span class="fc" id="L164">                long end=cpu.getAsLong();</span>
 <span class="pc bpc" id="L165" title="1 of 2 branches missed.">                if(end&gt;=until)break;</span>
@@ -209,7 +209,7 @@ public final class AdaptiveDiscovery {
 <span class="fc" id="L209">            return new FunctionExpr(f.name(),f.arguments().stream().map(child-&gt;rewrite(child,d)).toList());</span>
         }
         public static Optional&lt;ScientificFormula&gt; canonical(ScientificFormula f,int d) {
-<span class="pc bpc" id="L212" title="2 of 4 branches missed.">            if(f.portableTree().isEmpty() || f.operationCount()&gt;48)return Optional.empty();</span>
+<span class="pc bpc" id="L212" title="2 of 4 branches missed.">            if(f.portableTree().isEmpty() || f.boundedOperationCount()&gt;48)return Optional.empty();</span>
 <span class="fc" id="L213">            var tree=rewrite(f.tree(),d);</span>
 <span class="fc bfc" id="L214" title="All 2 branches covered.">            if(tree.equals(f.tree()))return Optional.empty();</span>
 <span class="fc" id="L215">            return Optional.of(fromPortableTree(tree,d));</span>

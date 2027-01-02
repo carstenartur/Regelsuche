@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FinalistSelection.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">FinalistSelection.java</span></div><h1>FinalistSelection.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Domain;
+import java.util.Objects;
+import java.util.function.DoubleUnaryOperator;
+
+/**
+ * Compare two frozen, certified finalists. Supply disjoint fitting and validation
+ * rows with observed targets in deployment units. Never include a test row.
+ * The reported pooled errors measure agreement on known rows, not generalization.
+ */
+public final class FinalistSelection {
+    private FinalistSelection() {}
+
+<span class="fc" id="L15">    public record Errors(double fitRmse, double validationRmse, double pooledRmse) {}</span>
+<span class="fc" id="L16">    public record Decision(ScientificFormula selected, Errors incumbent, Errors challenger,</span>
+                           boolean changedFromValidation) {}
+
+    /** Use one vote per known row. Break exact ties by validation error, then incumbent. */
+    public static Decision choose(ScientificFormula incumbent, ScientificFormula challenger, Domain domain,
+                                  double[][] fitX, double[] fitY, double[][] validationX, double[] validationY,
+                                  DoubleUnaryOperator toUnits, EquationSearchDeadline deadline) {
+<span class="fc" id="L23">        Objects.requireNonNull(toUnits);</span>
+<span class="fc" id="L24">        Objects.requireNonNull(deadline);</span>
+<span class="pc bpc" id="L25" title="2 of 4 branches missed.">        if (!domain.accepts(incumbent) || !domain.accepts(challenger))</span>
+<span class="nc" id="L26">            throw new IllegalArgumentException(&quot;Expected two certified finalists&quot;);</span>
+<span class="fc" id="L27">        var fit = score(incumbent, challenger, domain, fitX, fitY, toUnits, deadline);</span>
+<span class="fc" id="L28">        var validation = score(incumbent, challenger, domain, validationX, validationY, toUnits, deadline);</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        boolean previous = validation[1] &lt; validation[0];</span>
+<span class="fc" id="L30">        boolean replace = preferSecond(fit[0], fit[1], validation[0], validation[1]);</span>
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        return new Decision(replace ? challenger : incumbent,</span>
+<span class="fc" id="L32">                errors(fit[0], validation[0], fitY.length, validationY.length),</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">                errors(fit[1], validation[1], fitY.length, validationY.length), replace != previous);</span>
+    }
+
+    static boolean preferSecond(double fitA, double fitB, double validationA, double validationB) {
+<span class="fc" id="L37">        double a = fitA + validationA;</span>
+<span class="fc" id="L38">        double b = fitB + validationB;</span>
+<span class="pc bpc" id="L39" title="1 of 4 branches missed.">        if (!Double.isFinite(a) || !Double.isFinite(b)) throw new ArithmeticException(&quot;Invalid finalist error&quot;);</span>
+<span class="pc bpc" id="L40" title="1 of 6 branches missed.">        return b &lt; a || (b == a &amp;&amp; validationB &lt; validationA);</span>
+    }
+
+    private static Errors errors(double fit, double validation, int n, int m) {
+<span class="fc" id="L44">        var train = new FormulaError(fit, n);</span>
+<span class="fc" id="L45">        var held = new FormulaError(validation, m);</span>
+<span class="fc" id="L46">        return new Errors(train.rmse(), held.rmse(), train.plus(held).rmse());</span>
+    }
+
+    private static double[] score(ScientificFormula a, ScientificFormula b, Domain domain,
+                                  double[][] x, double[] y, DoubleUnaryOperator units,
+                                  EquationSearchDeadline deadline) {
+<span class="pc bpc" id="L52" title="2 of 4 branches missed.">        if (x.length == 0 || x.length != y.length) throw new IllegalArgumentException(&quot;Expected paired rows&quot;);</span>
+<span class="fc" id="L53">        double[] loss = new double[2];</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            if (deadline.stopRequested()) throw new java.util.concurrent.CancellationException(&quot;Incomplete comparison&quot;);</span>
+<span class="fc" id="L56">            domain.check(x[i]);</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            if (!Double.isFinite(y[i])) throw new IllegalArgumentException(&quot;Nonfinite observation&quot;);</span>
+<span class="fc" id="L58">            loss[0] += FormulaError.squared(a, x[i], y[i], units);</span>
+<span class="fc" id="L59">            loss[1] += FormulaError.squared(b, x[i], y[i], units);</span>
+        }
+<span class="fc" id="L61">        return loss;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

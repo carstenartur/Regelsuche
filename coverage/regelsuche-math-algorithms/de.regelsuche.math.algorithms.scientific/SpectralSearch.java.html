@@ -145,7 +145,7 @@ public final class SpectralSearch {
 <span class="pc bpc" id="L145" title="1 of 2 branches missed.">            if(offset!=0)f=f.add(literal(offset));</span>
             // Profile Gaussian likelihood with a description-length penalty
             // for each operation and fitted parameter, on the SSE scale.
-<span class="pc bpc" id="L148" title="2 of 4 branches missed.">            int complexity=f.operationCount()+(b==null?1:2)+(offset==0?0:1);</span>
+<span class="pc bpc" id="L148" title="2 of 4 branches missed.">            int complexity=f.boundedOperationCount()+(b==null?1:2)+(offset==0?0:1);</span>
 <span class="fc" id="L149">            double score=loss*Math.exp(complexity*Math.log(y.length)/y.length);</span>
 <span class="pc bpc" id="L150" title="1 of 4 branches missed.">            if(score&gt;=best.score || !FormulaDomain.finiteOn(f,lo,hi))return;</span>
             // Each training chord supplies a directional derivative and a
@@ -226,10 +226,10 @@ public final class SpectralSearch {
 <span class="fc" id="L226">            char c=incumbent.charAt(i);</span>
 <span class="pc bpc" id="L227" title="3 of 8 branches missed.">            if (&quot;+-*/&quot;.indexOf(c)&gt;=0 || c=='(' &amp;&amp; i&gt;0 &amp;&amp; Character.isLetter(incumbent.charAt(i-1)))ops++;</span>
         }
-<span class="pc bpc" id="L229" title="3 of 4 branches missed.">        if (ops&lt;=5 &amp;&amp; f.operationCount()&gt;=ops)return null;</span>
+<span class="pc bpc" id="L229" title="3 of 4 branches missed.">        if (ops&lt;=5 &amp;&amp; f.boundedOperationCount()&gt;=ops)return null;</span>
 <span class="pc bpc" id="L230" title="5 of 6 branches missed.">        if (ops&lt;=5 &amp;&amp; incumbent.contains(&quot;x&quot;)) for(int j=0;j&lt;x[0].length;j++)</span>
 <span class="nc bnc" id="L231" title="All 4 branches missed.">            if(incumbent.contains(&quot;x&quot;+j) &amp;&amp; !text.contains(&quot;x&quot;+j))return null;</span>
-<span class="pc bpc" id="L232" title="2 of 4 branches missed.">        if(f.operationCount()&gt;2 &amp;&amp; poorlyResolved(f.tree())&gt;0)return null;</span>
+<span class="pc bpc" id="L232" title="2 of 4 branches missed.">        if(f.boundedOperationCount()&gt;2 &amp;&amp; poorlyResolved(f.tree())&gt;0)return null;</span>
 <span class="fc" id="L233">        return result;</span>
     }
 }

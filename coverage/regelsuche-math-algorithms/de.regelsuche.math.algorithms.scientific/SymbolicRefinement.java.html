@@ -57,7 +57,7 @@ public final class SymbolicRefinement {
     static Optional&lt;Edit&gt; suggest(ScientificFormula model, double[][] x,
                                   LongSupplier clock, long deadline, Domain domain) {
 <span class="pc bpc" id="L59" title="3 of 6 branches missed.">        if (x.length &lt; 10 || model.portableTree().isEmpty() || model.depth() &gt; 64</span>
-<span class="pc bpc" id="L60" title="1 of 2 branches missed.">                || model.operationCount() &gt; 500) return Optional.empty();</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">                || model.boundedOperationCount() &gt; 500) return Optional.empty();</span>
 <span class="fc" id="L61">        var search = new SymbolicRefinement(x, clock, deadline, domain);</span>
 <span class="fc bfc" id="L62" title="All 2 branches covered.">        if (search.done()) return Optional.empty();</span>
 <span class="fc" id="L63">        var candidate = search.rewrite(model.tree());</span>

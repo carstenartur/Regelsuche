@@ -56,7 +56,7 @@ import java.util.function.Predicate;
 <span class="fc" id="L56">        int invalid=0;</span>
 <span class="fc" id="L57">        double peak=0,order=0;</span>
 <span class="pc bpc" id="L58" title="1 of 2 branches missed.">        var tree=m.archiveFormula().filter(f-&gt;f.portableTree().isPresent()</span>
-<span class="pc bpc" id="L59" title="2 of 4 branches missed.">                &amp;&amp; f.depth()&lt;=128 &amp;&amp; f.operationCount()&lt;=1024);</span>
+<span class="pc bpc" id="L59" title="2 of 4 branches missed.">                &amp;&amp; f.depth()&lt;=128 &amp;&amp; f.boundedOperationCount()&lt;=1024);</span>
 <span class="fc bfc" id="L60" title="All 2 branches covered.">        for (var ray:probes) {</span>
 <span class="pc bpc" id="L61" title="1 of 2 branches missed.">            double a=tree.isPresent() ? RealFormulaEvaluation.evaluate(tree.get(),ray.near()).value()</span>
 <span class="pc" id="L62">                    .orElse(Double.NaN) : m.predict(ray.near());</span>
@@ -109,8 +109,8 @@ import java.util.function.Predicate;
 <span class="fc" id="L109">                checks+=2;</span>
 <span class="pc bpc" id="L110" title="1 of 2 branches missed.">                if (Double.compare(m.predict(row),f.applyAsDouble(row))!=0) { same=false; break; }</span>
             }
-<span class="pc bpc" id="L112" title="2 of 4 branches missed.">            if (same &amp;&amp; f.operationCount()+1&lt;m.complexity()) {</span>
-<span class="fc" id="L113">                var replacement=new EquationModel(m.family(),f.expression(),1+f.operationCount(),</span>
+<span class="pc bpc" id="L112" title="2 of 4 branches missed.">            if (same &amp;&amp; f.boundedOperationCount()+1&lt;m.complexity()) {</span>
+<span class="fc" id="L113">                var replacement=new EquationModel(m.family(),f.expression(),1+f.boundedOperationCount(),</span>
 <span class="fc" id="L114">                        m.fittedParameterCount(),f,java.util.Optional.empty());</span>
 <span class="fc" id="L115">                return new TailSelection(m,replacement,checks,1,Reason.REWRITE);</span>
             }

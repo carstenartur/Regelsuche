@@ -44,7 +44,7 @@ public final class CompositionPrior {
 <span class="fc bfc" id="L44" title="All 2 branches covered.">        for (var formula : successes) {</span>
 <span class="fc bfc" id="L45" title="All 2 branches covered.">            if (++formulas &gt; MAX_FORMULAS) throw new IllegalArgumentException(&quot;too many prior formulas&quot;);</span>
 <span class="fc bfc" id="L46" title="All 2 branches covered.">            if (!usable(formula)) continue;</span>
-<span class="fc" id="L47">            operations += formula.operationCount();</span>
+<span class="fc" id="L47">            operations += formula.boundedOperationCount();</span>
 <span class="pc bpc" id="L48" title="1 of 2 branches missed.">            if (operations &gt; MAX_OPERATIONS) throw new IllegalArgumentException(&quot;too many prior operations&quot;);</span>
 <span class="fc" id="L49">            visit(formula, (parent, child) -&gt; {</span>
 <span class="fc" id="L50">                counts[child]++;</span>
@@ -72,11 +72,11 @@ public final class CompositionPrior {
 <span class="fc bfc" id="L72" title="All 4 branches covered.">        if (isEmpty() || !usable(formula)) return 0;</span>
 <span class="fc" id="L73">        double total = visit(formula, (parent, child) -&gt;</span>
 <span class="fc bfc" id="L74" title="All 2 branches covered.">                frequency[child] + (parent &lt; 0 ? 0 : conditional[parent][child]));</span>
-<span class="fc" id="L75">        return total / (2 * formula.operationCount() - 1);</span>
+<span class="fc" id="L75">        return total / (2 * formula.boundedOperationCount() - 1);</span>
     }
 
     private static boolean usable(ScientificFormula formula) {
-<span class="fc" id="L79">        int n = Objects.requireNonNull(formula, &quot;formula&quot;).operationCount();</span>
+<span class="fc" id="L79">        int n = Objects.requireNonNull(formula, &quot;formula&quot;).boundedOperationCount();</span>
 <span class="fc bfc" id="L80" title="All 6 branches covered.">        return n &gt; 0 &amp;&amp; n &lt;= 8192 &amp;&amp; formula.portableTree().isPresent();</span>
     }
 

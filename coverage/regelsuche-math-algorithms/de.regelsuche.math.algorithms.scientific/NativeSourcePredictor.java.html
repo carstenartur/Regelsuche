@@ -17,13 +17,18 @@ abstract sealed class NativeSourcePredictor implements ToDoubleFunction&lt;doubl
                 SparseAdditiveSearch.NativePredictor {
     private final Optional&lt;ScientificNativeProgram&gt; nativeProgram;
 
-<span class="fc" id="L20">    NativeSourcePredictor(Supplier&lt;ScientificNativeProgram&gt; factory) {</span>
-        Optional&lt;ScientificNativeProgram&gt; described;
-<span class="fc" id="L22">        try { described = Optional.of(Objects.requireNonNull(factory.get(), &quot;native program&quot;)); }</span>
-<span class="fc" id="L23">        catch (IllegalArgumentException ex) { described = Optional.empty(); }</span>
-<span class="fc" id="L24">        nativeProgram = described;</span>
-<span class="fc" id="L25">    }</span>
+    private final ToDoubleFunction&lt;double[]&gt; prediction;
 
-<span class="fc" id="L27">    final Optional&lt;ScientificNativeProgram&gt; nativeProgram() { return nativeProgram; }</span>
+<span class="fc" id="L22">    @Override public final double applyAsDouble(double[] row) { return prediction.applyAsDouble(row); }</span>
+
+<span class="fc" id="L24">    NativeSourcePredictor(ToDoubleFunction&lt;double[]&gt; prediction, Supplier&lt;ScientificNativeProgram&gt; factory) {</span>
+<span class="fc" id="L25">        this.prediction = prediction;</span>
+        Optional&lt;ScientificNativeProgram&gt; described;
+<span class="fc" id="L27">        try { described = Optional.of(Objects.requireNonNull(factory.get(), &quot;native program&quot;)); }</span>
+<span class="fc" id="L28">        catch (IllegalArgumentException ex) { described = Optional.empty(); }</span>
+<span class="fc" id="L29">        nativeProgram = described;</span>
+<span class="fc" id="L30">    }</span>
+
+<span class="fc" id="L32">    final Optional&lt;ScientificNativeProgram&gt; nativeProgram() { return nativeProgram; }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

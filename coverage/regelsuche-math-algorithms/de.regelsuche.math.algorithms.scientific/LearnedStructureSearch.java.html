@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LearnedStructureSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">LearnedStructureSearch.java</span></div><h1>LearnedStructureSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Domain;
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Fold;
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Sample;
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Study;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Random;
+
+/**
+ * Three layers of small polynomial regressions. Structure, depth and coefficients
+ * are learned from training groups only. Omitted interactions stay absent.
+ * Each fold propagates its own fitted parents. Internal scores drive search and
+ * are unsuitable as estimates of generalization. Keep an outer validation set.
+ */
+public final class LearnedStructureSearch {
+    private LearnedStructureSearch() {}
+
+    /** RANDOM retains random parents but still selects the best final proposal. */
+<span class="fc" id="L25">    public enum Routing { VALIDATED, RANDOM }</span>
+
+    /** The expression takes training units. Its range is checked on the supplied box. */
+<span class="fc" id="L28">    public record Proposal(ScientificFormula formula, String structure, int depth, double internalRmse) {}</span>
+<span class="fc" id="L29">    public record Report(Optional&lt;Proposal&gt; best, int attempted, int certified, boolean stopped,</span>
+                         FormulaLeaders leaders) {
+        public Report(Optional&lt;Proposal&gt; best, int attempted, int certified, boolean stopped) {
+<span class="nc" id="L32">            this(best, attempted, certified, stopped, new FormulaLeaders(List.of()));</span>
+<span class="nc" id="L33">        }</span>
+    }
+
+    private static final int WIDTH = 4;
+    private static final int LAYERS = 3;
+    private static final int PER_LAYER = 96;
+    private static final double PENALTY = 0.01;
+
+<span class="fc" id="L41">    private enum Gate {</span>
+<span class="fc" id="L42">        LINE, CURVE, SUM, PRODUCT, INTERACTION, QUADRATIC;</span>
+
+        List&lt;ScientificFormula&gt; terms(ScientificFormula a, ScientificFormula b) {
+<span class="fc bfc" id="L45" title="All 6 branches covered.">            return switch (this) {</span>
+<span class="fc" id="L46">                case LINE -&gt; List.of(a);</span>
+<span class="fc" id="L47">                case CURVE -&gt; List.of(a, a.multiply(a));</span>
+<span class="fc" id="L48">                case SUM -&gt; List.of(a, b);</span>
+<span class="fc" id="L49">                case PRODUCT -&gt; List.of(a.multiply(b));</span>
+<span class="fc" id="L50">                case INTERACTION -&gt; List.of(a, b, a.multiply(b));</span>
+<span class="fc" id="L51">                case QUADRATIC -&gt; List.of(a, b, a.multiply(b), a.multiply(a), b.multiply(b));</span>
+            };
+        }
+    }
+
+    // Last slot is the certified full-training refit. It never feeds an inner fold.
+<span class="fc" id="L57">    private record Node(String name, int depth, List&lt;ScientificFormula&gt; models, double loss) {</span>
+<span class="fc" id="L58">        ScientificFormula at(int i) { return models.get(i); }</span>
+<span class="fc" id="L59">        Proposal proposal() { return new Proposal(models.getLast(), name, depth, loss); }</span>
+    }
+
+<span class="fc" id="L62">    private record Edge(Gate gate, Node a, Node b) {</span>
+        Node fit(Study study) {
+<span class="fc" id="L64">            var models = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc" id="L65">            double error = 0;</span>
+<span class="fc" id="L66">            int n = 0;</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">            for (int i = 0; i &lt;= study.folds.size(); i++) {</span>
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">                if (study.stopped()) return null;</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                Fold fold = i == study.folds.size() ? null : study.folds.get(i);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">                Sample s = fold == null ? study.data : fold.train();</span>
+<span class="fc" id="L71">                var terms = gate.terms(a.at(i), b.at(i));</span>
+<span class="fc" id="L72">                var model = s.domain().certify(SymbolicFit.fit(s.x(), s.y(), terms, PENALTY));</span>
+<span class="fc" id="L73">                models.add(model);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">                if (fold == null) break;</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">                for (int j : fold.held()) {</span>
+<span class="fc" id="L76">                    double diff = model.applyAsDouble(study.data.x()[j]) - study.data.y()[j];</span>
+<span class="fc" id="L77">                    error += diff * diff;</span>
+<span class="fc" id="L78">                    n++;</span>
+                }
+            }
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">            if (!Double.isFinite(error)) return null;</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            String name = gate + &quot;(&quot; + a.name + (a == b ? &quot;&quot; : &quot;,&quot; + b.name) + &quot;)&quot;;</span>
+<span class="fc" id="L83">            return new Node(name, 1 + Math.max(a.depth, b.depth), models, Math.sqrt(error / n));</span>
+        }
+    }
+
+    /** Same proposal limits, splits and final ranking in both routing modes. */
+    public static Report discover(double[][] x, double[] y, long[] groups, Domain domain, long seed,
+                                  Routing routing, EquationSearchDeadline deadline) {
+<span class="fc" id="L90">        return discover(x, y, groups, domain, seed, routing, deadline, (stage, formula) -&gt; {});</span>
+    }
+
+    static Report discover(double[][] x, double[] y, long[] groups, Domain domain, long seed,
+                           Routing routing, EquationSearchDeadline deadline,
+                           java.util.function.BiConsumer&lt;String, ScientificFormula&gt; retain) {
+<span class="fc" id="L96">        Objects.requireNonNull(routing);</span>
+<span class="fc" id="L97">        Objects.requireNonNull(deadline);</span>
+<span class="fc" id="L98">        return discover(new Study(x, y, groups, domain, seed, deadline), seed, routing, retain);</span>
+    }
+
+    static Report discover(Study study, long seed, Routing routing,
+                           java.util.function.BiConsumer&lt;String, ScientificFormula&gt; retain) {
+<span class="fc" id="L103">        var x = study.data.x();</span>
+<span class="fc" id="L104">        var inputs = new ArrayList&lt;Node&gt;();</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
+<span class="fc" id="L106">            inputs.add(new Node(&quot;x&quot; + i, 0, Collections.nCopies(study.folds.size() + 1,</span>
+<span class="fc" id="L107">                    ScientificFormula.input(i)), Double.POSITIVE_INFINITY));</span>
+        }
+<span class="fc" id="L109">        List&lt;Node&gt; parents = inputs;</span>
+<span class="fc" id="L110">        var random = new Random(seed);</span>
+<span class="fc" id="L111">        Node best = null;</span>
+<span class="fc" id="L112">        var book = new FormulaLeaders.Book(x, study.data.y(), study.data.domain(), v -&gt; v);</span>
+<span class="fc" id="L113">        int tried = 0, accepted = 0;</span>
+<span class="pc bpc" id="L114" title="1 of 6 branches missed.">        for (int layer = 0; layer &lt; LAYERS &amp;&amp; !parents.isEmpty() &amp;&amp; !study.stopped(); layer++) {</span>
+<span class="fc" id="L115">            var candidates = edges(parents, inputs, layer);</span>
+<span class="fc" id="L116">            Collections.shuffle(candidates, new Random(seed + layer));</span>
+<span class="fc" id="L117">            var next = new ArrayList&lt;Node&gt;();</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">            for (var edge : candidates.subList(0, Math.min(PER_LAYER, candidates.size()))) {</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">                if (study.stopped()) {</span>
+<span class="nc" id="L120">                    SearchTrace.record(&quot;layer/&quot; + layer, &quot;BUDGET&quot;, null, Double.NaN);</span>
+<span class="nc" id="L121">                    break;</span>
+                }
+<span class="fc" id="L123">                tried++;</span>
+<span class="fc" id="L124">                Node node = evaluate(study,edge,layer);</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">                if (node == null) continue;</span>
+<span class="fc" id="L126">                accepted++;</span>
+<span class="fc" id="L127">                retain.accept(&quot;layer/&quot; + layer, node.proposal().formula());</span>
+<span class="fc" id="L128">                book.offer(&quot;layer/&quot; + layer, node.proposal().formula(), node.loss);</span>
+<span class="fc" id="L129">                next.add(node);</span>
+<span class="fc bfc" id="L130" title="All 4 branches covered.">                if (best == null || node.loss &lt; best.loss) best = node;</span>
+<span class="fc" id="L131">            }</span>
+<span class="fc" id="L132">            parents = selectParents(next,routing,random,layer);</span>
+        }
+<span class="fc" id="L134">        return new Report(Optional.ofNullable(best).map(Node::proposal), tried, accepted, study.stopped(), book.snapshot());</span>
+    }
+
+    private static Node evaluate(Study study, Edge edge, int layer) {
+        try {
+<span class="fc" id="L139">            var node = edge.fit(study);</span>
+<span class="pc bpc" id="L140" title="1 of 2 branches missed.">            if (node == null)</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">                SearchTrace.record(&quot;layer/&quot; + layer, study.stopped() ? &quot;BUDGET&quot; : &quot;NONFINITE&quot;, null, Double.NaN);</span>
+<span class="fc" id="L142">            return node;</span>
+<span class="nc" id="L143">        } catch (ArithmeticException rejected) {</span>
+<span class="nc" id="L144">            SearchTrace.record(&quot;layer/&quot; + layer, &quot;FIT_REJECTED&quot;, null, Double.NaN);</span>
+<span class="nc" id="L145">            return null;</span>
+        }
+    }
+
+    private static List&lt;Node&gt; selectParents(List&lt;Node&gt; next, Routing routing, Random random, int layer) {
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        if (routing == Routing.RANDOM) Collections.shuffle(next, random);</span>
+<span class="fc" id="L151">        else next.sort(Comparator.comparingDouble(Node::loss));</span>
+<span class="fc bfc" id="L152" title="All 4 branches covered.">        if (SearchTrace.active() &amp;&amp; layer + 1 &lt; LAYERS) {</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            for (int i = 0; i &lt; next.size(); i++) {</span>
+<span class="fc" id="L154">                var node = next.get(i);</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">                SearchTrace.record(&quot;layer/&quot; + layer, i &lt; WIDTH ? &quot;PARENT&quot; : &quot;WIDTH_PRUNED&quot;,</span>
+<span class="fc" id="L156">                        node.proposal().formula(), node.loss);</span>
+            }
+        }
+<span class="fc" id="L159">        return next.subList(0, Math.min(WIDTH, next.size()));</span>
+    }
+
+    private static List&lt;Edge&gt; edges(List&lt;Node&gt; parents, List&lt;Node&gt; inputs, int layer) {
+<span class="fc" id="L163">        var result = new ArrayList&lt;Edge&gt;();</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        for (int i = 0; i &lt; parents.size(); i++) {</span>
+<span class="fc" id="L165">            Node a = parents.get(i);</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">            if (layer == 0) result.add(new Edge(Gate.LINE, a, a));</span>
+<span class="fc" id="L167">            result.add(new Edge(Gate.CURVE, a, a));</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            for (int j = 0; j &lt; i; j++) pair(result, a, parents.get(j));</span>
+<span class="fc bfc" id="L169" title="All 4 branches covered.">            if (layer &gt; 0) for (Node input : inputs) pair(result, a, input);</span>
+        }
+<span class="fc" id="L171">        return result;</span>
+    }
+
+    private static void pair(List&lt;Edge&gt; edges, Node a, Node b) {
+<span class="fc bfc" id="L175" title="All 2 branches covered.">        for (var gate : List.of(Gate.SUM, Gate.PRODUCT, Gate.INTERACTION, Gate.QUADRATIC))</span>
+<span class="fc" id="L176">            edges.add(new Edge(gate, a, b));</span>
+<span class="fc" id="L177">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

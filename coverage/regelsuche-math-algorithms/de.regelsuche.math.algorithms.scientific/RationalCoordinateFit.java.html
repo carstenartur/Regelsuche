@@ -23,7 +23,7 @@ final class RationalCoordinateFit {
 <span class="fc bfc" id="L23" title="All 2 branches covered.">        for (int mask = available; mask != 0; mask = (mask - 1) &amp; available) {</span>
 <span class="fc" id="L24">            var formula = restore.apply(refit(terms, values, response, ratios, mask));</span>
 <span class="fc" id="L25">            accept.accept(new EquationModel(&quot;rational_&quot; + family, formula.expression(),</span>
-<span class="fc" id="L26">                    formula.operationCount() + 1, count - Integer.bitCount(mask), formula));</span>
+<span class="fc" id="L26">                    formula.boundedOperationCount() + 1, count - Integer.bitCount(mask), formula));</span>
         }
 <span class="fc" id="L28">    }</span>
 

@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ForecastSelection.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ForecastSelection.java</span></div><h1>ForecastSelection.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.DoubleUnaryOperator;
+import java.util.function.IntFunction;
+
+/**
+ * Compares frozen predictions without modifying the original formulas. Only the
+ * outer slope and offset are re-estimated on each calibration fold. The scores
+ * are selection diagnostics, not independent estimates of prediction error.
+ */
+public final class ForecastSelection {
+    private ForecastSelection() {}
+
+<span class="fc" id="L19">    public record Assessment(int index, double validation, double known, double crossValidation,</span>
+                             double instability, int operations, int refits) {}
+
+    /** Nonnegative weights on errors in deployment units. */
+    public record Policy(double known, double crossValidation, double instability, double complexity) {
+<span class="fc" id="L24">        public Policy {</span>
+<span class="pc bpc" id="L25" title="4 of 8 branches missed.">            if (!(known &gt;= 0 &amp;&amp; crossValidation &gt;= 0 &amp;&amp; instability &gt;= 0 &amp;&amp; complexity &gt;= 0)</span>
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">                    || !Double.isFinite(known + crossValidation + instability + complexity))</span>
+<span class="nc" id="L27">                throw new IllegalArgumentException(&quot;Invalid weights&quot;);</span>
+<span class="fc" id="L28">        }</span>
+
+        public double score(Assessment a) {
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">            if (a.validation == 0) return 0;</span>
+<span class="fc" id="L32">            return a.validation * (1 + complexity * Math.log1p(a.operations)) + known * a.known</span>
+                    + crossValidation * a.crossValidation + instability * a.instability;
+        }
+
+        public Optional&lt;Assessment&gt; choose(List&lt;Assessment&gt; candidates) {
+<span class="fc" id="L37">            return candidates.stream().min(Comparator.comparingDouble(this::score));</span>
+        }
+    }
+
+    /** One independent task. Losses are indexed by the original candidate index. */
+    public record Task(List&lt;Assessment&gt; candidates, List&lt;Double&gt; errors) {
+<span class="fc" id="L43">        public Task {</span>
+<span class="fc" id="L44">            candidates = List.copyOf(candidates);</span>
+<span class="fc" id="L45">            errors = List.copyOf(errors);</span>
+<span class="pc bpc" id="L46" title="4 of 8 branches missed.">            if (candidates.isEmpty() || errors.stream().anyMatch(x -&gt; x &lt; 0 || !Double.isFinite(x)))</span>
+<span class="nc" id="L47">                throw new IllegalArgumentException(&quot;Invalid calibration task&quot;);</span>
+<span class="pc bpc" id="L48" title="2 of 6 branches missed.">            for (var c : candidates) if (c.index &lt; 0 || c.index &gt;= errors.size())</span>
+<span class="nc" id="L49">                throw new IllegalArgumentException(&quot;Missing calibration error&quot;);</span>
+<span class="fc" id="L50">        }</span>
+    }
+
+    /** Minimize average log error relative to validation-only selection on separate tasks. */
+    public static Policy learn(List&lt;Task&gt; tasks) {
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (tasks.isEmpty()) throw new IllegalArgumentException(&quot;No calibration tasks&quot;);</span>
+<span class="fc" id="L56">        double best = Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L57">        Policy winner = null;</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        for (double known : new double[]{0.1, 0.5, 1, 2}) {</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            for (double cv : new double[]{0.1, 0.5, 1}) {</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">                for (double stability : new double[]{0.05, 0.25, 1}) {</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">                    for (double complexity : new double[]{0, 0.02, 0.1}) {</span>
+<span class="fc" id="L62">                        var policy = new Policy(known, cv, stability, complexity);</span>
+<span class="fc" id="L63">                        double sum = 0;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">                        for (var t : tasks) {</span>
+<span class="fc" id="L65">                            double reference = t.errors.get(t.candidates.getFirst().index);</span>
+<span class="fc" id="L66">                            double value = t.errors.get(policy.choose(t.candidates).orElseThrow().index);</span>
+<span class="fc" id="L67">                            sum += Math.log(Math.max(value, 1e-12)) - Math.log(Math.max(reference, 1e-12));</span>
+<span class="fc" id="L68">                        }</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                        if (sum &lt; best) {</span>
+<span class="fc" id="L70">                            best = sum;</span>
+<span class="fc" id="L71">                            winner = policy;</span>
+                        }
+                    }
+                }
+            }
+        }
+<span class="fc" id="L77">        return winner;</span>
+    }
+
+    /** Frozen on 29 calibration splits from seven separate data sets. */
+<span class="fc" id="L81">    public static final Policy STANDARD = new Policy(1, 0.5, 1, 0);</span>
+
+<span class="fc" id="L83">    record Scores(double validation, double known, int operations, ScientificFormula formula) {</span>
+<span class="fc" id="L84">        Scores(double validation, double known, int operations) { this(validation, known, operations, null); }</span>
+    }
+
+    static List&lt;Assessment&gt; assess(List&lt;FormulaLeaders.Entry&gt; entries, double[][] x, double[] y,
+                                   DoubleUnaryOperator units, EquationSearchDeadline deadline) {
+<span class="fc" id="L89">        var metrics = entries.stream().map(e -&gt; new Scores(e.validationRmse(), e.knownRmse(),</span>
+<span class="fc" id="L90">                e.formula().boundedOperationCount(), e.formula())).toList();</span>
+<span class="fc" id="L91">        return assess(metrics, y, i -&gt; {</span>
+<span class="fc" id="L92">            var f = entries.get(i).formula();</span>
+<span class="fc" id="L93">            var z = new double[y.length];</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            for (int j = 0; j &lt; y.length; j++) z[j] = units.applyAsDouble(f.applyAsDouble(x[j]));</span>
+<span class="fc" id="L95">            return z;</span>
+        }, deadline);
+    }
+
+    /** Interleave the rankings so a dense cluster cannot occupy every shortlist slot. */
+    static List&lt;Assessment&gt; assess(List&lt;Scores&gt; metrics, double[] y, IntFunction&lt;double[]&gt; predictions,
+                                   EquationSearchDeadline deadline) {
+<span class="fc" id="L102">        var seen = new boolean[metrics.size()];</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        if (y.length == 0) return finish(List.of(), metrics, seen, &quot;NO_VALIDATION&quot;);</span>
+<span class="pc bpc" id="L104" title="1 of 4 branches missed.">        if (metrics.isEmpty() || deadline.stopRequested()) return finish(List.of(), metrics, seen, &quot;DEADLINE&quot;);</span>
+<span class="fc" id="L105">        var indices = java.util.stream.IntStream.range(0, metrics.size()).boxed()</span>
+<span class="fc" id="L106">                .filter(i -&gt; Double.isFinite(metrics.get(i).validation)).toList();</span>
+<span class="fc" id="L107">        var validation = indices.stream().sorted(Comparator.comparingDouble(i -&gt; metrics.get(i).validation)).toList();</span>
+<span class="fc" id="L108">        var known = indices.stream().sorted(Comparator.comparingDouble(i -&gt; metrics.get(i).known)).toList();</span>
+<span class="fc" id="L109">        var retained = new ArrayList&lt;double[]&gt;();</span>
+<span class="fc" id="L110">        var results = new ArrayList&lt;Assessment&gt;();</span>
+<span class="fc" id="L111">        double mean = Arrays.stream(y).average().orElseThrow();</span>
+<span class="fc" id="L112">        double scale = 0;</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        for (double v : y) scale = Math.max(scale, Math.abs(v - mean));</span>
+<span class="fc" id="L114">        double tolerance = 0.001 * scale;</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        for (int k = 0; k &lt; Math.min(indices.size(), 96); k++) {</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            for (int index : new int[]{validation.get(k), known.get(k)}) {</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">                if (seen[index]) continue;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">                if (results.size() == 32) return finish(results, metrics, seen, &quot;SHORTLIST_LIMIT&quot;);</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return finish(results, metrics, seen, &quot;DEADLINE&quot;);</span>
+<span class="fc" id="L120">                seen[index] = true;</span>
+<span class="fc" id="L121">                var z = predictions.apply(index);</span>
+<span class="fc" id="L122">                var m = metrics.get(index);</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">                if (retained.stream().anyMatch(p -&gt; near(p, z, tolerance))) {</span>
+<span class="fc" id="L124">                    SearchTrace.record(&quot;forecast&quot;, &quot;NEAR_PREDICTIONS&quot;, m.formula, m.validation);</span>
+<span class="fc" id="L125">                    continue;</span>
+                }
+<span class="fc" id="L127">                var a = refit(index, m, z, y);</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">                if (!Double.isFinite(a.crossValidation + a.instability)) {</span>
+<span class="nc" id="L129">                    SearchTrace.record(&quot;forecast&quot;, &quot;NONFINITE_REFIT&quot;, m.formula, a.crossValidation + a.instability);</span>
+<span class="nc" id="L130">                    continue;</span>
+                }
+<span class="fc" id="L132">                retained.add(z);</span>
+<span class="fc" id="L133">                results.add(a);</span>
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">                if (SearchTrace.active()) SearchTrace.record(&quot;forecast&quot;, &quot;ASSESSED&quot;, m.formula, STANDARD.score(a));</span>
+            }
+        }
+<span class="fc" id="L137">        return finish(results, metrics, seen, &quot;RANK_LIMIT&quot;);</span>
+    }
+
+    private static List&lt;Assessment&gt; finish(List&lt;Assessment&gt; results, List&lt;Scores&gt; metrics,
+            boolean[] seen, String limit) {
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        if (SearchTrace.active()) {</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">            for (int i = 0; i &lt; seen.length; i++) {</span>
+<span class="pc bpc" id="L144" title="1 of 2 branches missed.">                if (seen[i]) continue;</span>
+<span class="fc" id="L145">                var m = metrics.get(i);</span>
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">                SearchTrace.record(&quot;forecast&quot;, Double.isFinite(m.validation) ? limit : &quot;NONFINITE_VALIDATION&quot;,</span>
+                        m.formula, m.validation);
+            }
+        }
+<span class="fc" id="L150">        return List.copyOf(results);</span>
+    }
+
+    private static boolean near(double[] a, double[] b, double tolerance) {
+<span class="fc bfc" id="L154" title="All 4 branches covered.">        for (int i = 0; i &lt; a.length; i++) if (Math.abs(a[i] - b[i]) &gt; tolerance) return false;</span>
+<span class="fc" id="L155">        return true;</span>
+    }
+
+    /** Contiguous, interleaved and shuffled holdouts. No fit uses its own held rows. */
+    static Assessment refit(int index, Scores m, double[] z, double[] y) {
+<span class="fc" id="L160">        int n = y.length;</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">        if (n &lt; 4) return new Assessment(index, m.validation, m.known, m.validation, 0, m.operations, 0);</span>
+<span class="fc" id="L162">        int[] group = new int[n];</span>
+<span class="fc" id="L163">        double squared = 0, change = 0;</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        for (int repeat = 0; repeat &lt; 3; repeat++) {</span>
+<span class="fc bfc" id="L165" title="All 4 branches covered.">            for (int i = 0; i &lt; n; i++) group[i] = repeat == 0 ? (int) (3L * i / n) : i % 3;</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">            if (repeat == 2) {</span>
+<span class="fc" id="L167">                var random = new java.util.Random(317L);</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">                for (int i = n - 1; i &gt; 0; i--) {</span>
+<span class="fc" id="L169">                    int j = random.nextInt(i + 1);</span>
+<span class="fc" id="L170">                    int swap = group[i];</span>
+<span class="fc" id="L171">                    group[i] = group[j];</span>
+<span class="fc" id="L172">                    group[j] = swap;</span>
+                }
+            }
+<span class="fc bfc" id="L175" title="All 2 branches covered.">            for (int fold = 0; fold &lt; 3; fold++) {</span>
+<span class="fc" id="L176">                double mz = 0, my = 0, zz = 0, zy = 0;</span>
+<span class="fc" id="L177">                int count = 0;</span>
+<span class="fc bfc" id="L178" title="All 4 branches covered.">                for (int i = 0; i &lt; n; i++) if (group[i] != fold) {</span>
+<span class="fc" id="L179">                    double dz = z[i] - mz;</span>
+<span class="fc" id="L180">                    mz += dz / ++count;</span>
+<span class="fc" id="L181">                    my += (y[i] - my) / count;</span>
+<span class="fc" id="L182">                    zz += dz * (z[i] - mz);</span>
+<span class="fc" id="L183">                    zy += dz * (y[i] - my);</span>
+                }
+<span class="fc bfc" id="L185" title="All 2 branches covered.">                double slope = zz &gt; 0 ? zy / zz : 0;</span>
+<span class="fc bfc" id="L186" title="All 4 branches covered.">                for (int i = 0; i &lt; n; i++) if (group[i] == fold) {</span>
+<span class="fc" id="L187">                    double fit = my + slope * (z[i] - mz);</span>
+<span class="fc" id="L188">                    squared += (fit - y[i]) * (fit - y[i]);</span>
+<span class="fc" id="L189">                    change += (fit - z[i]) * (fit - z[i]);</span>
+                }
+            }
+        }
+<span class="fc" id="L193">        return new Assessment(index, m.validation, m.known, Math.sqrt(squared / (3.0 * n)),</span>
+<span class="fc" id="L194">                Math.sqrt(change / (3.0 * n)), m.operations, 9);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -209,12 +209,12 @@ public final class RecoveryDiagnostics {
      * This is not a floating-point identity when reciprocals overflow. */
     public static Optional&lt;ScientificFormula&gt; logVariant(ScientificFormula original, int columns) {
 <span class="pc bpc" id="L211" title="2 of 4 branches missed.">        if (original.portableTree().isEmpty() || original.depth() &gt; 48</span>
-<span class="pc bpc" id="L212" title="1 of 2 branches missed.">                || original.operationCount() &gt; 300) return Optional.empty();</span>
+<span class="pc bpc" id="L212" title="1 of 2 branches missed.">                || original.boundedOperationCount() &gt; 300) return Optional.empty();</span>
 <span class="fc" id="L213">        return logVariant(original, columns, Integer.MAX_VALUE);</span>
     }
 
     static Optional&lt;ScientificFormula&gt; logVariant(ScientificFormula original, int columns, int limit) {
-<span class="pc bpc" id="L217" title="3 of 6 branches missed.">        if (original.portableTree().isEmpty() || original.depth() &gt; 48 || original.operationCount() &gt; 300) return Optional.empty();</span>
+<span class="pc bpc" id="L217" title="3 of 6 branches missed.">        if (original.portableTree().isEmpty() || original.depth() &gt; 48 || original.boundedOperationCount() &gt; 300) return Optional.empty();</span>
 <span class="fc" id="L218">        int[] count = {0, limit};</span>
 <span class="fc" id="L219">        var variant = visit(original.tree(), columns, count);</span>
 <span class="pc bpc" id="L220" title="2 of 6 branches missed.">        if (count[0] == 0 || variant.depth() &gt; 64 || FormulaTreeOps.nodes(variant.tree()) &gt; 1024)</span>

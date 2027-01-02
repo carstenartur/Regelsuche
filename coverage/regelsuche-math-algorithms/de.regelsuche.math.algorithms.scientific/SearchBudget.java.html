@@ -29,9 +29,9 @@ public record SearchBudget(Optional&lt;Duration&gt; cpu, CpuScope scope, Optiona
 <span class="fc" id="L29">    private static final java.lang.management.ThreadMXBean THREADS = ManagementFactory.getThreadMXBean();</span>
 
     private LongSupplier cpuClock() {
-<span class="pc bpc" id="L32" title="1 of 2 branches missed.">        if (scope == CpuScope.PROCESS) {</span>
-<span class="nc bnc" id="L33" title="All 2 branches missed.">            if (ManagementFactory.getOperatingSystemMXBean() instanceof com.sun.management.OperatingSystemMXBean bean</span>
-<span class="nc bnc" id="L34" title="All 2 branches missed.">                    &amp;&amp; bean.getProcessCpuTime() &gt;= 0) return bean::getProcessCpuTime;</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (scope == CpuScope.PROCESS) {</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">            if (ManagementFactory.getOperatingSystemMXBean() instanceof com.sun.management.OperatingSystemMXBean bean</span>
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">                    &amp;&amp; bean.getProcessCpuTime() &gt;= 0) return bean::getProcessCpuTime;</span>
 <span class="nc" id="L35">            throw new UnsupportedOperationException(&quot;process CPU clock unavailable&quot;);</span>
         }
 <span class="fc" id="L37">        var bean = THREADS;</span>

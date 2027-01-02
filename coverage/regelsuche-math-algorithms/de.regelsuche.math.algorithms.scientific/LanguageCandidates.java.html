@@ -160,7 +160,7 @@ final class LanguageCandidates {
 
     private void add(ScientificFormula formula, int parameters) {
 <span class="fc" id="L162">        models.add(new EquationModel(&quot;operator_basis&quot;, formula.expression(),</span>
-<span class="fc" id="L163">                1 + formula.operationCount() + parameters, parameters, formula));</span>
+<span class="fc" id="L163">                1 + formula.boundedOperationCount() + parameters, parameters, formula));</span>
 <span class="fc" id="L164">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

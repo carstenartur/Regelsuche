@@ -314,7 +314,7 @@ final class ProjectedCoordinateSearch {
             }
         }
 <span class="fc" id="L316">        var model = new EquationModel(family, formula.expression(),</span>
-<span class="fc" id="L317">                formula.operationCount() + 1, parameters, formula);</span>
+<span class="fc" id="L317">                formula.boundedOperationCount() + 1, parameters, formula);</span>
 <span class="fc" id="L318">        var previous = laws.putIfAbsent(model.expression(), model);</span>
 <span class="fc bfc" id="L319" title="All 2 branches covered.">        if (reportModels) {</span>
 <span class="fc bfc" id="L320" title="All 2 branches covered.">            if (previous == null) trace.accepted();</span>

@@ -16,7 +16,7 @@ final class FittingFormulaArchive {
 <span class="fc" id="L16">    record Entry(ScientificFormula formula, double error) {}</span>
 <span class="fc" id="L17">    private static final Comparator&lt;Entry&gt; ORDER = Comparator</span>
 <span class="fc" id="L18">            .comparingDouble((Entry entry) -&gt; Math.max(1e-24, entry.error()))</span>
-<span class="fc" id="L19">            .thenComparingInt(entry -&gt; entry.formula().operationCount())</span>
+<span class="fc" id="L19">            .thenComparingInt(entry -&gt; entry.formula().boundedOperationCount())</span>
 <span class="fc" id="L20">            .thenComparing(entry -&gt; entry.formula().expression());</span>
 
     private FittingFormulaArchive() {}
@@ -30,7 +30,7 @@ final class FittingFormulaArchive {
 <span class="pc bpc" id="L30" title="2 of 4 branches missed.">        candidates.stream().filter(entry -&gt; Double.isFinite(entry.error()) &amp;&amp; entry.error() &gt;= 0)</span>
 <span class="fc" id="L31">                .sorted(ORDER).filter(entry -&gt; seen.add(entry.formula().tree()))</span>
 <span class="fc" id="L32">                .forEach(entry -&gt; {</span>
-<span class="fc" id="L33">                    var bucket = sizes.computeIfAbsent(entry.formula().operationCount(), ignored -&gt; new ArrayList&lt;&gt;());</span>
+<span class="fc" id="L33">                    var bucket = sizes.computeIfAbsent(entry.formula().boundedOperationCount(), ignored -&gt; new ArrayList&lt;&gt;());</span>
 <span class="fc bfc" id="L34" title="All 2 branches covered.">                    if (bucket.size() &lt; 3) bucket.add(entry);</span>
 <span class="fc" id="L35">                });</span>
 <span class="fc" id="L36">        var front = new ArrayList&lt;Entry&gt;();</span>

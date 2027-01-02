@@ -59,7 +59,7 @@ public final class ProjectedResponseCandidates implements EquationCandidateProvi
 
 <span class="fc" id="L60">    private record Candidate(ScientificFormula formula, double error, String link) {}</span>
 <span class="fc" id="L61">    private static final Comparator&lt;Candidate&gt; ORDER = Comparator.comparingDouble(Candidate::error)</span>
-<span class="fc" id="L62">            .thenComparingInt(candidate -&gt; candidate.formula.operationCount())</span>
+<span class="fc" id="L62">            .thenComparingInt(candidate -&gt; candidate.formula.boundedOperationCount())</span>
 <span class="fc" id="L63">            .thenComparing(candidate -&gt; candidate.formula.expression());</span>
 
     private static final class Run {

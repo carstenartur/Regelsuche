@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FormulaLeaders.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">FormulaLeaders.java</span></div><h1>FormulaLeaders.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.DoubleUnaryOperator;
+
+/** Immutable, invocation-local history. No test responses enter these scores.
+ * Validation denotes the search holdouts or the recipe's grouped cross-validation.
+ * Stress measures sensitivity, not prediction accuracy outside the observations. */
+public record FormulaLeaders(List&lt;Entry&gt; entries, List&lt;ForecastSelection.Assessment&gt; assessments) {
+<span class="fc" id="L13">    public FormulaLeaders(List&lt;Entry&gt; entries) { this(entries, List.of()); }</span>
+
+    /** Predictive selection, kept separate from the minimum on all supplied labels. */
+    public Optional&lt;Entry&gt; forecast() {
+<span class="fc" id="L17">        return ForecastSelection.STANDARD.choose(assessments).map(a -&gt; entries.get(a.index()))</span>
+<span class="fc" id="L18">                .or(this::bestValidation);</span>
+    }
+
+    FormulaLeaders assess(double[][] x, double[] y, DoubleUnaryOperator units, EquationSearchDeadline deadline) {
+<span class="fc" id="L22">        return new FormulaLeaders(entries, ForecastSelection.assess(entries, x, y, units, deadline));</span>
+    }
+
+<span class="fc" id="L25">    public record Entry(String stage, ScientificFormula formula, double knownRmse,</span>
+                        double validationRmse, double stress, double runningMinimum) {}
+
+<span class="fc" id="L28">    public FormulaLeaders {</span>
+<span class="fc" id="L29">        entries = List.copyOf(entries);</span>
+<span class="fc" id="L30">        assessments = List.copyOf(assessments);</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (var a : assessments) java.util.Objects.checkIndex(a.index(), entries.size());</span>
+<span class="fc" id="L32">    }</span>
+
+    /** A descriptive fit on a caller-supplied, fully labelled series. */
+<span class="fc" id="L35">    public record Fit(Entry candidate, double rmse, int rows) {}</span>
+
+    /** Compare every archived formula on exactly these rows. Once used here,
+     * these labels cannot serve as an independent test of the chosen model.
+     * Inputs must respect the original domain, targets are in deployment units. */
+    public Optional&lt;Fit&gt; bestOn(double[][] x, double[] targets, DoubleUnaryOperator units) {
+<span class="pc bpc" id="L41" title="1 of 4 branches missed.">        if (x.length == 0 || x.length != targets.length)</span>
+<span class="fc" id="L42">            throw new IllegalArgumentException(&quot;Expected paired observations&quot;);</span>
+<span class="pc bpc" id="L43" title="1 of 4 branches missed.">        for (double target : targets) if (!Double.isFinite(target))</span>
+<span class="nc" id="L44">            throw new IllegalArgumentException(&quot;Nonfinite target&quot;);</span>
+<span class="fc" id="L45">        return entries.stream().map(entry -&gt; new Fit(entry,</span>
+<span class="fc" id="L46">                        FormulaError.measure(entry.formula, x, targets, units).rmse(), targets.length))</span>
+<span class="fc" id="L47">                .filter(fit -&gt; Double.isFinite(fit.rmse)).min(Comparator.comparingDouble(Fit::rmse)</span>
+<span class="fc" id="L48">                        .thenComparing((a,b) -&gt; a.candidate.formula.compareSize(b.candidate.formula)));</span>
+    }
+
+    public Optional&lt;Entry&gt; bestKnown() {
+<span class="fc" id="L52">        return entries.stream().min(Comparator.comparingDouble(Entry::knownRmse)</span>
+<span class="fc" id="L53">                .thenComparing((a,b) -&gt; a.formula.compareSize(b.formula)));</span>
+    }
+
+    public Optional&lt;Entry&gt; bestValidation() {
+<span class="fc" id="L57">        return entries.stream().filter(e -&gt; Double.isFinite(e.validationRmse))</span>
+<span class="fc" id="L58">                .min(Comparator.comparingDouble(Entry::validationRmse));</span>
+    }
+
+<span class="fc" id="L61">    public Optional&lt;Entry&gt; simplest() { return simplestWithin(0.05); }</span>
+
+    public Optional&lt;Entry&gt; simplestWithin(double tolerance) {
+<span class="pc bpc" id="L64" title="1 of 4 branches missed.">        if (!Double.isFinite(tolerance) || tolerance &lt; 0) throw new IllegalArgumentException(&quot;Invalid tolerance&quot;);</span>
+<span class="fc" id="L65">        return bestKnown().flatMap(best -&gt; entries.stream()</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">                .filter(e -&gt; e.knownRmse &lt;= best.knownRmse * (1 + tolerance))</span>
+<span class="fc" id="L67">                .min(Comparator.comparing(Entry::formula,ScientificFormula::compareSize)</span>
+<span class="fc" id="L68">                        .thenComparingDouble(Entry::knownRmse)));</span>
+    }
+
+    /** Shortest tree within an absolute error allowance in target units, even for an exact winner. */
+    public Optional&lt;Entry&gt; simplestWithinAbsolute(double allowance) {
+<span class="pc bpc" id="L73" title="1 of 4 branches missed.">        if (!Double.isFinite(allowance) || allowance &lt; 0) throw new IllegalArgumentException(&quot;Invalid allowance&quot;);</span>
+<span class="fc" id="L74">        return bestKnown().flatMap(best -&gt; entries.stream()</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">                .filter(e -&gt; e.knownRmse &lt;= best.knownRmse + allowance)</span>
+<span class="fc" id="L76">                .min(Comparator.comparing(Entry::formula,ScientificFormula::compareSize)</span>
+<span class="fc" id="L77">                        .thenComparingDouble(Entry::knownRmse)));</span>
+    }
+
+    /** Least endpoint movement among models within 10% of the best validation RMSE. */
+    public Optional&lt;Entry&gt; robust() {
+<span class="fc" id="L82">        return bestValidation().flatMap(best -&gt; entries.stream()</span>
+<span class="pc bpc" id="L83" title="3 of 6 branches missed.">                .filter(e -&gt; Double.isFinite(e.stress) &amp;&amp; Double.isFinite(e.validationRmse)</span>
+                        &amp;&amp; e.validationRmse &lt;= best.validationRmse * 1.10)
+<span class="fc" id="L85">                .min(Comparator.comparingDouble(Entry::stress).thenComparingDouble(Entry::validationRmse)));</span>
+    }
+
+    static final class Book {
+<span class="fc" id="L89">        private record Probe(double[] anchor, double[] outside) {}</span>
+<span class="fc" id="L90">        private final List&lt;Probe&gt; probes = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L91">        private final List&lt;Entry&gt; history = new ArrayList&lt;&gt;();</span>
+        private final double[][] x;
+        private final double[] y;
+        private final DoubleUnaryOperator units;
+        private final FormulaLanguage language;
+        private final int limit;
+<span class="fc" id="L97">        private double minimum = Double.POSITIVE_INFINITY;</span>
+
+        Book(double[][] x, double[] y, GroupedFormulaSearch.Domain domain, DoubleUnaryOperator units) {
+<span class="fc" id="L100">            this(x, y, domain, units, FormulaLanguage.unrestricted());</span>
+<span class="fc" id="L101">        }</span>
+
+        Book(double[][] x, double[] y, GroupedFormulaSearch.Domain domain, DoubleUnaryOperator units,
+             FormulaLanguage language) {
+<span class="fc" id="L105">            this(x,y,domain,units,language,Integer.MAX_VALUE);</span>
+<span class="fc" id="L106">        }</span>
+
+        Book(double[][] x, double[] y, GroupedFormulaSearch.Domain domain, DoubleUnaryOperator units,
+<span class="fc" id="L109">             FormulaLanguage language, int limit) {</span>
+<span class="fc" id="L110">            this.limit = limit;</span>
+<span class="fc" id="L111">            this.language = language;</span>
+<span class="fc" id="L112">            this.x = x;</span>
+<span class="fc" id="L113">            this.y = java.util.Arrays.stream(y).map(units).toArray();</span>
+<span class="fc" id="L114">            this.units = units;</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">            for (int j = 0; j &lt; x[0].length; j++) {</span>
+<span class="fc" id="L116">                double[] lo = x[0], hi = x[0];</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">                for (var row : x) {</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">                    if (row[j] &lt; lo[j]) lo = row;</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">                    if (row[j] &gt; hi[j]) hi = row;</span>
+                }
+<span class="fc" id="L121">                double step = (hi[j] - lo[j]) * 0.1;</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">                if (step &gt; 0) {</span>
+<span class="fc" id="L123">                    probe(lo, j, -step, domain);</span>
+<span class="fc" id="L124">                    probe(hi, j, step, domain);</span>
+                }
+            }
+<span class="fc" id="L127">        }</span>
+
+        private void probe(double[] anchor, int j, double step, GroupedFormulaSearch.Domain domain) {
+<span class="fc" id="L130">            var outside = anchor.clone();</span>
+<span class="fc" id="L131">            outside[j] += step;</span>
+<span class="pc bpc" id="L132" title="2 of 4 branches missed.">            if (!Double.isFinite(outside[j]) || outside[j] == anchor[j]) return;</span>
+<span class="fc bfc" id="L133" title="All 4 branches covered.">            if (domain == null || domain.contains(outside)) probes.add(new Probe(anchor, outside));</span>
+<span class="fc" id="L134">        }</span>
+
+        private double stress(ScientificFormula f) {
+<span class="fc bfc" id="L137" title="All 2 branches covered.">            double worst = probes.isEmpty() ? Double.NaN : 0;</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">            for (var p : probes) {</span>
+<span class="fc" id="L139">                double change = units.applyAsDouble(f.applyAsDouble(p.outside))</span>
+<span class="fc" id="L140">                        - units.applyAsDouble(f.applyAsDouble(p.anchor));</span>
+<span class="fc" id="L141">                worst = Math.max(worst, Math.abs(change));</span>
+<span class="fc" id="L142">            }</span>
+<span class="fc" id="L143">            return worst;</span>
+        }
+
+        /** Internal validation labels are already present in x and y. */
+        Entry offer(String stage, ScientificFormula f, double validation) {
+<span class="fc" id="L148">            return record(stage, f, validation, FormulaError.measure(f, x, y, units).rmse());</span>
+        }
+
+        /** Pool disjoint validation observations exactly once. */
+        Entry offer(String stage, ScientificFormula f, FormulaError validation) {
+<span class="fc" id="L153">            return record(stage, f, validation.rmse(), FormulaError.measure(f, x, y, units).plus(validation).rmse());</span>
+        }
+
+        /** Internal transfer between archives of the same observations and units. No second prediction pass. */
+        Entry importKnown(String stage, Entry entry) {
+<span class="fc" id="L158">            return record(stage, entry.formula, Double.NaN, entry.knownRmse);</span>
+        }
+
+        private Entry record(String stage, ScientificFormula f, double validation, double loss) {
+<span class="pc bpc" id="L162" title="1 of 2 branches missed.">            if (f.directOperationCount() &gt; limit) {</span>
+<span class="nc" id="L163">                SearchTrace.record(stage,&quot;OPERATION_LIMIT&quot;,f,f.directOperationCount());</span>
+<span class="nc" id="L164">                return null;</span>
+            }
+<span class="fc bfc" id="L166" title="All 2 branches covered.">            if (!language.allows(f)) {</span>
+<span class="fc" id="L167">                SearchTrace.record(stage, &quot;GRAMMAR&quot;, f, loss);</span>
+<span class="fc" id="L168">                return null;</span>
+            }
+<span class="fc bfc" id="L170" title="All 2 branches covered.">            SearchTrace.record(stage, Double.isFinite(loss) ? &quot;ARCHIVED&quot; : &quot;NONFINITE&quot;, f, loss);</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">            if (!Double.isFinite(loss)) return null;</span>
+<span class="fc" id="L172">            minimum = Math.min(minimum, loss);</span>
+<span class="fc" id="L173">            var entry = new Entry(stage, f, loss, validation, stress(f), minimum);</span>
+<span class="fc" id="L174">            history.add(entry);</span>
+<span class="fc" id="L175">            return entry;</span>
+        }
+
+        /** Update the export only. Fit, evaluator, ordering and trace identity are unchanged. */
+        void abstractWinner(EquationSearchDeadline clock) {
+<span class="fc" id="L180">            var entry = snapshot().bestKnown().orElseThrow();</span>
+<span class="fc" id="L181">            var source = ParameterDiscovery.discover(entry.formula, clock);</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            if (source != null) {</span>
+<span class="fc" id="L183">                history.set(history.indexOf(entry), new Entry(entry.stage, entry.formula.withDefinitions(source),</span>
+                        entry.knownRmse, entry.validationRmse, entry.stress, entry.runningMinimum));
+            }
+<span class="fc" id="L186">        }</span>
+
+<span class="fc" id="L188">        boolean isEmpty() { return history.isEmpty(); }</span>
+<span class="fc" id="L189">        FormulaLeaders snapshot() { return new FormulaLeaders(history); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

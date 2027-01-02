@@ -10,51 +10,78 @@ final class ApproximateStructure {
     private ApproximateStructure() {}
 
     static SymbolicFit fit(Sample data, EquationSearchDeadline deadline) {
-<span class="fc" id="L13">        var roots = new ArrayList&lt;ScientificFormula&gt;();</span>
-<span class="fc bfc" id="L14" title="All 2 branches covered.">        for (int i = 0; i &lt; data.x()[0].length; i++) {</span>
-<span class="fc" id="L15">            var a = ScientificFormula.input(i);</span>
-<span class="fc" id="L16">            roots.add(a);</span>
-<span class="pc bpc" id="L17" title="1 of 2 branches missed.">            for (int j = 0; j &lt; i; j++) {</span>
-<span class="nc" id="L18">                var b = ScientificFormula.input(j);</span>
-<span class="nc" id="L19">                roots.add(a.add(b));</span>
-<span class="nc" id="L20">                roots.add(a.subtract(b));</span>
-<span class="nc" id="L21">                roots.add(a.multiply(b));</span>
+<span class="fc" id="L13">        return fit(data, deadline, ignored -&gt; {});</span>
+    }
+
+    static SymbolicFit fit(Sample data, EquationSearchDeadline deadline,
+                           java.util.function.Consumer&lt;ScientificFormula&gt; retain) {
+<span class="fc" id="L18">        var roots = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        for (int i = 0; i &lt; data.x()[0].length; i++) {</span>
+<span class="fc" id="L20">            var a = ScientificFormula.input(i);</span>
+<span class="fc" id="L21">            roots.add(a);</span>
+<span class="pc bpc" id="L22" title="1 of 2 branches missed.">            for (int j = 0; j &lt; i; j++) {</span>
+<span class="nc" id="L23">                var b = ScientificFormula.input(j);</span>
+<span class="nc" id="L24">                roots.add(a.add(b));</span>
+<span class="nc" id="L25">                roots.add(a.subtract(b));</span>
+<span class="nc" id="L26">                roots.add(a.multiply(b));</span>
             }
         }
-<span class="fc" id="L24">        double best = Double.POSITIVE_INFINITY;</span>
-<span class="fc" id="L25">        ScientificFormula winner = null;</span>
-<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (var root : roots) {</span>
-<span class="fc" id="L27">            var sin = root.sin();</span>
-<span class="fc" id="L28">            var exp = root.exp();</span>
-<span class="fc bfc" id="L29" title="All 2 branches covered.">            for (var f : List.of(root, sin, root.cos(), root.tanh(), exp, root.abs(), root.sqrt(),</span>
-<span class="fc" id="L30">                    root.log(), root.multiply(sin), root.multiply(exp), sin.multiply(exp))) {</span>
-<span class="pc bpc" id="L31" title="1 of 2 branches missed.">                if (deadline.stopRequested()) return null;</span>
-<span class="fc bfc" id="L32" title="All 2 branches covered.">                if (!data.domain().accepts(f)) continue;</span>
-<span class="fc" id="L33">                double error = residual(data, f);</span>
-<span class="fc bfc" id="L34" title="All 2 branches covered.">                if (error &lt; best) {</span>
-<span class="fc" id="L35">                    best = error;</span>
-<span class="fc" id="L36">                    winner = f;</span>
+<span class="fc" id="L29">        record Candidate(ScientificFormula term, double loss) {}</span>
+<span class="fc" id="L30">        var candidates = new ArrayList&lt;Candidate&gt;();</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (var root : roots) {</span>
+<span class="fc" id="L32">            var sin = root.sin();</span>
+<span class="fc" id="L33">            var exp = root.exp();</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            for (var f : List.of(root, sin, root.cos(), root.tanh(), exp, root.abs(), root.sqrt(),</span>
+<span class="fc" id="L35">                    root.log(), root.multiply(sin), root.multiply(exp), sin.multiply(exp))) {</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">                if (deadline.stopRequested()) {</span>
+<span class="nc" id="L37">                    SearchTrace.record(&quot;term&quot;, &quot;BUDGET&quot;, f, Double.NaN);</span>
+<span class="nc" id="L38">                    return null;</span>
                 }
-<span class="fc" id="L38">            }</span>
-<span class="fc" id="L39">        }</span>
-<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        return winner == null ? null : SymbolicFit.fit(data.x(), data.y(), List.of(winner), 0);</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">                if (!data.domain().accepts(f)) {</span>
+<span class="fc" id="L41">                    SearchTrace.record(&quot;term&quot;, &quot;DOMAIN&quot;, f, Double.NaN);</span>
+<span class="fc" id="L42">                    continue;</span>
+                }
+<span class="fc" id="L44">                double error = residual(data, f);</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">                SearchTrace.record(&quot;term&quot;, Double.isFinite(error) ? &quot;RANKED_SSE&quot; : &quot;DEGENERATE&quot;, f, error);</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">                if (Double.isFinite(error)) candidates.add(new Candidate(f, error));</span>
+<span class="fc" id="L47">            }</span>
+<span class="fc" id="L48">        }</span>
+        // Scaling and offset can invalidate the box even when the term itself is safe.
+<span class="fc" id="L50">        candidates.sort(java.util.Comparator.comparingDouble(Candidate::loss));</span>
+<span class="fc" id="L51">        SymbolicFit first = null;</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        for (var candidate : candidates) {</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">            if (deadline.stopRequested()) {</span>
+<span class="nc" id="L54">                SearchTrace.record(&quot;term&quot;, &quot;REFIT_BUDGET&quot;, candidate.term(), candidate.loss());</span>
+<span class="nc" id="L55">                break;</span>
+            }
+            try {
+<span class="fc" id="L58">                var fit = SymbolicFit.fit(data.x(), data.y(), List.of(candidate.term()), 0);</span>
+<span class="fc" id="L59">                var formula = data.domain().certify(fit);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">                if (first == null) first = fit;</span>
+<span class="fc" id="L61">                SearchTrace.record(&quot;term&quot;, &quot;REFIT&quot;, formula, candidate.loss(), candidate.term());</span>
+<span class="fc" id="L62">                retain.accept(formula);</span>
+<span class="fc" id="L63">            } catch (ArithmeticException invalidFit) {</span>
+<span class="fc" id="L64">                SearchTrace.record(&quot;term&quot;, &quot;REFIT_REJECTED&quot;, candidate.term(), candidate.loss());</span>
+<span class="fc" id="L65">            }</span>
+<span class="fc" id="L66">        }</span>
+<span class="fc" id="L67">        return first;</span>
     }
 
     // Centered online covariance avoids a QR decomposition per proposed term.
     private static double residual(Sample data, ScientificFormula f) {
-<span class="fc" id="L45">        double mx = 0, my = 0, xx = 0, xy = 0, yy = 0;</span>
-<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (int i = 0; i &lt; data.y().length; i++) {</span>
-<span class="fc" id="L47">            double x = f.applyAsDouble(data.x()[i]);</span>
-<span class="fc" id="L48">            double y = data.y()[i];</span>
-<span class="fc" id="L49">            double dx = x - mx, dy = y - my;</span>
-<span class="fc" id="L50">            mx += dx / (i + 1);</span>
-<span class="fc" id="L51">            my += dy / (i + 1);</span>
-<span class="fc" id="L52">            xx += dx * (x - mx);</span>
-<span class="fc" id="L53">            xy += dx * (y - my);</span>
-<span class="fc" id="L54">            yy += dy * (y - my);</span>
+<span class="fc" id="L72">        double mx = 0, my = 0, xx = 0, xy = 0, yy = 0;</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        for (int i = 0; i &lt; data.y().length; i++) {</span>
+<span class="fc" id="L74">            double x = f.applyAsDouble(data.x()[i]);</span>
+<span class="fc" id="L75">            double y = data.y()[i];</span>
+<span class="fc" id="L76">            double dx = x - mx, dy = y - my;</span>
+<span class="fc" id="L77">            mx += dx / (i + 1);</span>
+<span class="fc" id="L78">            my += dy / (i + 1);</span>
+<span class="fc" id="L79">            xx += dx * (x - mx);</span>
+<span class="fc" id="L80">            xy += dx * (y - my);</span>
+<span class="fc" id="L81">            yy += dy * (y - my);</span>
         }
-<span class="pc bpc" id="L56" title="3 of 6 branches missed.">        return xx &gt; 0 &amp;&amp; Double.isFinite(xx) &amp;&amp; Double.isFinite(xy)</span>
-<span class="pc" id="L57">                ? Math.max(0, yy - xy / xx * xy) : Double.POSITIVE_INFINITY;</span>
+<span class="pc bpc" id="L83" title="3 of 6 branches missed.">        return xx &gt; 0 &amp;&amp; Double.isFinite(xx) &amp;&amp; Double.isFinite(xy)</span>
+<span class="pc" id="L84">                ? Math.max(0, yy - xy / xx * xy) : Double.POSITIVE_INFINITY;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

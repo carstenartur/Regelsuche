@@ -32,7 +32,7 @@ final class ExactObservedPolynomial {
 <span class="fc bfc" id="L32" title="All 2 branches covered.">                    || !matches(coefficients, x, targets, col, folds[2])) continue;</span>
 <span class="fc" id="L33">            ScientificFormula formula = formula(coefficients, col);</span>
 <span class="fc" id="L34">            models.add(new EquationModel(&quot;observed_exact_polynomial&quot;, formula.expression(),</span>
-<span class="fc" id="L35">                    formula.operationCount() + 1, 0, formula));</span>
+<span class="fc" id="L35">                    formula.boundedOperationCount() + 1, 0, formula));</span>
         }
 <span class="fc" id="L37">        return models;</span>
     }

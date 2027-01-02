@@ -15,7 +15,7 @@ final class RecursivePhase {
     static void search(Run r) {
 <span class="fc bfc" id="L16" title="All 2 branches covered.">        for (var coordinate:r.basis) {</span>
 <span class="pc bpc" id="L17" title="1 of 2 branches missed.">            if (r.loss&lt;=1e-23) return;</span>
-<span class="fc bfc" id="L18" title="All 4 branches covered.">            if (r.d==1 &amp;&amp; coordinate.operationCount()&gt;0) continue;</span>
+<span class="fc bfc" id="L18" title="All 4 branches covered.">            if (r.d==1 &amp;&amp; coordinate.boundedOperationCount()&gt;0) continue;</span>
 <span class="pc bpc" id="L19" title="1 of 2 branches missed.">            if (!r.pay(30L*r.n)) return;</span>
 <span class="fc" id="L20">            double[] time=new double[r.n];</span>
 <span class="pc bpc" id="L21" title="1 of 2 branches missed.">            if (!r.pay((long)r.n*FormulaTreeOps.nodes(coordinate.tree()))) return;</span>
@@ -286,7 +286,7 @@ final class RecursivePhase {
 <span class="fc" id="L286">        var s=solver.periodic(trace.phase());</span>
 <span class="pc bpc" id="L287" title="1 of 2 branches missed.">        if (s==null) return true;</span>
 <span class="fc" id="L288">        double[] p={0,1,s.omega(),s.phase(),s.beta(),s.rate(),s.shift()};</span>
-<span class="fc bfc" id="L289" title="All 4 branches covered.">        if (r.d&gt;1 &amp;&amp; coordinate.operationCount()==0) {</span>
+<span class="fc bfc" id="L289" title="All 4 branches covered.">        if (r.d&gt;1 &amp;&amp; coordinate.boundedOperationCount()==0) {</span>
 <span class="fc" id="L290">            surface(r,coordinate,s,axis,mid,scale);</span>
 <span class="pc bpc" id="L291" title="1 of 2 branches missed.">            if (r.loss&lt;1e-23) return false;</span>
         }

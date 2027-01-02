@@ -131,7 +131,7 @@ public final class LearnedSearchPolicy {
     public Optional&lt;Solution&gt; search(double[][] x,double[] y,ScientificFormula prior,
             EquationSearchDeadline clock,String omit) {
 <span class="nc bnc" id="L133" title="All 6 branches missed.">        if(x.length&lt;8 || x[0].length&gt;4 || clock.stopRequested())return Optional.empty();</span>
-<span class="nc bnc" id="L134" title="All 6 branches missed.">        if(prior!=null &amp;&amp; TransformSearch.matches(prior,x,y) &amp;&amp; prior.operationCount()&lt;=5)return Optional.empty();</span>
+<span class="nc bnc" id="L134" title="All 6 branches missed.">        if(prior!=null &amp;&amp; TransformSearch.matches(prior,x,y) &amp;&amp; prior.boundedOperationCount()&lt;=5)return Optional.empty();</span>
 <span class="nc bnc" id="L135" title="All 2 branches missed.">        var paths=omit.equals(&quot;policy&quot;)?new ArrayList&lt;&gt;(List.of(Path.values())):order(x,y);</span>
 <span class="nc bnc" id="L136" title="All 6 branches missed.">        if(!omit.equals(&quot;regions&quot;) &amp;&amp; x[0].length==2 &amp;&amp; y.length&gt;=24) {</span>
 <span class="nc" id="L137">            var e=RegionalLaws.estimate(x,y,0,1,clock);</span>
@@ -145,7 +145,7 @@ public final class LearnedSearchPolicy {
 <span class="nc bnc" id="L145" title="All 2 branches missed.">            if(clock.stopRequested())break;</span>
 <span class="nc bnc" id="L146" title="All 8 branches missed.">            if(omit.equals(p.name()) || (fits &amp;&amp; p!=Path.SHIFTED_POWER &amp;&amp; p!=Path.EXPONENTIAL))continue;</span>
 <span class="nc" id="L147">            var f=solve(p,x,y,prior,clock);</span>
-<span class="nc bnc" id="L148" title="All 8 branches missed.">            if(f!=null &amp;&amp; (!fits || f.operationCount()+3&lt;prior.operationCount()) &amp;&amp; !clock.stopRequested())</span>
+<span class="nc bnc" id="L148" title="All 8 branches missed.">            if(f!=null &amp;&amp; (!fits || f.boundedOperationCount()+3&lt;prior.boundedOperationCount()) &amp;&amp; !clock.stopRequested())</span>
 <span class="nc" id="L149">                return Optional.of(new Solution(f,p));</span>
 <span class="nc" id="L150">        }</span>
 <span class="nc" id="L151">        return Optional.empty();</span>

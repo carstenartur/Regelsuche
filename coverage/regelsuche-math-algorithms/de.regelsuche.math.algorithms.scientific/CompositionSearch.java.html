@@ -122,7 +122,7 @@ final class CompositionSearch {
 <span class="fc" id="L122">        var search = search(config, x, y, deadline);</span>
 <span class="fc" id="L123">        var f = search.best;</span>
 <span class="pc bpc" id="L124" title="1 of 4 branches missed.">        if (f == null || deadline.stopRequested()) return List.of();</span>
-<span class="fc" id="L125">        return List.of(new EquationModel(&quot;composition&quot;, f.expression(), f.operationCount() + 1, 0, f));</span>
+<span class="fc" id="L125">        return List.of(new EquationModel(&quot;composition&quot;, f.expression(), f.boundedOperationCount() + 1, 0, f));</span>
     }
 
     /** The archived model is never used to generate terms. Confirm one locked candidate only. */
@@ -204,7 +204,7 @@ final class CompositionSearch {
 <span class="fc bfc" id="L204" title="All 4 branches covered.">        if (!seedPairs() || !plan.uses(SHARED_TERMS)) return;</span>
 <span class="fc" id="L205">        var roots = List.copyOf(bank);</span>
 <span class="fc bfc" id="L206" title="All 2 branches covered.">        for (Term t : roots) {</span>
-<span class="fc bfc" id="L207" title="All 2 branches covered.">            if (t.formula.operationCount() == 0) continue;</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">            if (t.formula.boundedOperationCount() == 0) continue;</span>
 <span class="pc bpc" id="L208" title="1 of 4 branches missed.">            if (done() || bank.size() &gt;= BANK) return;</span>
 <span class="fc bfc" id="L209" title="All 2 branches covered.">            if (!shared.contains(t)) shared.add(t);</span>
 <span class="fc bfc" id="L210" title="All 2 branches covered.">            for (var op : functions) add(t.formula.unary(op));</span>
@@ -261,7 +261,7 @@ final class CompositionSearch {
     }
 
     private boolean permitted(ScientificFormula f) {
-<span class="pc bpc" id="L264" title="3 of 6 branches missed.">        return f.depth() &lt;= maxDepth &amp;&amp; f.operationCount() * 2 + 1 &lt;= maxNodes &amp;&amp; language.allows(f);</span>
+<span class="pc bpc" id="L264" title="3 of 6 branches missed.">        return f.depth() &lt;= maxDepth &amp;&amp; f.boundedOperationCount() * 2 + 1 &lt;= maxNodes &amp;&amp; language.allows(f);</span>
     }
 
     private void prioritize() {

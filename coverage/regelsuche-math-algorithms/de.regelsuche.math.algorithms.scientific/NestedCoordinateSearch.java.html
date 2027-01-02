@@ -204,7 +204,7 @@ final class NestedCoordinateSearch {
 <span class="fc" id="L204">        var formula = compose(relation, f, g, factors);</span>
 <span class="fc bfc" id="L205" title="All 4 branches covered.">        if (formula == null || !fits(formula)) { trace.fitRejected(); return false; }</span>
 <span class="fc" id="L206">        var model = new EquationModel(&quot;nested_coordinate&quot;, formula.expression(),</span>
-<span class="fc" id="L207">                formula.operationCount() + 1, parameters, formula);</span>
+<span class="fc" id="L207">                formula.boundedOperationCount() + 1, parameters, formula);</span>
 <span class="fc bfc" id="L208" title="All 2 branches covered.">        if (models.putIfAbsent(model.expression(), model) == null) trace.accepted();</span>
 <span class="fc" id="L209">        else trace.duplicate();</span>
 <span class="fc" id="L210">        return true;</span>

@@ -27,7 +27,7 @@ final class FormulaRangeProbe {
 <span class="pc bpc" id="L27" title="1 of 2 branches missed.">            if (x[lo][j] == x[hi][j]) continue;</span>
 <span class="fc" id="L28">            double step = .2*x[hi][j] - .2*x[lo][j];</span>
 <span class="fc bfc" id="L29" title="All 2 branches covered.">            for (int end : new int[]{lo,hi}) {</span>
-<span class="fc bfc" id="L30" title="All 2 branches covered.">                if (!spend.test(2L*f.operationCount()+3)) return false;</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">                if (!spend.test(2L*f.boundedOperationCount()+3)) return false;</span>
 <span class="fc" id="L31">                var row = x[end].clone();</span>
 <span class="fc bfc" id="L32" title="All 2 branches covered.">                row[j] += end == lo ? -step : step;</span>
 <span class="pc bpc" id="L33" title="1 of 2 branches missed.">                if (!Double.isFinite(row[j])) return false;</span>

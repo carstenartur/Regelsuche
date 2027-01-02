@@ -46,7 +46,7 @@ public final class ConditionedFormula {
 
     /** Returns only structurally different candidates. Never cancels a denominator. */
     public static Optional&lt;ScientificFormula&gt; alternative(ScientificFormula f, int columns) {
-<span class="pc bpc" id="L49" title="3 of 6 branches missed.">        if (f.portableTree().isEmpty() || f.depth()&gt;64 || f.operationCount()&gt;512) return Optional.empty();</span>
+<span class="pc bpc" id="L49" title="3 of 6 branches missed.">        if (f.portableTree().isEmpty() || f.depth()&gt;64 || f.boundedOperationCount()&gt;512) return Optional.empty();</span>
 <span class="fc" id="L50">        Expr candidate = rewrite(f.tree());</span>
 <span class="fc bfc" id="L51" title="All 2 branches covered.">        if (candidate.equals(f.tree())) return Optional.empty();</span>
         try {

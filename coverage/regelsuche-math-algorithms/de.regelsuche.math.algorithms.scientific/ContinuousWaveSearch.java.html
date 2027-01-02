@@ -291,7 +291,7 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
             }
 <span class="fc bfc" id="L292" title="All 2 branches covered.">            double offset = simplify(b[0], compact ? Math.max(1e-11, Math.min(.13, 4*se)) : 0);</span>
 <span class="fc bfc" id="L293" title="All 2 branches covered.">            if (offset != 0) formula = formula.add(literal(offset));</span>
-<span class="fc" id="L294">            int size = formula.operationCount() + extra;</span>
+<span class="fc" id="L294">            int size = formula.boundedOperationCount() + extra;</span>
 <span class="pc bpc" id="L295" title="3 of 6 branches missed.">            if (ops &lt;= 5 &amp;&amp; size &gt;= ops &amp;&amp; f.error &gt; .3*baseline) return;</span>
 <span class="fc" id="L296">            double error = 0;</span>
 <span class="fc bfc" id="L297" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
@@ -431,8 +431,8 @@ import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 <span class="pc bpc" id="L431" title="2 of 4 branches missed.">            if (!(err &lt; best &amp;&amp; err &lt;= .02*variance)) return;</span>
 <span class="nc bnc" id="L432" title="All 2 branches missed.">            var f = scaled(m,b == null ? a.f : a.f.multiply(b.f));</span>
 <span class="nc bnc" id="L433" title="All 2 branches missed.">            if (offset != 0) f = f.add(literal(offset));</span>
-<span class="nc bnc" id="L434" title="All 6 branches missed.">            if (ops &lt;= 5 &amp;&amp; f.operationCount() &gt;= ops &amp;&amp; err &gt; .3*baseline) return;</span>
-<span class="nc" id="L435">            double score = err*Math.exp(f.operationCount()*Math.log(n)/n);</span>
+<span class="nc bnc" id="L434" title="All 6 branches missed.">            if (ops &lt;= 5 &amp;&amp; f.boundedOperationCount() &gt;= ops &amp;&amp; err &gt; .3*baseline) return;</span>
+<span class="nc" id="L435">            double score = err*Math.exp(f.boundedOperationCount()*Math.log(n)/n);</span>
 <span class="nc bnc" id="L436" title="All 4 branches missed.">            if (score &lt; best &amp;&amp; FormulaDomain.finiteOn(f,lo,hi)) {</span>
 <span class="nc" id="L437">                best = score;</span>
 <span class="nc" id="L438">                result = new Proposal(f,&quot;warped&quot;);</span>

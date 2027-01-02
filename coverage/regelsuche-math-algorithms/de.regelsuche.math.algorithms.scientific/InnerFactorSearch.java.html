@@ -65,7 +65,7 @@ final class InnerFactorSearch {
         }
 <span class="fc" id="L66">        new CoordinateDictionary(rows, CoordinateDictionary.Mode.EXPANDED).columns().stream()</span>
 <span class="fc bfc" id="L67" title="All 2 branches covered.">                .map(CoordinateDictionary.Column::formula).filter(f -&gt; !dictionary.containsKey(f.tree()))</span>
-<span class="fc" id="L68">                .sorted(Comparator.comparingInt(ScientificFormula::operationCount)).limit(TERMS - dictionary.size())</span>
+<span class="fc" id="L68">                .sorted(ScientificFormula::compareSize).limit(TERMS - dictionary.size())</span>
 <span class="fc" id="L69">                .forEach(f -&gt; dictionary.put(f.tree(), new Term(f, values(f, rows))));</span>
 <span class="fc" id="L70">        return List.copyOf(dictionary.values());</span>
     }
@@ -217,7 +217,7 @@ final class InnerFactorSearch {
         }
 <span class="fc" id="L218">        var formula = compose(f, quotient, sums[0], sums[1]);</span>
 <span class="pc bpc" id="L219" title="1 of 4 branches missed.">        if (formula == null || !matches(formula)) { trace.fitRejected(); return false; }</span>
-<span class="fc" id="L220">        var model = new EquationModel(&quot;inner_factor&quot;, formula.expression(), formula.operationCount() + 1,</span>
+<span class="fc" id="L220">        var model = new EquationModel(&quot;inner_factor&quot;, formula.expression(), formula.boundedOperationCount() + 1,</span>
                 parameters, formula);
 <span class="pc bpc" id="L222" title="1 of 2 branches missed.">        if (models.putIfAbsent(model.expression(), model) == null) trace.accepted();</span>
 <span class="nc" id="L223">        else trace.duplicate();</span>

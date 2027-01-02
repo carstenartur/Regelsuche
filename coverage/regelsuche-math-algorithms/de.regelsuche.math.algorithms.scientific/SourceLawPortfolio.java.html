@@ -33,7 +33,7 @@ final class SourceLawPortfolio {
 
     static void addProduct(List&lt;EquationModel&gt; candidates, EquationModel model, ScientificFormula factor, double[][] x) {
 <span class="nc" id="L35">        add(candidates, model, &quot;(&quot; + model.expression() + &quot;)*&quot; + factor.expression(),</span>
-<span class="nc" id="L36">                row -&gt; model.predict(row) * factor.applyAsDouble(row), formula -&gt; formula.multiply(factor), x, factor.operationCount());</span>
+<span class="nc" id="L36">                row -&gt; model.predict(row) * factor.applyAsDouble(row), formula -&gt; formula.multiply(factor), x, factor.boundedOperationCount());</span>
 <span class="nc" id="L37">    }</span>
 
     private static void add(List&lt;EquationModel&gt; candidates, EquationModel source, String expression,

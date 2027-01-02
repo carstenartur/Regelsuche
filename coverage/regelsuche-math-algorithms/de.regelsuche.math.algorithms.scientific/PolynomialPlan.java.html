@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PolynomialPlan.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">PolynomialPlan.java</span></div><h1>PolynomialPlan.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Sample;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.TreeMap;
+import java.util.function.BiConsumer;
+
+/** Complete polynomial spaces on centered coordinates. Use pivoted QR, then emit nested Horner form. */
+final class PolynomialPlan {
+    private PolynomialPlan() {}
+
+<span class="fc" id="L14">    private static final class Node {</span>
+        double constant;
+<span class="fc" id="L16">        final TreeMap&lt;Integer, Node&gt; factors = new TreeMap&lt;&gt;();</span>
+
+        ScientificFormula emit(ScientificFormula[] axes) {
+<span class="pc bpc" id="L19" title="1 of 2 branches missed.">            ScientificFormula sum = constant == 0 ? null : ScientificFormula.literal(constant);</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">            for (var entry : factors.entrySet()) {</span>
+<span class="fc" id="L21">                var term = axes[entry.getKey()].multiply(entry.getValue().emit(axes));</span>
+<span class="pc bpc" id="L22" title="1 of 2 branches missed.">                sum = sum == null ? term : sum.add(term);</span>
+<span class="fc" id="L23">            }</span>
+<span class="pc bpc" id="L24" title="1 of 2 branches missed.">            return sum == null ? ScientificFormula.literal(0) : sum;</span>
+        }
+    }
+
+<span class="fc" id="L28">    private record Column(int[] factors, ScientificFormula term) {}</span>
+
+    private static void extend(List&lt;Column&gt; columns, ScientificFormula[] axes, int[] path, int pos,
+                               ScientificFormula product, int cap) {
+<span class="pc bpc" id="L32" title="1 of 6 branches missed.">        for (int j = pos == 0 ? 0 : path[pos - 1]; j &lt; axes.length &amp;&amp; columns.size() &lt;= cap; j++) {</span>
+<span class="fc" id="L33">            path[pos] = j;</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            var term = product == null ? axes[j] : product.multiply(axes[j]);</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">            if (pos + 1 == path.length) columns.add(new Column(path.clone(), term));</span>
+<span class="fc" id="L36">            else extend(columns, axes, path, pos + 1, term, cap);</span>
+        }
+<span class="fc" id="L38">    }</span>
+
+    private static ScientificFormula[] coordinates(double[][] x) {
+<span class="fc" id="L41">        var axes = new ScientificFormula[x[0].length];</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        for (int j = 0; j &lt; axes.length; j++) {</span>
+<span class="fc" id="L43">            int k = j;</span>
+<span class="fc" id="L44">            double mean = Arrays.stream(x).mapToDouble(r -&gt; r[k]).average().orElseThrow();</span>
+<span class="fc" id="L45">            double sd = Math.sqrt(Arrays.stream(x).mapToDouble(r -&gt; (r[k] - mean) * (r[k] - mean)).average().orElseThrow());</span>
+<span class="pc bpc" id="L46" title="2 of 4 branches missed.">            axes[j] = sd &gt; 0 &amp;&amp; Double.isFinite(sd) ? ScientificFormula.normalizedInput(j, mean, sd)</span>
+<span class="pc" id="L47">                    : ScientificFormula.input(j);</span>
+        }
+<span class="fc" id="L49">        return axes;</span>
+    }
+
+    static void run(Sample sample, EquationSearchDeadline deadline, BiConsumer&lt;String, ScientificFormula&gt; retain) {
+<span class="fc" id="L53">        var axes = coordinates(sample.x());</span>
+<span class="fc" id="L54">        var columns = new ArrayList&lt;Column&gt;();</span>
+        // The dense QR workspace holds columns of length rows + columns and a triangular factor.
+<span class="fc" id="L56">        long bytes = Math.min(SearchResources.remaining(),Runtime.getRuntime().maxMemory());</span>
+<span class="fc" id="L57">        int n = sample.y().length;</span>
+<span class="fc" id="L58">        int cap = (int)Math.min(Integer.MAX_VALUE, Math.sqrt(bytes/32.0 + 0.25*n*n) - 0.5*n);</span>
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">        for (int degree = 1; degree &lt;= 5 &amp;&amp; !deadline.stopRequested(); degree++) {</span>
+<span class="fc" id="L60">            String stage = &quot;polynomial/&quot; + degree;</span>
+<span class="fc" id="L61">            extend(columns, axes, new int[degree], 0, null, cap);</span>
+<span class="pc bpc" id="L62" title="2 of 4 branches missed.">            if (columns.size() &gt; cap || !SearchResources.fits(32L*columns.size()*(n+(long)columns.size()))) {</span>
+<span class="nc" id="L63">                SearchTrace.record(stage, &quot;COLUMN_LIMIT&quot;, null, cap);</span>
+<span class="nc" id="L64">                break;</span>
+            }
+            SymbolicFit fit;
+            try {
+<span class="fc" id="L68">                fit = SymbolicFit.fit(sample.x(), sample.y(), columns.stream().map(Column::term).toList(), 0);</span>
+<span class="nc" id="L69">            } catch (ArithmeticException ex) {</span>
+<span class="nc" id="L70">                SearchTrace.record(stage, &quot;FIT_FAILED&quot;, null, columns.size());</span>
+<span class="nc" id="L71">                continue;</span>
+<span class="fc" id="L72">            }</span>
+<span class="fc" id="L73">            var root = new Node();</span>
+<span class="fc" id="L74">            root.constant = fit.intercept;</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            for (int i = 0; i &lt; fit.weights.length; i++) {</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">                if (fit.weights[i] == 0) continue;</span>
+<span class="fc" id="L77">                Node node = root;</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">                for (int j : columns.get(i).factors) node = node.factors.computeIfAbsent(j, ignored -&gt; new Node());</span>
+<span class="fc" id="L79">                node.constant = fit.weights[i];</span>
+            }
+<span class="fc" id="L81">            var formula = root.emit(axes).shared();</span>
+<span class="fc" id="L82">            SearchTrace.record(stage, &quot;TREE_NODES&quot;, formula, FormulaTreeOps.nodes(formula.tree()));</span>
+<span class="fc" id="L83">            SearchTrace.record(stage, &quot;SHARED_NODES&quot;, formula, SharedFormula.compile(formula).nodes());</span>
+<span class="fc" id="L84">            SearchTrace.record(stage, &quot;SHARED_OPS&quot;, formula, formula.directOperationCount());</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">            if (!sample.domain().accepts(formula)) {</span>
+<span class="nc" id="L86">                SearchTrace.record(stage, &quot;DOMAIN&quot;, formula, Double.NaN);</span>
+<span class="fc" id="L87">            } else retain.accept(stage, formula);</span>
+        }
+<span class="fc" id="L89">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

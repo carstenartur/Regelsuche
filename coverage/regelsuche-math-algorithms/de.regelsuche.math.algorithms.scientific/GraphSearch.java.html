@@ -79,7 +79,7 @@ final class GraphSearch {
 <span class="fc" id="L79">        var result = fit(config, x, y, x, y, time, remaining, null);</span>
 <span class="fc bfc" id="L80" title="All 2 branches covered.">        if (result.formula().isEmpty()) return List.of();</span>
 <span class="fc" id="L81">        var f = result.formula().orElseThrow();</span>
-<span class="fc" id="L82">        return List.of(new EquationModel(&quot;graph&quot;, f.expression(), f.operationCount() + 1, 0, f));</span>
+<span class="fc" id="L82">        return List.of(new EquationModel(&quot;graph&quot;, f.expression(), f.boundedOperationCount() + 1, 0, f));</span>
     }
 
     private static GraphProposal fit(ScientificSearch config, double[][] fitX, double[] fitY,

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RuleHeaderSyntax.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-core</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.parse</a> &gt; <span class="el_source">RuleHeaderSyntax.java</span></div><h1>RuleHeaderSyntax.java</h1><pre class="source lang-java linenums">package de.regelsuche.parse;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+/** Small, explicitly bounded declaration syntax; this is not a Lean parser. */
+public final class RuleHeaderSyntax {
+<span class="nc" id="L11">    private static final Pattern START = Pattern.compile(</span>
+        &quot;^(rule|macro|profile)\\s+([A-Za-z0-9_.-]+)(.*)$&quot;);
+<span class="nc" id="L13">    private static final Pattern NAMES = Pattern.compile(</span>
+        &quot;[A-Za-z_][A-Za-z0-9_]*(?:\\s+[A-Za-z_][A-Za-z0-9_]*)*&quot;);
+    private RuleHeaderSyntax() {}
+
+<span class="nc" id="L17">    public record Hypothesis(String name, String predicate) {}</span>
+
+    public static Header header(String text) {
+<span class="nc" id="L20">        var start = START.matcher(text);</span>
+<span class="nc bnc" id="L21" title="All 2 branches missed.">        if (!start.matches()) {</span>
+<span class="nc" id="L22">            throw new IllegalArgumentException(</span>
+                &quot;Expected 'rule &lt;id&gt;:', 'macro &lt;id&gt;:' or 'profile &lt;id&gt;:'&quot;);
+        }
+<span class="nc" id="L25">        String tail = start.group(3).trim();</span>
+<span class="nc" id="L26">        List&lt;String&gt; parameters = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L27">        List&lt;Hypothesis&gt; hypotheses = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L28">        Set&lt;String&gt; names = new LinkedHashSet&lt;&gt;();</span>
+<span class="nc" id="L29">        boolean binders = false;</span>
+<span class="nc bnc" id="L30" title="All 2 branches missed.">        while (tail.startsWith(&quot;(&quot;)) {</span>
+<span class="nc" id="L31">            binders = true;</span>
+<span class="nc" id="L32">            int end = binderEnd(tail);</span>
+<span class="nc" id="L33">            addBinder(tail.substring(1, end - 1), names, parameters, hypotheses);</span>
+<span class="nc" id="L34">            tail = tail.substring(end).trim();</span>
+<span class="nc" id="L35">        }</span>
+<span class="nc bnc" id="L36" title="All 2 branches missed.">        if (!tail.startsWith(&quot;:&quot;)) throw new IllegalArgumentException(&quot;Expected ':' after declaration header&quot;);</span>
+<span class="nc" id="L37">        String equation = tail.substring(1).trim();</span>
+<span class="nc bnc" id="L38" title="All 6 branches missed.">        if (!start.group(1).equals(&quot;rule&quot;) &amp;&amp; (binders || !equation.isEmpty())) {</span>
+<span class="nc" id="L39">            throw new IllegalArgumentException(&quot;Only rules support typed parameters and equation bodies&quot;);</span>
+        }
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        return new Header(start.group(1), start.group(2), parameters, hypotheses,</span>
+<span class="nc bnc" id="L42" title="All 2 branches missed.">            equation, binders || !equation.isEmpty());</span>
+    }
+
+    private static int binderEnd(String tail) {
+<span class="nc" id="L46">        int depth = 1;</span>
+<span class="nc" id="L47">        int end = 1;</span>
+<span class="nc bnc" id="L48" title="All 4 branches missed.">        while (end &lt; tail.length() &amp;&amp; depth != 0) {</span>
+<span class="nc" id="L49">            char character = tail.charAt(end++);</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">            if (character == '(') depth++;</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">            if (character == ')') depth--;</span>
+<span class="nc" id="L52">        }</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        if (depth != 0) throw new IllegalArgumentException(&quot;Unclosed rule parameter or hypothesis&quot;);</span>
+<span class="nc" id="L54">        return end;</span>
+    }
+
+    private static void addBinder(String binder, Set&lt;String&gt; names,
+                                  List&lt;String&gt; parameters,
+                                  List&lt;Hypothesis&gt; hypotheses) {
+<span class="nc" id="L60">        int colon = binder.indexOf(':');</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        if (colon &lt; 1) throw new IllegalArgumentException(&quot;A binder requires a name and ':'&quot;);</span>
+<span class="nc" id="L62">        String identifiers = binder.substring(0, colon).trim();</span>
+<span class="nc" id="L63">        String value = binder.substring(colon + 1).trim();</span>
+<span class="nc bnc" id="L64" title="All 4 branches missed.">        if (!NAMES.matcher(identifiers).matches() || value.isEmpty()) {</span>
+<span class="nc" id="L65">            throw new IllegalArgumentException(&quot;Invalid rule binder: &quot; + binder);</span>
+        }
+<span class="nc" id="L67">        String[] declared = identifiers.split(&quot;\\s+&quot;);</span>
+<span class="nc bnc" id="L68" title="All 2 branches missed.">        for (String name : declared) {</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">            if (!names.add(name)) throw new IllegalArgumentException(&quot;Duplicate binder '&quot; + name + &quot;'&quot;);</span>
+        }
+<span class="nc bnc" id="L71" title="All 4 branches missed.">        if (value.equals(&quot;Real&quot;) || value.equals(&quot;ℝ&quot;)) {</span>
+<span class="nc bnc" id="L72" title="All 2 branches missed.">            for (String name : declared) {</span>
+<span class="nc" id="L73">                parameters.add(name);</span>
+            }
+        } else {
+<span class="nc" id="L76">            addHypothesis(declared, value, hypotheses);</span>
+        }
+<span class="nc" id="L78">    }</span>
+
+    private static void addHypothesis(String[] declared, String value, List&lt;Hypothesis&gt; hypotheses) {
+<span class="nc bnc" id="L81" title="All 2 branches missed.">        if (value.matches(&quot;[\\p{L}_][\\p{L}\\p{N}_]*&quot;)) {</span>
+<span class="nc" id="L82">            throw new IllegalArgumentException(&quot;Unsupported parameter type '&quot; + value + &quot;'; use Real or ℝ&quot;);</span>
+        }
+<span class="nc bnc" id="L84" title="All 2 branches missed.">        if (declared.length != 1) throw new IllegalArgumentException(&quot;A hypothesis requires one name&quot;);</span>
+<span class="nc" id="L85">        hypotheses.add(new Hypothesis(declared[0], value));</span>
+<span class="nc" id="L86">    }</span>
+
+    public record Header(String kind, String id, List&lt;String&gt; parameters,
+                  List&lt;Hypothesis&gt; hypotheses, String equation, boolean typed) {
+<span class="nc" id="L90">        public Header {</span>
+<span class="nc" id="L91">            parameters = List.copyOf(parameters);</span>
+<span class="nc" id="L92">            hypotheses = List.copyOf(hypotheses);</span>
+<span class="nc" id="L93">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

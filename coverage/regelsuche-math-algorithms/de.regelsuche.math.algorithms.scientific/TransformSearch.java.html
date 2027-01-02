@@ -214,7 +214,7 @@ public final class TransformSearch {
 <span class="pc bpc" id="L214" title="3 of 4 branches missed.">        if(prior!=null &amp;&amp; matches(prior,x,y)) {</span>
 <span class="nc" id="L215">            var simplified=normalize(prior,d);</span>
 <span class="nc bnc" id="L216" title="All 4 branches missed.">            if(prior!=simplified &amp;&amp; matches(simplified,x,y))return new Result(Optional.of(simplified),&quot;domain&quot;);</span>
-<span class="nc bnc" id="L217" title="All 4 branches missed.">            if(candidates.size()==1 &amp;&amp; candidates.getFirst().operationCount()+2&lt;prior.operationCount())</span>
+<span class="nc bnc" id="L217" title="All 4 branches missed.">            if(candidates.size()==1 &amp;&amp; candidates.getFirst().boundedOperationCount()+2&lt;prior.boundedOperationCount())</span>
 <span class="nc" id="L218">                return new Result(Optional.of(candidates.getFirst()),&quot;compact-power&quot;);</span>
 <span class="nc" id="L219">            return new Result(Optional.empty(),&quot;retain&quot;);</span>
         }
@@ -230,7 +230,7 @@ public final class TransformSearch {
 <span class="nc" id="L230">                pool[i][j]=(x[i][j]+x[(i+j+1)%x.length][j])*.5;</span>
 <span class="nc bnc" id="L231" title="All 2 branches missed.">            if(query(candidates,pool)&gt;=0)return new Result(Optional.empty(),&quot;ambiguous&quot;);</span>
         }
-<span class="fc" id="L233">        var best=candidates.stream().min(Comparator.comparingInt(ScientificFormula::operationCount));</span>
+<span class="fc" id="L233">        var best=candidates.stream().min(ScientificFormula::compareSize);</span>
 <span class="pc bpc" id="L234" title="1 of 2 branches missed.">        return new Result(best,best.isPresent()?&quot;transform&quot;:&quot;miss&quot;);</span>
     }
 

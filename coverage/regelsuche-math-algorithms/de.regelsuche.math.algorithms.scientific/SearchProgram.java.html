@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SearchProgram.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SearchProgram.java</span></div><h1>SearchProgram.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.BinaryExpr;
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.NumberExpr;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.math.algorithms.scientific.ScientificFormula.Op;
+import de.regelsuche.parse.ExpressionParser;
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/** Compile declarations and operations together. A rule proposes both sides, never a proof of equality. */
+final class SearchProgram {
+<span class="fc" id="L21">    private record Definition(int arity, ScientificFormula body) {}</span>
+<span class="fc" id="L22">    private final Map&lt;String, Definition&gt; functions = new HashMap&lt;&gt;();</span>
+    private boolean functionBody;
+    private final int inputWidth;
+
+<span class="fc" id="L26">    private SearchProgram() { this(Integer.MAX_VALUE); }</span>
+
+<span class="fc" id="L28">    SearchProgram(int inputWidth) { this.inputWidth = inputWidth; }</span>
+<span class="fc" id="L29">    private static final java.util.regex.Pattern DEF = java.util.regex.Pattern.compile(</span>
+            &quot;def ([a-zA-Z]\\w*) \\(([a-zA-Z]\\w*(?: [a-zA-Z]\\w*)*) : Real\\) : Real := (.+)&quot;);
+<span class="fc" id="L31">    private final ExpressionParser parser = new ExpressionParser();</span>
+<span class="fc" id="L32">    private final Map&lt;String, ScientificFormula&gt; locals = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L33">    private final ArrayList&lt;SearchFlow.Binding&gt; bindings = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L34">    private final ArrayList&lt;SearchFlow.Step&gt; steps = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L35">    private FormulaLanguage language = FormulaLanguage.unrestricted();</span>
+
+    static java.util.List&lt;ScientificFormula&gt; templates(String source) {
+<span class="fc" id="L38">        var scope = new SearchProgram();</span>
+<span class="fc" id="L39">        var result = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc" id="L40">        source.lines().map(String::strip).filter(s -&gt; s.startsWith(&quot;def &quot;)).forEach(line -&gt; {</span>
+<span class="fc" id="L41">            scope.define(line);</span>
+<span class="fc" id="L42">            result.add(scope.functions.get(line.split(&quot; &quot;)[1]).body());</span>
+<span class="fc" id="L43">        });</span>
+<span class="fc" id="L44">        return result;</span>
+    }
+
+    /** Compile one diagnostic assignment. Replace only previously defined names by scratch slots. */
+    ScientificFormula witnessTerm(String line, int column) {
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (line.startsWith(&quot;offer &quot;)) return term(parser.parseTerm(line.substring(6)));</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (!line.startsWith(&quot;let &quot;)) throw new IllegalArgumentException(&quot;Expected let or offer&quot;);</span>
+<span class="fc" id="L51">        declare(line, &quot;let&quot;);</span>
+<span class="fc" id="L52">        String name = line.substring(4,line.indexOf(&quot; : Real := &quot;));</span>
+<span class="fc" id="L53">        return locals.put(name, ScientificFormula.input(column));</span>
+    }
+
+    static SearchFlow parse(String source) {
+<span class="fc" id="L57">        return new SearchProgram().compile(source);</span>
+    }
+
+    private SearchFlow compile(String source) {
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        var lines = source.lines().map(String::strip).filter(s -&gt; !s.isEmpty()).iterator();</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (!lines.hasNext()) throw new IllegalArgumentException(&quot;Missing plan&quot;);</span>
+<span class="fc" id="L63">        String header = lines.next();</span>
+<span class="fc" id="L64">        boolean shortForm = header.matches(&quot;fit\\s+all\\s+\\d+&quot;);</span>
+<span class="fc bfc" id="L65" title="All 4 branches covered.">        if (!shortForm &amp;&amp; !header.matches(&quot;search [a-zA-Z]\\w* : Search := by&quot;))</span>
+<span class="fc" id="L66">            throw new IllegalArgumentException(&quot;Invalid search header&quot;);</span>
+<span class="pc bpc" id="L67" title="1 of 4 branches missed.">        String budget = shortForm ? header.replaceFirst(&quot;fit\\s+all&quot;, &quot;budget&quot;) : lines.hasNext() ? lines.next() : &quot;&quot;;</span>
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">        if (!budget.matches(&quot;budget\\s+\\d+&quot;)) throw new IllegalArgumentException(&quot;Missing budget&quot;);</span>
+<span class="fc" id="L69">        Integer limit = null;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        while (lines.hasNext()) {</span>
+<span class="fc" id="L71">            String line = lines.next();</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            if (shortForm) line = &quot;run &quot; + line;</span>
+<span class="fc" id="L73">            String[] words = line.split(&quot;\\s+&quot;);</span>
+<span class="pc bpc" id="L74" title="1 of 7 branches missed.">            switch (words[0]) {</span>
+                case &quot;limit&quot; -&gt; {
+<span class="pc bpc" id="L76" title="1 of 4 branches missed.">                    if (words.length != 2 || limit != null) throw new IllegalArgumentException(line);</span>
+<span class="fc" id="L77">                    limit = Integer.valueOf(words[1]);</span>
+<span class="fc" id="L78">                }</span>
+                case &quot;run&quot; -&gt; {
+<span class="fc bfc" id="L80" title="All 2 branches covered.">                    if (words.length != 3) throw new IllegalArgumentException(line);</span>
+<span class="fc" id="L81">                    steps.add(new SearchFlow.Step(SearchFlow.Operation.valueOf(words[1].toUpperCase(Locale.ROOT)),</span>
+<span class="fc" id="L82">                            Long.parseLong(words[2])));</span>
+<span class="fc" id="L83">                }</span>
+                case &quot;allow&quot; -&gt; {
+<span class="fc bfc" id="L85" title="All 2 branches covered.">                    if (language.restricted()) throw new IllegalArgumentException(&quot;Repeated allow&quot;);</span>
+<span class="fc" id="L86">                    var allowed = EnumSet.noneOf(FormulaOperator.class);</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">                    for (int i = 1; i &lt; words.length; i++) allowed.add(FormulaOperator.valueOf(words[i].toUpperCase(Locale.ROOT)));</span>
+<span class="fc" id="L88">                    language = new FormulaLanguage(allowed, Set.of(), Set.of());</span>
+<span class="fc" id="L89">                }</span>
+<span class="fc" id="L90">                case &quot;def&quot; -&gt; define(line);</span>
+<span class="fc" id="L91">                case &quot;let&quot;, &quot;rule&quot; -&gt; declare(line, words[0]);</span>
+                case &quot;offer&quot;, &quot;watch&quot; -&gt; {
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">                    if (words.length &lt; 2) throw new IllegalArgumentException(line);</span>
+<span class="fc" id="L94">                    bindings.add(new SearchFlow.Binding(&quot;term&quot; + bindings.size(),</span>
+<span class="fc" id="L95">                            term(parser.parseTerm(line.substring(6))), words[0].equals(&quot;watch&quot;)));</span>
+<span class="fc" id="L96">                }</span>
+<span class="nc" id="L97">                default -&gt; throw new IllegalArgumentException(line);</span>
+            }
+<span class="fc" id="L99">        }</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        return new SearchFlow(Long.parseLong(budget.split(&quot;\\s+&quot;)[1]), steps, language, bindings, limit == null ? Integer.MAX_VALUE : limit);</span>
+    }
+
+    private void define(String line) {
+<span class="fc" id="L104">        var match = DEF.matcher(line);</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">        if (!match.matches()) throw new IllegalArgumentException(&quot;Invalid definition&quot;);</span>
+<span class="fc" id="L106">        String name = match.group(1);</span>
+<span class="fc" id="L107">        String[] params = match.group(2).split(&quot; &quot;);</span>
+<span class="pc bpc" id="L108" title="2 of 6 branches missed.">        if (params.length &gt; ScientificFormula.MAX_INPUTS || functions.containsKey(name) || locals.containsKey(name)</span>
+<span class="pc bpc" id="L109" title="3 of 6 branches missed.">                || name.equals(&quot;split&quot;) || name.startsWith(&quot;f64_&quot;) || name.matches(&quot;x\\d+&quot;)</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">                || java.util.Arrays.stream(Op.values()).anyMatch(op -&gt; op.key.equalsIgnoreCase(name)))</span>
+<span class="fc" id="L111">            throw new IllegalArgumentException(&quot;Invalid function &quot; + name);</span>
+        // No dynamic capture or recursion. Compile once with parameter indices as the only inputs.
+<span class="fc" id="L113">        var scope = new SearchProgram();</span>
+<span class="fc" id="L114">        scope.functionBody = true;</span>
+<span class="fc" id="L115">        scope.functions.putAll(functions);</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        for (int i = 0; i &lt; params.length; i++) {</span>
+<span class="pc bpc" id="L117" title="1 of 4 branches missed.">            if (params[i].startsWith(&quot;f64_&quot;) || scope.locals.put(params[i], ScientificFormula.input(i)) != null)</span>
+<span class="fc" id="L118">                throw new IllegalArgumentException(&quot;Invalid parameter &quot; + params[i]);</span>
+        }
+<span class="fc" id="L120">        functions.put(name, new Definition(params.length, scope.term(parser.parseTerm(match.group(3)))));</span>
+<span class="fc" id="L121">    }</span>
+
+    private void declare(String line, String kind) {
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        if (kind.equals(&quot;rule&quot;)) {</span>
+<span class="fc" id="L125">            var rule = de.regelsuche.parse.RuleHeaderSyntax.header(line);</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            if (!rule.hypotheses().isEmpty()) throw new IllegalArgumentException(&quot;Conditional rules require a proof&quot;);</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">            for (var name : rule.parameters()) {</span>
+<span class="pc bpc" id="L128" title="2 of 4 branches missed.">                if (!name.matches(&quot;x[0-9]{1,8}&quot;) &amp;&amp; !locals.containsKey(name))</span>
+<span class="nc" id="L129">                    throw new IllegalArgumentException(&quot;Unbound parameter &quot; + name);</span>
+<span class="fc" id="L130">            }</span>
+<span class="fc" id="L131">            var equation = parser.parseEquation(rule.equation());</span>
+<span class="fc" id="L132">            bindings.add(new SearchFlow.Binding(rule.id() + &quot;/left&quot;, term(equation.left()), false));</span>
+<span class="fc" id="L133">            bindings.add(new SearchFlow.Binding(rule.id() + &quot;/right&quot;, term(equation.right()), false));</span>
+<span class="fc" id="L134">            return;</span>
+        }
+<span class="fc" id="L136">        var parts = line.substring(4).split(&quot; : Real := &quot;, 2);</span>
+<span class="fc" id="L137">        String name = parts[0];</span>
+<span class="pc bpc" id="L138" title="3 of 6 branches missed.">        if (parts.length != 2 || !name.matches(&quot;[a-zA-Z]\\w*&quot;) || name.matches(&quot;x\\d+&quot;)</span>
+<span class="pc bpc" id="L139" title="3 of 6 branches missed.">                || name.startsWith(&quot;f64_&quot;) || functions.containsKey(name) || locals.containsKey(name)) throw new IllegalArgumentException(line);</span>
+<span class="fc" id="L140">        locals.put(name, term(parser.parseTerm(parts[1])));</span>
+<span class="fc" id="L141">    }</span>
+
+    private ScientificFormula term(Expr expr) {
+<span class="fc bfc" id="L144" title="All 2 branches covered.">        if (expr instanceof NumberExpr n) {</span>
+<span class="fc" id="L145">            var v = n.value();</span>
+<span class="fc" id="L146">            return ScientificFormula.literal(new BigDecimal(v.numerator())</span>
+<span class="fc" id="L147">                    .divide(new BigDecimal(v.denominator()), MathContext.DECIMAL128).doubleValue());</span>
+        }
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        if (expr instanceof VariableExpr v) {</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">            if (v.name().matches(&quot;f64_[0-9a-f]{1,16}&quot;)) {</span>
+<span class="fc" id="L151">                double d = Double.longBitsToDouble(Long.parseUnsignedLong(v.name().substring(4), 16));</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">                if (!Double.isFinite(d)) throw new IllegalArgumentException(&quot;Expected finite coefficient&quot;);</span>
+<span class="fc" id="L153">                return ScientificFormula.literal(d);</span>
+            }
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            if (locals.containsKey(v.name())) return locals.get(v.name());</span>
+<span class="fc bfc" id="L156" title="All 4 branches covered.">            if (!functionBody &amp;&amp; v.name().matches(&quot;x[0-9]{1,8}&quot;)) {</span>
+<span class="fc" id="L157">                int column = Integer.parseInt(v.name().substring(1));</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">                if (column &gt;= inputWidth) throw new IllegalArgumentException(&quot;Undefined input&quot;);</span>
+<span class="fc" id="L159">                return ScientificFormula.input(column);</span>
+            }
+        }
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        if (expr instanceof BinaryExpr b) {</span>
+<span class="pc bpc" id="L163" title="1 of 6 branches missed.">            Op op = switch (b.operator()) {</span>
+<span class="fc" id="L164">                case ADD -&gt; Op.ADD;</span>
+<span class="fc" id="L165">                case SUB -&gt; Op.SUBTRACT;</span>
+<span class="fc" id="L166">                case MUL -&gt; Op.MULTIPLY;</span>
+<span class="fc" id="L167">                case DIV -&gt; Op.DIVIDE;</span>
+<span class="fc" id="L168">                case POW -&gt; Op.POWER;</span>
+<span class="nc" id="L169">                default -&gt; throw new IllegalArgumentException(&quot;Unsupported operator&quot;);</span>
+            };
+<span class="fc" id="L171">            return term(b.left()).binary(op, term(b.right()));</span>
+        }
+<span class="fc bfc" id="L173" title="All 4 branches covered.">        if (expr instanceof FunctionExpr fn &amp;&amp; functions.containsKey(fn.name())) {</span>
+<span class="fc" id="L174">            var def = functions.get(fn.name());</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">            if (fn.arguments().size() != def.arity) throw new IllegalArgumentException(&quot;Bad arity for &quot; + fn.name());</span>
+<span class="fc" id="L176">            var args = fn.arguments().stream().map(this::term).toArray(ScientificFormula[]::new);</span>
+<span class="fc" id="L177">            return def.body.withInputs(args);</span>
+        }
+<span class="pc bpc" id="L179" title="1 of 6 branches missed.">        if (expr instanceof FunctionExpr fn &amp;&amp; fn.name().equals(&quot;split&quot;) &amp;&amp; fn.arguments().size() == 4) {</span>
+<span class="fc" id="L180">            var a = fn.arguments();</span>
+<span class="fc" id="L181">            return ScientificFormula.split(term(a.get(0)), term(a.get(1)), term(a.get(2)), term(a.get(3)));</span>
+        }
+<span class="pc bpc" id="L183" title="1 of 4 branches missed.">        if (expr instanceof FunctionExpr fn &amp;&amp; fn.arguments().size() == 1) {</span>
+<span class="fc" id="L184">            Op op = Op.valueOf(fn.name().toUpperCase(Locale.ROOT));</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">            if (op.symbol.equals(op.key)) return term(fn.argument()).unary(op);</span>
+        }
+<span class="fc" id="L187">        throw new IllegalArgumentException(&quot;Unknown term &quot; + expr);</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RegionCompression.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RegionCompression.java</span></div><h1>RegionCompression.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Sample;
+import de.regelsuche.math.algorithms.scientific.SearchFlow.Operation;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TreeSet;
+import java.util.function.BiConsumer;
+import java.util.stream.IntStream;
+
+/** Exact on supplied observations only. Never use targets to simplify a predictor. */
+final class RegionCompression {
+    private final Sample data;
+    private final FormulaLanguage language;
+    private final int limit;
+<span class="fc" id="L21">    private final EnumSet&lt;Operation&gt; enabled = EnumSet.noneOf(Operation.class);</span>
+<span class="fc" id="L22">    private final Map&lt;Integer, TreeSet&lt;Double&gt;&gt; cuts = new HashMap&lt;&gt;();</span>
+    private ScientificFormula source;
+    private ScientificFormula accepted;
+    private EquationSearchDeadline clock;
+    private double[] values;
+
+<span class="fc" id="L28">    RegionCompression(Sample data, FormulaLanguage language, int limit) {</span>
+<span class="fc" id="L29">        this.data = data;</span>
+<span class="fc" id="L30">        this.language = language;</span>
+<span class="fc" id="L31">        this.limit = limit;</span>
+<span class="fc" id="L32">    }</span>
+
+    void run(Operation op, EquationSearchDeadline deadline, FormulaLeaders.Entry best,
+             BiConsumer&lt;String, ScientificFormula&gt; retain) {
+<span class="fc" id="L36">        String stage = &quot;compress/&quot; + op.name().toLowerCase(java.util.Locale.ROOT);</span>
+<span class="fc" id="L37">        clock = deadline;</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (accepted != best.formula()) {</span>
+<span class="fc" id="L39">            source = accepted = best.formula();</span>
+<span class="fc" id="L40">            enabled.clear();</span>
+        }
+<span class="fc" id="L42">        enabled.add(op);</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">        if (source.portableTree().isEmpty()) {</span>
+<span class="nc" id="L44">            SearchTrace.record(stage, &quot;UNSUPPORTED&quot;, source, Double.NaN);</span>
+<span class="nc" id="L45">            return;</span>
+        }
+<span class="fc" id="L47">        values = Arrays.stream(data.x()).mapToDouble(source::applyAsDouble).toArray();</span>
+<span class="fc" id="L48">        int[] rows = IntStream.range(0, values.length).toArray();</span>
+<span class="fc" id="L49">        cuts.clear();</span>
+<span class="fc" id="L50">        var proposal = rewrite(source, rows);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (enabled.contains(Operation.MERGE)) {</span>
+<span class="pc bpc" id="L52" title="1 of 4 branches missed.">            for (int j = 0; j &lt; data.x()[0].length &amp;&amp; !clock.stopRequested(); j++) {</span>
+<span class="fc" id="L53">                var alternative = coalesce(rows, j, proposal.boundedOperationCount());</span>
+<span class="pc bpc" id="L54" title="3 of 4 branches missed.">                if (alternative != null &amp;&amp; alternative.compareSize(proposal) &lt; 0</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">                        &amp;&amp; rejection(alternative, rows) == null) proposal = alternative;</span>
+            }
+        }
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (clock.stopRequested()) {</span>
+<span class="nc" id="L59">            SearchTrace.record(stage, &quot;BUDGET&quot;, source, Double.NaN);</span>
+<span class="nc" id="L60">            return;</span>
+        }
+<span class="fc" id="L62">        String reason = rejection(proposal, rows);</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        if (reason != null) {</span>
+<span class="nc bnc" id="L64" title="All 2 branches missed.">            double score = reason.equals(&quot;HIGHER_DIRECT_COST&quot;) ? proposal.shared().directOperationCount() : Double.NaN;</span>
+<span class="nc" id="L65">            SearchTrace.record(stage, reason, proposal, score, accepted);</span>
+<span class="nc" id="L66">            return;</span>
+        }
+<span class="fc" id="L68">        proposal = proposal.shared();</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (proposal.compareSize(accepted) &gt;= 0) {</span>
+<span class="fc" id="L70">            SearchTrace.record(stage, &quot;NO_REDUCTION&quot;, proposal, proposal.boundedOperationCount(), source);</span>
+<span class="fc" id="L71">            return;</span>
+        }
+<span class="fc" id="L73">        SearchTrace.record(stage, &quot;BIT_EXACT&quot;, proposal, accepted.boundedOperationCount() - proposal.boundedOperationCount(), accepted);</span>
+<span class="fc" id="L74">        accepted = proposal;</span>
+<span class="fc" id="L75">        retain.accept(stage, proposal);</span>
+<span class="fc" id="L76">    }</span>
+
+    private String rejection(ScientificFormula f, int[] rows) {
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        if (!language.allows(f)) return &quot;GRAMMAR&quot;;</span>
+<span class="fc" id="L80">        var shared = f.shared();</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">        if (shared.directOperationCount() &gt; limit) return &quot;OPERATION_LIMIT&quot;;</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">        if (shared.directOperationCount() &gt; accepted.directOperationCount()) return &quot;HIGHER_DIRECT_COST&quot;;</span>
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">        if (!data.domain().accepts(shared, limit)) return &quot;DOMAIN&quot;;</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        return matches(shared, rows) ? null : &quot;PREDICTION_CHANGED&quot;;</span>
+    }
+
+    private boolean matches(ScientificFormula f, int[] rows) {
+<span class="fc bfc" id="L88" title="All 4 branches covered.">        for (int i : rows) if (!same(f.applyAsDouble(data.x()[i]), values[i])) return false;</span>
+<span class="fc" id="L89">        return true;</span>
+    }
+
+    private static boolean same(double a, double b) {
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        return Double.doubleToRawLongBits(a) == Double.doubleToRawLongBits(b);</span>
+    }
+
+<span class="fc" id="L96">    private record Visit(ScientificFormula formula, int[] rows) {}</span>
+<span class="fc" id="L97">    private record Join(int axis, double threshold, int[] low, int[] high) {}</span>
+
+    private ScientificFormula rewrite(ScientificFormula original, int[] rows) {
+<span class="fc" id="L100">        var todo = new java.util.ArrayDeque&lt;Object&gt;();</span>
+<span class="fc" id="L101">        var done = new java.util.ArrayDeque&lt;ScientificFormula&gt;();</span>
+<span class="fc" id="L102">        todo.push(new Visit(original,rows));</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        while (!todo.isEmpty()) {</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">            if (clock.stopRequested()) return original;</span>
+<span class="fc" id="L105">            var step = todo.pop();</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            if (step instanceof Join task) {</span>
+<span class="fc" id="L107">                var b = done.pop();</span>
+<span class="fc" id="L108">                var a = done.pop();</span>
+<span class="fc" id="L109">                done.push(combine(task,a,b));</span>
+<span class="fc" id="L110">                continue;</span>
+            }
+<span class="fc" id="L112">            visit((Visit)step,todo,done);</span>
+<span class="fc" id="L113">        }</span>
+<span class="fc" id="L114">        return done.pop();</span>
+    }
+
+    private ScientificFormula combine(Join task, ScientificFormula a, ScientificFormula b) {
+<span class="pc bpc" id="L118" title="1 of 4 branches missed.">        if (enabled.contains(Operation.MERGE) &amp;&amp; matches(a,task.high)) return a;</span>
+<span class="fc bfc" id="L119" title="All 4 branches covered.">        if (enabled.contains(Operation.MERGE) &amp;&amp; matches(b,task.low)) return b;</span>
+<span class="fc" id="L120">        double lo = Arrays.stream(task.low).mapToDouble(i -&gt; data.x()[i][task.axis]).max().orElseThrow();</span>
+<span class="fc" id="L121">        double hi = Arrays.stream(task.high).mapToDouble(i -&gt; data.x()[i][task.axis]).min().orElseThrow();</span>
+<span class="fc" id="L122">        return join(task.axis,lo,hi,task.threshold,a,b);</span>
+    }
+
+    private void visit(Visit visit, java.util.Deque&lt;Object&gt; todo, java.util.Deque&lt;ScientificFormula&gt; done) {
+<span class="fc" id="L126">        var f = visit.formula;</span>
+<span class="fc" id="L127">        int[] group = visit.rows;</span>
+<span class="pc bpc" id="L128" title="1 of 4 branches missed.">        if (group.length == 0 || f.boundedOperationCount() == 0) { done.push(f); return; }</span>
+<span class="pc bpc" id="L129" title="1 of 4 branches missed.">        if (enabled.contains(Operation.MERGE) &amp;&amp; constant(group)) {</span>
+<span class="nc" id="L130">            done.push(ScientificFormula.literal(values[group[0]]));</span>
+<span class="nc" id="L131">            return;</span>
+        }
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        if (enabled.contains(Operation.LOCAL)) {</span>
+<span class="fc" id="L134">            var line = affine(group);</span>
+<span class="pc bpc" id="L135" title="1 of 4 branches missed.">            if (line != null &amp;&amp; line.compareSize(f) &lt; 0) { done.push(line); return; }</span>
+        }
+<span class="fc" id="L137">        var split = f.split;</span>
+<span class="pc bpc" id="L138" title="1 of 4 branches missed.">        if (split == null || !(split.input().tree() instanceof VariableExpr v)</span>
+<span class="pc bpc" id="L139" title="2 of 4 branches missed.">                || !(split.boundary().tree() instanceof FunctionExpr t) || !ScientificFormula.isLiteral(t)) {</span>
+<span class="fc" id="L140">            done.push(f);</span>
+<span class="fc" id="L141">            return;</span>
+        }
+<span class="fc" id="L143">        int j = Integer.parseInt(v.name().substring(1));</span>
+<span class="fc" id="L144">        double threshold = ScientificFormula.literalValue(t);</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        int[] low = Arrays.stream(group).filter(i -&gt; data.x()[i][j] &lt;= threshold).toArray();</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        int[] high = Arrays.stream(group).filter(i -&gt; data.x()[i][j] &gt; threshold).toArray();</span>
+<span class="pc bpc" id="L147" title="2 of 4 branches missed.">        if (low.length == 0 || high.length == 0) {</span>
+<span class="nc bnc" id="L148" title="All 4 branches missed.">            if (enabled.contains(Operation.MERGE)) todo.push(new Visit(low.length==0 ? split.high() : split.low(),group));</span>
+<span class="nc" id="L149">            else done.push(f);</span>
+        } else {
+<span class="fc" id="L151">            todo.push(new Join(j,threshold,low,high));</span>
+<span class="fc" id="L152">            todo.push(new Visit(split.high(),high));</span>
+<span class="fc" id="L153">            todo.push(new Visit(split.low(),low));</span>
+        }
+<span class="fc" id="L155">    }</span>
+
+    private boolean constant(int[] rows) {
+<span class="pc bpc" id="L158" title="1 of 4 branches missed.">        for (int i : rows) if (!same(values[i], values[rows[0]])) return false;</span>
+<span class="nc" id="L159">        return true;</span>
+    }
+
+    /** Reuse one selector for overlapping empty gaps. A strict interior cut needs only one sign. */
+    private ScientificFormula join(int axis, double lo, double hi, double threshold,
+                                   ScientificFormula a, ScientificFormula b) {
+<span class="fc" id="L165">        var x = ScientificFormula.input(axis);</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        if (enabled.contains(Operation.SHARE)) {</span>
+<span class="fc" id="L167">            var pool = cuts.computeIfAbsent(axis, ignored -&gt; new TreeSet&lt;&gt;());</span>
+<span class="fc" id="L168">            var known = pool.higher(lo);</span>
+<span class="pc bpc" id="L169" title="1 of 4 branches missed.">            if (known != null &amp;&amp; known &lt; hi) threshold = known;</span>
+<span class="pc bpc" id="L170" title="1 of 4 branches missed.">            if (lo &lt; threshold &amp;&amp; threshold &lt; hi) {</span>
+<span class="fc" id="L171">                pool.add(threshold);</span>
+<span class="fc" id="L172">                var half = ScientificFormula.literal(0.5);</span>
+<span class="fc" id="L173">                var side = x.subtract(ScientificFormula.literal(threshold)).sign().multiply(half);</span>
+<span class="fc" id="L174">                return half.subtract(side).multiply(a).add(half.add(side).multiply(b));</span>
+            }
+        }
+<span class="fc" id="L177">        return ScientificFormula.split(x, ScientificFormula.literal(threshold), a, b);</span>
+    }
+
+    /** Adjacent equal plateaus can span unrelated branches of the original tree. */
+    private ScientificFormula coalesce(int[] rows, int j, int ceiling) {
+<span class="fc" id="L182">        Integer[] order = Arrays.stream(rows).boxed().sorted(Comparator.comparingDouble(i -&gt; data.x()[i][j]))</span>
+<span class="fc" id="L183">                .toArray(Integer[]::new);</span>
+<span class="fc" id="L184">        int[] starts = new int[order.length];</span>
+<span class="fc" id="L185">        int count = 1;</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">        for (int k = 1; k &lt; order.length; k++) {</span>
+<span class="fc" id="L187">            int l = order[k - 1], r = order[k];</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">            if (same(values[l], values[r])) continue;</span>
+<span class="pc bpc" id="L189" title="1 of 2 branches missed.">            if (data.x()[l][j] == data.x()[r][j]) return null;</span>
+<span class="fc" id="L190">            starts[count++] = k;</span>
+        }
+<span class="pc bpc" id="L192" title="1 of 4 branches missed.">        if ((count - 1) * (enabled.contains(Operation.SHARE) ? 11 : 15) &gt;= ceiling) return null;</span>
+<span class="nc" id="L193">        return plateaus(order, starts, j, 0, count);</span>
+    }
+
+    private ScientificFormula plateaus(Integer[] order, int[] starts, int j, int first, int end) {
+<span class="nc bnc" id="L197" title="All 2 branches missed.">        if (end == first + 1) return ScientificFormula.literal(values[order[starts[first]]]);</span>
+<span class="nc" id="L198">        int mid = (first + end) / 2;</span>
+<span class="nc" id="L199">        double lo = data.x()[order[starts[mid] - 1]][j], hi = data.x()[order[starts[mid]]][j];</span>
+<span class="nc" id="L200">        double t = 0.5 * lo + 0.5 * hi;</span>
+<span class="nc bnc" id="L201" title="All 4 branches missed.">        return join(j, lo, hi, lo &lt;= t &amp;&amp; t &lt; hi ? t : lo,</span>
+<span class="nc" id="L202">                plateaus(order, starts, j, first, mid), plateaus(order, starts, j, mid, end));</span>
+    }
+
+    /** Search both anchored and intercept forms. Rounding can distinguish them. */
+    private ScientificFormula affine(int[] rows) {
+<span class="fc" id="L207">        ScientificFormula best = null;</span>
+<span class="pc bpc" id="L208" title="1 of 4 branches missed.">        for (int j = 0; j &lt; data.x()[0].length &amp;&amp; !clock.stopRequested(); j++) {</span>
+<span class="fc" id="L209">            int lo = rows[0], hi = rows[0];</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">            for (int i : rows) {</span>
+<span class="pc bpc" id="L211" title="1 of 2 branches missed.">                if (data.x()[i][j] &lt; data.x()[lo][j]) lo = i;</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">                if (data.x()[i][j] &gt; data.x()[hi][j]) hi = i;</span>
+            }
+<span class="fc" id="L214">            double a = data.x()[lo][j], b = data.x()[hi][j];</span>
+<span class="pc bpc" id="L215" title="1 of 2 branches missed.">            if (!(a &lt; b)) continue;</span>
+<span class="fc" id="L216">            double m = (values[hi] - values[lo]) / (b - a);</span>
+<span class="pc bpc" id="L217" title="1 of 2 branches missed.">            if (!Double.isFinite(m)) continue;</span>
+<span class="fc" id="L218">            var x = ScientificFormula.input(j);</span>
+<span class="fc" id="L219">            var slope = ScientificFormula.literal(m);</span>
+<span class="fc" id="L220">            double c = values[lo] - a * m;</span>
+<span class="pc bpc" id="L221" title="1 of 2 branches missed.">            if (Double.isFinite(c)) {</span>
+<span class="pc bpc" id="L222" title="1 of 2 branches missed.">                var f = m == 1 ? x : x.multiply(slope);</span>
+<span class="fc bfc" id="L223" title="All 2 branches covered.">                if (c != 0) f = f.add(ScientificFormula.literal(c));</span>
+<span class="pc bpc" id="L224" title="4 of 8 branches missed.">                if (matches(f, rows) &amp;&amp; language.allows(f) &amp;&amp; (best == null || f.boundedOperationCount() &lt; best.boundedOperationCount()))</span>
+<span class="fc" id="L225">                    best = f;</span>
+            }
+<span class="fc bfc" id="L227" title="All 2 branches covered.">            if (best == null) {</span>
+<span class="fc" id="L228">                var f = x.subtract(ScientificFormula.literal(a)).multiply(slope).add(ScientificFormula.literal(values[lo]));</span>
+<span class="pc bpc" id="L229" title="2 of 4 branches missed.">                if (matches(f, rows) &amp;&amp; language.allows(f)) best = f;</span>
+            }
+        }
+<span class="fc" id="L232">        return best;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

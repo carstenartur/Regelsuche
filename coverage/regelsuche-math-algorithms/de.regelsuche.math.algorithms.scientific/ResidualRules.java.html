@@ -64,7 +64,7 @@ final class ResidualRules {
 <span class="fc" id="L64">    }</span>
 
     private Direction direction(ScientificFormula term) {
-<span class="fc" id="L67">        var col = SparseAdditiveSearch.column(data.x(), &quot;&quot;, term.operationCount(), term);</span>
+<span class="fc" id="L67">        var col = SparseAdditiveSearch.column(data.x(), &quot;&quot;, term.boundedOperationCount(), term);</span>
 <span class="pc bpc" id="L68" title="1 of 2 branches missed.">        if (col == null) return null;</span>
 <span class="fc" id="L69">        double[] unit = col.values();</span>
 <span class="fc" id="L70">        double mean = Arrays.stream(unit).average().orElseThrow();</span>

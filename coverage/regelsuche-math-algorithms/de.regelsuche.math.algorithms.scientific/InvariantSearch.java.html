@@ -140,7 +140,7 @@ public final class InvariantSearch {
 <span class="fc" id="L140">                boolean exact=TransformSearch.matches(f,x,y);</span>
 <span class="pc bpc" id="L141" title="3 of 12 branches missed.">                if(!exact &amp;&amp; !(y.length&gt;=30 &amp;&amp; a&lt;.25*train &amp;&amp; b&lt;.25*check</span>
 <span class="nc" id="L142">                        &amp;&amp; a+b&lt;1e-7*y.length &amp;&amp; check&lt;Double.POSITIVE_INFINITY))continue;</span>
-<span class="fc bfc" id="L143" title="All 2 branches covered.">                double score=exact?f.operationCount()*1e-25:1e-18+a+b;</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">                double score=exact?f.boundedOperationCount()*1e-25:1e-18+a+b;</span>
 <span class="fc bfc" id="L144" title="All 2 branches covered.">                if(score&lt;best) {</span>
 <span class="fc" id="L145">                    best=score;</span>
 <span class="fc bfc" id="L146" title="All 2 branches covered.">                    choice=new Proposal(f,(exact?&quot;exact&quot;:&quot;robust&quot;)+&quot;-&quot;+branch.path.size());</span>
@@ -196,18 +196,18 @@ public final class InvariantSearch {
 <span class="fc" id="L196">        int d=x[0].length;</span>
 <span class="pc bpc" id="L197" title="2 of 6 branches missed.">        if(clock.stopRequested() || d&gt;4 || x.length&lt;8)return Optional.empty();</span>
 <span class="pc bpc" id="L198" title="1 of 4 branches missed.">        boolean fits=incumbent!=null &amp;&amp; TransformSearch.matches(incumbent,x,y);</span>
-<span class="pc bpc" id="L199" title="3 of 4 branches missed.">        if(fits &amp;&amp; incumbent.operationCount()&lt;=3)return Optional.empty();</span>
+<span class="pc bpc" id="L199" title="3 of 4 branches missed.">        if(fits &amp;&amp; incumbent.boundedOperationCount()&lt;=3)return Optional.empty();</span>
 <span class="pc bpc" id="L200" title="2 of 6 branches missed.">        if(!fits &amp;&amp; incumbent!=null &amp;&amp; sameShape(incumbent,x,y))return Optional.empty();</span>
 <span class="fc" id="L201">        var discrete=DiscreteSupport.find(x,y,clock);</span>
 <span class="pc bpc" id="L202" title="2 of 4 branches missed.">        if(clock.stopRequested() || discrete.ambiguous())return Optional.empty();</span>
-<span class="pc bpc" id="L203" title="5 of 6 branches missed.">        if(discrete.formula()!=null &amp;&amp; (!fits || discrete.formula().operationCount()+3&lt;incumbent.operationCount()))</span>
+<span class="pc bpc" id="L203" title="5 of 6 branches missed.">        if(discrete.formula()!=null &amp;&amp; (!fits || discrete.formula().boundedOperationCount()+3&lt;incumbent.boundedOperationCount()))</span>
 <span class="nc" id="L204">            return Optional.of(new Proposal(discrete.formula(),&quot;support&quot;));</span>
 <span class="pc bpc" id="L205" title="1 of 2 branches missed.">        if(fits) {</span>
-<span class="nc bnc" id="L206" title="All 4 branches missed.">            if(incumbent.portableTree().isPresent() &amp;&amp; incumbent.operationCount()&lt;40) {</span>
+<span class="nc bnc" id="L206" title="All 4 branches missed.">            if(incumbent.portableTree().isPresent() &amp;&amp; incumbent.boundedOperationCount()&lt;40) {</span>
 <span class="nc" id="L207">                var signs=new DomainEquivalence.Sign[d];</span>
 <span class="nc" id="L208">                Arrays.fill(signs,DomainEquivalence.Sign.UNKNOWN);</span>
 <span class="nc" id="L209">                var simplified=new DomainEquivalence(signs).normal(incumbent);</span>
-<span class="nc bnc" id="L210" title="All 4 branches missed.">                if(simplified.operationCount()&lt;incumbent.operationCount() &amp;&amp; TransformSearch.matches(simplified,x,y))</span>
+<span class="nc bnc" id="L210" title="All 4 branches missed.">                if(simplified.boundedOperationCount()&lt;incumbent.boundedOperationCount() &amp;&amp; TransformSearch.matches(simplified,x,y))</span>
 <span class="nc" id="L211">                    return Optional.of(new Proposal(simplified,&quot;domain&quot;));</span>
             }
 <span class="nc" id="L213">            return Optional.empty();</span>
@@ -301,9 +301,9 @@ public final class InvariantSearch {
             private ScientificFormula best;
             private boolean ambiguous;
             void offer(ScientificFormula f,double[][] x,double[] y) {
-<span class="fc bfc" id="L304" title="All 4 branches covered.">                if(best!=null &amp;&amp; f.operationCount()&gt;best.operationCount())return;</span>
+<span class="fc bfc" id="L304" title="All 4 branches covered.">                if(best!=null &amp;&amp; f.boundedOperationCount()&gt;best.boundedOperationCount())return;</span>
 <span class="fc bfc" id="L305" title="All 4 branches covered.">                for(int i=0;i&lt;y.length;i++)if(!same(f.applyAsDouble(x[i]),y[i]))return;</span>
-<span class="pc bpc" id="L306" title="1 of 4 branches missed.">                if(best==null || f.operationCount()&lt;best.operationCount()) {</span>
+<span class="pc bpc" id="L306" title="1 of 4 branches missed.">                if(best==null || f.boundedOperationCount()&lt;best.boundedOperationCount()) {</span>
 <span class="fc" id="L307">                    best=f;</span>
 <span class="fc" id="L308">                    ambiguous=false;</span>
 <span class="pc bpc" id="L309" title="1 of 2 branches missed.">                } else if(!f.tree().equals(best.tree()))ambiguous=true;</span>

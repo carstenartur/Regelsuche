@@ -338,26 +338,21 @@ final class SeparableEquationSearch {
     }
 
     static final class NativePredictor extends NativeSourcePredictor {
-        private final java.util.function.ToDoubleFunction&lt;double[]&gt; prediction;
-
         private NativePredictor(java.util.function.ToDoubleFunction&lt;double[]&gt; prediction,
                 java.util.function.Supplier&lt;ScientificNativeProgram&gt; factory) {
-<span class="fc" id="L345">            super(factory);</span>
-<span class="fc" id="L346">            this.prediction = prediction;</span>
-<span class="fc" id="L347">        }</span>
-
-<span class="fc" id="L349">        @Override public double applyAsDouble(double[] row) { return prediction.applyAsDouble(row); }</span>
+<span class="fc" id="L343">            super(prediction, factory);</span>
+<span class="fc" id="L344">        }</span>
     }
 
     private static String scaled(double factor, String term, boolean restricted) {
-<span class="fc bfc" id="L353" title="All 4 branches covered.">        if (restricted &amp;&amp; factor == -1) return &quot;-(&quot; + term + &quot;)&quot;;</span>
-<span class="fc bfc" id="L354" title="All 2 branches covered.">        return factor == 1 ? term : &quot;(&quot; + factor + &quot;)*&quot; + term;</span>
+<span class="fc bfc" id="L348" title="All 4 branches covered.">        if (restricted &amp;&amp; factor == -1) return &quot;-(&quot; + term + &quot;)&quot;;</span>
+<span class="fc bfc" id="L349" title="All 2 branches covered.">        return factor == 1 ? term : &quot;(&quot; + factor + &quot;)*&quot; + term;</span>
     }
 
     private static double snap(double value) {
-<span class="fc" id="L358">        double nearest = Math.rint(value);</span>
-<span class="pc bpc" id="L359" title="1 of 6 branches missed.">        return nearest != 0 &amp;&amp; Math.abs(nearest) &lt; 1e6 &amp;&amp; Math.abs(value - nearest) &lt;= 32 * Math.ulp(value)</span>
-<span class="fc" id="L360">                ? nearest : value;</span>
+<span class="fc" id="L353">        double nearest = Math.rint(value);</span>
+<span class="pc bpc" id="L354" title="1 of 6 branches missed.">        return nearest != 0 &amp;&amp; Math.abs(nearest) &lt; 1e6 &amp;&amp; Math.abs(value - nearest) &lt;= 32 * Math.ulp(value)</span>
+<span class="fc" id="L355">                ? nearest : value;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

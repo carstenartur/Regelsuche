@@ -28,7 +28,7 @@ final class BidirectionalEquationRun {
 <span class="fc" id="L28">    private record Candidate(ScientificFormula formula, double error) {}</span>
 <span class="fc" id="L29">    private static final Comparator&lt;Candidate&gt; ORDER = Comparator</span>
 <span class="fc" id="L30">            .comparingDouble((Candidate c) -&gt; Math.max(1e-24, c.error))</span>
-<span class="fc" id="L31">            .thenComparingInt(c -&gt; c.formula.operationCount()).thenComparing(c -&gt; c.formula.expression());</span>
+<span class="fc" id="L31">            .thenComparingInt(c -&gt; c.formula.boundedOperationCount()).thenComparing(c -&gt; c.formula.expression());</span>
 
     private final EquationCandidateContext context;
     private final Limits limits;
@@ -101,7 +101,7 @@ final class BidirectionalEquationRun {
 <span class="fc bfc" id="L101" title="All 2 branches covered.">            if (term != null) factors.add(term);</span>
         }
         // Fitting-only native/archived seeds share the same index with newly enumerated terms.
-<span class="fc" id="L104">        context.seeds().stream().sorted(Comparator.comparingInt(ScientificFormula::operationCount))</span>
+<span class="fc" id="L104">        context.seeds().stream().sorted(ScientificFormula::compareSize)</span>
 <span class="fc" id="L105">                .limit(Math.min(24, limits.maxForward() / 4)).forEach(this::addForward);</span>
 <span class="fc bfc" id="L106" title="All 2 branches covered.">        if (context.seeds().size() &gt; Math.min(24, limits.maxForward() / 4)) limitReasons.add(&quot;SEED_FRONTIER&quot;);</span>
 <span class="fc bfc" id="L107" title="All 4 branches covered.">        for (var operation : UNARY) for (var axis : axes) addForward(operation.apply(axis));</span>
@@ -120,7 +120,7 @@ final class BidirectionalEquationRun {
         // Trigonometric/rational factors can be inverted without introducing ambiguous asin/acos branches.
 <span class="fc bfc" id="L121" title="All 2 branches covered.">        for (var term : first) {</span>
 <span class="fc bfc" id="L122" title="All 2 branches covered.">            if (factors.size() &gt;= 16) { limitReasons.add(&quot;FACTOR_FRONTIER&quot;); break; }</span>
-<span class="fc bfc" id="L123" title="All 4 branches covered.">            if (!factors.contains(term) &amp;&amp; term.formula().operationCount() &lt;= 2) factors.add(term);</span>
+<span class="fc bfc" id="L123" title="All 4 branches covered.">            if (!factors.contains(term) &amp;&amp; term.formula().boundedOperationCount() &lt;= 2) factors.add(term);</span>
 <span class="fc" id="L124">        }</span>
 <span class="fc" id="L125">        forward.forEach(index::add);</span>
 <span class="fc bfc" id="L126" title="All 2 branches covered.">        if (index.bucketDrops() &gt; 0) {</span>
@@ -206,7 +206,7 @@ final class BidirectionalEquationRun {
 <span class="fc bfc" id="L206" title="All 2 branches covered.">        if (predicted == null) return;</span>
 <span class="fc" id="L207">        double error = normalizedError(predicted, y);</span>
 <span class="fc bfc" id="L208" title="All 4 branches covered.">        if (!Double.isFinite(error) || error &gt; .05) return;</span>
-<span class="fc" id="L209">        var bucket = archive.computeIfAbsent(formula.operationCount(), ignored -&gt; new ArrayList&lt;&gt;());</span>
+<span class="fc" id="L209">        var bucket = archive.computeIfAbsent(formula.boundedOperationCount(), ignored -&gt; new ArrayList&lt;&gt;());</span>
 <span class="fc" id="L210">        var candidate = new Candidate(formula, error);</span>
 <span class="fc" id="L211">        bucket.add(candidate);</span>
 <span class="fc" id="L212">        bucket.sort(ORDER);</span>

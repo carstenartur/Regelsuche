@@ -231,7 +231,7 @@ public final class RecoveryAlternatives {
 
     private ScientificFormula portable() {
 <span class="pc bpc" id="L233" title="2 of 8 branches missed.">        if (requiresTree() &amp;&amp; !done() &amp;&amp; model.portableTree().isPresent() &amp;&amp; model.depth() &lt;= 48</span>
-<span class="pc bpc" id="L234" title="2 of 4 branches missed.">                &amp;&amp; model.operationCount() &lt;= 300 &amp;&amp; FormulaTreeOps.nodes(model.tree()) &lt;= 1024) {</span>
+<span class="pc bpc" id="L234" title="2 of 4 branches missed.">                &amp;&amp; model.boundedOperationCount() &lt;= 300 &amp;&amp; FormulaTreeOps.nodes(model.tree()) &lt;= 1024) {</span>
 <span class="fc" id="L235">            return model;</span>
         }
 <span class="fc" id="L237">        return null;</span>
@@ -325,7 +325,7 @@ public final class RecoveryAlternatives {
 <span class="fc" id="L325">            var other = r.get().formula();</span>
 <span class="pc bpc" id="L326" title="1 of 2 branches missed.">            if (best != null &amp;&amp; Math.abs(best.applyAsDouble(new double[0])</span>
 <span class="nc bnc" id="L327" title="All 2 branches missed.">                    - other.applyAsDouble(new double[0])) &gt; 16*Math.ulp(value)) return literal(value);</span>
-<span class="pc bpc" id="L328" title="3 of 4 branches missed.">            if (best == null || best.operationCount()&gt;other.operationCount()) best=other;</span>
+<span class="pc bpc" id="L328" title="3 of 4 branches missed.">            if (best == null || best.boundedOperationCount()&gt;other.boundedOperationCount()) best=other;</span>
         }
 <span class="fc bfc" id="L330" title="All 2 branches covered.">        return best == null ? literal(value) : best;</span>
     }
