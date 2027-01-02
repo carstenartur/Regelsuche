@@ -9,26 +9,7 @@ import java.util.Arrays;
 
 /** The observed arm. Search, including the trace, runs inside the same CPU allocation as the baseline. */
 public final class TransferProbe {
-    private static final SearchFlow PLAN = SearchFlow.parse("""
-            search full : Search := by
-            budget 37000
-            limit 8192
-            run adaptive 12500
-            run refit 1000
-            run combine 3000
-            run expand 7000
-            run structure 5500
-            run learned 7000
-            run symbolic 10000
-            run polynomial 9000
-            run partition 9000
-            run share 3000
-            run merge 3000
-            run local 5000
-            run transfer 3000
-            run rewrite 4000
-            run abstract 6000
-            """);
+    private static final SearchFlow PLAN = SearchScript.archive().asFlow().orElseThrow().withOperationLimit(8192);
 
     private static String text(ScientificFormula f) {
         return f.expression().replaceAll("\\s+", " ");
@@ -49,7 +30,7 @@ public final class TransferProbe {
              var ids = new PrintWriter(path + ".ids", StandardCharsets.UTF_8);
              var log = new PrintWriter(path + ".events", StandardCharsets.UTF_8)) {
             for (var e : leaders.entries()) {
-                pool.println(e.stage() + "\t" + e.knownRmse() + "\t" + e.formula().operationCount() + "\t" + text(e.formula()));
+                pool.println(e.stage() + "\t" + e.knownRmse() + "\t" + e.formula().boundedOperationCount() + "\t" + text(e.formula()));
             }
             int max = 0;
             for (var e : trace.events()) {
@@ -65,9 +46,9 @@ public final class TransferProbe {
         }
         var best = leaders.bestKnown().orElseThrow();
         if (trace.decisions().size() != leaders.entries().size()) throw new AssertionError();
-        if (best.formula().portableTree().isPresent() && best.formula().depth() <= 128 && best.formula().operationCount() <= 8192) Files.writeString(Path.of(path + ".search"), best.formula().searchSource());
+        if (best.formula().portableTree().isPresent() && best.formula().depth() <= 128 && best.formula().boundedOperationCount() <= 8192) Files.writeString(Path.of(path + ".search"), best.formula().searchSource());
         Files.writeString(Path.of(path + ".pred"), Arrays.toString(Arrays.stream(x)
                 .mapToDouble(best.formula()::applyAsDouble).toArray()));
-        System.out.println(name + " " + best.knownRmse() + " " + best.formula().operationCount());
+        System.out.println(name + " " + best.knownRmse() + " " + best.formula().boundedOperationCount());
     }
 }

@@ -29,6 +29,16 @@ public final class SearchScript {
     public List<Instruction> instructions() { return instructions; }
     public static SearchScript parse(String source) { return new Compiler().compile(source); }
 
+    /** The archive workflow is a single packaged DSL resource, also readable in the editor. */
+    public static SearchScript archive() {
+        try (var stream = SearchScript.class.getResourceAsStream("archive.rsearch")) {
+            if (stream == null) throw new IllegalStateException("Missing archive.rsearch on the module classpath");
+            return parse(new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+        } catch (java.io.IOException error) {
+            throw new java.io.UncheckedIOException(error);
+        }
+    }
+
     public Type resultType() { return instructions.getLast().type(); }
 
     boolean needsData() { return instructions.stream().anyMatch(i -> i.inputs().contains("data")); }

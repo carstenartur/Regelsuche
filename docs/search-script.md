@@ -237,3 +237,33 @@ einschließlich 135. Zulässig sind Grade bis 256. Für Programme ohne
 Messdaten genügt `plan.debug()`. Die Werte in `SearchScript.Series` bleiben
 als `BigInteger` exakt. Die Diagramme verwenden Gleitkommazahlen.
 [Zyklenindizes und unabhängige Kontrollrechnungen](research/implicit-series.md)
+
+## Gemeinsame Archivstrategie und automatische Wahl
+
+Die drei bisherigen Java-Pläne für graph54, diagnosis41 und transfer54
+verwenden jetzt dieselbe [DSL-Quelle](../regelsuche-math-algorithms/src/main/resources/de/regelsuche/math/algorithms/scientific/archive.rsearch).
+`SearchScript.archive()` liest sie aus der Modulressource. Für eine
+Stapelausführung übernimmt `asFlow().orElseThrow()` die 15 Stufen mit
+ihren Zeitanteilen. Der historische Grenzwert von 8 192 direkt ausgeführten
+Operationen bleibt eine explizite Vorgabe der beiden begrenzten Versuche.
+Der ältere Vergleich parameters59 läuft mit seinem ursprünglichen Kern und
+einer abweichenden Folge von Operationen. Er bleibt als Referenz erhalten.
+
+```java
+var full = SearchScript.archive();
+var flow = full.asFlow().orElseThrow();
+var archive = flow.fit(x, y, library);
+var session = full.debug(x, y, library);
+```
+
+Der Editor kann die Quelldatei direkt öffnen. Beim Bauen mit Maven wird sie
+in das Modul kopiert. Bei eigener javac-Kompilierung gehört zusätzlich
+`regelsuche-math-algorithms/src/main/resources` in den Klassenpfad.
+
+`ScriptSelection.fit(plans, x, y, 16, 4000)` vergleicht mehrere DSL-Programme
+an den letzten 16 Trainingszeilen und passt nur den Gewinner auf allen
+Trainingszeilen neu an. Sämtliche Stufen teilen sich in diesem Beispiel
+4 000 ms Prozess-CPU. Die Gruppe der endgültigen Testdaten muss getrennt
+bleiben. Die Wahl ist auf Programme mit Formelergebnis und regulären
+Trainingsdaten beschränkt. Es werden keine neuen Programme erzeugt.
+[Protokoll und Einzelergebnisse beider Blindvergleiche](../research/benchmarks/script-selection/README.md)

@@ -15,7 +15,7 @@ import java.util.function.LongSupplier;
 /** Single-threaded debugger. A step is one command, including all of its candidate events.
  * Only active execution consumes process CPU, not time at the debugger prompt. */
 public final class SearchSession {
-    private static final LongSupplier CPU = clock();
+    static final LongSupplier CPU = clock();
     private final SearchScript script;
     private final double[][] x;
     private final TransferLibrary library;
@@ -198,11 +198,13 @@ public final class SearchSession {
         return result;
     }
 
-    public Instruction step() {
+    public Instruction step() { return stepWithin(null); }
+
+    Instruction stepWithin(EquationSearchDeadline concurrent) {
         var instruction = next().orElseThrow(() -> new IllegalStateException("Already returned"));
         long start = CPU.getAsLong();
         try {
-            var limit = new EquationSearchDeadline(remainingNanos(), CPU, null);
+            var limit = new EquationSearchDeadline(remainingNanos(), CPU, concurrent);
             if (limit.stopRequested()) throw new IllegalStateException("Budget exhausted at line " + instruction.line());
             SearchResources.within(Long.MAX_VALUE, () -> {
                 execute(instruction, limit);

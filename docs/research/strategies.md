@@ -4187,3 +4187,29 @@ Das Erkennen solcher Gleichungen aus Folgengliedern bleibt offen.
 - [`ImplicitSeries.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ImplicitSeries.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ImplicitSeries.java | public final class ImplicitSeries { -->
 - [`ImplicitSeriesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ImplicitSeriesTest.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ImplicitSeriesTest.java | class ImplicitSeriesTest { -->
 - [`ScriptResearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptResearchTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptResearchTest.java | class ScriptResearchTest { -->
+
+### Gemeinsame Archivstrategie und Auswahl von Suchprogrammen
+
+**Hypothese.** Eine innere Prüfmenge kann zwischen vorgegebenen
+Suchprogrammen besser entscheiden als der kleinste Anpassungsfehler.
+
+**Umsetzungsstand.** Die Archivabläufe in graph54, diagnosis41 und transfer54
+lesen ein gemeinsames DSL-Programm. Die Stufen, Zeitanteile und
+Operationsgrenzen stimmen mit den drei alten Plänen überein. ScriptSelection
+vergleicht DSL-Programme innerhalb eines gemeinsamen Prozess-CPU-Budgets.
+
+**Befund.** Auf 100 neuen synthetischen Aufgaben sinkt der Median des
+normierten Fehlers bei gleicher Obergrenze um 4,2 Prozent gegenüber einem
+festen Polynom. Der CPU-Verbrauch steigt auf das 9,7-Fache. Auf 100 weiteren
+Aufgaben gewinnt die innere Prüfung bei identischer Rechenarbeit 72-mal,
+verliert 13-mal und liegt 15-mal gleichauf. Dort wählt die Referenz nach
+Anpassungsfehler immer die Partition.
+
+**Folgerung.** Die automatische Wahl bleibt optional. Ein Vorteil bei
+identischem CPU-Verbrauch gegenüber einer guten festen Strategie ist offen.
+
+- [Protokoll und Einzelergebnisse](../../research/benchmarks/script-selection/README.md)
+- [Gemeinsames Archivprogramm](../../regelsuche-math-algorithms/src/main/resources/de/regelsuche/math/algorithms/scientific/archive.rsearch)
+- [`ScriptSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScriptSelection.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScriptSelection.java | public final class ScriptSelection { -->
+- [`ScriptSelectionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptSelectionTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptSelectionTest.java | class ScriptSelectionTest { -->
+- [`ArchiveProgramTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ArchiveProgramTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ArchiveProgramTest.java | class ArchiveProgramTest { -->

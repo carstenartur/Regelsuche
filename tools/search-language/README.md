@@ -96,12 +96,16 @@ Lokale Speicherstände enthalten die Trainingsdaten. Nur vertrauenswürdige eige
 Dateien laden. Das Format ist auf portable Formeln beschränkt. Weitere Details
 stehen in der [Sprachbeschreibung](../../docs/search-script.md).
 
-[archive.rsearch](archive.rsearch) überträgt die 15 Stufen aus dem
-[früheren Java-Versuch](../../research/benchmarks/architecture-flow/graph54/ArchiveProbe.java)
-in benannte Archivschritte. Für den Transfer die Bibliothek als drittes Argument
-nach Programm und CSV-Datei angeben. Ohne Bibliothek hat diese Stufe keine Familien.
-Die letzte Zeile liefert den beschreibenden Sieger. Der historische Versuch
-exportierte zusätzlich alle Einträge und wertete neue Eingaben separat aus.
+[archive.rsearch](../../regelsuche-math-algorithms/src/main/resources/de/regelsuche/math/algorithms/scientific/archive.rsearch)
+ist die gemeinsame Quelle für die 15 Stufen der Archivversuche. Die
+Java-Adapter laden das Programm über `SearchScript.archive().asFlow()`.
+Das Modul nimmt die Quelldatei als Ressource in sein JAR auf. Beim direkten
+Kompilieren mit javac zusätzlich `regelsuche-math-algorithms/src/main/resources`
+in den Klassenpfad aufnehmen. Für den Transfer die Bibliothek als drittes
+Argument nach Programm und CSV-Datei angeben. Ohne Bibliothek hat diese
+Stufe keine Familien. Die letzte Zeile liefert den beschreibenden Sieger.
+Die Versuche exportieren zusätzlich alle Einträge und werten neue Eingaben
+separat aus.
 
 ## Messunsicherheit, Bilanz und Zählfolgen
 
