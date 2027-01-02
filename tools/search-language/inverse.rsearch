@@ -1,0 +1,16 @@
+search inspect : Search := by
+    budget 30000
+    let formulas := polynomial data 5000
+    let ranked := sort formulas error
+    let selected := top ranked 4
+    for f in selected
+        let fitted := apply data f
+        let errors := residuals data f
+        let back := inverse data f 0 0 7
+        plot fitted
+        plot errors
+        plot back
+        breakpoint
+    end
+    let winner := best ranked
+    return winner

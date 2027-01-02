@@ -1,12 +1,46 @@
 # Regelsuche in VS Code
 
-Die Erweiterung öffnet Suchprogramme mit der Endung `.rsearch`. Sie benötigt weder einen Build noch eine laufende JVM. Im Stammverzeichnis des Checkouts startet dieser Aufruf ein VS-Code-Entwicklungsfenster mit dem Beispielprogramm.
+Die Erweiterung öffnet Suchprogramme mit der Endung `.rsearch`. In einem
+vertrauenswürdigen Arbeitsbereich startet sie für die Sprachfunktionen Java 25.
+VS Code verwendet `JAVA_HOME` oder den Befehl `java` im Suchpfad. Die Suche
+selbst startet erst über das Kontextmenü nach Auswahl der Messdaten.
+
+## Aus dem Checkout starten
+
+Mit JDK 25, Maven 3.9.9 oder neuer aus der 3.x-Reihe und Node ab Version 20
+im Stammverzeichnis des Checkouts ausführen.
 
 ```sh
-code --extensionDevelopmentPath="$PWD/tools/search-language" "$PWD/tools/search-language/residual.rsearch"
+mvn -pl regelsuche-math-algorithms -am compile
+node tools/search-language/build.js
+node --test tools/search-language/language.test.js
+code --extensionDevelopmentPath="$PWD/tools/search-language" "$PWD/tools/search-language/inverse.rsearch"
 ```
 
-Zum dauerhaften Gebrauch lässt sich der Ordner `tools/search-language` als `carstenartur.regelsuche-search-language-0.1.0` in das lokale Erweiterungsverzeichnis von VS Code kopieren. Anschließend das Fenster neu laden.
+Zum dauerhaften Gebrauch den Ordner `tools/search-language` einschließlich des
+erzeugten `regelsuche.jar` als `carstenartur.regelsuche-search-language-0.2.0`
+in das Erweiterungsverzeichnis von VS Code kopieren. Anschließend das Fenster
+neu laden. Nach Änderungen des Java-Codes die Befehle erneut ausführen und
+das JAR aktualisieren.
+
+## Formel für Formel untersuchen
+
+1. [inverse.rsearch](inverse.rsearch) öffnen. Das Programm sortiert die
+   Kandidaten nach Fehler und betrachtet bis zu vier davon.
+2. „Regelsuche – Suchprogramm mit CSV im Terminal debuggen“ im Kontextmenü
+   wählen und [sample.csv](sample.csv) öffnen.
+3. Im Terminal `continue` eingeben. Die Schleife hält beim ersten Kandidaten.
+   Den Pfad hinter `Plot` mit gedrückter Strg-Taste anklicken, unter macOS
+   mit gedrückter Befehlstaste. Die Vorschau öffnet sich neben dem Programm.
+4. `fitted` zeigt die Vorhersagen, `errors` die Restfehler und `back` die
+   Ergebnisse der Umkehrung in Spalte 0 im Intervall von 0 bis 7.
+   Mit `print f` die Formel ausgeben. Mit `continue` zur nächsten Formel
+   gehen oder mit `finish` bis zur Rückgabe laufen.
+
+Jedes `plot` schreibt eine lokale SVG-Datei im temporären Verzeichnis.
+Die Diagramme können Messwerte enthalten. Der angezeigte Pfad bleibt nach
+der Sitzung nutzbar, solange die Datei vorhanden ist. Bei vertraulichen
+Messwerten die Dateien anschließend löschen.
 
 ## Das Beispiel bearbeiten
 
@@ -17,30 +51,27 @@ In [residual.rsearch](residual.rsearch) sucht die erste Stufe ein Polynom. Die z
 - Den Mauszeiger über einen Befehl oder einen Variablennamen bewegen, um die Signatur oder den Typ zu lesen. **F12** öffnet die Definition, **Umschalt+F12** die Verwendungsliste, **F2** benennt eine Variable und ihre Verwendungen um.
 - Die Gliederung führt zu den Bindungen. „Dokument formatieren“ berücksichtigt die Einrückungseinstellungen des Editors.
 - Zum Ausprobieren `union base scored` in `union base extra` ändern. Der Editor meldet die verschiedenen Zielwerte. Diesen Test vor dem Ausführen rückgängig machen.
-- „Regelsuche – Haltepunkt vor dieser Zeile umschalten“ fügt per Kontextmenü eine eigene Zeile `breakpoint` ein oder entfernt sie wieder. Die Java-Sitzung `SearchScript.parse(source).debug(x, y)` verarbeitet die Haltepunkte. Die Erweiterung selbst startet keinen Prozess und greift auf keine Messdaten zu.
+- „Regelsuche – Haltepunkt vor dieser Zeile umschalten“ fügt per Kontextmenü eine eigene Zeile `breakpoint` ein oder entfernt sie wieder. Die Java-Sitzung `SearchScript.parse(source).debug(x, y)` verarbeitet die Haltepunkte.
 
 Die statische Prüfung berücksichtigt Bindungen, Typen, Argumentanzahl, Herkunft der Zielwerte und Zeitangaben. Ob eine Suche mit konkreten Daten gelingt, prüft die Java-Laufzeit. Ältere Programme mit `fit all`, `run` oder mathematischen Deklarationen erhalten Syntaxfarben. Die typisierten Editorfunktionen gelten für die neue Syntax.
 
 ## Befehlsvorrat pflegen
 
-[commands.tsv](commands.tsv) enthält je Zeile den Namen, die mit Leerzeichen getrennten Eingabetypen, den Ausgabetyp und einen deutschen Hilfetext. Die vier Felder sind mit Tabulatoren getrennt. Die Signaturen entsprechen `SearchScript.commands()`.
-
-| Typ im Katalog | Akzeptierte Eingabe |
-| --- | --- |
-| `Source` | Datensatz, Residuen oder Archiv |
-| `Basis` | Archiv mit adaptiver Termbasis |
-| `Dataset` | Datensatz oder Residuen |
-| `Millis` | Eine bis sieben Ziffern mit Wert 1 bis 3.600.000 |
-
-Neue Operationen erhalten einen Eintrag in diesem Katalog. Damit stehen Vorschläge, Hilfetext und Argumentprüfung zur Verfügung. Beim Einführen neuer Typen oder Regeln für die Herkunft von Zielwerten auch [language.js](language.js) und [language.test.js](language.test.js) ergänzen. Die Tests laufen offline ab Node 20 mit `node --test tools/search-language/language.test.js`. Sie prüfen die Sprachfunktionen und die Einbindung mit einer simulierten Editor-API. Für den visuellen Test das Beispiel im Entwicklungsfenster öffnen.
+[commands.tsv](commands.tsv) dokumentiert je Zeile den Namen, die
+Eingabetypen, den Ausgabetyp und einen deutschen Hilfetext. Die Signaturen
+kommen aus `SearchScript.commands()`. Die [Architektur und Pflegeanleitung](../../docs/search-editor.md)
+beschreibt, wie neue Befehle automatisch in der Vervollständigung erscheinen.
 
 ## Debugger im Terminal
 
-Mit JDK 25 im Checkout und einem Klassenpfad `CP` für das gebaute Mathematikmodul
-einschließlich seiner Abhängigkeiten startet der Java-Quelltext direkt.
+Nach dem Build startet die Konsole auch ohne VS Code. Für den direkten Start
+aus dem Quelltext mit einem Klassenpfad `CP` einschließlich der Abhängigkeiten
+ist der zweite Aufruf gleichwertig.
 
 ```sh
 d=tools/search-language
+java -cp "$d/regelsuche.jar" SearchConsole "$d/residual.rsearch" "$d/sample.csv"
+
 java -cp "$CP" "$d/SearchConsole.java" "$d/residual.rsearch" "$d/sample.csv"
 ```
 
@@ -49,14 +80,16 @@ die Zielgröße, davor stehen durch Komma getrennte Eingaben mit Dezimalpunkt.
 `continue` führt bis zum nächsten Haltepunkt aus. `print r` zeigt die Residuen,
 `step` führt einen Befehl aus, `vars` zeigt alle Werte, `trace` die bisherigen
 Kandidatenentscheidungen der laufenden Sitzung. `break 9` schaltet den Halt
-vor Zeile 9 um. `finish` führt bis zur Rückgabe aus.
+vor Zeile 9 um. `plot r` zeigt den Pfad zum Diagramm der Residuen.
+`plot r fehler.svg` schreibt das Diagramm in eine neue Datei mit dem
+angegebenen Namen. `finish` führt bis zur Rückgabe aus.
 
 Am ersten Haltepunkt mit `save fit.rsc` eine neue Datei erstellen und mit
 `quit` beenden. Im noch offenen Teil der Quelldatei beispielsweise `partition r`
 durch `structure r` ersetzen. Die folgende Sitzung setzt nach dem Haltepunkt fort.
 
 ```sh
-java -cp "$CP" "$d/SearchConsole.java" "$d/residual.rsearch" --resume fit.rsc
+java -cp "$d/regelsuche.jar" SearchConsole "$d/residual.rsearch" --resume fit.rsc
 ```
 
 Lokale Speicherstände enthalten die Trainingsdaten. Nur vertrauenswürdige eigene

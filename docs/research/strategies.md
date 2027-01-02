@@ -4107,3 +4107,24 @@ reichen die gemischten Ergebnisse nicht aus.
 
 - [Protokoll, Vergleichsverfahren und Messreihen](../../research/benchmarks/typed-search/README.md)
 - [`ScriptStateTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptStateTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptStateTest.java | class ScriptStateTest { -->
+
+### Kandidaten einzeln untersuchen
+
+**Hypothese.** Der Vergleich einer Formel mit ihren Vorwärtswerten, Residuen
+und bedingten Umkehrwerten erleichtert die Diagnose ungeeigneter Kandidaten.
+
+**Umsetzungsstand.** Die DSL bietet sortierte und gefilterte Archive, lokale
+Schleifen und grafische Haltepunkte. Der Editor nutzt die Typprüfung des
+Java-Compilers. Die Inversion setzt einen vorgegebenen monotonen Ast voraus.
+
+**Befund.** Der Test speichert und lädt vor jeder Anweisung, prüft die Identität
+des jeweiligen Kandidaten und vergleicht die Umkehrung der Vorhersagen mit den
+Eingaben. Kontrollen decken leere Auswahlen, ungültige Intervalle und Polstellen ab.
+
+**Folgerung.** Die Darstellung dient der Diagnose. Ein Gewinn bei der
+automatischen Auswahl lässt sich daraus noch nicht ableiten.
+
+- [Befehle, Grenzen und Beispiel](../search-script.md#kandidaten-untersuchen-und-umkehren)
+- [`ScriptInverse.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScriptInverse.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScriptInverse.java | final class ScriptInverse { -->
+- [`ScriptEditor.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScriptEditor.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScriptEditor.java | final class ScriptEditor { -->
+- [`ScriptIterationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptIterationTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScriptIterationTest.java | class ScriptIterationTest { -->

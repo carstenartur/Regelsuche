@@ -3,14 +3,14 @@
   "displayName": "Regelsuche",
   "description": "Suchprogramme für Regelsuche schreiben, prüfen und navigieren.",
   "publisher": "carstenartur",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/carstenartur/Regelsuche.git", "directory": "tools/search-language" },
   "engines": { "vscode": "^1.85.0" },
   "categories": ["Programming Languages"],
   "main": "./extension.js",
   "activationEvents": ["onLanguage:regelsuche"],
-  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "capabilities": { "untrustedWorkspaces": { "supported": false } },
   "contributes": {
     "languages": [{
       "id": "regelsuche", "aliases": ["Regelsuche"], "extensions": [".rsearch"],
@@ -21,10 +21,17 @@
       "command": "regelsuche.toggleBreakpoint",
       "title": "Regelsuche – Haltepunkt vor dieser Zeile umschalten",
       "enablement": "editorLangId == regelsuche && !editorReadonly"
+    }, {
+      "command": "regelsuche.debug",
+      "title": "Regelsuche – Suchprogramm mit CSV im Terminal debuggen",
+      "enablement": "editorLangId == regelsuche && isWorkspaceTrusted"
     }],
     "menus": {
-      "editor/context": [{ "command": "regelsuche.toggleBreakpoint", "when": "editorLangId == regelsuche" }]
+      "editor/context": [
+        { "command": "regelsuche.toggleBreakpoint", "when": "editorLangId == regelsuche" },
+        { "command": "regelsuche.debug", "when": "editorLangId == regelsuche && isWorkspaceTrusted" }
+      ]
     }
   },
-  "scripts": { "test": "node --test language.test.js" }
+  "scripts": { "build": "node build.js", "test": "node --test language.test.js" }
 }

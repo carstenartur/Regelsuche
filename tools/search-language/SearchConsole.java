@@ -52,7 +52,7 @@ public final class SearchConsole {
 
     private void prompt() throws IOException {
         var input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
-        System.out.println("step | continue | break N | vars | print NAME | trace | save PATH | finish | quit");
+        System.out.println("step | continue | break N | vars | print NAME | plot NAME [FILE.svg] | trace | save PATH | finish | quit");
         while (session.next().isPresent()) {
             var i = session.next().orElseThrow();
             System.out.printf("%d %s %s [%d ms] > ", i.line(), i.target(), i.command(), session.remainingNanos()/1_000_000L);
@@ -83,6 +83,7 @@ public final class SearchConsole {
                 System.out.println(lines);
             }
             case "print" -> show(arg);
+            case "plot" -> plot(arg);
             case "vars" -> session.names().forEach(this::show);
             case "trace" -> trace.events().forEach(System.out::println);
             case "save" -> {
@@ -94,8 +95,28 @@ public final class SearchConsole {
         }
     }
 
-    private String advance() {
+    private void plot(String arguments) throws IOException {
+        var options = arguments.split("\\s+", 2);
+        String svg = session.plot(options[0]);
+        Path file;
+        if (options.length == 1) {
+            file = Files.createTempFile("regelsuche-" + options[0] + "-", ".svg");
+            Files.writeString(file, svg);
+        } else {
+            file = Path.of(options[1]);
+            Files.writeString(file, svg, StandardOpenOption.CREATE_NEW);
+        }
+        System.out.println("Plot " + file.toAbsolutePath());
+    }
+
+    private String advance() throws IOException {
         var i = trace.run(session::step);
+        if (i.command().equals("for")) {
+            System.out.print("Kandidat " + (session.iteration() + 1) + " ");
+            if (session.names().contains(i.target())) show(i.target());
+            else System.out.println("– leere Auswahl");
+        }
+        if (i.command().equals("plot")) plot(i.inputs().getFirst());
         if (i.command().equals("watch")) show(i.inputs().getFirst());
         return i.command();
     }
@@ -104,7 +125,7 @@ public final class SearchConsole {
         var value = switch (session.inspect(name)) {
             case double[] v -> Arrays.toString(v);
             case ScientificFormula f -> f.expression();
-            case FormulaLeaders a -> a.entries().size() + " candidates, best RMSE " + a.bestKnown().orElseThrow().knownRmse();
+            case FormulaLeaders a -> a.entries().size() + " candidates, best RMSE " + a.bestKnown().map(FormulaLeaders.Entry::knownRmse).orElse(Double.NaN);
             default -> session.inspect(name).toString();
         };
         System.out.println(name + " = " + value);
