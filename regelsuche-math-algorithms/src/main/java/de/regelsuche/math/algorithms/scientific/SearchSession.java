@@ -21,6 +21,7 @@ public final class SearchSession {
     private final TransferLibrary library;
     private final Map<String,Object> values = new LinkedHashMap<>();
     private int pc;
+    private int iteration;
     private long spent;
     private ScientificFormula result;
 
@@ -48,8 +49,9 @@ public final class SearchSession {
     private SearchSession(SearchScript script, Checkpoint snapshot) {
         this.script = script;
         pc = snapshot.prefix.size();
-        if (script.milliseconds() != snapshot.budget || script.instructions().size() <= pc
-                || !script.instructions().subList(0, pc).equals(snapshot.prefix))
+        iteration = snapshot.iteration;
+        if (script.milliseconds() != snapshot.budget || script.instructions().size() <= snapshot.executed.size()
+                || !script.instructions().subList(0, snapshot.executed.size()).equals(snapshot.executed))
             throw new IllegalArgumentException("Changed executed prefix or budget");
         x = snapshot.x;
         library = snapshot.library;
@@ -61,6 +63,8 @@ public final class SearchSession {
     public static final class Checkpoint {
         final long budget;
         final List<Instruction> prefix;
+        final List<Instruction> executed;
+        final int iteration;
         final double[][] x;
         final TransferLibrary library;
         final Map<String,Object> values;
@@ -69,6 +73,10 @@ public final class SearchSession {
         Checkpoint(SearchSession session) {
             budget = session.script.milliseconds();
             prefix = List.copyOf(session.script.instructions().subList(0, session.pc));
+            iteration = session.iteration;
+            // After a back edge even the remainder of this loop has already executed.
+            executed = iteration == 0 ? prefix :
+                    List.copyOf(session.script.instructions().subList(0, session.loopEnd() + 1));
             x = session.x;
             library = session.library;
             values = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(session.values));
@@ -90,6 +98,7 @@ public final class SearchSession {
         session.values.clear();
         session.values.putAll(state.values());
         session.pc = state.position();
+        session.iteration = state.iteration();
         session.spent = state.spent();
         return session;
     }
@@ -99,6 +108,8 @@ public final class SearchSession {
         return new Checkpoint(this);
     }
 
+    /** Zero-based index of the current formula in an archive iteration. */
+    public int iteration() { return iteration; }
     public long spentNanos() { return spent; }
     public long remainingNanos() { return Math.max(0, script.milliseconds() * 1_000_000L - spent); }
     public Optional<Instruction> next() {
@@ -115,6 +126,31 @@ public final class SearchSession {
             case ScriptArchive a -> a.leaders();
             default -> values.get(name);
         };
+    }
+
+    /** A local SVG for the current binding. Names originate in the checked grammar. */
+    public String plot(String name) {
+        if (!(values.get(name) instanceof double[] v)) throw new IllegalArgumentException("Expected a visible series");
+        var source = script.instructions().subList(0, pc).reversed().stream()
+                .filter(i -> i.target().equals(name)).findFirst().orElse(null);
+        int column = 0;
+        String label = "";
+        double[] reference = new double[0];
+        if (source != null) {
+            if (source.command().equals("inverse")) {
+                column = Integer.parseInt(source.inputs().get(2));
+                label = "Gemessene Eingabe";
+                reference = inputColumn(column);
+            } else if (source.command().equals("apply") || source.command().equals("predict")) {
+                label = source.inputs().getFirst();
+                reference = (double[]) values.get(label);
+            }
+        }
+        return new ScriptPlot().draw(name, "Eingabe x" + column, inputColumn(column), v, label, reference);
+    }
+
+    private double[] inputColumn(int column) {
+        return Arrays.stream(x).mapToDouble(row -> row[column]).toArray();
     }
 
     /** Stops after an explicit breakpoint or immediately before a requested source line.
@@ -147,10 +183,33 @@ public final class SearchSession {
         }
     }
 
+    private int loopEnd() {
+        int end = pc;
+        while (!script.instructions().get(end).command().equals("end")) end++;
+        return end;
+    }
+
+    private List<FormulaLeaders.Entry> candidates(Instruction start) {
+        return ((ScriptArchive) values.get(start.inputs().getFirst())).leaders().entries();
+    }
+
+    private void endLoop(int start) {
+        var code = script.instructions();
+        for (var local : code.subList(start, pc)) values.remove(local.target());
+        if (++iteration < candidates(code.get(start)).size()) pc = start - 1;
+        else iteration = 0;
+    }
+
     private void execute(Instruction i, EquationSearchDeadline limit) {
         switch (i.command()) {
             case "return" -> result = (ScientificFormula) values.get(i.inputs().getFirst());
-            case "watch" -> {
+            case "for" -> {
+                var entries = candidates(i);
+                if (entries.isEmpty()) pc = loopEnd();
+                else values.put(i.target(), entries.get(iteration).formula());
+            }
+            case "end" -> endLoop(Integer.parseInt(i.inputs().getFirst()));
+            case "watch", "plot" -> {
                 var value = values.get(i.inputs().getFirst());
                 SearchTrace.record("watch/" + i.inputs().getFirst(), "WATCH",
                         value instanceof ScientificFormula f ? f : null, value instanceof Double d ? d : Double.NaN);
@@ -162,6 +221,8 @@ public final class SearchSession {
 
     private Object evaluate(Instruction i, EquationSearchDeadline limit) {
         var left = values.get(i.inputs().getFirst());
+        if (values.get(i.dataset()) instanceof double[] data && i.milliseconds() > 0) requireComplete(data);
+        if (left instanceof double[] data && !i.command().equals("inverse")) requireComplete(data);
         if (i.milliseconds() > 0) {
             var op = SearchFlow.Operation.valueOf(i.command().toUpperCase(Locale.ROOT));
             var step = new SearchFlow.Step(op, i.milliseconds());
@@ -170,20 +231,30 @@ public final class SearchSession {
         }
         var right = values.get(i.inputs().getLast());
         return switch (i.command()) {
-            case "best" -> ((ScriptArchive) left).leaders().bestKnown().orElseThrow().formula();
-            case "simplest" -> ((ScriptArchive) left).leaders().simplest().orElseThrow().formula();
+            case "sort", "top", "filter" -> ((ScriptArchive) left).select(i.command(), i.inputs().getLast());
+            case "best" -> ((ScriptArchive) left).leaders().bestKnown().orElseThrow(SearchSession::empty).formula();
+            case "simplest" -> ((ScriptArchive) left).leaders().simplest().orElseThrow(SearchSession::empty).formula();
             case "union" -> ((ScriptArchive) left).union((ScriptArchive) right);
             case "add" -> ((ScientificFormula) left).add((ScientificFormula) right);
             case "offer" -> ScriptArchive.offer(x, (double[]) left, (ScientificFormula) right);
             case "rmse" -> finite(FormulaError.measure((ScientificFormula) right, x, (double[]) left, v -> v).rmse());
-            case "predict", "residuals" -> vector((double[]) left, (ScientificFormula) right, i.command().equals("residuals"));
+            case "inverse" -> ScriptInverse.solve(x, (double[]) left, (ScientificFormula) values.get(i.inputs().get(1)), i.inputs(), limit);
+            case "apply", "predict", "residuals" -> vector((double[]) left, (ScientificFormula) right, i.command().equals("residuals"), limit);
             default -> throw new AssertionError(i.command());
         };
     }
 
-    private double[] vector(double[] y, ScientificFormula f, boolean residual) {
+    private static IllegalArgumentException empty() { return new IllegalArgumentException("No matching candidates"); }
+
+    private static void requireComplete(double[] data) {
+        for (double value : data) if (!Double.isFinite(value))
+            throw new IllegalArgumentException("Missing inverse values. Inspect the interval before fitting.");
+    }
+
+    private double[] vector(double[] y, ScientificFormula f, boolean residual, EquationSearchDeadline limit) {
         double[] out = new double[y.length];
         for (int j = 0; j < out.length; j++) {
+            if (limit.stopRequested()) throw new IllegalStateException("Budget exhausted");
             double prediction = f.applyAsDouble(x[j]);
             out[j] = finite(residual ? y[j] - prediction : prediction);
         }

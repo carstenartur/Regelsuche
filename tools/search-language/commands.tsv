@@ -21,3 +21,8 @@ rmse	Dataset Formula	Real	Berechnet die Wurzel des mittleren quadratischen Fehle
 add	Formula Formula	Formula	Addiert zwei Formeln, etwa Basismodell und Residuenkorrektur.
 union	Archive Archive	Archive	Führt Archive desselben Datensatzes mit denselben Zielwerten zusammen.
 offer	Dataset Formula	Archive	Bewertet eine vorgegebene Formel auf dem Datensatz.
+sort	Archive Order	Archive	Sortiert Formeln aufsteigend nach Fehler (error) oder Komplexität (complexity).
+top	Archive Count	Archive	Behält die ersten Formeln des Archivs in der aktuellen Reihenfolge.
+filter	Archive Threshold	Archive	Behält Formeln bis zum angegebenen maximalen RMSE.
+apply	Dataset Formula	Dataset	Erzeugt einen Datensatz mit den Vorhersagen als Zielwerten.
+inverse	Dataset Formula Column Number Number	Dataset	Kehrt die Formel je Zeile für eine Eingabespalte im angegebenen Intervall um.

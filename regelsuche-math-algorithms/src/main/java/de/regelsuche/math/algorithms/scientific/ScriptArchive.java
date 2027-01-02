@@ -12,7 +12,6 @@ record ScriptArchive(FormulaLeaders leaders, List<TermSearch.Basis> bases, Regio
 
     ScriptArchive {
         bases = List.copyOf(bases);
-        if (leaders.entries().isEmpty()) throw new IllegalArgumentException("Expected a scored formula");
     }
 
     static ScriptArchive offer(double[][] x, double[] y, ScientificFormula f) {
@@ -27,6 +26,8 @@ record ScriptArchive(FormulaLeaders leaders, List<TermSearch.Basis> bases, Regio
     static ScriptArchive run(double[][] x, double[] y, ScriptArchive previous, SearchFlow.Step step,
                              EquationSearchDeadline total, TransferLibrary library) {
         var data = ENGINE.sample(x, y, step.operation() == SearchFlow.Operation.SYMBOLIC);
+        if (previous != null && previous.leaders.entries().isEmpty())
+            throw new IllegalArgumentException("Cannot continue an empty archive");
         var book = ENGINE.book(data, previous == null);
         var terms = ENGINE.terms(data, book);
         var compression = new RegionCompression(data, ENGINE.language(), ENGINE.operationLimit());
@@ -43,8 +44,31 @@ record ScriptArchive(FormulaLeaders leaders, List<TermSearch.Basis> bases, Regio
         return new ScriptArchive(retained, terms.snapshot(), compression.snapshot());
     }
 
+    /** A selection view cannot reintroduce a removed fit via an old basis or compression state. */
+    ScriptArchive select(String command, String parameter) {
+        var stream = leaders.entries().stream();
+        var chosen = switch (command) {
+            case "sort" -> stream.sorted(parameter.equals("error") ? FormulaLeaders.BY_ERROR : FormulaLeaders.BY_SIZE);
+            case "top" -> stream.limit(Integer.parseInt(parameter));
+            case "filter" -> {
+                double maximum = Double.parseDouble(parameter);
+                yield stream.filter(e -> e.knownRmse() <= maximum);
+            }
+            default -> throw new IllegalArgumentException(command);
+        };
+        double minimum = Double.POSITIVE_INFINITY;
+        var rows = new ArrayList<FormulaLeaders.Entry>();
+        for (var entry : chosen.toList()) {
+            minimum = Math.min(minimum, entry.knownRmse());
+            rows.add(withMinimum(entry, minimum));
+        }
+        return new ScriptArchive(new FormulaLeaders(rows), List.of(), new RegionCompression.State(Set.of(), null, null));
+    }
+
     /** Merge branches on the same rows. A common prefix counts once, independent discoveries stay distinct. */
     ScriptArchive union(ScriptArchive other) {
+        if (leaders.entries().isEmpty()) return other;
+        if (other.leaders.entries().isEmpty()) return this;
         var rows = new ArrayList<>(leaders.entries());
         var combined = new ArrayList<>(bases);
         combined.addAll(additions(bases, other.bases));

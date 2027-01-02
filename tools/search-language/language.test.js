@@ -6,90 +6,106 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const language = require('./language');
-const {analyze, commands, formatLine, suggestions} = language;
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
 const example = read('residual.rsearch');
-const plan = [
-    'search test : Search := by', 'budget 5000', 'let a := adaptive data 1000',
-    'let f := best a', 'let r := residuals data f', 'let p := polynomial r 400',
-    'let b := offer data f', 'let m := union b a', 'let h := refit m 500',
-    'watch h', 'return f'
-].join('\n');
+const loop = read('inverse.rsearch');
+const server = language.connect();
+test.after(() => server.dispose());
 
-test('catalogue and syntax scopes cover both dialects', () => {
-    assert.equal(commands.size, read('commands.tsv').trim().split('\n').length);
-    for (const command of commands.values()) assert.ok(command.doc);
+test('source scopes for old and typed programs, JVM signatures and help texts', async () => {
     const patterns = require('./grammar.json').patterns.map(p => new RegExp(p.match));
-    for (const line of ['run adaptive 1000', 'polynomial 500', 'let a := best b', '# result', 'watch f'])
+    for (const line of ['run adaptive 1000', 'polynomial 500', 'let a := best b', '# result', 'watch f', 'for f in a', 'plot x'])
         assert.ok(patterns.some(pattern => pattern.test(line)));
-    for (const legacy of ['fit all 1000\nsymbolic 500', 'search x : Search := by\nbudget 1\nrun expand 1'])
-        assert.equal(analyze(legacy).legacy, true);
+    for (const old of ['fit all 1000\nsymbolic 500', 'search x : Search := by\nbudget 1\nrun expand 1'])
+        assert.equal((await server.analyze(old)).legacy, true);
+    const calls = await server.request('complete', example.split('polynomial')[0]);
+    assert.deepEqual(new Set(calls.map(row => row[1])), new Set(language.help.keys()));
+    for (const [, name] of calls) assert.ok(language.help.get(name));
 });
 
-test('typed bindings, debug statements and references', () => {
-    assert.deepEqual(analyze(example.replaceAll('\n', '\r\n')).issues, []);
-    const model = analyze(plan);
-    assert.deepEqual(model.issues, []);
-    assert.deepEqual(model.symbols.get('f').uses.map(t => t.line), [4, 6, 10]);
-    assert.equal(model.links.get('10:7').entity.at.line, 3);
-    assert.equal(model.links.get('3:9').entity, commands.get('best'));
-    assert.equal(model.symbols.get('p').target, 'r');
+test('one running VM analyzes interleaved Unicode, incomplete and invalid documents', async () => {
+    const source = example.replaceAll('\n', '\r\n') + '# µ 𐓐';
+    const [valid, invalid, proposals, formatting] = await Promise.all([
+        server.analyze(source), server.analyze(example.replace('union base scored', 'union base extra')),
+        server.request('complete', loop.split('plot fitted')[0] + 'plot '), server.request('format', source, '\t')
+    ]);
+    assert.equal(valid.errorLine, -1);
+    assert.deepEqual(valid.tokens.filter(t => t.name === 'f').map(t => t.line), [3, 4, 9]);
+    assert.equal(invalid.errorLine, 11);
+    assert.match(invalid.diagnostic, /different targets/);
+    assert.deepEqual(proposals.map(row => row[1]), ['back', 'data', 'errors', 'fitted']);
+    assert.equal(formatting[1][1], '\tbudget 8000');
+    assert.equal(formatting.at(-1)[1], '# µ 𐓐');
+    await assert.rejects(server.request('rename', source, 'x\nwatch data'));
+    await assert.rejects(server.request('rename', source.replace('let f :=', 'let base :='), 'base'));
+    await server.request('rename', source, 'f');
+    assert.deepEqual(await server.request('breakpoint', source, 7), [['-7']]);
 });
 
-test('typed argument suggestions ignore later bindings and comments', () => {
-    const model = analyze(plan);
-    const names = (line, prefix) => suggestions(model, line, prefix).map(s => s.name);
-    assert.deepEqual(names(3, 'let f := best '), ['a']);
-    assert.deepEqual(names(9, 'let x := refit '), ['a','m','h']);
-    assert.deepEqual(names(9, 'let x := union p '), ['p']);
-    assert.deepEqual(names(9, 'let x := predict '), ['data','r']);
-    assert.deepEqual(names(9, 'return '), ['f']);
-    assert.deepEqual(names(8, 'watch a # '), []);
-    const call = suggestions(model, 5, 'let p := pol').find(c => c.name === 'polynomial');
-    assert.ok(call.snippet.includes('1000'));
+test('the packaged JVM debugger emits three SVGs at a breakpoint', t => {
+    const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'search graphs '));
+    t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
+    const output = require('node:child_process').execFileSync(language.java, [
+        '-Djava.io.tmpdir=' + dir, '-cp', language.jar, 'SearchConsole', 'inverse.rsearch', 'sample.csv'
+    ], {cwd:__dirname, input:'continue\nquit\n', encoding:'utf8'});
+    assert.match(output, /Kandidat 1/);
+    const files = fs.readdirSync(dir).filter(name => name.endsWith('.svg'));
+    assert.equal(files.length, 3);
+    for (const file of files) assert.match(fs.readFileSync(path.join(dir, file), 'utf8'), /<svg/);
 });
 
-test('diagnostics identify bad syntax, data flow, ancestry and CPU limits', () => {
-    for (const [from, to, pattern] of [
-        ['union b a','union b p',/Zielwerte/], ['best a','best z',/Unbekannter Name/],
-        ['refit m','refit b',/adaptive/], ['let m','let f',/bereits/],
-        ['return f','return p',/Formula/], ['5000','00000001',/CPU/], ['400','0',/CPU/],
-        ['5000','3600001',/CPU/], ['best a','bes a',/Befehl/],
-        ['watch h','watch f h',/Genau/], ['watch h','breakpoint h',/Argument/],
-        ['return f','return f\nwatch f',/nach return/], ['return f','',/Ende/]
-    ]) assert.ok(analyze(plan.replace(from, to)).issues.some(i => pattern.test(i.message)), to);
+function activate(api, bridge) {
+    const extension = {}, subscriptions = [];
+    vm.runInNewContext(read('extension.js'), {exports:extension, Buffer, require: name =>
+        name === 'vscode' ? api : name === './language' ? bridge : require(name)});
+    extension.activate({subscriptions});
+    return subscriptions;
+}
+
+test('no Java or debugger in untrusted workspaces', () => {
+    assert.equal(activate({workspace:{isTrusted:false}}, {connect:() => assert.fail()}).length, 0);
 });
 
-test('formatting preserves tokens and comment contents', () => {
-    const line = formatLine(' let   a :=    best pool # a   b', '  ');
-    assert.equal(line, '  let a := best pool  # a   b');
-    assert.equal(formatLine(line, '  '), line);
-    assert.equal(formatLine('   search test : Search := by', ' '), 'search test : Search := by');
-});
-
-test('extension wiring and breakpoint command via editor test double', () => {
-    const doc = {languageId:'regelsuche', version:1, getText:() => plan, lineAt:i => ({
-        text:plan.split('\n')[i], firstNonWhitespaceCharacterIndex:0, range:{start:i}, rangeIncludingLineBreak:i
-    })};
-    let toggle, provider, errors;
-    const diagnostics = {set:(_, issues) => { errors = issues; }};
+test('VS Code uses Java locations, validates renames and exposes links only on debugger terminals', async () => {
+    const doc = {languageId:'regelsuche', uri:{scheme:'file', fsPath:'/an example.rsearch'},
+        version:1, getText:() => example, lineAt:i => ({
+            text:example.split('\n')[i], firstNonWhitespaceCharacterIndex:4, range:{start:i}, rangeIncludingLineBreak:i
+        }), offsetAt:pos => example.split('\n').slice(0, pos.line).reduce((n, s) => n + s.length + 1, pos.character)};
+    let links, provider, check, inserted, terminalOptions, graphOptions;
+    const commands = {}, terminal = {show(){}}, webview = {};
     const api = {
-        workspace:{textDocuments:[doc], onDidOpenTextDocument(){}, onDidChangeTextDocument(){}, onDidCloseTextDocument(){}},
-        commands:{registerTextEditorCommand:(name, fn) => { toggle = fn; }},
-        languages:new Proxy({createDiagnosticCollection:() => diagnostics}, {
+        workspace:{isTrusted:true, textDocuments:[], onDidOpenTextDocument(fn){ check = fn; },
+            onDidChangeTextDocument(){}, onDidCloseTextDocument(){}, fs:{readFile:async () => Buffer.from('<svg/>')}},
+        commands:{registerCommand:(name, fn) => { commands[name] = fn; }},
+        languages:new Proxy({createDiagnosticCollection:() => ({set:(_, issues) => assert.equal(issues.length, 0)})}, {
             get:(target, key) => target[key] || ((_, methods) => { provider = methods; })
-        }), EndOfLine:{CRLF:2}
+        }), EndOfLine:{CRLF:2},
+        window:{
+            activeTextEditor:{document:doc, selection:{active:{line:4}}, edit:fn => fn({insert:(...parts) => { inserted = parts; }})},
+            registerTerminalLinkProvider(p){ links = p; },
+            showOpenDialog:async () => [{scheme:'file', fsPath:'/path with spaces/sample.csv'}],
+            createTerminal(options){ terminalOptions = options; return terminal; },
+            createWebviewPanel(type, title, column, options){ graphOptions = options; return {webview}; }
+        },
+        Range:class {constructor(line, character, endLine, end){this.start={line,character}; this.end={line:endLine,character:end};}},
+        WorkspaceEdit:class {edits = []; replace(uri, range, name){this.edits.push([range.start.line, name]);}},
+        Uri:{file:f => f}, ViewColumn:{Beside:2}
     };
-    const extension = {};
-    vm.runInNewContext(read('extension.js'), {exports:extension, require:name => name === 'vscode' ? api : language});
-    extension.activate({subscriptions:[]});
-    assert.equal(errors.length, 0);
-    assert.equal(typeof provider.provideDocumentFormattingEdits, 'function');
-    const editor = {document:doc, selection:{active:{line:4}}};
-    let edit;
-    toggle(editor, {insert:(...parts) => { edit = parts; }});
-    assert.deepEqual(edit, [4, 'breakpoint\n']);
-    doc.lineAt = i => ({text:i === 3 ? 'breakpoint' : 'watch f', rangeIncludingLineBreak:i});
-    toggle(editor, {delete:i => { edit = i; }});
-    assert.equal(edit, 3);
+    activate(api, {...language, connect:() => server});
+    await check(doc);
+    await commands['regelsuche.toggleBreakpoint']();
+    assert.deepEqual(inserted, [4, '    breakpoint\n']);
+    const pos = {line:4, character:28};
+    const changes = await provider.provideRenameEdits(doc, pos, 'model');
+    assert.deepEqual(changes.edits, [[9,'model'], [4,'model'], [3,'model']]);
+    await assert.rejects(provider.provideRenameEdits(doc, pos, 'base'));
+    await commands['regelsuche.debug']();
+    assert.deepEqual(Array.from(terminalOptions.shellArgs.slice(-2)), [doc.uri.fsPath, '/path with spaces/sample.csv']);
+    const line = 'Plot /path with spaces/graph.svg';
+    assert.equal(links.provideTerminalLinks({terminal:{}, line}).length, 0);
+    const [graph] = links.provideTerminalLinks({terminal, line});
+    assert.equal(graph.path, '/path with spaces/graph.svg');
+    await links.handleTerminalLink(graph);
+    assert.equal(graphOptions.enableScripts, false);
+    assert.match(webview.html, /data:image\/svg\+xml;base64,PHN2Zy8\+/);
 });

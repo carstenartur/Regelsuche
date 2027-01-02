@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.zip.CRC32;
 
 /** Versioned, bounded checkpoints for trusted local files. CRC detects accidental damage only. */
-record ScriptState(double[][] x, TransferLibrary library, Map<String,Object> values, int position, long spent) {
+record ScriptState(double[][] x, TransferLibrary library, Map<String,Object> values, int position, long spent, int iteration) {
     private static final int MAGIC = 0x52534301;
     private static final int LIMIT = 32 * 1024 * 1024;
 
@@ -43,9 +43,10 @@ record ScriptState(double[][] x, TransferLibrary library, Map<String,Object> val
             vector(out, (double[]) s.values.get("data"));
             var graphs = new ScriptGraphs.Writer(out);
             var ids = new IdentityHashMap<TermSearch.Basis,Integer>();
+            var expired = expired(s.prefix);
             for (var i : s.prefix) {
                 out.writeUTF(instruction(i));
-                if (i.target().isEmpty()) continue;
+                if (i.target().isEmpty() || expired.contains(i)) continue;
                 switch (s.values.get(i.target())) {
                     case ScientificFormula f -> {
                         if (i.command().equals("add")) graphs.addition(f);
@@ -57,12 +58,28 @@ record ScriptState(double[][] x, TransferLibrary library, Map<String,Object> val
                     default -> throw new IOException("Unknown variable type");
                 }
             }
+            // The original, straight-line checkpoint format is unchanged at iteration zero.
+            if (s.iteration > 0) {
+                out.writeInt(s.iteration);
+                for (var i : s.executed.subList(s.prefix.size(), s.executed.size())) out.writeUTF(instruction(i));
+            }
             out.writeInt(0);
         }
         byte[] bytes = buf.toByteArray();
         if (bytes.length > LIMIT) throw new IOException("Checkpoint too large");
         ByteBuffer.wrap(bytes).putInt(bytes.length - 4, checksum(bytes, bytes.length - 4));
         return bytes;
+    }
+
+    private static java.util.Set<SearchScript.Instruction> expired(java.util.List<SearchScript.Instruction> code) {
+        var result = new java.util.HashSet<SearchScript.Instruction>();
+        int start = 0;
+        for (int j = 0; j < code.size(); j++) {
+            var command = code.get(j).command();
+            if (command.equals("for")) start = j;
+            if (command.equals("end")) result.addAll(code.subList(start, j));
+        }
+        return result;
     }
 
     private static void vector(DataOutputStream out, double[] values) throws IOException {
@@ -116,24 +133,44 @@ record ScriptState(double[][] x, TransferLibrary library, Map<String,Object> val
             values.put("data", vector(in, rows));
             var graphs = new ScriptGraphs.Reader(in, width);
             var bases = new ArrayList<TermSearch.Basis>();
-            for (var i : script.instructions().subList(0, pc)) {
+            var prefix = script.instructions().subList(0, pc);
+            var expired = expired(prefix);
+            for (var i : prefix) {
                 if (!in.readUTF().equals(instruction(i))) throw new IOException("Changed executed instruction at line " + i.line());
-                if (!i.target().isEmpty()) values.put(i.target(), switch (i.type()) {
+                if (!i.target().isEmpty() && !expired.contains(i)) values.put(i.target(), switch (i.type()) {
                     case Formula -> i.command().equals("add")
                             ? graphs.addition((ScientificFormula) values.get(i.inputs().getFirst()),
                                     (ScientificFormula) values.get(i.inputs().getLast()))
                             : graphs.formula();
-                    case Predictions, Residuals -> vector(in, rows);
+                    case Dataset, Predictions, Residuals -> vector(in, rows);
                     case Real -> in.readDouble();
                     case Archive -> readArchive(in, graphs, bases);
                     default -> throw new IOException("Unknown variable type");
                 });
             }
+            int iteration = in.available() == 0 ? 0 : iteration(in, script, pc, values);
             if (in.available() != 0) throw new IOException("Trailing checkpoint bytes");
-            return new ScriptState(x, library, values, pc, spent);
+            return new ScriptState(x, library, values, pc, spent, iteration);
         } catch (IllegalArgumentException | IndexOutOfBoundsException error) {
             throw new IOException("Invalid checkpoint", error);
         }
+    }
+
+    private static int iteration(DataInputStream in, SearchScript script, int pc, Map<String, Object> values)
+            throws IOException {
+        int index = in.readInt();
+        var code = script.instructions();
+        for (int j = pc; j < code.size(); j++) {
+            var i = code.get(j);
+            if (!instruction(i).equals(in.readUTF())) throw new IOException("Changed executed loop body");
+            if (i.command().equals("end")) {
+                int start = Integer.parseInt(i.inputs().getFirst());
+                if (start > pc || index < 1 || !(values.get(code.get(start).inputs().getFirst()) instanceof ScriptArchive a)
+                        || index >= a.leaders().entries().size()) throw new IOException("Invalid iteration");
+                return index;
+            }
+        }
+        throw new IOException("Expected end");
     }
 
     private static double[] vector(DataInputStream in, int n) throws IOException {
