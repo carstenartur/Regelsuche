@@ -31,6 +31,18 @@ final class RegionCompression {
         this.limit = limit;
     }
 
+    record State(java.util.Set<Operation> enabled, ScientificFormula source, ScientificFormula accepted) {
+        State { enabled = java.util.Set.copyOf(enabled); }
+    }
+
+    State snapshot() { return new State(enabled, source, accepted); }
+
+    void resume(State state) {
+        enabled.addAll(state.enabled);
+        source = state.source;
+        accepted = state.accepted;
+    }
+
     void run(Operation op, EquationSearchDeadline deadline, FormulaLeaders.Entry best,
              BiConsumer<String, ScientificFormula> retain) {
         String stage = "compress/" + op.name().toLowerCase(java.util.Locale.ROOT);

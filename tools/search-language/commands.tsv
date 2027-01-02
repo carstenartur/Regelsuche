@@ -1,0 +1,23 @@
+adaptive	Source Millis	Archive	Erzeugt Kandidaten und eine adaptive Termbasis für refit und combine.
+structure	Source Millis	Archive	Sucht näherungsweise passende Formelstrukturen.
+learned	Source Millis	Archive	Lernt mehrstufige Polynommodelle mit gruppierter interner Auswahl.
+symbolic	Source Millis	Archive	Startet die symbolische Suche. Benötigt mindestens acht Beobachtungen.
+refit	Basis Millis	Archive	Schätzt die aktiven Terme jeder adaptiven Basis ohne Strafterm neu.
+combine	Basis Millis	Archive	Kombiniert die Terme aus den adaptiven Basen.
+expand	Source Millis	Archive	Ergänzt Potenzprodukte und bezieht vorhandene adaptive Terme ein.
+polynomial	Source Millis	Archive	Sucht vollständige Polynommodelle bis Grad fünf.
+partition	Source Millis	Archive	Erzeugt stückweise konstante Modelle mit Schwellenwerten.
+share	Source Millis	Archive	Teilt wiederverwendbare Ausdrücke des Gewinners auf den bekannten Zeilen.
+merge	Source Millis	Archive	Prüft zusammengelegte Bereiche des Gewinners auf den bekannten Zeilen.
+local	Source Millis	Archive	Vereinfacht lokale Teilmodelle auf den bekannten Zeilen.
+transfer	Source Millis	Archive	Passt übertragene Formelfamilien der übergebenen Bibliothek an.
+rewrite	Source Millis	Archive	Vereinfacht den Gewinner bei gleichen Werten auf den beobachteten Eingaben.
+abstract	Source Millis	Archive	Abstrahiert den besten Kandidaten des Archivs.
+best	Archive	Formula	Wählt das Modell mit kleinstem Fehler auf den bekannten Zeilen.
+simplest	Archive	Formula	Wählt eine einfache Formel nahe dem kleinsten Fehler.
+residuals	Dataset Formula	Residuals	Bildet Zielwert minus Vorhersage je Zeile. Das Ergebnis kann als Datensatz dienen.
+predict	Dataset Formula	Predictions	Wertet die Formel auf den Eingaben des Datensatzes aus.
+rmse	Dataset Formula	Real	Berechnet die Wurzel des mittleren quadratischen Fehlers.
+add	Formula Formula	Formula	Addiert zwei Formeln, etwa Basismodell und Residuenkorrektur.
+union	Archive Archive	Archive	Führt Archive desselben Datensatzes mit denselben Zielwerten zusammen.
+offer	Dataset Formula	Archive	Bewertet eine vorgegebene Formel auf dem Datensatz.

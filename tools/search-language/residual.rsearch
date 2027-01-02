@@ -1,0 +1,16 @@
+search residual : Search := by
+    budget 8000
+    let base := polynomial data 1500
+    let f := best base
+    let r := residuals data f
+    watch r
+    breakpoint
+    let extra := partition r 1500
+    let correction := best extra
+    let candidate := add f correction
+    let scored := offer data candidate
+    let pool := union base scored
+    let finalModel := best pool
+    let error := rmse data finalModel
+    watch error
+    return finalModel

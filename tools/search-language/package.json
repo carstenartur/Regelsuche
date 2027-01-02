@@ -1,0 +1,30 @@
+{
+  "name": "regelsuche-search-language",
+  "displayName": "Regelsuche",
+  "description": "Suchprogramme für Regelsuche schreiben, prüfen und navigieren.",
+  "publisher": "carstenartur",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/carstenartur/Regelsuche.git", "directory": "tools/search-language" },
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages"],
+  "main": "./extension.js",
+  "activationEvents": ["onLanguage:regelsuche"],
+  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "contributes": {
+    "languages": [{
+      "id": "regelsuche", "aliases": ["Regelsuche"], "extensions": [".rsearch"],
+      "configuration": "./language.json"
+    }],
+    "grammars": [{ "language": "regelsuche", "scopeName": "source.regelsuche", "path": "./grammar.json" }],
+    "commands": [{
+      "command": "regelsuche.toggleBreakpoint",
+      "title": "Regelsuche – Haltepunkt vor dieser Zeile umschalten",
+      "enablement": "editorLangId == regelsuche && !editorReadonly"
+    }],
+    "menus": {
+      "editor/context": [{ "command": "regelsuche.toggleBreakpoint", "when": "editorLangId == regelsuche" }]
+    }
+  },
+  "scripts": { "test": "node --test language.test.js" }
+}
