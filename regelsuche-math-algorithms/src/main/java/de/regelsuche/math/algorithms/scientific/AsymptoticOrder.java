@@ -17,7 +17,7 @@ public record AsymptoticOrder(int order, int sign) {
 
     public static Optional<AsymptoticOrder> analyze(ScientificFormula f, int axis, boolean positiveInfinity) {
         if (axis<0) throw new IllegalArgumentException("axis");
-        if (f.portableTree().isEmpty() || f.depth()>64 || f.operationCount()>512) return Optional.empty();
+        if (f.portableTree().isEmpty() || f.depth()>64 || f.boundedOperationCount()>512) return Optional.empty();
         try {
             return Optional.ofNullable(term(f.tree(),"x"+axis,positiveInfinity ? 1 : -1));
         } catch (ArithmeticException tooLarge) {

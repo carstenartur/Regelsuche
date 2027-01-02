@@ -335,7 +335,7 @@ final class SharedCoordinateSearch {
                 return false;
             }
         }
-        var law = new EquationModel(model.family(), formula.expression(), formula.operationCount() + 1,
+        var law = new EquationModel(model.family(), formula.expression(), formula.boundedOperationCount() + 1,
                 model.fittedParameterCount(), formula);
         if (laws.putIfAbsent(law.expression(), law) == null) trace.accepted();
         else trace.duplicate();

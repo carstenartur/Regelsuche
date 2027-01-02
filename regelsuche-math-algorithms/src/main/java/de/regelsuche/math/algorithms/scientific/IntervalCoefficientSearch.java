@@ -148,7 +148,7 @@ public final class IntervalCoefficientSearch {
             var t=j==0?c:v==1?terms.get(j):c.multiply(terms.get(j));
             sum=sum==null?t:sum.add(t);
         }
-        if(snapped==0 || sum==null || sum.operationCount()>f.operationCount()+3)return null;
+        if(snapped==0 || sum==null || sum.boundedOperationCount()>f.boundedOperationCount()+3)return null;
         return sum;
     }
 
@@ -186,8 +186,8 @@ public final class IntervalCoefficientSearch {
         var tree=incumbent.tree();
         // Ill-conditioned exponents can hide large changes near underflow.
         // Never change their sign assumptions or rounded coefficients on tiny errors alone.
-        if(op(tree,Op.EXP) && sensitive(tree) && incumbent.operationCount()>10) {
-            if(incumbent.operationCount()>24)return Optional.empty();
+        if(op(tree,Op.EXP) && sensitive(tree) && incumbent.boundedOperationCount()>10) {
+            if(incumbent.boundedOperationCount()>24)return Optional.empty();
             return rescue.refine(x,y,incumbent,trees,32,clock).proposal()
                     .map(f -> new Proposal(f,"validation"));
         }
@@ -217,7 +217,7 @@ public final class IntervalCoefficientSearch {
     private Optional<Proposal> refineCoefficients(double[][] x,double[] y,ScientificFormula incumbent,
         EquationSearchDeadline clock) {
         var tree=incumbent.tree();
-        if(y.length<15 || incumbent.operationCount()>42 || clock.stopRequested())return Optional.empty();
+        if(y.length<15 || incumbent.boundedOperationCount()>42 || clock.stopRequested())return Optional.empty();
         double a=peak(incumbent,x,y,0),b=peak(incumbent,x,y,1);
         if(!Double.isFinite(a+b) || Math.max(a,b)<2e-15 || Math.max(a,b)>.1)return Optional.empty();
         if(x[0].length>=2 && Math.max(a,b)<1e-4) {
@@ -230,12 +230,12 @@ public final class IntervalCoefficientSearch {
             }
         }
         if (clock.stopRequested() || Math.min(a,b)<1e-8 || Math.max(a,b)>8*Math.min(a,b)
-                || !curved(tree) || sensitive(tree) || incumbent.operationCount()>16 || y.length<30)
+                || !curved(tree) || sensitive(tree) || incumbent.boundedOperationCount()>16 || y.length<30)
             return Optional.empty();
         var fitted=ExactStructureSearch.fit(incumbent,x,y,clock);
         if(clock.stopRequested())return Optional.empty();
         var f=ExactStructureSearch.rewrite(fitted.tree(),x[0].length,LINEAR);
-        if(f.operationCount()<=incumbent.operationCount()+8 && peak(f,x,y,0)<1e-12 && peak(f,x,y,1)<1e-12)
+        if(f.boundedOperationCount()<=incumbent.boundedOperationCount()+8 && peak(f,x,y,0)<1e-12 && peak(f,x,y,1)<1e-12)
             return Optional.of(new Proposal(f,"nonlinear"));
         return Optional.empty();
     }

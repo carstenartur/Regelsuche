@@ -153,7 +153,7 @@ final class PowerProductSearch {
 
     private static boolean addFormula(List<Column> columns, List<ScientificFormula> formulas,
                                       ScientificFormula formula, double[][] x) {
-        var column = new Column(new Factor(formula.expression(), 1 + formula.operationCount(), formula), x);
+        var column = new Column(new Factor(formula.expression(), 1 + formula.boundedOperationCount(), formula), x);
         if (!column.variesInMagnitude()) return false;
         columns.add(column);
         formulas.add(formula);
@@ -308,7 +308,7 @@ final class PowerProductSearch {
         if (top == null) top = ScientificFormula.literal(1);
         var formula = bottom == null ? top : top.divide(bottom);
         if (language.allows(formula)) {
-            models.add(new EquationModel(fitted.family(), formula.expression(), formula.operationCount() + 1,
+            models.add(new EquationModel(fitted.family(), formula.expression(), formula.boundedOperationCount() + 1,
                     fitted.fittedParameterCount(), formula));
         }
     }

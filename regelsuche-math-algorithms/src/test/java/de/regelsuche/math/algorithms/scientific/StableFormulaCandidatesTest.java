@@ -20,7 +20,7 @@ class StableFormulaCandidatesTest {
     private static final ScientificFormula Y = input(1);
 
     private static EquationModel model(ScientificFormula formula) {
-        return new EquationModel("anonymous", formula.expression(), formula.operationCount() + 1, 2, formula);
+        return new EquationModel("anonymous", formula.expression(), formula.boundedOperationCount() + 1, 2, formula);
     }
 
     @Test void repairsExponentialProductOverflowAndUnderflowWhileRetainingTheOriginalModel() {
@@ -35,7 +35,7 @@ class StableFormulaCandidatesTest {
         var stable = additions.getFirst();
         assertEquals("stable_anonymous", stable.family());
         assertEquals(raw.fittedParameterCount(), stable.fittedParameterCount());
-        assertEquals(stable.formula().orElseThrow().operationCount() + 1, stable.complexity());
+        assertEquals(stable.formula().orElseThrow().boundedOperationCount() + 1, stable.complexity());
         for (double v : new double[]{800, -800, 1000, -1000}) {
             double[] row = {1, v};
             assertFalse(Double.isFinite(raw.predict(row)));
@@ -233,7 +233,7 @@ class StableFormulaCandidatesTest {
         var deep = X;
         for (int i = 0; i < 12_000; i++) deep = deep.abs();
         // Rendering the deliberately excessive tree would itself recurse, so supply a fixed display.
-        var oversized = new EquationModel("oversized", "oversized", deep.operationCount() + 1, 0, deep);
+        var oversized = new EquationModel("oversized", "oversized", deep.boundedOperationCount() + 1, 0, deep);
         var eligible = model(X.exp().log());
         var accepted = fit(List.of(oversized, eligible), new double[][]{{2}}, new double[]{2});
         assertEquals(1, accepted.size());

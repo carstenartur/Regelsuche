@@ -214,7 +214,7 @@ public final class TransformSearch {
         if(prior!=null && matches(prior,x,y)) {
             var simplified=normalize(prior,d);
             if(prior!=simplified && matches(simplified,x,y))return new Result(Optional.of(simplified),"domain");
-            if(candidates.size()==1 && candidates.getFirst().operationCount()+2<prior.operationCount())
+            if(candidates.size()==1 && candidates.getFirst().boundedOperationCount()+2<prior.boundedOperationCount())
                 return new Result(Optional.of(candidates.getFirst()),"compact-power");
             return new Result(Optional.empty(),"retain");
         }
@@ -230,7 +230,7 @@ public final class TransformSearch {
                 pool[i][j]=(x[i][j]+x[(i+j+1)%x.length][j])*.5;
             if(query(candidates,pool)>=0)return new Result(Optional.empty(),"ambiguous");
         }
-        var best=candidates.stream().min(Comparator.comparingInt(ScientificFormula::operationCount));
+        var best=candidates.stream().min(ScientificFormula::compareSize);
         return new Result(best,best.isPresent()?"transform":"miss");
     }
 

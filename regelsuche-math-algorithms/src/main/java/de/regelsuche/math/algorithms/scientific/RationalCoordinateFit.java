@@ -23,7 +23,7 @@ final class RationalCoordinateFit {
         for (int mask = available; mask != 0; mask = (mask - 1) & available) {
             var formula = restore.apply(refit(terms, values, response, ratios, mask));
             accept.accept(new EquationModel("rational_" + family, formula.expression(),
-                    formula.operationCount() + 1, count - Integer.bitCount(mask), formula));
+                    formula.boundedOperationCount() + 1, count - Integer.bitCount(mask), formula));
         }
     }
 

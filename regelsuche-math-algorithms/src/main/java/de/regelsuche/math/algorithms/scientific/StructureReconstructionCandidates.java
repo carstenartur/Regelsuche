@@ -16,21 +16,8 @@ import java.util.Set;
  * both validation folds. No target identifiers, external observations or reference
  * expressions are consulted. One invocation represents one response surface.
  */
-public final class StructureReconstructionCandidates implements EquationCandidateProvider {
+public final class StructureReconstructionCandidates implements EquationCandidateProvider.SingleSeries {
     @Override public String id() { return "structure_reconstruction_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-
-    @Override public List<ScientificFormula> propose(EquationCandidateContext context) {
-        return generate(context).proposals();
-    }
-
-    @Override public Generation generate(EquationCandidateContext context) {
-        return generate(context, context.budget().maxEvaluations());
-    }
-
-    @Override public Generation generate(EquationCandidateContext context, long assigned) {
-        return generate(context, assigned, EquationSearchDeadline.unlimited());
-    }
 
     @Override public Generation generate(EquationCandidateContext context, long assigned,
                                           EquationSearchDeadline deadline) {
@@ -110,7 +97,7 @@ public final class StructureReconstructionCandidates implements EquationCandidat
 
         void screen(ScientificFormula formula) {
             if (!ScientificFormulaFit.assessStructure(formula, x[0].length, y.length, budget).eligible()
-                    || !reserve(2L * formula.operationCount() + 6)) return;
+                    || !reserve(2L * formula.boundedOperationCount() + 6)) return;
             screened++;
             double error = 0;
             for (int i = 0; i < y.length; i++) {
@@ -126,7 +113,7 @@ public final class StructureReconstructionCandidates implements EquationCandidat
 
         double[] solve(List<ScientificFormula> terms, double[] target) {
             if (terms.size() > 48 || terms.size() + 2 >= y.length) return null;
-            long charge = terms.stream().mapToLong(t -> 2L * t.operationCount() + 1).sum();
+            long charge = terms.stream().mapToLong(t -> 2L * t.boundedOperationCount() + 1).sum();
             if (!reserve(charge)) return null;
             double[][] cols = new double[terms.size()][y.length];
             for (int j = 0; j < terms.size(); j++) {

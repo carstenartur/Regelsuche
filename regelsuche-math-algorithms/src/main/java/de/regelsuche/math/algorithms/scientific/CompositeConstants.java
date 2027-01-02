@@ -98,7 +98,7 @@ final class CompositeConstants {
             // Do not choose between genuinely different constants within the matching window.
             if (candidate - Math.abs(rows.get(low).value()) > 16 * Math.ulp(target)) return null;
             var expression = recipe.expression(value);
-            if (best == null || expression.operationCount() < best.operationCount()) best = expression;
+            if (best == null || expression.boundedOperationCount() < best.boundedOperationCount()) best = expression;
         }
         return best;
     }
@@ -106,7 +106,7 @@ final class CompositeConstants {
     static Optional<ScientificFormula> propose(ScientificFormula original, double[][] x, double[] y,
                                                EquationSearchDeadline deadline) {
         if (deadline.stopRequested() || x.length < 10 || x.length != y.length
-                || original.portableTree().isEmpty() || original.depth() > 48 || original.operationCount() > 300)
+                || original.portableTree().isEmpty() || original.depth() > 48 || original.boundedOperationCount() > 300)
             return Optional.empty();
         var replacements = new LinkedHashMap<Double, ScientificFormula>();
         if (!collect(original.tree(), replacements, deadline) || replacements.isEmpty() || deadline.stopRequested())

@@ -66,6 +66,6 @@ class ScientificFragmentArchiveTest {
     }
 
     private static EquationModel model(ScientificFormula formula) {
-        return new EquationModel("source", formula.expression(), formula.operationCount() + 1, 0, formula);
+        return new EquationModel("source", formula.expression(), formula.boundedOperationCount() + 1, 0, formula);
     }
 }

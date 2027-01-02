@@ -90,7 +90,7 @@ public record DomainSelection(EquationModel original, EquationModel selected, Wa
     private static Warning inspect(EquationModel model, List<double[]> probes, double scale) {
         Warning risk = Warning.NONE;
         var portable = model.archiveFormula().filter(f -> f.portableTree().isPresent()
-                && f.depth() <= 128 && f.operationCount() <= 1024);
+                && f.depth() <= 128 && f.boundedOperationCount() <= 1024);
         for (double[] point : probes) {
             double value = portable.isPresent()
                     ? RealFormulaEvaluation.evaluate(portable.get(), point).value().orElse(Double.NaN)

@@ -209,12 +209,12 @@ public final class RecoveryDiagnostics {
      * This is not a floating-point identity when reciprocals overflow. */
     public static Optional<ScientificFormula> logVariant(ScientificFormula original, int columns) {
         if (original.portableTree().isEmpty() || original.depth() > 48
-                || original.operationCount() > 300) return Optional.empty();
+                || original.boundedOperationCount() > 300) return Optional.empty();
         return logVariant(original, columns, Integer.MAX_VALUE);
     }
 
     static Optional<ScientificFormula> logVariant(ScientificFormula original, int columns, int limit) {
-        if (original.portableTree().isEmpty() || original.depth() > 48 || original.operationCount() > 300) return Optional.empty();
+        if (original.portableTree().isEmpty() || original.depth() > 48 || original.boundedOperationCount() > 300) return Optional.empty();
         int[] count = {0, limit};
         var variant = visit(original.tree(), columns, count);
         if (count[0] == 0 || variant.depth() > 64 || FormulaTreeOps.nodes(variant.tree()) > 1024)

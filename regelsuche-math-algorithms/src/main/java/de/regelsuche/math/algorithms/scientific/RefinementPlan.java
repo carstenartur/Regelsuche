@@ -46,7 +46,7 @@ record RefinementPlan(Set<SearchCapability> enabled, Map<SearchCapability, Strin
             String reason = skip(c, product, x[0].length);
             if (reason != null) return reason;
             if (c == SearchCapability.INVERSE_RESIDUALS
-                    && (x[0].length > 8 || original.operationCount() > 32 || x.length < 15))
+                    && (x[0].length > 8 || original.boundedOperationCount() > 32 || x.length < 15))
                 return "inverse search requires 15 rows, up to 8 columns and 32 operations";
             if (!plausible && c != SearchCapability.MISSING_VARIABLES && c != SearchCapability.INVERSE_RESIDUALS
                     && c != SearchCapability.HIGH_PRECISION && c != SearchCapability.JOINT_SCALE)
@@ -80,7 +80,7 @@ record RefinementPlan(Set<SearchCapability> enabled, Map<SearchCapability, Strin
         if (deadline.stopRequested()) return new RefinementPlan(enabled, skipped);
         if (active.isEmpty()) return new RefinementPlan(enabled, skipped);
         var tree = original.portableTree();
-        if (tree.isEmpty() || original.depth() > 64 || original.operationCount() > 500) {
+        if (tree.isEmpty() || original.depth() > 64 || original.boundedOperationCount() > 500) {
             return new RefinementPlan(active, skipped);
         }
         var shape = new Shape();

@@ -33,6 +33,17 @@ public final class ScientificEvaluationPlan implements ToDoubleFunction<double[]
     private final int operations;
     private final int output;
 
+    private ScientificEvaluationPlan(SharedFormula dag) {
+        var slots = dag.slots();
+        schedule = new Slot[slots.size()];
+        output = schedule.length-1;
+        operations = dag.operations();
+        for (int i=0;i<schedule.length;i++) {
+            var s = slots.get(i);
+            schedule[i] = new Slot(s.op(),s.left(),s.right(),s.op()==null ? s.left() : -1,s.literal());
+        }
+    }
+
     private ScientificEvaluationPlan(PreparedJointComputation prepared) {
         var nodes = prepared.nodes();
         schedule = new Slot[nodes.size()];
@@ -60,8 +71,9 @@ public final class ScientificEvaluationPlan implements ToDoubleFunction<double[]
     public static Optional<ScientificEvaluationPlan> prepare(ScientificFormula formula) {
         // At most 481 expanded expression nodes plus the plan's output envelope.
         // This is below both the planner's structural and preparation-work limits.
-        if (formula.operationCount() == 0 || formula.operationCount() > 240
-                || formula.depth() >= JointComputationPlan.MAX_DEPTH - 2) return Optional.empty();
+        if (formula.boundedOperationCount() == 0) return Optional.empty();
+        if (formula.boundedOperationCount() > 240 || formula.depth() >= JointComputationPlan.MAX_DEPTH - 2)
+            return formula.portableTree().map(ignored -> new ScientificEvaluationPlan(SharedFormula.compile(formula)));
         var inputs = new HashMap<String, ComputationBackend.Type>();
         collectInputs(formula.tree(), inputs);
         var source = new JointComputationPlan(inputs, Map.of(), List.of(

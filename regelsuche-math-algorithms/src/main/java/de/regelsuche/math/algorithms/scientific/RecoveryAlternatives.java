@@ -231,7 +231,7 @@ public final class RecoveryAlternatives {
 
     private ScientificFormula portable() {
         if (requiresTree() && !done() && model.portableTree().isPresent() && model.depth() <= 48
-                && model.operationCount() <= 300 && FormulaTreeOps.nodes(model.tree()) <= 1024) {
+                && model.boundedOperationCount() <= 300 && FormulaTreeOps.nodes(model.tree()) <= 1024) {
             return model;
         }
         return null;
@@ -325,7 +325,7 @@ public final class RecoveryAlternatives {
             var other = r.get().formula();
             if (best != null && Math.abs(best.applyAsDouble(new double[0])
                     - other.applyAsDouble(new double[0])) > 16*Math.ulp(value)) return literal(value);
-            if (best == null || best.operationCount()>other.operationCount()) best=other;
+            if (best == null || best.boundedOperationCount()>other.boundedOperationCount()) best=other;
         }
         return best == null ? literal(value) : best;
     }

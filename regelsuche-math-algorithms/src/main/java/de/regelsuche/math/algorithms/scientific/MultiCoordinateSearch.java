@@ -24,7 +24,7 @@ final class MultiCoordinateSearch {
             ScientificFormula.Op.SQRT, ScientificFormula.Op.TANH);
     private static final int MAX_MODELS = 8;
     private static final Comparator<Pair> ORDER = Comparator.comparingDouble(Pair::error)
-            .thenComparingInt(p -> p.left().formula().operationCount() + p.right().formula().operationCount()
+            .thenComparingInt(p -> p.left().formula().boundedOperationCount() + p.right().formula().boundedOperationCount()
                     + (p.quotient() ? 3 : 0))
             .thenComparingInt(Pair::leftIndex).thenComparingInt(Pair::rightIndex);
 
@@ -144,7 +144,7 @@ final class MultiCoordinateSearch {
                 trace.fitRejected();
                 continue;
             }
-            var model = new EquationModel("multi_coordinate", formula.expression(), formula.operationCount() + 1,
+            var model = new EquationModel("multi_coordinate", formula.expression(), formula.boundedOperationCount() + 1,
                     parameters.length + 1 + (int) Arrays.stream(fit.linear().slopes()).filter(v -> v != 0).count(), formula);
             if (models.putIfAbsent(model.expression(), model) == null) trace.accepted();
             if (models.size() >= MAX_MODELS) break;

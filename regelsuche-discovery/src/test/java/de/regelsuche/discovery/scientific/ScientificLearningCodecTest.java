@@ -57,7 +57,8 @@ class ScientificLearningCodecTest {
     }
 
     private static ScientificLawArchive.Entry entry(String id, ScientificFormula formula) {
+        int complexity = Math.incrementExact(formula.exactOperationCount().intValueExact());
         return new ScientificLawArchive.Entry(id, List.of(ScientificLawArchive.Unit.ANONYMOUS),
-                new EquationModel("test", formula.expression(), formula.operationCount() + 1, 0, formula));
+                new EquationModel("test", formula.expression(), complexity, 0, formula));
     }
 }

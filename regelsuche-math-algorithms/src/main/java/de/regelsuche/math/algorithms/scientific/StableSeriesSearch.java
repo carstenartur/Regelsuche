@@ -150,7 +150,7 @@ public final class StableSeriesSearch {
         final List<Double> simple=new ArrayList<>();
 
         void remember(ScientificFormula f) {
-            if(f.operationCount()>6)return;
+            if(f.boundedOperationCount()>6)return;
             try {
                 var t=new Tape(f,r.d);
                 for(int j=0;j<t.count;j++) {
@@ -193,7 +193,7 @@ public final class StableSeriesSearch {
         }
 
         void offer(ScientificFormula f,String stage,List<Precision> estimates,double freedom) {
-            int complexity=f.operationCount();
+            int complexity=f.boundedOperationCount();
             if(complexity==0 || complexity>14 || !conservative(f.tree()) || r.deadline.stopRequested())return;
             double total=0,ws=0,difference=0;
             int begin=0;
@@ -229,7 +229,7 @@ public final class StableSeriesSearch {
         }
 
         void refine(ScientificFormula f,boolean preserve) {
-            if(spent>=maxFits || f.operationCount()>24 || f.depth()>23 || r.deadline.stopRequested())return;
+            if(spent>=maxFits || f.boundedOperationCount()>24 || f.depth()>23 || r.deadline.stopRequested())return;
             Tape t;
             try {t=new Tape(f,r.d);}catch(IllegalArgumentException ex){return;}
             if(t.count==0 || t.count>6 || t.count*5>=r.n)return;
@@ -399,7 +399,7 @@ public final class StableSeriesSearch {
         Run run=s.r;
         int d=run.d;
         var limit=run.deadline;
-        if(first!=null && first.operationCount()<=14) {
+        if(first!=null && first.boundedOperationCount()<=14) {
             try {
                 var signature=new Tape(first,d);
                 if(protectedStructure(signature)) {
@@ -420,7 +420,7 @@ public final class StableSeriesSearch {
         if(d<=5 && !limit.stopRequested()) {
             for(int j=0;j<d;j++)s.relations(input(j));
             for(int j=0;j<Math.min(2,trees.size());j++)
-                if(trees.get(j).operationCount()<=3)s.relations(trees.get(j));
+                if(trees.get(j).boundedOperationCount()<=3)s.relations(trees.get(j));
         }
         return limit.stopRequested()?null:s.best;
     }
@@ -442,7 +442,7 @@ public final class StableSeriesSearch {
             s.remember(f);
             s.refine(f,false);
             // Spend the deeper continuation on plausible alternatives.
-            if(i>=3 && i<s.maxFits+3 && run.loss/run.variance<.05 && f.operationCount()<=18
+            if(i>=3 && i<s.maxFits+3 && run.loss/run.variance<.05 && f.boundedOperationCount()<=18
                     && s.ends.length==1 && !limit.stopRequested()) {
                 double error=0;
                 for(int j=0;j<run.n && error<=4*run.loss;j++) {

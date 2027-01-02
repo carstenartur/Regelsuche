@@ -145,7 +145,7 @@ public final class SpectralSearch {
             if(offset!=0)f=f.add(literal(offset));
             // Profile Gaussian likelihood with a description-length penalty
             // for each operation and fitted parameter, on the SSE scale.
-            int complexity=f.operationCount()+(b==null?1:2)+(offset==0?0:1);
+            int complexity=f.boundedOperationCount()+(b==null?1:2)+(offset==0?0:1);
             double score=loss*Math.exp(complexity*Math.log(y.length)/y.length);
             if(score>=best.score || !FormulaDomain.finiteOn(f,lo,hi))return;
             // Each training chord supplies a directional derivative and a
@@ -226,10 +226,10 @@ public final class SpectralSearch {
             char c=incumbent.charAt(i);
             if ("+-*/".indexOf(c)>=0 || c=='(' && i>0 && Character.isLetter(incumbent.charAt(i-1)))ops++;
         }
-        if (ops<=5 && f.operationCount()>=ops)return null;
+        if (ops<=5 && f.boundedOperationCount()>=ops)return null;
         if (ops<=5 && incumbent.contains("x")) for(int j=0;j<x[0].length;j++)
             if(incumbent.contains("x"+j) && !text.contains("x"+j))return null;
-        if(f.operationCount()>2 && poorlyResolved(f.tree())>0)return null;
+        if(f.boundedOperationCount()>2 && poorlyResolved(f.tree())>0)return null;
         return result;
     }
 }

@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /** Fit A/B and A*B by eliminating two unknown affine blocks. All prediction checks are forward. */
-public final class JointBlockCandidates implements EquationCandidateProvider {
+public final class JointBlockCandidates implements EquationCandidateProvider.SingleSeries {
     private static final long CAP=2_400_000;
     private static final int N=16;
     public enum Transform {
@@ -90,12 +90,6 @@ public final class JointBlockCandidates implements EquationCandidateProvider {
     }
 
     @Override public String id() { return "joint_blocks_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c,long units) {
-        return generate(c,units,EquationSearchDeadline.unlimited());
-    }
     @Override public Generation generate(EquationCandidateContext c,long units,EquationSearchDeadline deadline) {
         var s=new Search(c,Math.min(limit,units),deadline);
         s.run();
@@ -145,7 +139,7 @@ public final class JointBlockCandidates implements EquationCandidateProvider {
                 atoms.put(op,list);
                 for (int j=0;j<width;j++) {
                     var f=op.apply(input(j));
-                    if (!spend(N*(2L*f.operationCount()+2))) return;
+                    if (!spend(N*(2L*f.boundedOperationCount()+2))) return;
                     double[] a=new double[N];
                     boolean ok=true;
                     for (int i=0;i<N;i++) {
@@ -228,7 +222,7 @@ public final class JointBlockCandidates implements EquationCandidateProvider {
             if (link) f=f.tanh();
             if (f.depth()+2>budget.maxDepth()
                     || !ScientificFormulaFit.assessStructure(f,x[0].length,y.length,budget).eligible()
-                    || !spend((2L*f.operationCount()+4)*y.length)) return;
+                    || !spend((2L*f.boundedOperationCount()+4)*y.length)) return;
             for (int i=0;i<y.length;i++) if (!matches(f.applyAsDouble(x[i]),y[i])) return;
             if (FormulaRangeProbe.accepts(f,x,y,this::spend)) answer=f;
         }

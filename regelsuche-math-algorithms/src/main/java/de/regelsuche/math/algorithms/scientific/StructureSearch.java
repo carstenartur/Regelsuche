@@ -1,25 +1,16 @@
 package de.regelsuche.math.algorithms.scientific;
 
+import de.regelsuche.ast.FunctionExpr;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import static de.regelsuche.math.algorithms.scientific.ScientificFormula.*;
 
 /** Refine an incumbent by exact replay of low-complexity hypotheses. */
-public final class StructureSearch {
+public final class StructureSearch extends ExactReplay {
     record Proposal(ScientificFormula formula,String stage) {}
-    private final double[][] x;
-    private final double[] y,lo,hi;
-    private final EquationSearchDeadline deadline;
 
     private StructureSearch(double[][] x,double[] y,EquationSearchDeadline deadline) {
-        this.x=x;
-        this.y=y;
-        this.deadline=deadline;
-        lo=x[0].clone();
-        hi=lo.clone();
-        for (var row:x) for (int j=0;j<lo.length;j++) {
-            lo[j]=Math.min(lo[j],row[j]);
-            hi[j]=Math.max(hi[j],row[j]);
-        }
+        super(x, y, deadline, 1e-11);
     }
 
     /** The hint uses the SDK arithmetic syntax. Unknown constructs are skipped. */
@@ -72,15 +63,6 @@ public final class StructureSearch {
         return switch(kind) {case 0 -> Math.log(v); case 1 -> Math.exp(v); case 2 -> v*v; default -> Math.sqrt(v);};
     }
 
-    private boolean valid(ScientificFormula f) {
-        if (deadline.stopRequested()) return false;
-        for (int i=0;i<y.length;i++) {
-            double v=f.applyAsDouble(x[i]);
-            if (!Double.isFinite(v) || Math.abs(v-y[i])>1e-11*Math.abs(y[i])+1e-280) return false;
-        }
-        return FormulaDomain.finiteOn(f,lo,hi) && !deadline.stopRequested();
-    }
-
     static ScientificFormula rational(double value) {
         var r=SmallRatio.near(value,1e-9);
         if (r!=null) return r.denominator()==1 ? literal(r.numerator())
@@ -117,128 +99,134 @@ public final class StructureSearch {
     // resulting expression against every measurement on its original scale.
     static ScientificFormula jointHint(double[][] x,double[] y,String text,EquationSearchDeadline deadline) {
         var search=new StructureSearch(x,y,deadline);
-        for (int places=0;places<=6;places++) {
-            if (deadline.stopRequested()) break;
-            var parser=search.new Hint(text.replace(" ",""));
-            parser.places=places;
-            parser.signed=true;
-            try {
-                var f=parser.expression(0);
-                if (parser.pos!=parser.text.length()) return null;
-                if (parser.adjusted>=2 && search.valid(f)) return f;
-            } catch (IllegalArgumentException | ArithmeticException ignored) {
-                return null;
-            }
+        for (int places=0;places<=6 && !deadline.stopRequested();places++) {
+            var parser=search.new Hint(text,true,places);
+            var f=parser.parse();
+            if (f==null) return null;
+            if (parser.adjusted>=2 && search.valid(f)) return f;
         }
         return null;
     }
 
     static ScientificFormula signedHint(double[][] x,double[] y,String text,EquationSearchDeadline deadline) {
-        var search=new StructureSearch(x,y,deadline);
-        var parser=search.new Hint(text.replace(" ",""));
-        parser.signed=true;
-        try {
-            var f=parser.expression(0);
-            return parser.pos==parser.text.length() && !parser.tiny ? f : null;
-        } catch (IllegalArgumentException | ArithmeticException ignored) {
-            return null;
-        }
+        return new StructureSearch(x,y,deadline).new Hint(text,true,-1).parse();
     }
 
-    // Restricted arithmetic parser. No reflection or evaluation of source code.
+    // Only the SDK's columns, named functions and decimal literals are operands.
+    private static final Pattern OPERAND=Pattern.compile("x\\p{javaDigit}+|\\p{javaLetter}+|[0-9.]+(?:[Ee][+-]?[0-9]+)?");
+
     private final class Hint {
         private final String text;
-        private int pos,adjusted,places=-1;
-        private boolean changed,composed,tiny,signed;
+        private final boolean signed;
+        private final int places;
+        private int pos,adjusted;
+        private boolean changed,composed,tiny;
 
-        Hint(String text) { this.text=text; }
+        Hint(String text,boolean signed,int places) {
+            this.text=text.replace(" ","").replace("**","^");
+            this.signed=signed;
+            this.places=places;
+        }
+
+        ScientificFormula parse() {
+            try {
+                var f=expression();
+                return pos==text.length() && (places>=0 || !tiny) ? f : null;
+            } catch (IllegalArgumentException | ArithmeticException ignored) {
+                return null;
+            }
+        }
+
         private boolean take(String token) {
             if (!text.startsWith(token,pos)) return false;
             pos+=token.length();
             return true;
         }
 
-        private ScientificFormula expression(int minimum) {
-            ScientificFormula left;
-            if (take("(")) {
-                left=expression(0);
-                if (!take(")")) throw new IllegalArgumentException();
-            } else if (take("-")) left=literal(-1).multiply(expression(3));
-            else if (take("x")) {
-                int start=pos;
-                while (pos<text.length() && Character.isDigit(text.charAt(pos))) pos++;
-                int j=Integer.parseInt(text.substring(start,pos));
+        private ScientificFormula expression() {
+            var left=product();
+            while (true) {
+                if (take("+")) left=left.add(product());
+                else if (take("-")) left=left.subtract(product());
+                else return left;
+            }
+        }
+
+        private ScientificFormula product() {
+            var left=power();
+            while (true) {
+                if (take("*")) left=left.multiply(power());
+                else if (take("/")) left=left.divide(power());
+                else return left;
+            }
+        }
+
+        // Powers associate to the right and bind more tightly than a leading minus.
+        private ScientificFormula power() {
+            if (take("-")) return literal(-1).multiply(power());
+            var base=operand();
+            return take("^") ? base.pow(power()) : base;
+        }
+
+        private ScientificFormula group() {
+            var value=expression();
+            if (!take(")")) throw new IllegalArgumentException();
+            return value;
+        }
+
+        private ScientificFormula operand() {
+            if (take("(")) return group();
+            var token=OPERAND.matcher(text).region(pos,text.length());
+            if (!token.lookingAt()) throw new IllegalArgumentException();
+            String name=token.group();
+            pos=token.end();
+            if (name.startsWith("x")) {
+                int j=Integer.parseInt(name.substring(1));
                 if (j>=lo.length) throw new IllegalArgumentException();
-                left=input(j);
-            } else if (pos<text.length() && Character.isLetter(text.charAt(pos))) {
-                int start=pos;
-                while (pos<text.length() && Character.isLetter(text.charAt(pos))) pos++;
-                String name=text.substring(start,pos);
-                if (!take("(")) throw new IllegalArgumentException();
-                var arg=expression(0);
-                if (!take(")")) throw new IllegalArgumentException();
-                left=switch(name) {
-                    case "exp" -> arg.exp();
-                    case "sin" -> arg.sin();
-                    case "cos" -> arg.cos();
-                    case "log","sqrt" -> {
-                        var tree=arg.tree();
-                        if (tree instanceof de.regelsuche.ast.FunctionExpr f && !isLiteral(f)
-                                && operation(f)==Op.ABS) {
-                            var inner=fromPortableTree(f.argument(),lo.length);
-                            if (FormulaDomain.finiteOn(inner,lo,hi,0,Double.MAX_VALUE)) {
-                                arg=inner;
-                                changed=composed=true;
-                            } else if (signed && FormulaDomain.finiteOn(inner,lo,hi,-Double.MAX_VALUE,0)) {
-                                arg=literal(-1).multiply(inner);
-                                changed=composed=true;
-                            }
-                        }
-                        yield name.equals("log") ? arg.log() : arg.sqrt();
-                    }
-                    case "abs","Abs" -> arg.abs();
-                    default -> throw new IllegalArgumentException();
-                };
-            } else {
-                int start=pos;
-                while (pos<text.length() && "0123456789.".indexOf(text.charAt(pos))>=0) pos++;
-                if (take("E") || take("e")) {
-                    if (!take("+")) take("-");
-                    while (pos<text.length() && Character.isDigit(text.charAt(pos))) pos++;
-                }
-                double v=Double.parseDouble(text.substring(start,pos));
-                if (places>=0 && Math.abs(v)<1e7 && v!=Math.rint(v)) {
-                    double factor=Math.pow(10,places);
-                    double round=Math.rint(v*factor)/factor;
-                    if (round!=v && Math.abs(v-round)<1e-5*Math.max(1,Math.abs(v))) {
-                        adjusted++;
-                        v=round;
-                    }
-                }
-                tiny |= v!=0 && Math.abs(v)<1e-10;
-                // Preserve short decimal parameters. Dyadic exponents, e.g.
-                // one half, have a useful exact representation as powers.
-                boolean decimal=Math.abs(v*100000-Math.rint(v*100000))<1e-6
-                        && Math.abs(v*16-Math.rint(v*16))>1e-8;
-                var simple=v==Math.rint(v) || decimal ? null : rational(v);
-                if (simple!=null) changed=true;
-                left=simple==null ? literal(v) : simple;
+                return input(j);
             }
-            while (pos<text.length()) {
-                boolean power=text.startsWith("**",pos);
-                char ch=text.charAt(pos);
-                int p=power || ch=='^' ? 3 : ch=='*' || ch=='/' ? 2 : ch=='+' || ch=='-' ? 1 : -1;
-                if (p<minimum) break;
-                pos+=power ? 2 : 1;
-                var right=expression(p==3 ? 3 : p+1);
-                left=p==3 ? left.pow(right) : switch(ch) {
-                    case '+' -> left.add(right);
-                    case '-' -> left.subtract(right);
-                    case '*' -> left.multiply(right);
-                    default -> left.divide(right);
-                };
+            if (!Character.isLetter(name.charAt(0))) return number(Double.parseDouble(name));
+            if (!take("(")) throw new IllegalArgumentException();
+            var arg=group();
+            return switch(name) {
+                case "exp" -> arg.exp();
+                case "sin" -> arg.sin();
+                case "cos" -> arg.cos();
+                case "log" -> simplifyAbs(arg).log();
+                case "sqrt" -> simplifyAbs(arg).sqrt();
+                case "abs","Abs" -> arg.abs();
+                default -> throw new IllegalArgumentException();
+            };
+        }
+
+        private ScientificFormula simplifyAbs(ScientificFormula arg) {
+            if (!(arg.tree() instanceof FunctionExpr f) || isLiteral(f) || operation(f)!=Op.ABS) return arg;
+            var inner=fromPortableTree(f.argument(),lo.length);
+            if (FormulaDomain.finiteOn(inner,lo,hi,0,Double.MAX_VALUE)) arg=inner;
+            else if (signed && FormulaDomain.finiteOn(inner,lo,hi,-Double.MAX_VALUE,0))
+                arg=literal(-1).multiply(inner);
+            else return arg;
+            changed=composed=true;
+            return arg;
+        }
+
+        private ScientificFormula number(double v) {
+            if (places>=0 && Math.abs(v)<1e7 && v!=Math.rint(v)) {
+                double factor=Math.pow(10,places);
+                double round=Math.rint(v*factor)/factor;
+                if (round!=v && Math.abs(v-round)<1e-5*Math.max(1,Math.abs(v))) {
+                    adjusted++;
+                    v=round;
+                }
             }
-            return left;
+            tiny |= v!=0 && Math.abs(v)<1e-10;
+            // Keep short decimal parameters, except dyadic exponents such as one half.
+            boolean decimal=Math.abs(v*100000-Math.rint(v*100000))<1e-6
+                    && Math.abs(v*16-Math.rint(v*16))>1e-8;
+            var simple=v==Math.rint(v) || decimal ? null : rational(v);
+            if (simple==null) return literal(v);
+            changed=true;
+            return simple;
         }
     }
 
@@ -261,14 +249,10 @@ public final class StructureSearch {
 
     private Proposal recover(String text,int d,boolean close,boolean integral) {
         if (close && text.length()<=320 && (text.contains("bs(") || text.indexOf('.')>=0)) {
-            var parser=new Hint(text.replace(" ",""));
-            try {
-                var f=parser.expression(0);
-                if (parser.pos==parser.text.length() && parser.changed && !parser.tiny && valid(f))
-                    return new Proposal(f,parser.composed ? "composition" : "constants");
-            } catch (IllegalArgumentException | ArithmeticException ignored) {
-                // Incomplete or unsupported SDK expression.
-            }
+            var parser=new Hint(text,false,-1);
+            var f=parser.parse();
+            if (f!=null && parser.changed && valid(f))
+                return new Proposal(f,parser.composed ? "composition" : "constants");
         }
         if (d<=5 && (integral || text.contains("exp") || text.contains("**"))) {
             var f=slopes();

@@ -51,7 +51,7 @@ final class InverseResidual {
                                                EquationSearchDeadline deadline) {
         if (deadline.stopRequested() || x.length < 15 || x.length != y.length || x[0].length < 2
                 || x[0].length > MAX_COLUMNS || original.portableTree().isEmpty()
-                || original.operationCount() > 32) return Optional.empty();
+                || original.boundedOperationCount() > 32) return Optional.empty();
         int width = x[0].length;
         List<Expr> nodes = FormulaTreeOps.subtrees(original.tree());
         int used = usedColumns(nodes);

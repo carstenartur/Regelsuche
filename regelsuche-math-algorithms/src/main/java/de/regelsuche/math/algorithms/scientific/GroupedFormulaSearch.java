@@ -9,6 +9,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 
@@ -36,6 +38,12 @@ public final class GroupedFormulaSearch {
             }
         }
 
+        boolean contains(double[] row) {
+            for (int j = 0; j < lower.length; j++)
+                if (!(lower[j] <= row[j] && row[j] <= upper[j])) return false;
+            return true;
+        }
+
         void check(double[] row) {
             if (row.length != lower.length) throw new IllegalArgumentException("Wrong input dimension");
             for (int j = 0; j < lower.length; j++) {
@@ -49,10 +57,17 @@ public final class GroupedFormulaSearch {
             return FormulaDomain.finiteOn(formula, lower, upper);
         }
 
+        boolean accepts(ScientificFormula f, int limit) {
+            return FormulaDomain.finiteOn(f, lower, upper, -Double.MAX_VALUE, Double.MAX_VALUE, limit);
+        }
+
+        String rejection(ScientificFormula formula) {
+            return accepts(formula) ? null : "DOMAIN";
+        }
+
         ScientificFormula certify(SymbolicFit fit) {
             var formula = fit.formula();
-            if (FormulaTreeOps.nodes(formula.tree()) > 1024 || !accepts(formula))
-                throw new ArithmeticException("Uncertified prediction range");
+            if (rejection(formula) != null) throw new ArithmeticException("Uncertified prediction range");
             return formula;
         }
     }
@@ -62,7 +77,11 @@ public final class GroupedFormulaSearch {
 
     /** The raw expression is certified only on domain. Use predict for checked evaluation. */
     public record Result(ScientificFormula formula, Domain domain, Score selected, List<Score> scores,
-                         int refitRows) {
+                         int refitRows, FormulaLeaders leaders) {
+        public Result(ScientificFormula formula, Domain domain, Score selected, List<Score> scores, int refitRows) {
+            this(formula, domain, selected, scores, refitRows, new FormulaLeaders(List.of()));
+        }
+
         public Result {
             scores = List.copyOf(scores);
         }
@@ -117,6 +136,16 @@ public final class GroupedFormulaSearch {
             }
         }
 
+        /** Descriptive fit. Score disjoint portions twice, training on the complete sample every time. */
+        Study(Sample all, EquationSearchDeadline deadline) {
+            data = all;
+            this.deadline = deadline;
+            for (int k = 0; k < 6; k++) {
+                int slot = k % 3;
+                folds.add(new Fold(data, IntStream.range(0, data.y.length).filter(i -> i % 3 == slot).toArray()));
+            }
+        }
+
         void surfaces() {
             evaluate(new Recipe("mean", s -> SymbolicFit.fit(s.x, s.y, List.of(), 0)));
             evaluate(new Recipe("single", s -> bestAxis(s, false)));
@@ -153,8 +182,11 @@ public final class GroupedFormulaSearch {
                     }
                 }
             } catch (ArithmeticException rejected) {
-                return; // A single invalid fold disqualifies this recipe everywhere.
+                SearchTrace.record(recipe.name, "FOLD_REJECTED", null, Double.NaN);
+                return;
             }
+            SearchTrace.record(recipe.name, Double.isFinite(loss) ? "RANKED" : "NONFINITE",
+                    null, Math.sqrt(loss / predictions.length));
             if (Double.isFinite(loss)) {
                 trials.add(new Trial(frozen, new Score(recipe.name, Math.sqrt(loss / predictions.length)), predictions));
             }
@@ -164,18 +196,41 @@ public final class GroupedFormulaSearch {
             return trials.stream().sorted(Comparator.comparingDouble(t -> t.score.validationRmse)).toList();
         }
 
+        /** Refit every ranked recipe on the identical sample, certify once and send it to the caller's archive. */
+        void refits(List<Trial> ranked, BooleanSupplier stop, BiConsumer<Score, ScientificFormula> retain) {
+            refits(ranked, stop, retain, null);
+        }
+
+        void refits(List<Trial> ranked, BooleanSupplier stop, BiConsumer<Score, ScientificFormula> retain,
+                    TermSearch terms) {
+            for (Trial trial : ranked) {
+                if (stop.getAsBoolean()) {
+                    SearchTrace.record(trial.recipe.name, "REFIT_BUDGET", null, trial.score.validationRmse);
+                    break;
+                }
+                ScientificFormula formula;
+                try {
+                    var fit = trial.recipe.fit.apply(data);
+                    formula = data.domain.certify(fit);
+                    if (terms != null) terms.remember(trial.recipe.name, formula, fit);
+                } catch (ArithmeticException rejected) {
+                    SearchTrace.record(trial.recipe.name, "REFIT_REJECTED", null, trial.score.validationRmse);
+                    continue;
+                }
+                retain.accept(trial.score, formula);
+            }
+        }
+
         Result finish() {
             List<Trial> ranked = ranked();
-            for (Trial trial : ranked) {
-                try {
-                    var formula = data.domain.certify(trial.recipe.fit.apply(data));
-                    return new Result(formula, data.domain, trial.score, ranked.stream().map(Trial::score).toList(),
-                            data.y.length);
-                } catch (ArithmeticException rejected) {
-                    // A change of basis at full refit may invalidate a previously feasible range.
-                }
-            }
-            throw new ArithmeticException("No certified full-data model");
+            var book = new FormulaLeaders.Book(data.x, data.y, data.domain, v -> v);
+            refits(ranked, () -> !book.isEmpty() && stopped(),
+                    (score, formula) -> book.offer(score.family, formula, score.validationRmse));
+            if (book.isEmpty()) throw new ArithmeticException("No certified full-data model");
+            var archive = book.snapshot();
+            var first = archive.entries().getFirst();
+            return new Result(first.formula(), data.domain, new Score(first.stage(), first.validationRmse()),
+                    ranked.stream().map(Trial::score).toList(), data.y.length, archive);
         }
     }
 
@@ -199,8 +254,15 @@ public final class GroupedFormulaSearch {
         SymbolicFit winner = null;
         for (int j = 0; j < s.x[0].length; j++) {
             var axis = ScientificFormula.input(j);
-            var fit = SymbolicFit.fit(s.x, s.y, List.of(squared ? axis.multiply(axis) : axis), 0);
-            var formula = fit.formula();
+            SymbolicFit fit;
+            ScientificFormula formula;
+            try {
+                fit = SymbolicFit.fit(s.x, s.y, List.of(squared ? axis.multiply(axis) : axis), 0);
+                formula = s.domain.certify(fit);
+            } catch (ArithmeticException invalidAxis) {
+                // Infeasibility of one column does not invalidate its competitors.
+                continue;
+            }
             double loss = 0;
             for (int i = 0; i < s.y.length; i++) {
                 double d = formula.applyAsDouble(s.x[i]) - s.y[i];

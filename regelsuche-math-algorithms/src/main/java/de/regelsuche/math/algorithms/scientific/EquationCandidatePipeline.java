@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 /** Common fit-only boundary immediately upstream of the existing holdout validator. */
 final class EquationCandidatePipeline {
@@ -65,9 +66,51 @@ final class EquationCandidatePipeline {
         var seen = new HashSet<Expr>();
         return evidence.stream().flatMap(model -> model.archiveFormula().stream())
                 .filter(formula -> FormulaTreeOps.withinBounds(formula, columns, budget))
-                .sorted(Comparator.comparingInt(ScientificFormula::operationCount))
+                .sorted(ScientificFormula::compareSize)
                 .filter(formula -> seen.add(formula.tree()))
                 .limit(Math.min(256, 2L * budget.maxPopulation())).toList();
+    }
+
+    enum Admission { INVALID, DUPLICATE, ACCEPTED }
+
+    /** One admission boundary shared by provider proposals and recursive mutations. */
+    static Admission admit(String source, ScientificFormula f, int columns, EquationCandidateBudget budget,
+                         Set<Expr> seen, SearchDiagnostics.Recorder stage) {
+        stage.proposed();
+        if (!FormulaTreeOps.withinBounds(f, columns, budget)) {
+            stage.invalidFormula();
+            SearchTrace.record(source, "INVALID_TREE", f, f == null ? Double.NaN : f.depth());
+        } else if (!SearchGrammar.current().allows(f)) {
+            stage.invalidFormula();
+            SearchTrace.record(source, "GRAMMAR", f, Double.NaN);
+        } else if (!seen.add(f.tree())) {
+            stage.duplicate();
+            SearchTrace.record(source, "DUPLICATE", f, Double.NaN);
+            return Admission.DUPLICATE;
+        } else {
+            stage.refit();
+            return Admission.ACCEPTED;
+        }
+        return Admission.INVALID;
+    }
+
+    /** Preserve failed fit results for callback feedback while recording the actual disposition. */
+    static boolean accepted(String source, ScientificFormula proposal, ScientificFormulaFit.Result result,
+                            SearchDiagnostics.Recorder stage) {
+        stage.evaluations(result.evaluations());
+        var model = result.model().filter(SearchGrammar::accepts);
+        if (model.isPresent() && Double.isFinite(result.fittingNmse())) {
+            stage.accepted();
+            SearchTrace.record(source, "FITTED_NMSE", model.get().formula().orElseThrow(), result.fittingNmse(), proposal);
+            FormulaHistory.fitted(source, model.get());
+            return true;
+        }
+        if (result.status() == ScientificFormulaFit.Status.NONFINITE_DOMAIN) stage.nonfiniteRejected();
+        else stage.fitFailed();
+        String reason = result.model().isEmpty() ? result.status().name()
+                : model.isEmpty() ? "FITTED_GRAMMAR" : "NONFINITE_SCORE";
+        SearchTrace.record(source, reason, proposal, result.fittingNmse());
+        return false;
     }
 
     private static final class Run {
@@ -156,8 +199,13 @@ final class EquationCandidatePipeline {
             FittingFormulaArchive.select(archiveEntries(), budget.maxPopulation())
                     .forEach(entry -> keep.add(entry.formula().tree()));
             var seen = new HashSet<Expr>();
-            fitted.removeIf(entry -> !keep.contains(entry.model.formula().orElseThrow().tree())
-                    || !seen.add(entry.model.formula().orElseThrow().tree()));
+            fitted.removeIf(entry -> {
+                var formula = entry.model.formula().orElseThrow();
+                boolean kept = keep.contains(formula.tree());
+                if (kept && seen.add(formula.tree())) return false;
+                SearchTrace.record(entry.procedure, kept ? "DUPLICATE" : "POPULATION_LIMIT", formula, entry.nmse);
+                return true;
+            });
             fitted.sort(ORDER);
         }
 
@@ -233,37 +281,36 @@ final class EquationCandidatePipeline {
             } catch (RuntimeException ex) {
                 // Caller-owned messages may contain secrets. Only retain a diagnostic category.
                 stage.providerFailed();
+                SearchTrace.record(procedure, "PROVIDER_FAILURE", null, Double.NaN);
                 stage.finish();
                 return;
             }
             var seen = new HashSet<Expr>();
-            for (int i = 0; i < proposals.size() && !share.stopped(); i++) {
+            String source = "provider/" + provider.id;
+            int i = 0;
+            for (; i < proposals.size() && !share.stopped(); i++) {
                 if (!share.candidate()) break;
-                stage.proposed();
                 var proposal = proposals.get(i);
-                if (!FormulaTreeOps.withinBounds(proposal, x[0].length, budget)
-                        || !SearchGrammar.current().allows(proposal)) {
-                    if (provider.callback instanceof AdaptivePortfolio portfolio) portfolio.skipped(i,"INVALID_TREE");
-                    stage.invalidFormula();
-                    continue;
+                var decision = admit(source, proposal, x[0].length, budget, seen, stage);
+                if (decision == Admission.ACCEPTED) {
+                    fitProposal(provider, proposal, share, stage, procedure);
+                } else if (provider.callback instanceof AdaptivePortfolio portfolio
+                        && decision == Admission.INVALID) {
+                    portfolio.skipped(i, "INVALID_TREE");
                 }
-                if (!seen.add(proposal.tree())) { stage.duplicate(); continue; }
-                fitProposal(provider, proposal, share, stage, procedure);
             }
+            if (i < proposals.size() && SearchTrace.active())
+                SearchTrace.record(source, share.termination().name(), null, Double.NaN);
             stage.finish();
         }
 
         private void fitProposal(Provider provider, ScientificFormula proposal, FormulaSearchWork share,
                                  SearchDiagnostics.Recorder stage, String procedure) {
-            stage.refit();
             var result = ScientificFormulaFit.fit("provider_" + provider.id, proposal, x, y, budget, share);
-            stage.evaluations(result.evaluations());
-            if (result.model().filter(SearchGrammar::accepts).isPresent() && Double.isFinite(result.fittingNmse())) {
-                stage.accepted();
+            if (accepted("provider/" + provider.id, proposal, result, stage)) {
                 fitted.add(new Fitted(result.model().orElseThrow(), result.fittingNmse(), procedure));
                 if (!validateAll && fitted.size() > 2 * budget.maxPopulation()) trimFits();
-            } else if (result.status() == ScientificFormulaFit.Status.NONFINITE_DOMAIN) stage.nonfiniteRejected();
-            else stage.fitFailed();
+            }
             if (provider.callback instanceof AdaptivePortfolio portfolio) {
                 portfolio.observe(new EquationCandidateFeedback(proposal,result));
                 long prior=share.evaluations();
@@ -317,6 +364,10 @@ final class EquationCandidatePipeline {
 
     private static void trim(List<Fitted> fitted, int keep) {
         fitted.sort(ORDER);
-        if (fitted.size() > keep) fitted.subList(keep, fitted.size()).clear();
+        if (fitted.size() <= keep) return;
+        var discarded = fitted.subList(keep, fitted.size());
+        if (SearchTrace.active()) discarded.forEach(e -> SearchTrace.record(e.procedure, "POPULATION_LIMIT",
+                e.model.formula().orElseThrow(), e.nmse));
+        discarded.clear();
     }
 }

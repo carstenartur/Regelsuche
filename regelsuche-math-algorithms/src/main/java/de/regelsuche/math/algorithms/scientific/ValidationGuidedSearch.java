@@ -158,7 +158,7 @@ public final class ValidationGuidedSearch implements EquationCandidateProvider {
                 if (i%5==4) check+=loss; else fit+=loss;
             }
             int v=y.length/5;
-            return new Score(f,Math.sqrt(fit/(y.length-v)),Math.sqrt(check/v),peak,f.operationCount());
+            return new Score(f,Math.sqrt(fit/(y.length-v)),Math.sqrt(check/v),peak,f.boundedOperationCount());
         }
 
         // Fit the affine coefficients of each generated structure using fitting rows only.
@@ -204,7 +204,7 @@ public final class ValidationGuidedSearch implements EquationCandidateProvider {
         }
 
         void seed(ScientificFormula f) {
-            if(f.operationCount()>18 || f.portableTree().isEmpty())return;
+            if(f.boundedOperationCount()>18 || f.portableTree().isEmpty())return;
             Score s=score(f);
             if(s==null)return;
             branches.add(s);
@@ -248,7 +248,7 @@ public final class ValidationGuidedSearch implements EquationCandidateProvider {
                     };
                 }
                 attempts++;
-                if(f.operationCount()>24)continue;
+                if(f.boundedOperationCount()>24)continue;
                 Score raw=score(f);
                 if(raw==null)continue;
                 Score fitted=score(fit(f));
@@ -280,7 +280,7 @@ public final class ValidationGuidedSearch implements EquationCandidateProvider {
         EquationCandidateContext.checkObservations(x,y);
         if(budget<0 || budget>1024)throw new IllegalArgumentException("Invalid proposal budget");
         var empty=new Result(Optional.empty(),0,0,0,0,"keep");
-        if(y.length<10 || budget==0 || deadline.stopRequested() || incumbent.operationCount()>24
+        if(y.length<10 || budget==0 || deadline.stopRequested() || incumbent.boundedOperationCount()>24
                 || incumbent.portableTree().isEmpty())return empty;
         Run run=new Run(x,y,incumbent);
         if(run.prior==null)return empty;

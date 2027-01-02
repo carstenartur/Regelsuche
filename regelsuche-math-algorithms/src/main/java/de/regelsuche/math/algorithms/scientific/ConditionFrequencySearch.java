@@ -103,7 +103,7 @@ final class ConditionFrequencySearch {
             double error = Math.max(interiorError, edgeError);
             if (interiorError < baselineInterior && edgeError < baselineEdge && error < bestError) {
                 var model = new EquationModel("condition_angular_frequency", frequency.expression(),
-                        frequency.operationCount() + 1, law.terms + 1, frequency);
+                        frequency.boundedOperationCount() + 1, law.terms + 1, frequency);
                 best = new FrequencyLawResult(model, design.axis(), fitted, interior.radians.length, edge.radians.length,
                         interiorError, edgeError, baselineInterior, baselineEdge);
                 bestError = error;
@@ -253,7 +253,7 @@ final class ConditionFrequencySearch {
         var expression = ScientificFormula.literal(offset)
                 .add(ScientificFormula.literal(cosine).multiply(angle.cos()))
                 .add(ScientificFormula.literal(sine).multiply(angle.sin()));
-        return new EquationModel("condition_frequency", expression.expression(), expression.operationCount() + 1,
+        return new EquationModel("condition_frequency", expression.expression(), expression.boundedOperationCount() + 1,
                 4 + frequency.terms, expression);
     }
 

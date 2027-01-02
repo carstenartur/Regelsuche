@@ -11,19 +11,13 @@ import java.util.Optional;
 import java.util.Set;
 
 /** Fitting-only arbitration between recursive, transformed-pair and shifted factor proposals. */
-public final class AdaptiveBranchCandidates implements EquationCandidateProvider {
+public final class AdaptiveBranchCandidates implements EquationCandidateProvider.SingleSeries {
     private final boolean pairs;
 
     public AdaptiveBranchCandidates() { this(true); }
     public AdaptiveBranchCandidates(boolean pairs) { this.pairs = pairs; }
 
     @Override public String id() { return "adaptive_branches_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c,long units) {
-        return generate(c,units,EquationSearchDeadline.unlimited());
-    }
 
     @Override public Generation generate(EquationCandidateContext c,long units,EquationSearchDeadline deadline) {
         long pairLimit = pairs ? Math.min(1_600_000L,units/3) : 0;
@@ -95,7 +89,7 @@ public final class AdaptiveBranchCandidates implements EquationCandidateProvider
                 var u=input(j);
                 for (var f:List.of(u,u.log(),u.sqrt(),u.sin(),u.cos(),u.exp(),u.sqrt().sqrt(),
                         u.log().log(),u.sqrt().cos(),u.exp().exp(),literal(1).divide(u))) {
-                    if (!spend(n*(2L*f.operationCount()+1))) return List.of();
+                    if (!spend(n*(2L*f.boundedOperationCount()+1))) return List.of();
                     double[] v=new double[n];
                     for (int i=0;i<n;i++) v[i]=f.applyAsDouble(x[i]);
                     if (Arrays.stream(v).allMatch(t -> Double.isFinite(t) && Math.abs(t)<1e20)) atoms.add(new Atom(f,v));
@@ -147,7 +141,7 @@ public final class AdaptiveBranchCandidates implements EquationCandidateProvider
 
         boolean check(ScientificFormula f) {
             if (!ScientificFormulaFit.assessStructure(f,x[0].length,y.length,context.budget()).eligible()
-                    || !spend((2L*f.operationCount()+4)*y.length)) return false;
+                    || !spend((2L*f.boundedOperationCount()+4)*y.length)) return false;
             for (int i=0;i<y.length;i++) {
                 if (!(Math.abs(f.applyAsDouble(x[i])-y[i])<=1e-10+1e-8*Math.abs(y[i]))) return false;
             }

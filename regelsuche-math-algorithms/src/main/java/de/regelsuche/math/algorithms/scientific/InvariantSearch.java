@@ -140,7 +140,7 @@ public final class InvariantSearch {
                 boolean exact=TransformSearch.matches(f,x,y);
                 if(!exact && !(y.length>=30 && a<.25*train && b<.25*check
                         && a+b<1e-7*y.length && check<Double.POSITIVE_INFINITY))continue;
-                double score=exact?f.operationCount()*1e-25:1e-18+a+b;
+                double score=exact?f.boundedOperationCount()*1e-25:1e-18+a+b;
                 if(score<best) {
                     best=score;
                     choice=new Proposal(f,(exact?"exact":"robust")+"-"+branch.path.size());
@@ -196,18 +196,18 @@ public final class InvariantSearch {
         int d=x[0].length;
         if(clock.stopRequested() || d>4 || x.length<8)return Optional.empty();
         boolean fits=incumbent!=null && TransformSearch.matches(incumbent,x,y);
-        if(fits && incumbent.operationCount()<=3)return Optional.empty();
+        if(fits && incumbent.boundedOperationCount()<=3)return Optional.empty();
         if(!fits && incumbent!=null && sameShape(incumbent,x,y))return Optional.empty();
         var discrete=DiscreteSupport.find(x,y,clock);
         if(clock.stopRequested() || discrete.ambiguous())return Optional.empty();
-        if(discrete.formula()!=null && (!fits || discrete.formula().operationCount()+3<incumbent.operationCount()))
+        if(discrete.formula()!=null && (!fits || discrete.formula().boundedOperationCount()+3<incumbent.boundedOperationCount()))
             return Optional.of(new Proposal(discrete.formula(),"support"));
         if(fits) {
-            if(incumbent.portableTree().isPresent() && incumbent.operationCount()<40) {
+            if(incumbent.portableTree().isPresent() && incumbent.boundedOperationCount()<40) {
                 var signs=new DomainEquivalence.Sign[d];
                 Arrays.fill(signs,DomainEquivalence.Sign.UNKNOWN);
                 var simplified=new DomainEquivalence(signs).normal(incumbent);
-                if(simplified.operationCount()<incumbent.operationCount() && TransformSearch.matches(simplified,x,y))
+                if(simplified.boundedOperationCount()<incumbent.boundedOperationCount() && TransformSearch.matches(simplified,x,y))
                     return Optional.of(new Proposal(simplified,"domain"));
             }
             return Optional.empty();
@@ -301,9 +301,9 @@ public final class InvariantSearch {
             private ScientificFormula best;
             private boolean ambiguous;
             void offer(ScientificFormula f,double[][] x,double[] y) {
-                if(best!=null && f.operationCount()>best.operationCount())return;
+                if(best!=null && f.boundedOperationCount()>best.boundedOperationCount())return;
                 for(int i=0;i<y.length;i++)if(!same(f.applyAsDouble(x[i]),y[i]))return;
-                if(best==null || f.operationCount()<best.operationCount()) {
+                if(best==null || f.boundedOperationCount()<best.boundedOperationCount()) {
                     best=f;
                     ambiguous=false;
                 } else if(!f.tree().equals(best.tree()))ambiguous=true;

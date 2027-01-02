@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 
 class SymbolicCoefficientRecoveryTest {
     private static EquationModel model(ScientificFormula formula) {
-        return new EquationModel("example", formula.expression(), formula.operationCount() + 1, 3, formula);
+        return new EquationModel("example", formula.expression(), formula.boundedOperationCount() + 1, 3, formula);
     }
 
     @Test

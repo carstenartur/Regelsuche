@@ -79,7 +79,7 @@ final class GraphSearch {
         var result = fit(config, x, y, x, y, time, remaining, null);
         if (result.formula().isEmpty()) return List.of();
         var f = result.formula().orElseThrow();
-        return List.of(new EquationModel("graph", f.expression(), f.operationCount() + 1, 0, f));
+        return List.of(new EquationModel("graph", f.expression(), f.boundedOperationCount() + 1, 0, f));
     }
 
     private static GraphProposal fit(ScientificSearch config, double[][] fitX, double[] fitY,

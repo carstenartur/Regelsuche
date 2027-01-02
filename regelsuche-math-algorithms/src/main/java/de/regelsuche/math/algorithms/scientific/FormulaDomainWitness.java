@@ -11,9 +11,10 @@ final class FormulaDomainWitness {
     private FormulaDomainWitness() {}
 
     static Optional<double[]> find(ScientificFormula formula, double[] lower, double[] upper) {
-        if (formula.portableTree().isEmpty() || formula.depth() > 128 || formula.operationCount() > 1024) {
+        if (formula.portableTree().isEmpty()) {
             return Optional.empty();
         }
+        formula = formula.shared();
         var pending = new ArrayDeque<Box>();
         pending.push(new Box(lower.clone(), upper.clone(), 0));
         for (int examined = 0; examined < BOX_LIMIT && !pending.isEmpty(); examined++) {

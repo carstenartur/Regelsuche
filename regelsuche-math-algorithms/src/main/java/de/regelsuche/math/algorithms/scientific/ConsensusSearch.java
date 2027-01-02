@@ -81,7 +81,7 @@ public final class ConsensusSearch {
     }
 
     private static boolean supported(ScientificFormula f,double[][] x) {
-        int complexity=f.operationCount();
+        int complexity=f.boundedOperationCount();
         if (free(f.tree())>2) return false;
         String text=f.expression();
         for (int j=0;j<x[0].length;j++) {
@@ -94,7 +94,7 @@ public final class ConsensusSearch {
     }
 
     private static boolean replay(ScientificFormula f,double[][] x,double[] y) {
-        if (f==null || f.operationCount()>32) return false;
+        if (f==null || f.boundedOperationCount()>32) return false;
         for (int i=0;i<y.length;i++) {
             double v=f.applyAsDouble(x[i]);
             if (!Double.isFinite(v) || Math.abs(v-y[i])>1e-12*Math.abs(y[i])+1e-280) return false;
@@ -199,7 +199,7 @@ public final class ConsensusSearch {
     }
 
     private static Choice consensus(double[][] x,List<ScientificFormula> contenders) {
-        contenders.sort(Comparator.comparingInt(ScientificFormula::operationCount));
+        contenders.sort(ScientificFormula::compareSize);
         var simplest=contenders.getFirst();
         // Interpolate between observed rows to detect competing continuations.
         for (int i=1;i<Math.min(x.length,9);i++) {

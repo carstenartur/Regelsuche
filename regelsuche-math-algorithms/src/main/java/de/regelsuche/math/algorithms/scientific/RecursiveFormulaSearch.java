@@ -102,6 +102,7 @@ public final class RecursiveFormulaSearch implements EquationCandidateProvider {
                     int parent = attempt % parents.size();
                     int local = attempt / parents.size() + (generation - 1) * 11;
                     var proposal = mutate(parents.get(parent).structure, local, parents);
+                    SearchTrace.record("recursive", "MUTATION", proposal, Double.NaN, parents.get(parent).structure);
                     consider(proposal, stage);
                 }
                 archive = survivors(archive, budget.maxPopulation());
@@ -120,18 +121,10 @@ public final class RecursiveFormulaSearch implements EquationCandidateProvider {
 
         private void consider(ScientificFormula proposal, SearchDiagnostics.Recorder stage) {
             if (!work.candidate()) return;
-            stage.proposed();
-            if (!FormulaTreeOps.withinBounds(proposal, x[0].length, budget) || !SearchGrammar.current().allows(proposal)) { stage.invalidFormula(); return; }
-            if (!seen.add(proposal.tree())) { stage.duplicate(); return; }
-            stage.refit();
+            var admission = EquationCandidatePipeline.admit("recursive", proposal, x[0].length, budget, seen, stage);
+            if (admission != EquationCandidatePipeline.Admission.ACCEPTED) return;
             var fitted = ScientificFormulaFit.fit("recursive_formula", proposal, x, y, budget, work);
-            stage.evaluations(fitted.evaluations());
-            if (fitted.model().filter(SearchGrammar::accepts).isEmpty() || !Double.isFinite(fitted.fittingNmse())) {
-                if (fitted.status() == ScientificFormulaFit.Status.NONFINITE_DOMAIN) stage.nonfiniteRejected();
-                else stage.fitFailed();
-                return;
-            }
-            stage.accepted();
+            if (!EquationCandidatePipeline.accepted("recursive", proposal, fitted, stage)) return;
             archive.add(new Entry(proposal, fitted.model().orElseThrow(), fitted.fittingNmse()));
             // The survivor archive never grows with the total candidate budget.
             if (archive.size() > 2 * budget.maxPopulation()) archive = survivors(archive, budget.maxPopulation());
@@ -192,7 +185,10 @@ public final class RecursiveFormulaSearch implements EquationCandidateProvider {
         var sorted = new ArrayList<>(candidates);
         sorted.sort(ORDER);
         var distinct = new LinkedHashMap<String, Entry>();
-        for (var entry : sorted) distinct.putIfAbsent(FormulaTreeOps.shape(entry.structure.tree()), entry);
+        for (var entry : sorted) {
+            if (distinct.putIfAbsent(FormulaTreeOps.shape(entry.structure.tree()), entry) != null)
+                SearchTrace.record("recursive", "DUPLICATE_SHAPE", entry.model.formula().orElseThrow(), entry.score);
+        }
         sorted = new ArrayList<>(distinct.values());
         var kept = new ArrayList<Entry>();
         var niches = new HashSet<String>();
@@ -208,6 +204,10 @@ public final class RecursiveFormulaSearch implements EquationCandidateProvider {
         for (var entry : sorted) {
             if (kept.size() >= limit) break;
             if (!kept.contains(entry)) kept.add(entry);
+        }
+        if (SearchTrace.active()) for (var entry : sorted) {
+            if (!kept.contains(entry)) SearchTrace.record("recursive", "POPULATION_LIMIT",
+                    entry.model.formula().orElseThrow(), entry.score);
         }
         kept.sort(ORDER);
         return kept;

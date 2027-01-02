@@ -202,7 +202,7 @@ public final class LinkageSearch {
                 if (loss>Math.max(variance*3,1e-5)*y.length) return;
             }
             double score=(variance>0 ? .5*loss/variance : .5*y.length*Math.log(loss/y.length+1e-26))
-                    +penalty+.24*f.operationCount();
+                    +penalty+.24*f.boundedOperationCount();
             for (int i=0;i<fits.size();i++) if (fits.get(i).loss==loss) {
                 if (fits.get(i).score>score) fits.set(i,new Fit(f,stage,score,loss));
                 return;

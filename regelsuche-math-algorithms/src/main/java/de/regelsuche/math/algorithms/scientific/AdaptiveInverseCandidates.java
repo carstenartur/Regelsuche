@@ -11,15 +11,9 @@ import java.util.Optional;
 import java.util.Set;
 
 /** Bounded inverse search with branch recovery and fit-local sufficient statistics. */
-public final class AdaptiveInverseCandidates implements EquationCandidateProvider {
+public final class AdaptiveInverseCandidates implements EquationCandidateProvider.SingleSeries {
     private static final long CAP = 3_000_000;
     @Override public String id() { return nested ? "nested_phase_v1" : dual ? "adaptive_inverse_dual_v1" : "adaptive_inverse_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c,long units) {
-        return generate(c,units,EquationSearchDeadline.unlimited());
-    }
     private final boolean siblings, branches, robust, adaptive, dual, nested;
 
     public AdaptiveInverseCandidates() { this(true,true,true,true); }
@@ -133,7 +127,7 @@ public final class AdaptiveInverseCandidates implements EquationCandidateProvide
         }
 
         void add(ScientificFormula f) {
-            if (!spend(N*(2L*f.operationCount()+2))) return;
+            if (!spend(N*(2L*f.boundedOperationCount()+2))) return;
             double[] a=new double[N];
             double mean=0,norm=0;
             for (int i=0;i<N;i++) {
@@ -264,7 +258,7 @@ public final class AdaptiveInverseCandidates implements EquationCandidateProvide
         void accept(ScientificFormula f) {
             if (f.depth()+2>budget.maxDepth()
                     || !ScientificFormulaFit.assessStructure(f,x[0].length,y.length,budget).eligible()
-                    || !spend((2L*f.operationCount()+4)*y.length)) return;
+                    || !spend((2L*f.boundedOperationCount()+4)*y.length)) return;
             double err=0;
             boolean exact=true;
             for (int i=0;i<y.length;i++) {
@@ -305,7 +299,7 @@ public final class AdaptiveInverseCandidates implements EquationCandidateProvide
         }
 
         void phasePair(ScientificFormula f,ScientificFormula g) {
-            if (!spend(10L*N*N+N*(8L+2L*(f.operationCount()+g.operationCount())))) return;
+            if (!spend(10L*N*N+N*(8L+2L*(f.boundedOperationCount()+g.boundedOperationCount())))) return;
             double[] a=new double[N],b=new double[N];
             double base=f.applyAsDouble(x[0]),other=g.applyAsDouble(x[0]);
             for (int i=1;i<N;i++) {
@@ -352,7 +346,7 @@ public final class AdaptiveInverseCandidates implements EquationCandidateProvide
 
         void polish(ScientificFormula f,ScientificFormula g,int op,double[] c) {
             for (int iteration=0;iteration<5;iteration++) {
-                if (!spend((55L+2L*(f.operationCount()+g.operationCount()))*y.length)) return;
+                if (!spend((55L+2L*(f.boundedOperationCount()+g.boundedOperationCount()))*y.length)) return;
                 double[][] design=new double[3][y.length];
                 double[] residual=new double[y.length];
                 double cutoff=iteration==0 ? .02 : .001;

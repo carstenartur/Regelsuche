@@ -37,7 +37,7 @@ public final class SubtreeGrammar {
         for(var child:f.arguments())collect(child,found);
         var ids=new HashMap<String,Integer>();
         var tree=rename(f,ids);
-        if(!ids.isEmpty() && ids.size()<=2 && fromPortableTree(tree,ids.size()).operationCount()<=6)
+        if(!ids.isEmpty() && ids.size()<=2 && fromPortableTree(tree,ids.size()).boundedOperationCount()<=6)
             found.add(new Rule(tree,ids.size()));
     }
     public List<ScientificFormula> instantiate(int dimensions,int limit) {

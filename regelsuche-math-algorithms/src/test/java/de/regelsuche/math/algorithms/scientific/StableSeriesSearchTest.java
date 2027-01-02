@@ -65,7 +65,7 @@ class StableSeriesSearchTest {
             prior[i]=original.applyAsDouble(x[i]);
             y[i]=alt.applyAsDouble(x[i])+.08*Math.sin(40*x[i][0]);
         }
-        assertNull(solver.search(x,y,prior,original.operationCount(),List.of(original,alt),
+        assertNull(solver.search(x,y,prior,original.boundedOperationCount(),List.of(original,alt),
                 EquationSearchDeadline.unlimited()));
     }
 

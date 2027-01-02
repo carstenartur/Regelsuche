@@ -54,12 +54,12 @@ final class StableFormulaCandidates {
         if (!portable(source)) return null;
         var revised = rebuild(source.tree(), false);
         if (!portable(revised) || !propagatesInvalidValues(revised.tree()) || source.tree().equals(revised.tree())) return null;
-        return new EquationModel("stable_" + raw.family(), revised.expression(), revised.operationCount() + 1,
+        return new EquationModel("stable_" + raw.family(), revised.expression(), revised.boundedOperationCount() + 1,
                 raw.fittedParameterCount(), revised);
     }
 
     private static boolean portable(ScientificFormula formula) {
-        if (formula == null || formula.depth() > 64 || formula.operationCount() >= 1024
+        if (formula == null || formula.depth() > 64 || formula.boundedOperationCount() >= 1024
                 || formula.portableTree().isEmpty()) return false;
         try {
             // Use the actual archive contract, including all leaves, axis names and literal bits.

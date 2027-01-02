@@ -159,7 +159,7 @@ public final class AdaptiveDiscovery {
                         (lane==null || option.priority()>lane.priority()))lane=option;
                 if(lane==null){done=true;break;}
                 var candidate=propose(lane);
-                boolean accept=candidate!=null && (best==null || candidate.operationCount()<best.formula.operationCount())
+                boolean accept=candidate!=null && (best==null || candidate.boundedOperationCount()<best.formula.boundedOperationCount())
                         && TransformSearch.matches(candidate,x,y);
                 long end=cpu.getAsLong();
                 if(end>=until)break;
@@ -209,7 +209,7 @@ public final class AdaptiveDiscovery {
             return new FunctionExpr(f.name(),f.arguments().stream().map(child->rewrite(child,d)).toList());
         }
         public static Optional<ScientificFormula> canonical(ScientificFormula f,int d) {
-            if(f.portableTree().isEmpty() || f.operationCount()>48)return Optional.empty();
+            if(f.portableTree().isEmpty() || f.boundedOperationCount()>48)return Optional.empty();
             var tree=rewrite(f.tree(),d);
             if(tree.equals(f.tree()))return Optional.empty();
             return Optional.of(fromPortableTree(tree,d));

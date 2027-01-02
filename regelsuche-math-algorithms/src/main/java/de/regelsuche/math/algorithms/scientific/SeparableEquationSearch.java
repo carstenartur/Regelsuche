@@ -338,15 +338,10 @@ final class SeparableEquationSearch {
     }
 
     static final class NativePredictor extends NativeSourcePredictor {
-        private final java.util.function.ToDoubleFunction<double[]> prediction;
-
         private NativePredictor(java.util.function.ToDoubleFunction<double[]> prediction,
                 java.util.function.Supplier<ScientificNativeProgram> factory) {
-            super(factory);
-            this.prediction = prediction;
+            super(prediction, factory);
         }
-
-        @Override public double applyAsDouble(double[] row) { return prediction.applyAsDouble(row); }
     }
 
     private static String scaled(double factor, String term, boolean restricted) {

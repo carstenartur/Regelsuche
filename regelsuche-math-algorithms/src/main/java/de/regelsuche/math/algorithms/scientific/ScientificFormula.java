@@ -44,24 +44,41 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     }
 
     private static final String LITERAL = "binary64_";
+    // Retain the source partition before lowering it to arithmetic. No parser of display strings.
+    record Split(ScientificFormula input, ScientificFormula boundary, ScientificFormula low, ScientificFormula high) {}
+    final Split split;
+    private final String factoredSource;
     private final Expr tree;
     private final ToDoubleFunction<double[]> evaluate;
-    private final int operations;
+    private final long operations;
     private final int depth;
     private final int directOperations;
     private final boolean treeEvaluator;
     private final Optional<ScientificNativeProgram> nativeDescription;
 
-    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth) {
-        this(tree, evaluate, operations, depth, operations, true);
+    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, long operations, int depth) {
+        this(tree, evaluate, operations, depth, (int)Math.min(Integer.MAX_VALUE,operations), true);
     }
 
-    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth, int directOperations, boolean treeEvaluator) {
+    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, long operations, int depth, int directOperations, boolean treeEvaluator) {
         this(tree, evaluate, operations, depth, directOperations, treeEvaluator, Optional.empty());
     }
 
-    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth,
+    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, long operations, int depth,
             int directOperations, boolean treeEvaluator, Optional<ScientificNativeProgram> nativeDescription) {
+        this(tree, evaluate, operations, depth, directOperations, treeEvaluator, nativeDescription, null);
+    }
+
+    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, long operations, int depth,
+            int directOperations, boolean treeEvaluator, Optional<ScientificNativeProgram> nativeDescription, Split split) {
+        this(tree, evaluate, operations, depth, directOperations, treeEvaluator, nativeDescription, split, null);
+    }
+
+    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, long operations, int depth,
+            int directOperations, boolean treeEvaluator, Optional<ScientificNativeProgram> nativeDescription,
+            Split split, String factoredSource) {
+        this.factoredSource = factoredSource;
+        this.split = split;
         this.tree = tree;
         this.evaluate = evaluate;
         this.operations = operations;
@@ -177,6 +194,17 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     public ScientificFormula multiply(ScientificFormula right) { return binary(Op.MULTIPLY, right); }
     public ScientificFormula divide(ScientificFormula right) { return binary(Op.DIVIDE, right); }
     public ScientificFormula pow(ScientificFormula right) { return binary(Op.POWER, right); }
+    /** Piecewise selection on finite inputs. Both arms are evaluated and must be finite.
+     * Lower to ordinary operations so the language, serialization and costs stay inspectable. */
+    public static ScientificFormula split(ScientificFormula value, ScientificFormula threshold,
+                                          ScientificFormula low, ScientificFormula high) {
+        var half = literal(0.5);
+        var side = value.subtract(threshold).sign().subtract(half).sign().multiply(half);
+        var f = half.subtract(side).multiply(low).add(half.add(side).multiply(high));
+        return new ScientificFormula(f.tree, f.evaluate, f.operations, f.depth, f.directOperations,
+                f.treeEvaluator, f.nativeDescription, new Split(value, threshold, low, high));
+    }
+
     public ScientificFormula sin() { return unary(Op.SIN); }
     public ScientificFormula cos() { return unary(Op.COS); }
     public ScientificFormula tan() { return unary(Op.TAN); }
@@ -188,12 +216,21 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     public ScientificFormula abs() { return unary(Op.ABS); }
     public ScientificFormula sqrt() { return unary(Op.SQRT); }
 
+    // Expanded counts are descriptive only. A compact graph can denote more than 2^31 operations.
+    private static long size(long left, long right) {
+        return left >= Long.MAX_VALUE-right ? Long.MAX_VALUE : left+right+1;
+    }
+
+    private static int size(int left, int right) {
+        return (int)Math.min(Integer.MAX_VALUE, (long)left + right + 1);
+    }
+
     ScientificFormula unary(Op op) {
         var nativeProgram = treeEvaluator ? Optional.<ScientificNativeProgram>empty() : boundedNative(() ->
                 ScientificNativeProgram.fromFormula(this).map(p -> p.unary(NativeScalarNode.Operation.valueOf(op.name()))));
         return new ScientificFormula(new FunctionExpr(op.key, tree),
-                row -> op.evaluate(applyAsDouble(row), 0), Math.addExact(operations, 1), depth + 1,
-                Math.addExact(directOperations, 1), treeEvaluator, nativeProgram);
+                row -> op.evaluate(applyAsDouble(row), 0), size(operations, 0), depth + 1,
+                size(directOperations, 0), treeEvaluator, nativeProgram);
     }
 
     ScientificFormula binary(Op op, ScientificFormula right) {
@@ -203,8 +240,8 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
                         .map(r -> l.binary(NativeScalarNode.Operation.valueOf(op.name()), r))));
         return new ScientificFormula(new FunctionExpr(op.key, List.of(tree, right.tree)),
                 row -> op.evaluate(applyAsDouble(row), right.applyAsDouble(row)),
-                Math.addExact(Math.addExact(operations, right.operations), 1), Math.max(depth, right.depth) + 1,
-                Math.addExact(Math.addExact(directOperations, right.directOperations), 1), treeEvaluator && right.treeEvaluator, nativeProgram);
+                size(operations, right.operations), Math.max(depth, right.depth) + 1,
+                size(directOperations, right.directOperations), treeEvaluator && right.treeEvaluator, nativeProgram);
     }
 
     private static Optional<ScientificNativeProgram> boundedNative(Supplier<Optional<ScientificNativeProgram>> factory) {
@@ -248,13 +285,70 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
         return new ScientificFormula(tree, evaluator, operations, depth, calls, false);
     }
 
+    /** Export a bounded portable expression as a replayable search with bit-exact literals. */
+    public String searchSource() {
+        return factoredSource != null ? factoredSource : SharedFormula.compile(this).source();
+    }
+
+    ScientificFormula withDefinitions(String source) {
+        return new ScientificFormula(tree, evaluate, operations, depth, directOperations, treeEvaluator,
+                nativeDescription, split, source);
+    }
+
+    /** Execute each distinct portable subtree once per row. The original tree remains inspectable. */
+    public ScientificFormula shared() {
+        var program = SharedFormula.compile(this);
+
+        var shared = new ScientificFormula(tree, program::evaluate, operations, depth, program.operations(), true, Optional.empty(), split);
+        shared.deepPlan = program;
+        return shared;
+    }
+
     /** Scalar operations executed by the current predictor, including explicit local reuse. */
     public int directOperationCount() { return directOperations; }
 
-    /** Number of arithmetic or Math calls if occurrences are evaluated as a tree. */
-    public int operationCount() { return operations; }
+    /** Exact expanded cost. Only overflow of the fast long counter needs arbitrary precision. */
+    public java.math.BigInteger exactOperationCount() {
+        if (operations < Long.MAX_VALUE) return java.math.BigInteger.valueOf(operations);
+        var code = SharedFormula.compile(tree).slots();
+        var counts = new java.math.BigInteger[code.size()];
+        for (int i=0; i<counts.length; i++) {
+            var s = code.get(i);
+            if (s.op() == null) counts[i] = java.math.BigInteger.ZERO;
+            else {
+                counts[i] = counts[s.left()].add(java.math.BigInteger.ONE);
+                if (!s.op().symbol.equals(s.op().key)) counts[i] = counts[i].add(counts[s.right()]);
+            }
+        }
+        return counts[counts.length-1];
+    }
 
-    @Override public double applyAsDouble(double[] inputs) { return evaluate.applyAsDouble(inputs); }
+    int compareSize(ScientificFormula other) {
+        if (operations == Long.MAX_VALUE && other.operations == Long.MAX_VALUE)
+            return exactOperationCount().compareTo(other.exactOperationCount());
+        return Long.compare(operations,other.operations);
+    }
+
+    /** Expanded count as long, throwing rather than truncating on overflow. */
+    public long operationCountLong() {
+        return operations == Long.MAX_VALUE ? exactOperationCount().longValueExact() : operations;
+    }
+
+    /** For bounded legacy budgets and fixed-width model metadata only. */
+    public int boundedOperationCount() { return (int)Math.min(Integer.MAX_VALUE,operations); }
+
+    /** @deprecated Use exactOperationCount for comparisons or operationCountLong for checked conversion. */
+    @Deprecated
+    public int operationCount() { return boundedOperationCount(); }
+
+    private volatile SharedFormula deepPlan;
+
+    @Override public double applyAsDouble(double[] inputs) {
+        if (!treeEvaluator || (depth <= 64 && operations <= 1024)) return evaluate.applyAsDouble(inputs);
+        var plan = deepPlan;
+        if (plan == null) deepPlan = plan = SharedFormula.compile(this);
+        return plan.evaluate(inputs);
+    }
 
     /**
      * Inspect alternative representations using only the supplied training rows.
@@ -275,59 +369,40 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
         return treeEvaluator ? Optional.of(tree) : Optional.empty();
     }
 
-    /** Rebuilds the supported measurement expression language, including literal binary64 bit patterns. */
+    /** Validate the archive format before compiling. Repeated edges count as separate tree nodes. */
     public static ScientificFormula fromPortableTree(Expr root, int columns) {
+        checkArchiveSize(root, 64, 1024);
+        return fromGraph(root, columns);
+    }
+
+    private static int checkArchiveSize(Expr node, int depth, int remaining) {
+        if (depth < 0 || remaining <= 0) throw new IllegalArgumentException("formula exceeds the archive bounds");
+        remaining--;
+        if (node instanceof FunctionExpr function) {
+            for (var child : function.arguments()) remaining = checkArchiveSize(child, depth - 1, remaining);
+        }
+        return remaining;
+    }
+
+    /** Rebuild a shared search graph without expanding it into the bounded archive format. */
+    public static ScientificFormula fromGraph(Expr root, int columns) {
         if (columns < 1 || columns > ScientificFormula.MAX_INPUTS) throw new IllegalArgumentException("expected one to sixteen source columns");
-        return readPortable(root, new ScientificFormula[columns], 0, new int[]{1024});
+        var program = SharedFormula.compile(root);
+        if (program.width() > columns) throw new IllegalArgumentException("Unknown input");
+        var inputs = new ScientificFormula[columns];
+        for (int i = 0; i < columns; i++) inputs[i] = input(i);
+        return program.substitute(inputs).shared();
     }
 
-    /** Validate and rebuild once, materializing only the measurement axes in this subtree. */
-    private static ScientificFormula readPortable(Expr node, ScientificFormula[] inputs, int depth, int[] remaining) {
-        if (depth > 64 || --remaining[0] < 0) throw new IllegalArgumentException("formula exceeds the archive bounds");
-        if (node instanceof VariableExpr variable) {
-            String name = variable.name();
-            if (!validInput(name, inputs.length)) {
-                throw new IllegalArgumentException("unknown measurement axis");
-            }
-            int index = Integer.parseInt(name, 1, name.length(), 10);
-            if (inputs[index] == null) inputs[index] = input(index);
-            return inputs[index];
-        }
-        if (!(node instanceof FunctionExpr function)) throw new IllegalArgumentException("unsupported measurement node");
-        if (isLiteral(function)) {
-            var value = literal(literalValue(function));
-            if (!value.tree.equals(function)) throw new IllegalArgumentException("invalid binary64 literal");
-            return value;
-        }
-        Op op = operation(function);
-        int arity = switch (op) {
-            case ADD, SUBTRACT, MULTIPLY, DIVIDE, POWER -> 2;
-            default -> 1;
-        };
-        if (function.arguments().size() != arity || !op.key.equals(function.name())) {
-            throw new IllegalArgumentException("invalid measurement operation");
-        }
-        var left = readPortable(function.argument(), inputs, depth + 1, remaining);
-        return arity == 1 ? left.unary(op) : left.binary(op,
-                readPortable(function.arguments().get(1), inputs, depth + 1, remaining));
-    }
-
-    /** Compose typed input conversions without parsing the expression display or changing operator ordering. */
     ScientificFormula withInputs(ScientificFormula[] inputs) {
-        return replaceInputs(tree, inputs);
-    }
-
-    private static ScientificFormula replaceInputs(Expr node, ScientificFormula[] inputs) {
-        if (node instanceof VariableExpr variable) return inputs[Integer.parseInt(variable.name().substring(1))];
-        var function = (FunctionExpr) node;
-        if (isLiteral(function)) return literal(literalValue(function));
-        var op = operation(function);
-        var left = replaceInputs(function.argument(), inputs);
-        return function.arguments().size() == 1 ? left.unary(op) : left.binary(op, replaceInputs(function.arguments().get(1), inputs));
+        return SharedFormula.compile(tree).substitute(inputs);
     }
 
     /** Human-readable expression; execution always uses the typed structure. */
-    public String expression() { return display(tree); }
+    public String expression() {
+        if (treeEvaluator && (depth > 128 || operations > 8192)) return searchSource();
+        return display(tree);
+    }
 
     private static String display(Expr tree) {
         if (tree instanceof VariableExpr variable) return variable.name();

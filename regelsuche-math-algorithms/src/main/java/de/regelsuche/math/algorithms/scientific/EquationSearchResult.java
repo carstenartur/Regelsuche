@@ -12,8 +12,21 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
                                   List<CoefficientComparison> coefficientComparisons, List<ForwardStep> forwardPath,
                                   List<ForwardStep> forwardAlternatives, Optional<RankedEquation> validatedSimpleConstants,
                                   List<RankedEquation> observedPolynomials, Optional<RankedEquation> extrapolationPrediction,
+                                  EquationSearchDiagnostics diagnostics, FormulaLeaders leaders) {
+    public EquationSearchResult(int featureCount, int fitRows, int interiorValidationRows,
+                                  int edgeValidationRows, List<RankedEquation> ranked,
+                                  Optional<MeasurementProposal> measurement, Optional<RankedEquation> parsimonious,
+                                  List<CoefficientComparison> coefficientComparisons, List<ForwardStep> forwardPath,
+                                  List<ForwardStep> forwardAlternatives, Optional<RankedEquation> validatedSimpleConstants,
+                                  List<RankedEquation> observedPolynomials, Optional<RankedEquation> extrapolationPrediction,
                                   EquationSearchDiagnostics diagnostics) {
+        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement, parsimonious,
+                coefficientComparisons, forwardPath, forwardAlternatives, validatedSimpleConstants,
+                observedPolynomials, extrapolationPrediction, diagnostics, new FormulaLeaders(List.of()));
+    }
+
     public EquationSearchResult {
+        Objects.requireNonNull(leaders);
         Objects.requireNonNull(diagnostics, "diagnostics");
         ranked = List.copyOf(ranked);
         coefficientComparisons = List.copyOf(coefficientComparisons);

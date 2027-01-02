@@ -160,6 +160,6 @@ final class LanguageCandidates {
 
     private void add(ScientificFormula formula, int parameters) {
         models.add(new EquationModel("operator_basis", formula.expression(),
-                1 + formula.operationCount() + parameters, parameters, formula));
+                1 + formula.boundedOperationCount() + parameters, parameters, formula));
     }
 }

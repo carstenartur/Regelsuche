@@ -16,7 +16,7 @@ public final class DiverseFormulaSearch {
                          int frontierSize, int structures, double residualScale) {}
     private record Entry(ScientificFormula formula, double[] predictions, int owner,
                          double error, String shape) {
-        int size() { return formula.operationCount(); }
+        int size() { return formula.boundedOperationCount(); }
     }
 
     private static String shape(Expr e) {
@@ -96,7 +96,7 @@ public final class DiverseFormulaSearch {
         }
 
         void insert(ScientificFormula f, int owner) {
-            if (f.operationCount() > 30) return;
+            if (f.boundedOperationCount() > 30) return;
             for (var e : parts) if (owner == e.owner && f.tree().equals(e.formula.tree())) return;
             double[] v = new double[y.length];
             for (int i = 0; i < y.length; i++) v[i] = f.applyAsDouble(x[i]);
@@ -157,7 +157,7 @@ public final class DiverseFormulaSearch {
         }
 
         void seed(ScientificFormula f, int owner) {
-            if (f.operationCount() > 30 || f.portableTree().isEmpty()) return;
+            if (f.boundedOperationCount() > 30 || f.portableTree().isEmpty()) return;
             String text = owner == 0 ? f.expression() : "";
             if (text.contains("sin") || text.contains("cos")) {
                 var simplified = compact(f.tree(), x[0].length);

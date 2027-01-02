@@ -65,7 +65,7 @@ final class InnerFactorSearch {
         }
         new CoordinateDictionary(rows, CoordinateDictionary.Mode.EXPANDED).columns().stream()
                 .map(CoordinateDictionary.Column::formula).filter(f -> !dictionary.containsKey(f.tree()))
-                .sorted(Comparator.comparingInt(ScientificFormula::operationCount)).limit(TERMS - dictionary.size())
+                .sorted(ScientificFormula::compareSize).limit(TERMS - dictionary.size())
                 .forEach(f -> dictionary.put(f.tree(), new Term(f, values(f, rows))));
         return List.copyOf(dictionary.values());
     }
@@ -217,7 +217,7 @@ final class InnerFactorSearch {
         }
         var formula = compose(f, quotient, sums[0], sums[1]);
         if (formula == null || !matches(formula)) { trace.fitRejected(); return false; }
-        var model = new EquationModel("inner_factor", formula.expression(), formula.operationCount() + 1,
+        var model = new EquationModel("inner_factor", formula.expression(), formula.boundedOperationCount() + 1,
                 parameters, formula);
         if (models.putIfAbsent(model.expression(), model) == null) trace.accepted();
         else trace.duplicate();

@@ -64,7 +64,7 @@ final class ConstantDictionary {
         double value = expression.applyAsDouble(new double[0]);
         if (value == Math.rint(value) && value > 0 && value <= 100) expression = literal(value);
         if (Double.isFinite(value) && value > 0)
-            VALUES.merge(value, expression, (a, b) -> a.operationCount() <= b.operationCount() ? a : b);
+            VALUES.merge(value, expression, (a, b) -> a.boundedOperationCount() <= b.boundedOperationCount() ? a : b);
     }
 
     static ScientificFormula match(double value) {
@@ -77,7 +77,7 @@ final class ConstantDictionary {
         if (entries.lastKey() - entries.firstKey() > 16 * Math.ulp(target)) return null;
         ScientificFormula best = null;
         for (var f : entries.values())
-            if (best == null || f.operationCount() < best.operationCount()) best = f;
+            if (best == null || f.boundedOperationCount() < best.boundedOperationCount()) best = f;
         return value < 0 ? literal(-1).multiply(best) : best;
     }
 }

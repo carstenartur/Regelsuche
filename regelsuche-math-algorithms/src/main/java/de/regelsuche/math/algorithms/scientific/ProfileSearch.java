@@ -110,7 +110,7 @@ public final class ProfileSearch {
         }
 
         void collect(ScientificFormula f) {
-            if(f.operationCount()>22 || f.depth()>21 || r.deadline.stopRequested())return;
+            if(f.boundedOperationCount()>22 || f.depth()>21 || r.deadline.stopRequested())return;
             Tape t;
             try {t=new Tape(f,r.d);}catch(IllegalArgumentException ex){return;}
             if(t.count==0 || t.count>6 || t.count*6>=r.n)return;
@@ -136,7 +136,7 @@ public final class ProfileSearch {
                 se[i]=Math.sqrt(inv[i][i]*model.loss()/(r.n-t.count));
                 if(!Double.isFinite(se[i]))return;
             }
-            fits.add(new Fit(t,model,m,se,f.operationCount()));
+            fits.add(new Fit(t,model,m,se,f.boundedOperationCount()));
         }
 
         // An alternative model can support a value, but it does not
@@ -174,7 +174,7 @@ public final class ProfileSearch {
                 if(link==null || i!=link.target)free++;
             }
             var expr=f.tape.build(f.tape.size-1,bindings);
-            int size=expr.operationCount();
+            int size=expr.boundedOperationCount();
             if(size==0 || size>14 || !conservative(expr.tree()) || !FormulaDomain.finiteOn(expr,r.lo,r.hi))return;
             double error=0;
             for(int i=0;i<r.n;i++) {
@@ -274,7 +274,7 @@ public final class ProfileSearch {
         for(double v:y)var+=(v-mean)*(v-mean);
         double ratio=loss/var;
         if(integral || !(ratio>1e-17 && ratio<.12) || !Double.isFinite(var+loss))return null;
-        if(!trees.isEmpty() && operations<=12 && trees.getFirst().operationCount()==operations) {
+        if(!trees.isEmpty() && operations<=12 && trees.getFirst().boundedOperationCount()==operations) {
             try {
                 if(new Tape(trees.getFirst(),x[0].length).count==0)return null;
             } catch(IllegalArgumentException ex) { return null; }
@@ -350,7 +350,7 @@ public final class ProfileSearch {
             double residual=(y[i]-prior[i])-delta;
             proposedLoss+=residual*residual;
         }
-        if(operations<=12 && s.result.formula.operationCount()>=operations
+        if(operations<=12 && s.result.formula.boundedOperationCount()>=operations
                 && proposedLoss>=loss*Math.exp(-1.0/n))return null;
         return change>1e-22*var?s.result:null;
     }

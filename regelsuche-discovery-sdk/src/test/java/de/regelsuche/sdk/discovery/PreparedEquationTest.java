@@ -88,7 +88,7 @@ class PreparedEquationTest {
         assertEquals(3, selected.tones().size());
         var plan = RegelsucheDiscovery.prepareEquation(selected);
         // The existing native spectral loop already shares the coordinate and each phase.
-        assertEquals(47, selected.formula().orElseThrow().operationCount());
+        assertEquals(47, selected.formula().orElseThrow().boundedOperationCount());
         assertEquals(PreparedEquation.Representation.DIRECT_FORMULA, plan.representation());
         assertEquals(28, plan.sourceOperations().orElseThrow());
         assertEquals(28, plan.selectedOperations().orElseThrow());

@@ -19,7 +19,12 @@ final class SearchGrammar {
 
     static boolean accepts(EquationModel model) {
         var language = current();
-        return !language.restricted() || model.archiveFormula().filter(language::allows).isPresent();
+        if (!language.restricted()) return true;
+        var formula = model.archiveFormula();
+        if (formula.filter(language::allows).isPresent()) return true;
+        SearchTrace.record("grammar", formula.isPresent() ? "GRAMMAR" : "NO_ARCHIVE_FORMULA",
+                formula.orElse(null), Double.NaN);
+        return false;
     }
 
     static void filter(List<EquationModel> models) {

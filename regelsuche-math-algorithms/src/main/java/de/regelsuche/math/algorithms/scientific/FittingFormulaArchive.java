@@ -16,7 +16,7 @@ final class FittingFormulaArchive {
     record Entry(ScientificFormula formula, double error) {}
     private static final Comparator<Entry> ORDER = Comparator
             .comparingDouble((Entry entry) -> Math.max(1e-24, entry.error()))
-            .thenComparingInt(entry -> entry.formula().operationCount())
+            .thenComparingInt(entry -> entry.formula().boundedOperationCount())
             .thenComparing(entry -> entry.formula().expression());
 
     private FittingFormulaArchive() {}
@@ -30,7 +30,7 @@ final class FittingFormulaArchive {
         candidates.stream().filter(entry -> Double.isFinite(entry.error()) && entry.error() >= 0)
                 .sorted(ORDER).filter(entry -> seen.add(entry.formula().tree()))
                 .forEach(entry -> {
-                    var bucket = sizes.computeIfAbsent(entry.formula().operationCount(), ignored -> new ArrayList<>());
+                    var bucket = sizes.computeIfAbsent(entry.formula().boundedOperationCount(), ignored -> new ArrayList<>());
                     if (bucket.size() < 3) bucket.add(entry);
                 });
         var front = new ArrayList<Entry>();

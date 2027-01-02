@@ -4,7 +4,6 @@ import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Domain;
 import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Result;
 import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Score;
 import de.regelsuche.math.algorithms.scientific.GroupedFormulaSearch.Study;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -22,7 +21,21 @@ public final class PredictivePortfolio {
     /** Baseline is the first certified refit in internal rank order. If no model
      * finishes, both entries hold the training mean with an infinite score.
      * Stopped covers the generation slice and the overall cooperative deadline. */
-    public record Selection(Result baseline, Result selected, boolean stopped) {}
+    public record Selection(Result baseline, Result selected, boolean stopped) {
+        public FormulaLeaders leaders() { return selected.leaders(); }
+
+        /**
+         * Optional final comparison with one independently generated proposal.
+         * Supply original fitting and validation targets in deployment units.
+         * Does not rerank the internal search or consume test labels.
+         */
+        public FinalistSelection.Decision compareWith(LearnedStructureSearch.Proposal other,
+                double[][] fitX, double[] fitY, double[][] validationX, double[] validationY,
+                DoubleUnaryOperator toUnits, EquationSearchDeadline deadline) {
+            return FinalistSelection.choose(selected.formula(), other.formula(), selected.domain(),
+                    fitX, fitY, validationX, validationY, toUnits, deadline);
+        }
+    }
 
     public static Selection fit(double[][] x, double[] y, long[] groups, Domain domain, long seed,
                                 double[][] validation, double[] targets, DoubleUnaryOperator toUnits,
@@ -31,7 +44,7 @@ public final class PredictivePortfolio {
     }
 
     /** Each optional profile retains its own limits within the same overall deadline.
-     * Only its final formula and the first three portable ranks compete. */
+     * All certified profile formulas compete on the same validation observations. */
     public static Selection fit(double[][] x, double[] y, long[] groups, Domain domain, long seed,
                                 double[][] validation, double[] targets, DoubleUnaryOperator toUnits,
                                 EquationSearchDeadline deadline, boolean structures, List<ScientificSearch> profiles) {
@@ -49,20 +62,13 @@ public final class PredictivePortfolio {
                 ? new EquationSearchDeadline(remaining - remaining / 3, () -> -deadline.remainingNanos(), deadline)
                 : deadline;
         var study = new Study(x, y, groups, domain, seed, generation);
-        var contest = new Contest(study, validation, targets, toUnits, deadline);
+        var contest = new Contest(study, validation, targets, toUnits, deadline,
+                new FormulaLeaders.Book(study.data.x(), study.data.y(), domain, toUnits));
         AdaptiveFormulaSearch.populate(study, y, 3);
-        for (var trial : study.ranked()) {
-            if (deadline.stopRequested()) break;
-            try {
-                var fit = trial.recipe().fit().apply(study.data);
-                contest.offer(trial.recipe().name(), fit);
-            } catch (ArithmeticException ignored) {
-                // A fold recipe may fail on full refit.
-            }
-        }
+        study.refits(study.ranked(), deadline::stopRequested,
+                (score, formula) -> contest.score(score.family(), formula));
         if (structures && !deadline.stopRequested()) {
-            var fit = ApproximateStructure.fit(study.data, deadline);
-            if (fit != null) contest.offer("structure", fit);
+            ApproximateStructure.fit(study.data, deadline, f -> contest.score("structure", f));
         }
         int index = 0;
         for (var profile : profiles) {
@@ -70,79 +76,55 @@ public final class PredictivePortfolio {
             var result = profile.discover(x, y, groups, deadline);
             String name = "profile/" + ++index;
             result.bestFormula().ifPresent(f -> contest.propose(name + "/final", f));
-            int rank = 0;
-            for (var item : result.run().result().ranked()) {
-                if (deadline.stopRequested() || rank == 3) break;
-                var formula = item.model().archiveFormula();
-                if (formula.isPresent()) contest.propose(name + "/" + ++rank, formula.get());
+            for (var item : result.leaders().entries()) {
+                if (deadline.stopRequested()) break;
+                contest.propose(name + "/" + item.stage(), item.formula());
             }
+        }
+        if (structures && !deadline.stopRequested()) {
+            LearnedStructureSearch.discover(x, y, groups, domain, seed,
+                    LearnedStructureSearch.Routing.VALIDATED, deadline, contest::score);
         }
         return contest.finish(generation.termination() != EquationSearchDiagnostics.Termination.COMPLETED);
     }
 
-    private static final class Contest {
-        private final Study study;
-        private final EquationSearchDeadline deadline;
-        private final double[][] validation;
-        private final double[] targets;
-        private final DoubleUnaryOperator units;
-        private final List<Score> scores = new ArrayList<>();
-        private ScientificFormula first;
-        private ScientificFormula winner;
-        private Score best;
-
-        Contest(Study study, double[][] validation, double[] targets, DoubleUnaryOperator units,
-                EquationSearchDeadline deadline) {
-            this.deadline = deadline;
-            this.study = study;
-            this.validation = validation;
-            this.targets = targets;
-            this.units = units;
-        }
-
-        void offer(String name, SymbolicFit fit) {
-            if (deadline.stopRequested()) return;
-            ScientificFormula formula;
-            try {
-                formula = study.data.domain().certify(fit);
-            } catch (ArithmeticException rejected) {
-                return;
-            }
-            score(name, formula);
-        }
-
+    private record Contest(Study study, double[][] validation, double[] targets, DoubleUnaryOperator units,
+                           EquationSearchDeadline deadline, FormulaLeaders.Book book) {
         void propose(String name, ScientificFormula formula) {
-            if (!deadline.stopRequested() && study.data.domain().accepts(formula)) score(name, formula);
+            if (deadline.stopRequested()) SearchTrace.record(name, "BUDGET", formula, Double.NaN);
+            else if (!study.data.domain().accepts(formula)) SearchTrace.record(name, "DOMAIN", formula, Double.NaN);
+            else score(name, formula);
         }
 
         private void score(String name, ScientificFormula formula) {
-            double sum = 0;
-            for (int i = 0; i < targets.length; i++) {
-                double delta = units.applyAsDouble(formula.applyAsDouble(validation[i])) - targets[i];
-                sum += delta * delta;
-            }
-            if (!Double.isFinite(sum) || deadline.stopRequested()) return;
-            var score = new Score(name, Math.sqrt(sum / targets.length));
-            scores.add(score);
-            if (first == null) first = formula;
-            if (best == null || score.validationRmse() < best.validationRmse()) {
-                best = score;
-                winner = formula;
-            }
+            book.offer(name, formula, FormulaError.measure(formula, validation, targets, units));
+        }
+
+        private static Score scoreOf(FormulaLeaders.Entry entry) {
+            return new Score(entry.stage(), entry.validationRmse());
         }
 
         Selection finish(boolean generationStopped) {
             boolean stopped = generationStopped || deadline.stopRequested();
             var data = study.data;
-            if (first == null) {
+            var archive = book.snapshot();
+            if (archive.entries().isEmpty()) {
                 double mean = Arrays.stream(data.y()).average().orElseThrow();
                 if (!Double.isFinite(mean)) throw new ArithmeticException("Invalid fallback");
-                var fallback = new Result(ScientificFormula.literal(mean), data.domain(),
-                        new Score("fallback", Double.POSITIVE_INFINITY), List.of(), data.y().length);
+                var constant = ScientificFormula.literal(mean);
+                score("fallback", constant);
+                var fallback = new Result(constant, data.domain(),
+                        new Score("fallback", Double.POSITIVE_INFINITY), List.of(), data.y().length, book.snapshot());
                 return new Selection(fallback, fallback, stopped);
             }
+            var leaders = archive.assess(validation, targets, units, deadline);
+            var winner = leaders.forecast().orElseThrow();
+            SearchTrace.record(winner.stage(), "FORECAST_SELECTED", winner.formula(), winner.validationRmse());
+            var scores = leaders.entries().stream().map(Contest::scoreOf).toList();
+            var first = leaders.entries().getFirst().formula();
             return new Selection(new Result(first, data.domain(), scores.getFirst(), scores, data.y().length),
-                    new Result(winner, data.domain(), best, scores, data.y().length), stopped);
+                    new Result(winner.formula(), data.domain(), scoreOf(winner), scores, data.y().length, leaders),
+                    stopped || deadline.stopRequested());
         }
     }
 }

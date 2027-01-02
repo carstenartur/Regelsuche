@@ -18,7 +18,7 @@ import java.util.function.UnaryOperator;
  * A block is evaluated once per sample. Descendants contribute to the derivatives
  * of their ancestors. The exported ordinary tree can be refitted independently.
  */
-public final class RecursiveBranchCandidates implements EquationCandidateProvider {
+public final class RecursiveBranchCandidates implements EquationCandidateProvider.SingleSeries {
     private static final int SAMPLE = 48;
     private static final int WIDTH = 16;
     private static final int OUTPUT = 6;
@@ -33,12 +33,6 @@ public final class RecursiveBranchCandidates implements EquationCandidateProvide
     }
 
     @Override public String id() { return "recursive_branches_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c,long units) {
-        return generate(c,units,EquationSearchDeadline.unlimited());
-    }
     @Override public Generation generate(EquationCandidateContext c,long units,EquationSearchDeadline deadline) {
         return generateBranches(c,units,deadline,false);
     }
@@ -137,7 +131,7 @@ public final class RecursiveBranchCandidates implements EquationCandidateProvide
         }
 
         void atom(ScientificFormula f) {
-            if (!spend(n*(2L*f.operationCount()+1))) return;
+            if (!spend(n*(2L*f.boundedOperationCount()+1))) return;
             var v=new double[n];
             for (int i=0;i<n;i++) {
                 v[i]=f.applyAsDouble(x[i*y.length/n]);
@@ -427,7 +421,7 @@ public final class RecursiveBranchCandidates implements EquationCandidateProvide
             }
             f=m.target.restore.apply(f);
             if (!ScientificFormulaFit.assessStructure(f,d,y.length,budget).eligible()
-                    || !spend((2L*f.operationCount()+4)*y.length)) return;
+                    || !spend((2L*f.boundedOperationCount()+4)*y.length)) return;
             for (int i=0;i<y.length;i++) {
                 double pred=f.applyAsDouble(x[i]);
                 if (!Double.isFinite(pred) || Math.abs(pred-y[i])>1e-7*(Math.min(1,scale)+Math.abs(y[i]))) return;

@@ -16,7 +16,7 @@ class ShortDecimalCoefficientsTest {
     private static final double CLEAN = -7.28056;
 
     private static EquationModel model(ScientificFormula formula) {
-        return new EquationModel("example", formula.expression(), formula.operationCount() + 1, 1, formula);
+        return new EquationModel("example", formula.expression(), formula.boundedOperationCount() + 1, 1, formula);
     }
 
     @Test

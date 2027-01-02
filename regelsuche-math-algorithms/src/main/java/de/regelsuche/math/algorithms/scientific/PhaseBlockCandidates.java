@@ -10,17 +10,11 @@ import java.util.Optional;
 import java.util.Set;
 
 /** Bounded inverse phase lifting and rank-one numerator recovery. */
-public final class PhaseBlockCandidates implements EquationCandidateProvider {
+public final class PhaseBlockCandidates implements EquationCandidateProvider.SingleSeries {
     private static final long CAP = 240_000;
     private static final int SAMPLE = 16;
 
     @Override public String id() { return "phase_blocks_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c, c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c, long units) {
-        return generate(c, units, EquationSearchDeadline.unlimited());
-    }
     @Override public Generation generate(EquationCandidateContext c, long units, EquationSearchDeadline deadline) {
         long allowed = Math.min(CAP, units);
         var search = new Search(c, allowed, deadline);
@@ -75,7 +69,7 @@ public final class PhaseBlockCandidates implements EquationCandidateProvider {
                         case 3 -> a.multiply(a);
                         default -> a.log();
                     };
-                    if (!spend(SAMPLE * (2L * f.operationCount() + 2))) return;
+                    if (!spend(SAMPLE * (2L * f.boundedOperationCount() + 2))) return;
                     double[] values = new double[SAMPLE];
                     boolean valid = true;
                     for (int i = 0; i < SAMPLE; i++) {
@@ -172,7 +166,7 @@ public final class PhaseBlockCandidates implements EquationCandidateProvider {
                     || !ScientificFormulaFit.assessStructure(f, x[0].length, y.length, budget).eligible()) return;
             double low = y[0], high = y[0], worst = 0;
             for (int i = 0; i < y.length; i++) {
-                if (!spend(2L * f.operationCount() + 4)) return;
+                if (!spend(2L * f.boundedOperationCount() + 4)) return;
                 double predicted = f.applyAsDouble(x[i]);
                 if (!matches(predicted, y[i])) return;
                 low = Math.min(low, y[i]);

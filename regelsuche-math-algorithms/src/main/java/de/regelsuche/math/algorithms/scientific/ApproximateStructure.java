@@ -10,6 +10,11 @@ final class ApproximateStructure {
     private ApproximateStructure() {}
 
     static SymbolicFit fit(Sample data, EquationSearchDeadline deadline) {
+        return fit(data, deadline, ignored -> {});
+    }
+
+    static SymbolicFit fit(Sample data, EquationSearchDeadline deadline,
+                           java.util.function.Consumer<ScientificFormula> retain) {
         var roots = new ArrayList<ScientificFormula>();
         for (int i = 0; i < data.x()[0].length; i++) {
             var a = ScientificFormula.input(i);
@@ -21,23 +26,45 @@ final class ApproximateStructure {
                 roots.add(a.multiply(b));
             }
         }
-        double best = Double.POSITIVE_INFINITY;
-        ScientificFormula winner = null;
+        record Candidate(ScientificFormula term, double loss) {}
+        var candidates = new ArrayList<Candidate>();
         for (var root : roots) {
             var sin = root.sin();
             var exp = root.exp();
             for (var f : List.of(root, sin, root.cos(), root.tanh(), exp, root.abs(), root.sqrt(),
                     root.log(), root.multiply(sin), root.multiply(exp), sin.multiply(exp))) {
-                if (deadline.stopRequested()) return null;
-                if (!data.domain().accepts(f)) continue;
-                double error = residual(data, f);
-                if (error < best) {
-                    best = error;
-                    winner = f;
+                if (deadline.stopRequested()) {
+                    SearchTrace.record("term", "BUDGET", f, Double.NaN);
+                    return null;
                 }
+                if (!data.domain().accepts(f)) {
+                    SearchTrace.record("term", "DOMAIN", f, Double.NaN);
+                    continue;
+                }
+                double error = residual(data, f);
+                SearchTrace.record("term", Double.isFinite(error) ? "RANKED_SSE" : "DEGENERATE", f, error);
+                if (Double.isFinite(error)) candidates.add(new Candidate(f, error));
             }
         }
-        return winner == null ? null : SymbolicFit.fit(data.x(), data.y(), List.of(winner), 0);
+        // Scaling and offset can invalidate the box even when the term itself is safe.
+        candidates.sort(java.util.Comparator.comparingDouble(Candidate::loss));
+        SymbolicFit first = null;
+        for (var candidate : candidates) {
+            if (deadline.stopRequested()) {
+                SearchTrace.record("term", "REFIT_BUDGET", candidate.term(), candidate.loss());
+                break;
+            }
+            try {
+                var fit = SymbolicFit.fit(data.x(), data.y(), List.of(candidate.term()), 0);
+                var formula = data.domain().certify(fit);
+                if (first == null) first = fit;
+                SearchTrace.record("term", "REFIT", formula, candidate.loss(), candidate.term());
+                retain.accept(formula);
+            } catch (ArithmeticException invalidFit) {
+                SearchTrace.record("term", "REFIT_REJECTED", candidate.term(), candidate.loss());
+            }
+        }
+        return first;
     }
 
     // Centered online covariance avoids a QR decomposition per proposed term.

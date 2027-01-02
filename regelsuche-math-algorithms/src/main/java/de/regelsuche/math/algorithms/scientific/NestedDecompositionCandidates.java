@@ -20,7 +20,7 @@ import java.util.function.UnaryOperator;
  * A path carries its inverse, so validation always sees the original response.
  * Principal trigonometric branches are hypotheses, never global identities.
  */
-public final class NestedDecompositionCandidates implements EquationCandidateProvider {
+public final class NestedDecompositionCandidates implements EquationCandidateProvider.SingleSeries {
     public record Limits(int depth, int beam, int states, boolean factors, boolean rational, boolean reserveUnary) {
         public Limits {
             if (depth < 0 || depth > 30 || beam < 1 || beam > 32 || states < 1 || states > 4096) {
@@ -51,12 +51,6 @@ public final class NestedDecompositionCandidates implements EquationCandidatePro
         this.chainsOnly = chainsOnly;
     }
     @Override public String id() { return probe ? "guarded_decomposition_v1" : chainsOnly ? "nested_chains_v1" : "nested_decomposition_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c, long units) {
-        return generate(c, units, EquationSearchDeadline.unlimited());
-    }
     @Override public Generation generate(EquationCandidateContext c, long units, EquationSearchDeadline deadline) {
         // Preserve a separate beam for unary inversions within the original
         // state and generation ceilings. Unused generation work is returned.
@@ -79,7 +73,7 @@ public final class NestedDecompositionCandidates implements EquationCandidatePro
             if (run.hits.stream().noneMatch(h -> h.formula.tree().equals(hit.formula.tree()))) run.hits.add(hit);
         }
         var out = run.hits.stream().sorted(Comparator.comparingDouble(Hit::error)
-                .thenComparingInt(h -> h.formula.operationCount()))
+                .thenComparingInt(h -> h.formula.boundedOperationCount()))
                 .limit(Math.min(12,c.budget().maxCandidates())).map(Hit::formula).toList();
         return new Generation(out, Optional.of(new EquationGenerationEvidence(id(),"nested-split/v1",
                 run.status, EquationCandidateWorkBudget.GENERATION_UNIT, units, units-run.remaining,
@@ -218,7 +212,7 @@ public final class NestedDecompositionCandidates implements EquationCandidatePro
         }
 
         Feature feature(ScientificFormula f) {
-            if (!spend(n*(2L*f.operationCount()+1))) return null;
+            if (!spend(n*(2L*f.boundedOperationCount()+1))) return null;
             double[] values = new double[n];
             for (int i = 0; i < n; i++) {
                 values[i] = f.applyAsDouble(x[i*y.length/n]);
@@ -335,7 +329,7 @@ public final class NestedDecompositionCandidates implements EquationCandidatePro
                 for (double z : v) variation += (z-v[0])*(z-v[0]);
                 if (variation > 1e-20*norm && basis.error(v,variation) < 1e-14) {
                     var leaf = basis.recover(v);
-                    if (leaf != null && leaf.operationCount() < budget.maxNodes()) {
+                    if (leaf != null && leaf.boundedOperationCount() < budget.maxNodes()) {
                         for (int j = depth-1; j >= 0; j--) leaf = switch (path[j]) {
                             case 0 -> leaf.sin();
                             case 1 -> leaf.tanh();
@@ -447,7 +441,7 @@ public final class NestedDecompositionCandidates implements EquationCandidatePro
                 score = Math.min(score,err);
                 if (err < 1e-14) {
                     var f = b.recover(a);
-                    if (f != null && f.operationCount() < budget.maxNodes()) screen(inverse.apply(f));
+                    if (f != null && f.boundedOperationCount() < budget.maxNodes()) screen(inverse.apply(f));
                 }
             }
             if (Double.isFinite(score)) next.add(new State(a,inverse,score));
@@ -478,9 +472,9 @@ public final class NestedDecompositionCandidates implements EquationCandidatePro
         long rejected;
 
         void screen(ScientificFormula f) {
-            if (!spend(0) || f.operationCount() >= budget.maxNodes()
+            if (!spend(0) || f.boundedOperationCount() >= budget.maxNodes()
                     || !ScientificFormulaFit.assessStructure(f,d,y.length,budget).eligible()
-                    || !spend((2L*f.operationCount()+4)*y.length)) return;
+                    || !spend((2L*f.boundedOperationCount()+4)*y.length)) return;
             screened++;
             double error = 0;
             for (int i = 0; i < y.length; i++) {

@@ -42,7 +42,7 @@ class TailSelectionTest {
     }
 
     private EquationModel model(ScientificFormula f) {
-        return new EquationModel("test",f.expression(),f.operationCount()+1,f);
+        return new EquationModel("test",f.expression(),f.boundedOperationCount()+1,f);
     }
 
     @Test void diagnosesGrowthAndHonorsConstraints() {

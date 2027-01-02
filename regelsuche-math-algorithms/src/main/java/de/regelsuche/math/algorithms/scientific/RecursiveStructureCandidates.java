@@ -20,23 +20,13 @@ import java.util.function.UnaryOperator;
  * Local derivatives on individual axes are hypotheses, not partial derivatives
  * conditional on the remaining columns. Every proposal is checked on all fit rows.
  */
-public final class RecursiveStructureCandidates implements EquationCandidateProvider {
+public final class RecursiveStructureCandidates implements EquationCandidateProvider.SingleSeries {
     public enum Method { CENTERS, COEFFICIENTS, DIFFERENTIAL, DECOMPOSITION, RECURSION, ALL }
     private final Method method;
 
     public RecursiveStructureCandidates() { this(Method.ALL); }
     public RecursiveStructureCandidates(Method method) { this.method = Objects.requireNonNull(method); }
     @Override public String id() { return "recursive_structure_" + method.name().toLowerCase(Locale.ROOT) + "_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext context) {
-        return generate(context).proposals();
-    }
-    @Override public Generation generate(EquationCandidateContext context) {
-        return generate(context, context.budget().maxEvaluations());
-    }
-    @Override public Generation generate(EquationCandidateContext context, long assigned) {
-        return generate(context, assigned, EquationSearchDeadline.unlimited());
-    }
     @Override public Generation generate(EquationCandidateContext context, long assigned, EquationSearchDeadline deadline) {
         var run = new Run(context, method, assigned, deadline);
         run.search();
@@ -118,7 +108,7 @@ public final class RecursiveStructureCandidates implements EquationCandidateProv
         }
 
         void screen(ScientificFormula f) {
-            if (!reserve(2L * f.operationCount() + 4)
+            if (!reserve(2L * f.boundedOperationCount() + 4)
                     || !ScientificFormulaFit.assessStructure(f, d, y.length, budget).eligible()) return;
             screened++;
             double err = 0;
@@ -143,7 +133,7 @@ public final class RecursiveStructureCandidates implements EquationCandidateProv
         // An intercept and a small dictionary, with explicit domain checks before QR.
         void fit(double[] target, List<ScientificFormula> basis, UnaryOperator<ScientificFormula> inverse) {
             if (basis.size() + 2 >= y.length || basis.size() >= 48 || !finite(target)) return;
-            if (!reserve(2 + basis.stream().mapToLong(f -> 2L * f.operationCount() + 2).sum())) return;
+            if (!reserve(2 + basis.stream().mapToLong(f -> 2L * f.boundedOperationCount() + 2).sum())) return;
             var cols = new double[1 + basis.size()][y.length];
             Arrays.fill(cols[0], 1);
             for (int j = 0; j < basis.size(); j++) {

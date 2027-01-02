@@ -17,18 +17,12 @@ import java.util.function.UnaryOperator;
  * Scaled two-column projection finds the relative weights under an outer link.
  * Only fitting rows are inspected. Inverse branches are hypotheses.
  */
-public final class CoupledSubtreeCandidates implements EquationCandidateProvider {
+public final class CoupledSubtreeCandidates implements EquationCandidateProvider.SingleSeries {
     private static final int WIDTH = 192;
     private static final int SAMPLE = 24;
     private static final int OUTPUT = 12;
 
     @Override public String id() { return "coupled_subtrees_v1"; }
-    @Override public boolean requiresSingleSeries() { return true; }
-    @Override public List<ScientificFormula> propose(EquationCandidateContext c) { return generate(c).proposals(); }
-    @Override public Generation generate(EquationCandidateContext c) { return generate(c,c.budget().maxEvaluations()); }
-    @Override public Generation generate(EquationCandidateContext c, long units) {
-        return generate(c,units,EquationSearchDeadline.unlimited());
-    }
     @Override public Generation generate(EquationCandidateContext c, long units, EquationSearchDeadline deadline) {
         var run = new Search(c,units,deadline);
         run.execute();
@@ -91,7 +85,7 @@ public final class CoupledSubtreeCandidates implements EquationCandidateProvider
         }
 
         void branch(ScientificFormula f) {
-            if (branches.size() >= WIDTH || !spend(SAMPLE*(2L*f.operationCount()+1))) return;
+            if (branches.size() >= WIDTH || !spend(SAMPLE*(2L*f.boundedOperationCount()+1))) return;
             var v = new double[SAMPLE];
             for (int i=0; i<SAMPLE; i++) v[i] = f.applyAsDouble(x[i*y.length/SAMPLE]);
             double norm = normalize(v);
@@ -173,7 +167,7 @@ public final class CoupledSubtreeCandidates implements EquationCandidateProvider
 
         void screen(ScientificFormula f) {
             if (!spend(0) || !ScientificFormulaFit.assessStructure(f,x[0].length,y.length,budget).eligible()
-                    || !spend((2L*f.operationCount()+4)*y.length)) return;
+                    || !spend((2L*f.boundedOperationCount()+4)*y.length)) return;
             for (int i=0; i<y.length; i++) {
                 double v = f.applyAsDouble(x[i]);
                 if (!Double.isFinite(v) || Math.abs(v-y[i]) > 1e-7*(Math.min(1,scale)+Math.abs(y[i]))) return;

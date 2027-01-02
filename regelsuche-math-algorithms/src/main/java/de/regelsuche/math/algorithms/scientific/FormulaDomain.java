@@ -1,11 +1,7 @@
 package de.regelsuche.math.algorithms.scientific;
 
 import de.regelsuche.ast.Expr;
-import de.regelsuche.ast.FunctionExpr;
-import de.regelsuche.ast.VariableExpr;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula.Op;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * Conservative interval screening of a typed binary64 expression on one closed box.
@@ -24,7 +20,6 @@ final class FormulaDomain {
 
     private final double[] lower;
     private final double[] upper;
-    private final Map<Expr, Range> cache = new HashMap<>();
 
     private FormulaDomain(double[] lower, double[] upper) {
         this.lower = lower;
@@ -37,7 +32,13 @@ final class FormulaDomain {
 
     static boolean finiteOn(ScientificFormula formula, double[] lower, double[] upper,
                             double minResponse, double maxResponse) {
-        if (formula.portableTree().isEmpty() || formula.depth() > 128 || formula.operationCount() > 1024) return false;
+        return finiteOn(formula, lower, upper, minResponse, maxResponse, Integer.MAX_VALUE);
+    }
+
+    static boolean finiteOn(ScientificFormula formula, double[] lower, double[] upper,
+                            double minResponse, double maxResponse, int operationLimit) {
+        if (formula.portableTree().isEmpty()
+                || formula.directOperationCount() > operationLimit) return false;
         if (lower.length != upper.length || !ordered(minResponse, maxResponse)) return false;
         for (int i = 0; i < lower.length; i++) if (!ordered(lower[i], upper[i])) return false;
         var range = new FormulaDomain(lower, upper).evaluate(formula.tree());
@@ -49,34 +50,23 @@ final class FormulaDomain {
     }
 
     private Range evaluate(Expr expression) {
-        var known = cache.get(expression);
-        if (known != null) return known;
-        Range result;
-        if (expression instanceof VariableExpr variable) {
-            int index = Integer.parseInt(variable.name().substring(1));
-            if (index >= lower.length) return null;
-            result = new Range(lower[index], upper[index]);
-        } else {
-            var function = (FunctionExpr) expression;
-            if (ScientificFormula.isLiteral(function)) {
-                double value = ScientificFormula.literalValue(function);
-                result = new Range(value, value);
+        var code = SharedFormula.compile(expression).slots();
+        var values = new Range[code.size()];
+        for (int i=0; i<values.length; i++) {
+            var s = code.get(i);
+            if (s.op() == null) {
+                if (s.left() >= lower.length) return null;
+                values[i] = s.left() < 0 ? new Range(s.literal(),s.literal()) : new Range(lower[s.left()],upper[s.left()]);
             } else {
-                result = apply(function);
+                var a = values[s.left()];
+                values[i] = s.op().symbol.equals(s.op().key) ? unary(s.op(),a) : apply(s.op(),a,values[s.right()]);
             }
+            if (values[i] == null || !ordered(values[i].low,values[i].high)) return null;
         }
-        if (result == null || !ordered(result.low, result.high)) return null;
-        cache.put(expression, result);
-        return result;
+        return values[values.length-1];
     }
 
-    private Range apply(FunctionExpr function) {
-        var op = ScientificFormula.operation(function);
-        var a = evaluate(function.argument());
-        if (a == null) return null;
-        if (function.arguments().size() == 1) return unary(op, a);
-        var b = evaluate(function.arguments().get(1));
-        if (b == null) return null;
+    private Range apply(Op op, Range a, Range b) {
         // Cached ranges are identical by reference for structurally equal subtrees.
         return switch (op) {
             case ADD -> new Range(sum(a.low, b.low, false), sum(a.high, b.high, true));

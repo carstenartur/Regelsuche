@@ -17,7 +17,12 @@ abstract sealed class NativeSourcePredictor implements ToDoubleFunction<double[]
                 SparseAdditiveSearch.NativePredictor {
     private final Optional<ScientificNativeProgram> nativeProgram;
 
-    NativeSourcePredictor(Supplier<ScientificNativeProgram> factory) {
+    private final ToDoubleFunction<double[]> prediction;
+
+    @Override public final double applyAsDouble(double[] row) { return prediction.applyAsDouble(row); }
+
+    NativeSourcePredictor(ToDoubleFunction<double[]> prediction, Supplier<ScientificNativeProgram> factory) {
+        this.prediction = prediction;
         Optional<ScientificNativeProgram> described;
         try { described = Optional.of(Objects.requireNonNull(factory.get(), "native program")); }
         catch (IllegalArgumentException ex) { described = Optional.empty(); }

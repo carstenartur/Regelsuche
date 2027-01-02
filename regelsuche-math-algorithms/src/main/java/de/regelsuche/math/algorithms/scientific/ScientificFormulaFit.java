@@ -163,7 +163,7 @@ public final class ScientificFormulaFit {
             error += residual * residual;
         }
         double nmse = fitter.variance == 0 ? error == 0 ? 0 : Double.POSITIVE_INFINITY : error / fitter.variance;
-        var model = new EquationModel(family, formula.expression(), Math.max(1, formula.operationCount() + parameters), parameters, formula);
+        var model = new EquationModel(family, formula.expression(), Math.max(1, formula.boundedOperationCount() + parameters), parameters, formula);
         return new Result(Optional.of(model), refined.status, parameters, refined.iterations, work.evaluations() - start, nmse);
     }
 

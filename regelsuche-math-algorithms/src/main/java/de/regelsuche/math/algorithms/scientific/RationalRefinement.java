@@ -21,7 +21,7 @@ final class RationalRefinement {
     static Optional<ScientificFormula> propose(ScientificFormula original, double[][] x, double[] y,
                                                  EquationSearchDeadline deadline) {
         if (deadline.stopRequested() || x.length < 10 || x.length != y.length
-                || original.portableTree().isEmpty() || original.depth() > 48 || original.operationCount() > 300)
+                || original.portableTree().isEmpty() || original.depth() > 48 || original.boundedOperationCount() > 300)
             return Optional.empty();
         var tree = original.tree();
         if (!uncertain(tree)) return Optional.empty();
